@@ -4,9 +4,9 @@
       "id": "panel-links-open-in-browser",
       "kind": "fix",
       "area": "other",
-      "title": "Links inside custom panels and panel cards now open in your browser",
-      "body": "Clicking or pressing Enter on an HTTPS or local loopback link inside a personal panel, panel card, or template side panel now opens it in your browser under the same safety and focus checks used by cards, and in a remote window opens it on the computer you clicked from. Before, panel frames dropped link clicks without opening anything.",
-      "noPicture": "Links inside panels keep the same appearance; clicking or pressing Enter on one opens your system browser instead of doing nothing.",
+      "title": "Links inside panels and panel cards now open in your browser",
+      "body": "Clicking or pressing Enter on a web or local link inside a panel or panel card now opens it in your browser, using the same safety checks as cards. When you click from another computer viewing your workspace, the link opens in that computer's browser. Before, clicking a link inside a panel did nothing.",
+      "noPicture": "Links inside panels look the same as before; clicking or pressing Enter on one opens your browser instead of doing nothing.",
       "provenance": {
         "origin": "change"
       }
