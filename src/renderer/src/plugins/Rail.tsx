@@ -525,11 +525,15 @@ function TemplatePanelBody({
           grant: pluginHost.grantOf(panel.pluginId),
           actions: [],
           onAction: () => undefined,
-          onLink: (href) =>
-            openPanelFrameLink(href, {
-              frame,
-              admitted: () => panelFrameAdmitted(frame()),
-            }),
+          ...(panel.attribution === null
+            ? {
+                onLink: (href: string) =>
+                  openPanelFrameLink(href, {
+                    frame,
+                    admitted: (sender) => panelFrameAdmitted(sender),
+                  }),
+              }
+            : {}),
           onEnd: (reads) => noteEndedReads(panel.id, reads),
         }}
         theme={theme}

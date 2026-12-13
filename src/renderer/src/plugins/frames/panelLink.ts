@@ -9,11 +9,8 @@ const HIDDEN_PANEL_ANCESTOR =
 
 const HIDDEN_CARD_ANCESTOR = '[inert], [hidden], [aria-hidden="true"]';
 
-/**
- * Whether a side panel's frame is visible and interactive on screen.
- * Draft previews, detached frames, hidden/inert/collapsed/off-rail/folded panels
- * and panels on folded docked rails never admit link clicks.
- */
+// Panels that are drafts, collapsed, off-rail, folded or on folded docked rails stay
+// mounted in the DOM while out of sight and must not admit link clicks.
 export function panelFrameAdmitted(
   frame: HTMLIFrameElement | null,
   draft = false,
@@ -25,9 +22,6 @@ export function panelFrameAdmitted(
   return true;
 }
 
-/**
- * Whether a panel card's frame belongs to the stack entry currently shown on screen.
- */
 export function panelCardFrameAdmitted(
   panelId: string,
   cardId: string,
@@ -41,36 +35,42 @@ export function panelCardFrameAdmitted(
 
 export type PanelFrameLinkSteps = {
   frame: () => HTMLIFrameElement | null;
-  admitted: () => boolean;
+  admitted: (sender: HTMLIFrameElement | null) => boolean;
   holdsFocus?: (frame: () => HTMLIFrameElement | null) => Promise<boolean>;
   focusedOn?: () => string;
   open?: (href: string) => Promise<unknown>;
 };
 
+function mountIdentityOf(frame: HTMLIFrameElement | null): string | null {
+  if (!frame) return null;
+  return `${frame.getAttribute("data-frame-mount") ?? ""}\0${frame.name ?? ""}`;
+}
+
 /**
- * Opens a link message posted by a panel or panel card frame through the shared
- * card-link allowlist and host external-URL channel (`inf:app:open-external`).
- *
- * Uses `frameHoldsFocus` (which also checks Chromium's main-process focused
- * frame when focus moved directly between frames) and re-checks admission after
- * that async check resolves so a panel collapsed or card dismissed mid-check
- * cannot open a browser window.
+ * Captures the sending iframe and its mount identity up front so a code or font
+ * remount during async `frameHoldsFocus` resolution cannot let a replacement
+ * frame's focus open the previous frame's pending address.
  */
 export function openPanelFrameLink(href: string, steps: PanelFrameLinkSteps): void {
   const holdsFocus = steps.holdsFocus ?? frameHoldsFocus;
   const focusedOn = steps.focusedOn ?? (() => describeFocus(document.activeElement));
   const open = steps.open ?? ((address: string) => window.infinitary.app.openExternal(address));
+  const sender = steps.frame();
+  const senderMount = mountIdentityOf(sender);
+  const sameMount = () =>
+    sender !== null && steps.frame() === sender && mountIdentityOf(sender) === senderMount;
+  const admittedNow = () => sameMount() && steps.admitted(sender);
   openFrameLink(href, {
-    admitted: steps.admitted,
+    admitted: admittedNow,
     whenFocused: (then, otherwise) => {
       try {
-        void holdsFocus(steps.frame).then(
+        void holdsFocus(() => (sameMount() ? sender : null)).then(
           (focused) => {
             if (!focused) {
               otherwise();
               return;
             }
-            if (!steps.admitted()) {
+            if (!admittedNow()) {
               // i18n-exempt: not shown (a console line)
               noteFrameLink(href, "not opened, its panel is not shown on screen");
               return;

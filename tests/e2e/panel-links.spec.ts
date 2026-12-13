@@ -5,7 +5,6 @@ import { chooseWhereFirstMateLives } from "./firstLaunch";
 import { panelBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 import { resizeWindow } from "./layout";
-import { startMockProvider } from "./mockProvider";
 import { panelHeaderButton, shownPanelCard, shownPanelCardBody } from "./panelCards";
 import { LINK_PANEL_ID, LINK_PANEL_URLS, seedLinkPanel } from "./personalFixtures";
 import { promptInput } from "./prompt";
@@ -163,10 +162,9 @@ test("clicking a personal panel link in a remote-view window opens it on the vie
   test.setTimeout(240_000);
   const homeDir = scratchDir("infinitary-e2e-panel-links-home-");
   seedLinkPanel(homeDir);
-  const provider = await startMockProvider();
   const home = await launchApp({
     userDataDir: homeDir,
-    reuseMockProvider: provider,
+    withMockProvider: true,
     env: { INFINITARY_DEVICE_NAME: "Home PC" },
   });
   let viewer: LaunchedApp | undefined;
@@ -209,6 +207,5 @@ test("clicking a personal panel link in a remote-view window opens it on the vie
   } finally {
     await viewer?.close();
     await home.close();
-    await provider.close();
   }
 });

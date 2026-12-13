@@ -312,8 +312,8 @@ export function seedRunbookCopy(userDataDir: string, builtin: string, id: string
   );
 }
 
-/** Addresses served by the bookmarks fixture panel for issue #883. */
 export const LINK_PANEL_ID = "bookmarks";
+/** Addresses served by the bookmarks fixture panel for issue #883. */
 export const LINK_PANEL_URLS = {
   panelSafe: "https://example.com/docs/guide",
   panelLoopback: "http://localhost:4173/preview",

@@ -436,11 +436,17 @@ export function FramedPanelBody({ content }: { content: FramedPanelContent }) {
           grant: grants.grant,
           actions: page.actions,
           onAction: (actionId, value) => page.onAction(actionId, value),
-          onLink: (href) =>
-            openPanelFrameLink(href, {
-              frame,
-              admitted: () => panelFrameAdmitted(frame(), draft),
-            }),
+          // Installed third-party panels promise to send nothing off this computer beyond
+          // consented integrations, so only personal and built-in panels wire onLink.
+          ...(source !== "installed"
+            ? {
+                onLink: (href: string) =>
+                  openPanelFrameLink(href, {
+                    frame,
+                    admitted: (sender) => panelFrameAdmitted(sender, draft),
+                  }),
+              }
+            : {}),
           store,
           state,
           onBorn: () => setBorn(true),
@@ -589,11 +595,15 @@ function FramedCard({
           grant: grants.grant,
           actions: page.actions,
           onAction: (actionId, value) => page.onAction(actionId, value),
-          onLink: (href) =>
-            openPanelFrameLink(href, {
-              frame,
-              admitted: () => panelCardFrameAdmitted(id, cardId, frame()),
-            }),
+          ...(source !== "installed"
+            ? {
+                onLink: (href: string) =>
+                  openPanelFrameLink(href, {
+                    frame,
+                    admitted: (sender) => panelCardFrameAdmitted(id, cardId, sender),
+                  }),
+              }
+            : {}),
           store: { extensionId: id },
           state,
           onEscape,
