@@ -72,6 +72,7 @@ test("a template panel opens focused safe links and blocks unsafe or unfocused c
     preferredPlacement: { x: "left", y: "top" },
     order: 0,
     size: "content",
+    newestLast: false,
     source,
     frame: {
       html: `<div data-template-link=""><p><a data-safe="" href="${SAFE_URL}">Template docs</a></p><p><a data-unsafe="" href="${UNSAFE_URL}">Bad link</a></p></div>`,
