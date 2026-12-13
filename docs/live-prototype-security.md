@@ -259,7 +259,7 @@ So the two sources are paths of the shell's own scheme, answered in-process, and
    The document's inline import map (itself admitted by hash) carries `integrity` for every lib file and every one of the mount's files, and the boot script element carries its own; Chromium refuses a module whose bytes differ (verified in Electron 43 during the build).
 
 **What an added panel can reach.**
-Exactly the bridge: the reads and the views it was consented (the controller's `read_not_declared` and the read executor's `ReadGrant`, both from the consent record), its own store slice (`FrameMountSpec.store`, bound by the host from its id - a request naming another slice is rewritten to its own), its own cards on the stack, and nothing else.
+Exactly the bridge: the reads and the views it was consented (the controller's `read_not_declared` and the read executor's `ReadGrant`, both from the consent record), its own store slice (`FrameMountSpec.store`, bound by the host from its id - a request naming another slice is rewritten to its own), its own cards on the stack, safe external links on the captain's own gesture, and nothing else.
 Its gestures are declared from what it was granted (`framePanelActions`; `docs/ui-plugins.md`, "A panel's cards"), and the host checks each value like any input from a frame:
 
 - The card actions every panel has (`cards.emit`, `cards.close`, `cards.open`) put up, take down and list that panel's own cards, each drawn by its own card view and changing nothing else; a card's own page also keeps its place (`card.keep`, at most 4,096 bytes on its stack entry, gone at Hide).
