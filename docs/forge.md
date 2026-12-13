@@ -2524,7 +2524,7 @@ A batch's row puts up the same card on that batch: the open batch's row marks it
 The waiting row, the header button and Show your batches open it unmarked.
 The card's tasks and its Last day rows are one Tab stop with the arrows inside, and F6 into the card lands on that stop, the marked batch when the card opened on one.
 A card page born again when the captain pages back keeps its mark and its stop without moving focus again (`card.keep`).
-The panel has no link to the batch's pull request, since a panel's frame opens no links; Open in Settings reaches the button that opens it.
+The panel has no link to the batch's pull request; Open in Settings reaches the button that opens it.
 
 Under the waiting row the panel offers Start now and Pause, or Start now and Resume while new batches are paused; under a checking or merging batch it offers Stop, which asks inline first ("Stop batch #N?"); under a held batch it offers Review the fix or Open its card while the repair waits on a card, and Try again (with a line explaining what it does) beside Open in Settings only while a setting refuses the merge or no repair is working on it — while the crew or captain has the step, by-hand overrides live in Settings → Projects under Step in yourself.
 A held batch offers no Stop.
