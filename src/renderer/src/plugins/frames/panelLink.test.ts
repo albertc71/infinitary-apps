@@ -5,7 +5,8 @@ import { openPanelFrameLink } from "./panelLink";
  * GitHub issue #883 and docs/ui-plugins.md ("A frame's links"):
  *
  * Formal rule (bounded exhaustive check):
- * A link message from a panel or panel card frame requests an external open
+ * For a personal, built-in or unattributed template panel or panel card mount
+ * routed to `openPanelFrameLink`, a link message requests an external open
  * (`open` / `inf:app:open-external`) if and only if the address passes the safe
  * external URL allowlist (`https:` or loopback/`.localhost` `http:`), the
  * sending iframe exists and keeps the same element and mount identity before
@@ -158,7 +159,6 @@ describe("openPanelFrameLink bounded exhaustive rule check", () => {
   it("rejects a pending link when the iframe is replaced or remounted during deferred focus resolution", async () => {
     vi.spyOn(console, "info").mockImplementation(() => {});
 
-    // Case 1: FrameMount replaces the iframe element before focus resolves.
     const oldFrame = stubFrame("mount-old", "name-old");
     const newFrame = stubFrame("mount-new", "name-new");
     let activeFrame: HTMLIFrameElement | null = oldFrame.element;
@@ -187,7 +187,6 @@ describe("openPanelFrameLink bounded exhaustive rule check", () => {
     expect(focusTargetAfterSwap).toBeNull();
     expect(open).not.toHaveBeenCalled();
 
-    // Case 2: same iframe element mutates data-frame-mount before focus resolves.
     const reused = stubFrame("mount-1", "name-1");
     let resolveSecond!: (value: boolean) => void;
     openPanelFrameLink("https://example.com/changed-mount", {

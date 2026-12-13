@@ -79,9 +79,13 @@ function linkDocument(
 
 test("installed panel, installed panel card and attributed template panel omit onLink and open nothing", async () => {
   const linkLogs: string[] = [];
+  const activeWhenHeard = new Map<string, Element | null>();
   vi.spyOn(console, "info").mockImplementation((...args: unknown[]) => {
     const line = String(args[0] ?? "");
-    if (line.startsWith("[infinitary] link ")) linkLogs.push(line);
+    if (!line.startsWith("[infinitary] link ")) return;
+    linkLogs.push(line);
+    const heard = /^\[infinitary\] link (.+): heard from its frame$/.exec(line);
+    if (heard?.[1]) activeWhenHeard.set(heard[1], document.activeElement);
   });
 
   const home = subscribed(freshHome());
@@ -173,9 +177,8 @@ test("installed panel, installed panel card and attributed template panel omit o
     .frameLocator(page.getByTitle("Acme links"))
     .getByRole("link", { name: "Installed panel link" })
     .click();
-  await expect
-    .poll(() => linkLogs)
-    .toContain(`[infinitary] link ${PANEL_URL}: heard from its frame`);
+  await expect.poll(() => activeWhenHeard.has(PANEL_URL)).toBe(true);
+  expect(activeWhenHeard.get(PANEL_URL)).toBe(panelIframe);
 
   await expect
     .poll(() =>
@@ -193,9 +196,8 @@ test("installed panel, installed panel card and attributed template panel omit o
     .frameLocator(page.getByTitle("Acme template"))
     .getByRole("link", { name: "Attributed template link" })
     .click();
-  await expect
-    .poll(() => linkLogs)
-    .toContain(`[infinitary] link ${TEMPLATE_URL}: heard from its frame`);
+  await expect.poll(() => activeWhenHeard.has(TEMPLATE_URL)).toBe(true);
+  expect(activeWhenHeard.get(TEMPLATE_URL)).toBe(templateIframe);
 
   const openDetail = document.querySelector<HTMLButtonElement>(
     `[data-side-panel="${INSTALLED_PANEL.id}"] [data-panel-header-button="open"]`,
@@ -219,14 +221,17 @@ test("installed panel, installed panel card and attributed template panel omit o
     .frameLocator(page.getByTitle("Acme detail"))
     .getByRole("link", { name: "Installed card link" })
     .click();
-  await expect
-    .poll(() => linkLogs)
-    .toContain(`[infinitary] link ${CARD_URL}: heard from its frame`);
+  await expect.poll(() => activeWhenHeard.has(CARD_URL)).toBe(true);
+  expect(activeWhenHeard.get(CARD_URL)).toBe(cardIframe);
 
-  // Flush a microtask and animation frame so any erroneous async openPanelFrameLink
-  // invocation would have reached inf:app:open-external before we assert zero calls.
-  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  // Each sending iframe held focus when its message arrived, so an erroneously wired
+  // openPanelFrameLink would resolve focus on the immediate microtask queue.
   await Promise.resolve();
+  await Promise.resolve();
+  expect(linkLogs).toEqual([
+    `[infinitary] link ${PANEL_URL}: heard from its frame`,
+    `[infinitary] link ${TEMPLATE_URL}: heard from its frame`,
+    `[infinitary] link ${CARD_URL}: heard from its frame`,
+  ]);
   expect(bridge.requests("inf:app:open-external")).toEqual([]);
-  expect(linkLogs.some((line) => line.includes("opening it in the browser"))).toBe(false);
 });
