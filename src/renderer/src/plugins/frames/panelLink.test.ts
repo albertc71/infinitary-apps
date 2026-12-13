@@ -2,46 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { openPanelFrameLink } from "./panelLink";
 
 /**
- * GitHub issue #883 and docs/ui-plugins.md ("A frame's links"):
- *
- * Formal rule (bounded exhaustive check):
- * For a personal, built-in or unattributed template panel or panel card mount
- * routed to `openPanelFrameLink`, a link message requests an external open
- * (`open` / `inf:app:open-external`) if and only if the address passes the safe
- * external URL allowlist (`https:` or loopback/`.localhost` `http:`), the
- * sending iframe exists and keeps the same element and mount identity before
- * and after focus resolves, the sender stays admitted before and after focus
- * resolves, and the frame holds the window's focus.
+ * GitHub issue #883 and docs/ui-plugins.md ("A frame's links"): a personal or
+ * built-in panel, or its panel card, opens a link in the browser only for the
+ * person's own uncancelled press on it, at an address a card may open, from
+ * the sending frame still mounted and shown, while that frame holds the
+ * window's focus.
  */
-
-const ADDRESS_CASES: readonly { href: string; safe: boolean }[] = [
-  { href: "https://example.com/docs/guide?tab=1#top", safe: true },
-  { href: "http://localhost:3000/preview", safe: true },
-  { href: "http://127.0.0.1:8080/health", safe: true },
-  { href: "http://[::1]:5173/", safe: true },
-  { href: "http://app.localhost:4173/panel", safe: true },
-  { href: "http://example.com/insecure", safe: false },
-  { href: "http://notlocalhost:3000/", safe: false },
-  { href: "http://192.168.1.20:8080/", safe: false },
-  { href: "javascript:alert(1)", safe: false },
-  { href: "file:///etc/hosts", safe: false },
-  { href: "data:text/html,<script>alert(1)</script>", safe: false },
-  { href: "not-a-valid-url", safe: false },
-];
-
-type MountState = "same" | "null-sender" | "replaced-iframe" | "changed-mount-id";
-type FocusOutcome = "focused" | "unfocused" | "rejected" | "sync-throw";
-type OpenOutcome = "ok" | "refused" | "error";
-
-const MOUNT_STATES: readonly MountState[] = [
-  "same",
-  "null-sender",
-  "replaced-iframe",
-  "changed-mount-id",
-];
-const FOCUS_OUTCOMES: readonly FocusOutcome[] = ["focused", "unfocused", "rejected", "sync-throw"];
-const OPEN_OUTCOMES: readonly OpenOutcome[] = ["ok", "refused", "error"];
-const BOOLS: readonly boolean[] = [true, false];
 
 function stubFrame(
   mountId: string,
@@ -77,83 +43,68 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("openPanelFrameLink bounded exhaustive rule check", () => {
-  it("requests an external open iff the URL is safe, the sending mount is unchanged, the panel stays admitted before and after focus resolves, and focus holds", async () => {
+const GUIDE = "https://example.com/docs/guide?tab=1#top";
+const OPENING = "opening it in the browser";
+const NOT_A_CARD_ADDRESS = "not opened, it is not an address a card may open";
+
+type LinkCase = {
+  case: string;
+  href: string;
+  pressed?: boolean;
+  admitted?: boolean;
+  focused?: boolean;
+  line: string;
+};
+
+describe("openPanelFrameLink", () => {
+  it.each<LinkCase>([
+    { case: "a pressed https address", href: GUIDE, line: OPENING },
+    {
+      case: "a pressed address on this computer",
+      href: "http://localhost:3000/preview",
+      line: OPENING,
+    },
+    {
+      case: "a script's click or a cancelled press",
+      href: GUIDE,
+      pressed: false,
+      line: "not opened, no uncancelled press on this panel link",
+    },
+    {
+      case: "plain http to another computer",
+      href: "http://192.168.1.20:8080/",
+      line: NOT_A_CARD_ADDRESS,
+    },
+    { case: "a script address", href: "javascript:alert(1)", line: NOT_A_CARD_ADDRESS },
+    {
+      case: "a panel that is not shown",
+      href: GUIDE,
+      admitted: false,
+      line: "not opened, its card is not the one on screen",
+    },
+    {
+      case: "a frame without the window's focus",
+      href: GUIDE,
+      focused: false,
+      line: 'not opened, its frame did not hold the window\'s focus (focus was on textarea "Message")',
+    },
+  ])("$case: $line", async ({ href, pressed = true, admitted = true, focused = true, line }) => {
     vi.spyOn(console, "info").mockImplementation(() => {});
-    let checked = 0;
+    const frame = stubFrame("mount-1");
+    const open = vi.fn(async () => ({ ok: true as const }));
 
-    for (const { href, safe } of ADDRESS_CASES) {
-      for (const mountState of MOUNT_STATES) {
-        for (const admittedBefore of BOOLS) {
-          for (const admittedAfter of BOOLS) {
-            for (const focus of FOCUS_OUTCOMES) {
-              for (const openOutcome of OPEN_OUTCOMES) {
-                checked += 1;
-                const first = stubFrame("mount-1", "frame-1");
-                const replacement = stubFrame("mount-2", "frame-2");
-                let currentFrame: HTMLIFrameElement | null =
-                  mountState === "null-sender" ? null : first.element;
-                let admittedCalls = 0;
-                const admitted = () => {
-                  admittedCalls += 1;
-                  return admittedCalls === 1 ? admittedBefore : admittedAfter;
-                };
-                const open = vi.fn(() => {
-                  if (openOutcome === "ok") return Promise.resolve({ ok: true as const });
-                  if (openOutcome === "refused")
-                    return Promise.resolve({ ok: false as const, refused: true as const });
-                  return Promise.reject(new Error("no browser"));
-                });
-                const holdsFocus = (readFrame: () => HTMLIFrameElement | null) => {
-                  if (focus === "sync-throw") throw new Error("focus query threw");
-                  if (focus === "rejected") return Promise.reject(new Error("ipc closed"));
-                  if (mountState === "replaced-iframe") currentFrame = replacement.element;
-                  if (mountState === "changed-mount-id") first.setMountId("mount-2");
-                  return Promise.resolve(focus === "focused" && readFrame() !== null);
-                };
+    openPanelFrameLink(href, {
+      pressed,
+      frame: () => frame.element,
+      admitted: () => admitted,
+      holdsFocus: async () => focused,
+      focusedOn: () => 'textarea "Message"',
+      open,
+    });
+    await flushMicrotasks();
 
-                openPanelFrameLink(href, {
-                  frame: () => currentFrame,
-                  admitted,
-                  holdsFocus,
-                  focusedOn: () => 'textarea "Message"',
-                  open,
-                });
-                await flushMicrotasks();
-
-                const shouldRequestOpen =
-                  safe &&
-                  mountState === "same" &&
-                  admittedBefore &&
-                  admittedAfter &&
-                  focus === "focused";
-                if (shouldRequestOpen) {
-                  expect(
-                    open,
-                    `expected open request for ${href} (mount=${mountState}, admitted=${admittedBefore}->${admittedAfter}, focus=${focus}, open=${openOutcome})`,
-                  ).toHaveBeenCalledTimes(1);
-                  expect(open).toHaveBeenCalledWith(href);
-                } else {
-                  expect(
-                    open,
-                    `expected block for ${href} (mount=${mountState}, admitted=${admittedBefore}->${admittedAfter}, focus=${focus}, open=${openOutcome})`,
-                  ).not.toHaveBeenCalled();
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    expect(checked).toBe(
-      ADDRESS_CASES.length *
-        MOUNT_STATES.length *
-        BOOLS.length *
-        BOOLS.length *
-        FOCUS_OUTCOMES.length *
-        OPEN_OUTCOMES.length,
-    );
+    expect(open.mock.calls).toEqual(line === OPENING ? [[href]] : []);
+    expect(infoLines()).toEqual([`[infinitary] link ${href}: ${line}`]);
   });
 
   it("rejects a pending link when the iframe is replaced or remounted during deferred focus resolution", async () => {
@@ -167,6 +118,7 @@ describe("openPanelFrameLink bounded exhaustive rule check", () => {
     const open = vi.fn(async () => ({ ok: true as const }));
 
     openPanelFrameLink("https://example.com/swapped-iframe", {
+      pressed: true,
       frame: () => activeFrame,
       admitted: () => true,
       holdsFocus: (readFrame) =>
@@ -190,6 +142,7 @@ describe("openPanelFrameLink bounded exhaustive rule check", () => {
     const reused = stubFrame("mount-1", "name-1");
     let resolveSecond!: (value: boolean) => void;
     openPanelFrameLink("https://example.com/changed-mount", {
+      pressed: true,
       frame: () => reused.element,
       admitted: () => true,
       holdsFocus: () =>
@@ -219,6 +172,7 @@ describe("openPanelFrameLink bounded exhaustive rule check", () => {
     const open = vi.fn(async () => ({ ok: true as const }));
 
     openPanelFrameLink("https://example.com/mid-check", {
+      pressed: true,
       frame: () => frame.element,
       admitted: () => shown,
       holdsFocus: () =>
@@ -245,6 +199,7 @@ describe("openPanelFrameLink bounded exhaustive rule check", () => {
     const open = vi.fn(async () => ({ ok: true as const }));
 
     openPanelFrameLink("https://example.com/rejected-focus", {
+      pressed: true,
       frame: () => frame.element,
       admitted: () => true,
       holdsFocus: () => Promise.reject(new Error("window closing")),

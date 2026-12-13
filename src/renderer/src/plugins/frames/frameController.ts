@@ -130,7 +130,8 @@ export type FrameMountSpec = {
   onBorn?: () => void;
   onInteraction?: () => void;
   onLiveChange?: () => void;
-  onLink?: (href: string) => void;
+  /** `pressed`: the bridge saw the person's own uncancelled press on the link (issue #883). */
+  onLink?: (href: string, pressed: boolean) => void;
   /**
    * A press on a `data-inf-draft` control in the frame's current document:
    * the words to start the message box with. Whether the press was the
@@ -885,7 +886,7 @@ export class FrameController {
         if (message.document === this.documentId) this.spec.onEscape?.();
         return;
       case "link":
-        this.spec.onLink?.(message.href);
+        this.spec.onLink?.(message.href, message.pressed === true);
         return;
       case "draft":
         this.spec.onDraft?.(message.text);

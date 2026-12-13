@@ -232957,7 +232957,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     object({
       fm: fmMarker,
       type: literal("link"),
-      href: string().min(1).max(FRAME_LINK_HREF_MAX)
+      href: string().min(1).max(FRAME_LINK_HREF_MAX),
+      /** The person's own click, held tap or Enter that no handler before the bridge's cancelled. */
+      pressed: boolean().optional()
     }),
     /** A press on a `data-inf-draft` control: the start of an ask, for the message box. */
     object({
@@ -235282,10 +235284,9 @@ ${FRAME_TAG_SCRIPT}
     var activation = navigator.userActivation;
     if (activation && !activation.isActive && held.target.closest("[data-inf-picture]")) return;
     press.acted = true;
-    held.target.dispatchEvent(new MouseEvent("click", {
-      bubbles: true, cancelable: true, composed: true, view: window, detail: 1,
-      screenX: at.screenX, screenY: at.screenY, clientX: at.clientX, clientY: at.clientY
-    }));
+    bridgeClicks(held.target, {
+      detail: 1, screenX: at.screenX, screenY: at.screenY, clientX: at.clientX, clientY: at.clientY
+    });
   }
   window.addEventListener("pointerdown", function (event) {
     press.acted = false;
@@ -236048,7 +236049,8 @@ ${FRAME_TAG_SCRIPT}
         if (action.matches("a[href], [data-inf-task], [data-inf-entry], [data-inf-log]")) {
           var ar = action.getBoundingClientRect();
           post({ type: "visual-moved", top: Math.max(0, ar.top + window.scrollY), height: Math.max(0, ar.height), focus: "frame" });
-          action.click();
+          if (action.matches("a[href]")) bridgeClicks(action);
+          else action.click();
           cursorDraw(words, c, { focus: "card" });
         } else {
           action.click();
@@ -236236,6 +236238,14 @@ ${FRAME_TAG_SCRIPT}
   var caps = { pictures: false, escape: false, expand: false, sound: false };
   var held = { element: null, start: null, end: null, direction: null };
   var listen = EventTarget.prototype.addEventListener;
+  // The click the bridge sends for the person's own held tap or cursor Enter,
+  // which a panel link counts as their press, as it does the browser's own.
+  var bridgeClick = null;
+  function bridgeClicks(target, init) {
+    var click = new MouseEvent("click", Object.assign({ bubbles: true, cancelable: true, composed: true, view: window }, init));
+    bridgeClick = click;
+    try { target.dispatchEvent(click); } finally { bridgeClick = null; }
+  }
   // A hook in another spelling of the app's code names - Firstmate 3000's
   // data-fm-action, fm-mono - reads as this build's own too, so a card
   // written before the Infinitary rename works here (src/shared/codeNames.ts). Every
@@ -236839,11 +236849,14 @@ ${FRAME_PRESS_SCRIPT}
     }
     var link = target && target.closest ? target.closest("a[href]") : null;
     if (link) {
+      // Read before this handler cancels it: a panel opens a link only on the
+      // person's own press that no handler before this one cancelled (#883).
+      var ownPress = (event.isTrusted || event === bridgeClick) && !event.defaultPrevented;
       event.preventDefault();
       var href = link.getAttribute("href") || "";
       // Longer than the bridge's link message: the window would drop it, so the press does nothing here too.
       if (href.length > ADDRESS_MAX) return;
-      post({ type: "link", href: href });
+      post({ type: "link", href: href, pressed: ownPress });
       return;
     }
     if (event.defaultPrevented || !target || !target.closest) return;
@@ -236993,7 +237006,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-z0vyij5KB+8kgy09Hl2asTAvMtSSxUOlAPspNRba844=";
+  const FRAME_BRIDGE_SHA256 = "sha256-YKCa26qXaQ2/W6/OPW1FH/JkIKe++j03z4YGEgCGAmk=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";

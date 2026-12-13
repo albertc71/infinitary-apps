@@ -2,13 +2,13 @@ import { expect, type Page, test } from "@playwright/test";
 import { COMPUTER } from "../../src/shared/deviceNames";
 import { scratchDir } from "../helpers/scratchDirs";
 import { chooseWhereFirstMateLives } from "./firstLaunch";
-import { panelBody } from "./frames";
+import { frameGesturesDecided, panelBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
-import { resizeWindow } from "./layout";
+import { pressPointer, resizeWindow } from "./layout";
 import { panelHeaderButton, shownPanelCard, shownPanelCardBody } from "./panelCards";
 import { LINK_PANEL_ID, LINK_PANEL_URLS, seedLinkPanel } from "./personalFixtures";
 import { promptInput } from "./prompt";
-import { clickInBody } from "./stack";
+import { stageAtRest } from "./stack";
 import { focusOn, pressKey } from "./windowKeys";
 
 /**
@@ -45,7 +45,7 @@ function captureLinkLogs(page: Page): string[] {
 test("personal panel and panel card links open on click and Enter while unsafe, unfocused and collapsed links stay blocked", async () => {
   const userDataDir = scratchDir("infinitary-e2e-panel-links-");
   seedLinkPanel(userDataDir);
-  const launched = await launchApp({ userDataDir, withMockProvider: true });
+  const launched = await launchApp({ userDataDir, withMockProvider: true, gpuBenchmarking: true });
   try {
     const { app, page } = launched;
     await resizeWindow(app, page, { width: 1600, height: 900 });
@@ -62,28 +62,57 @@ test("personal panel and panel card links open on click and Enter while unsafe, 
     await expect(safeLink).toBeVisible({ timeout: 30_000 });
 
     await test.step("clicking and pressing Enter on safe panel links opens them in the browser", async () => {
-      await clickInBody(safeLink);
+      await pressPointer(page, safeLink);
       await expect.poll(opened).toEqual([LINK_PANEL_URLS.panelSafe]);
       await expect
         .poll(() => linkLogs)
         .toContain(`[infinitary] link ${LINK_PANEL_URLS.panelSafe}: opening it in the browser`);
 
-      await pressKey(loopbackLink, "Enter");
+      await focusOn(loopbackLink);
+      try {
+        for (let down = 0; down < 3; down++) await page.keyboard.down("Enter");
+      } finally {
+        await page.keyboard.up("Enter");
+      }
+      await frameGesturesDecided(page);
       await expect.poll(opened).toEqual([LINK_PANEL_URLS.panelSafe, LINK_PANEL_URLS.panelLoopback]);
       await expect
         .poll(() => linkLogs)
         .toContain(`[infinitary] link ${LINK_PANEL_URLS.panelLoopback}: opening it in the browser`);
     });
 
+    await test.step("focus and recent input do not let a script open a different link", async () => {
+      await expect(loopbackLink).toBeFocused();
+      await safeLink.evaluate((anchor) => (anchor as HTMLAnchorElement).click());
+      await expect
+        .poll(() => linkLogs)
+        .toContain(
+          `[infinitary] link ${LINK_PANEL_URLS.panelSafe}: not opened, no uncancelled press on this panel link`,
+        );
+      await frameGesturesDecided(page);
+      await expect(loopbackLink).toBeFocused();
+      expect(await opened()).toEqual([LINK_PANEL_URLS.panelSafe, LINK_PANEL_URLS.panelLoopback]);
+    });
+
+    await test.step("the panel can cancel a real pointer click or Enter to preview a link in place", async () => {
+      const preview = body.locator('[data-link="preview"]');
+      await pressPointer(page, preview);
+      await expect(preview).toHaveAttribute("data-cancelled", "true:1");
+      await pressKey(preview, "Enter");
+      await expect(preview).toHaveAttribute("data-cancelled", "true:0");
+      await frameGesturesDecided(page);
+      expect(await opened()).toEqual([LINK_PANEL_URLS.panelSafe, LINK_PANEL_URLS.panelLoopback]);
+    });
+
     await test.step("unsafe panel link schemes never reach shell.openExternal", async () => {
-      await clickInBody(unsafeHttpLink);
+      await pressPointer(page, unsafeHttpLink);
       await expect
         .poll(() => linkLogs)
         .toContain(
           `[infinitary] link ${LINK_PANEL_URLS.panelUnsafeHttp}: not opened, it is not an address a card may open`,
         );
 
-      await clickInBody(unsafeFileLink);
+      await pressPointer(page, unsafeFileLink);
       await expect
         .poll(() => linkLogs)
         .toContain(
@@ -129,7 +158,10 @@ test("personal panel and panel card links open on click and Enter while unsafe, 
       const cardUnsafe = cardBody.locator('[data-card-link="unsafe-file"]');
       await expect(cardSafe).toBeVisible({ timeout: 15_000 });
 
-      await clickInBody(cardSafe);
+      // Enter, not the pointer: a panel card can stand at the height it had before
+      // its page grew until focus first enters it, and that first focus moves the
+      // card under a press already aimed, which then lands beside the link.
+      await pressKey(cardSafe, "Enter");
       await expect
         .poll(opened)
         .toEqual([
@@ -141,7 +173,9 @@ test("personal panel and panel card links open on click and Enter while unsafe, 
         .poll(() => linkLogs)
         .toContain(`[infinitary] link ${LINK_PANEL_URLS.cardSafe}: opening it in the browser`);
 
-      await clickInBody(cardUnsafe);
+      await cardSafe.evaluate((anchor) => (anchor as HTMLAnchorElement).click());
+      await frameGesturesDecided(page);
+      await pressPointer(page, cardUnsafe);
       await expect
         .poll(() => linkLogs)
         .toContain(
@@ -153,6 +187,48 @@ test("personal panel and panel card links open on click and Enter while unsafe, 
         LINK_PANEL_URLS.cardSafe,
       ]);
     });
+  } finally {
+    await launched.close();
+  }
+});
+
+test("a panel card’s Vim cursor opens a link once on Enter but not on repeat, script or cancellation", async () => {
+  const userDataDir = scratchDir("infinitary-e2e-panel-cursor-");
+  seedLinkPanel(userDataDir);
+  const launched = await launchApp({ userDataDir, withMockProvider: true, keys: "vim" });
+  try {
+    const { app, page } = launched;
+    await resizeWindow(app, page, { width: 1600, height: 900 });
+    const opened = await installOpenExternalRecorder(app);
+    const logs = captureLinkLogs(page);
+    await panelHeaderButton(page, LINK_PANEL_ID, "open").click();
+    const body = shownPanelCardBody(page, LINK_PANEL_ID, "detail");
+    const guide = body.locator('[data-card-link="safe"]');
+    await expect(guide).toBeVisible({ timeout: 30_000 });
+    await stageAtRest(page);
+    await pressKey(guide, "Home");
+    const cursor = body.locator("[data-inf-cursor]");
+    await expect(cursor).toHaveText("C");
+    try {
+      await page.keyboard.down("Enter");
+      await page.keyboard.down("Enter");
+    } finally {
+      await page.keyboard.up("Enter");
+    }
+    await expect.poll(opened).toEqual([LINK_PANEL_URLS.cardSafe]);
+    await guide.evaluate((link) => (link as HTMLAnchorElement).click());
+    await expect
+      .poll(() => logs.filter((line) => line.endsWith("heard from its frame")).length)
+      .toBe(2);
+    await page.keyboard.press("End");
+    await expect(cursor).toHaveText("e");
+    await page.keyboard.press("Enter");
+    await expect(body.locator('[data-card-link="preview"]')).toHaveAttribute(
+      "data-cancelled",
+      "true",
+    );
+    await frameGesturesDecided(page);
+    expect(await opened()).toEqual([LINK_PANEL_URLS.cardSafe]);
   } finally {
     await launched.close();
   }
@@ -178,7 +254,10 @@ test("clicking a personal panel link in a remote-view window opens it on the vie
       window.infinitary.devices.invite({ kind: "mac" }),
     );
 
-    viewer = await launchApp({ env: { INFINITARY_DEVICE_NAME: "Viewer Laptop" } });
+    viewer = await launchApp({
+      gpuBenchmarking: true,
+      env: { INFINITARY_DEVICE_NAME: "Viewer Laptop" },
+    });
     const viewerOpened = await installOpenExternalRecorder(viewer.app);
     const viewerLinkLogs = captureLinkLogs(viewer.page);
     const { page } = viewer;
@@ -196,12 +275,14 @@ test("clicking a personal panel link in a remote-view window opens it on the vie
 
     const safeLink = panelBody(page, LINK_PANEL_ID).locator('[data-link="safe"]');
     await expect(safeLink).toBeVisible({ timeout: 60_000 });
-    await clickInBody(safeLink);
+    await pressPointer(page, safeLink);
 
     await expect.poll(viewerOpened).toEqual([LINK_PANEL_URLS.panelSafe]);
     await expect
       .poll(() => viewerLinkLogs)
       .toContain(`[infinitary] link ${LINK_PANEL_URLS.panelSafe}: opening it in the browser`);
+    await frameGesturesDecided(page);
+    expect(await viewerOpened()).toEqual([LINK_PANEL_URLS.panelSafe]);
     expect(await homeOpened()).toEqual([]);
     expect(homeLinkLogs).toEqual([]);
   } finally {

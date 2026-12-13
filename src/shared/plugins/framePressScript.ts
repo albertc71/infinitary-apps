@@ -84,10 +84,9 @@ export const FRAME_PRESS_SCRIPT = `  var press = { held: null, released: null, a
     var activation = navigator.userActivation;
     if (activation && !activation.isActive && held.target.closest("[data-inf-picture]")) return;
     press.acted = true;
-    held.target.dispatchEvent(new MouseEvent("click", {
-      bubbles: true, cancelable: true, composed: true, view: window, detail: 1,
-      screenX: at.screenX, screenY: at.screenY, clientX: at.clientX, clientY: at.clientY
-    }));
+    bridgeClicks(held.target, {
+      detail: 1, screenX: at.screenX, screenY: at.screenY, clientX: at.clientX, clientY: at.clientY
+    });
   }
   window.addEventListener("pointerdown", function (event) {
     press.acted = false;

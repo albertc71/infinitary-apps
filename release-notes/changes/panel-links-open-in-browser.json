@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "other",
       "title": "Links inside your panels and panel cards now open in your browser",
-      "body": "Clicking or pressing Enter on a web or local link inside one of your own panels, a built-in panel, or its panel cards now opens it in your browser, using the same safety checks as cards. When you click from another computer viewing your workspace, the link opens in that computer's browser. Panels installed from elsewhere still open no links, keeping their promise to send nothing off your computer. Before, clicking a link inside a panel did nothing.",
+      "body": "Click a web or local link or press Enter on it to open it once on the computer you’re using. This works in your own panels, built-in panels and their cards. A script can’t click a link for you, and a panel can cancel the click to show a preview instead. Panels installed from elsewhere still open no links.",
       "noPicture": "Links inside panels look the same as before; clicking or pressing Enter on one opens your browser instead of doing nothing.",
       "provenance": {
         "origin": "change"

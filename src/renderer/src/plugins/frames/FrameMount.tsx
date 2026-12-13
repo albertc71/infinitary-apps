@@ -220,7 +220,7 @@ export function useFrameController(
         onBorn: () => specRef.current.onBorn?.(),
         onInteraction: () => specRef.current.onInteraction?.(),
         onLiveChange: () => specRef.current.onLiveChange?.(),
-        onLink: (href) => specRef.current.onLink?.(href),
+        onLink: (href, pressed) => specRef.current.onLink?.(href, pressed),
         onDraft: (text) => specRef.current.onDraft?.(text),
         // Only a mount that opens pictures makes them stops for the keyboard.
         ...(specRef.current.onImage
