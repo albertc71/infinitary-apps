@@ -158,7 +158,7 @@ test("personal panel and panel card links open on click and Enter while unsafe, 
       const cardUnsafe = cardBody.locator('[data-card-link="unsafe-file"]');
       await expect(cardSafe).toBeVisible({ timeout: 15_000 });
 
-      // Enter, not the pointer: a panel card can stand at the height it had before
+      // Enter before the pointer: a panel card can stand at the height it had before
       // its page grew until focus first enters it, and that first focus moves the
       // card under a press already aimed, which then lands beside the link.
       await pressKey(cardSafe, "Enter");
@@ -173,6 +173,17 @@ test("personal panel and panel card links open on click and Enter while unsafe, 
         .poll(() => linkLogs)
         .toContain(`[infinitary] link ${LINK_PANEL_URLS.cardSafe}: opening it in the browser`);
 
+      await stageAtRest(page);
+      await pressPointer(page, cardSafe);
+      await expect
+        .poll(opened)
+        .toEqual([
+          LINK_PANEL_URLS.panelSafe,
+          LINK_PANEL_URLS.panelLoopback,
+          LINK_PANEL_URLS.cardSafe,
+          LINK_PANEL_URLS.cardSafe,
+        ]);
+
       await cardSafe.evaluate((anchor) => (anchor as HTMLAnchorElement).click());
       await frameGesturesDecided(page);
       await pressPointer(page, cardUnsafe);
@@ -184,6 +195,7 @@ test("personal panel and panel card links open on click and Enter while unsafe, 
       expect(await opened()).toEqual([
         LINK_PANEL_URLS.panelSafe,
         LINK_PANEL_URLS.panelLoopback,
+        LINK_PANEL_URLS.cardSafe,
         LINK_PANEL_URLS.cardSafe,
       ]);
     });
