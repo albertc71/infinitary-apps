@@ -23,6 +23,11 @@ import { useShellStore } from "../app/store";
 import type { PanelCardBodyProps, PanelSource } from "../plugins/contributions";
 import { FrameMount, PANEL_UNRESPONSIVE_LINE } from "../plugins/frames/FrameMount";
 import { focusFrame } from "../plugins/frames/frameFocus";
+import {
+  openPanelFrameLink,
+  panelCardFrameAdmitted,
+  panelFrameAdmitted,
+} from "../plugins/frames/panelLink";
 import { framePanelActions } from "../plugins/panelActions";
 import { onPanelAsk, onPanelFocus } from "../plugins/panelCards";
 import { usePanelView } from "../plugins/panelPoint";
@@ -366,6 +371,11 @@ export function FramedPanelBody({ content }: { content: FramedPanelContent }) {
           grant: grants.grant,
           actions: page.actions,
           onAction: (actionId, value) => page.onAction(actionId, value),
+          onLink: (href) =>
+            openPanelFrameLink(href, {
+              frame,
+              admitted: () => panelFrameAdmitted(frame(), draft),
+            }),
           store,
           state,
           onBorn: () => setBorn(true),
@@ -477,6 +487,11 @@ function FramedCard({
           grant: grants.grant,
           actions: page.actions,
           onAction: (actionId, value) => page.onAction(actionId, value),
+          onLink: (href) =>
+            openPanelFrameLink(href, {
+              frame,
+              admitted: () => panelCardFrameAdmitted(id, cardId, frame()),
+            }),
           store: { extensionId: id },
           state,
           onEscape,

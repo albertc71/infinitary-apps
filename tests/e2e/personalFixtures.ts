@@ -311,3 +311,105 @@ export function seedRunbookCopy(userDataDir: string, builtin: string, id: string
     JSON.stringify({ ...manifest, id, name, author: "You", version: "1.0.0", replaces: builtin }),
   );
 }
+
+/** Addresses served by the bookmarks fixture panel for issue #883. */
+export const LINK_PANEL_ID = "bookmarks";
+export const LINK_PANEL_URLS = {
+  panelSafe: "https://example.com/docs/guide",
+  panelLoopback: "http://localhost:4173/preview",
+  panelUnsafeHttp: "http://example.com/insecure",
+  panelUnsafeFile: "file:///etc/hosts",
+  cardSafe: "https://example.com/docs/detail",
+  cardUnsafeFile: "file:///etc/passwd",
+} as const;
+
+/**
+ * Issue #883: a personal panel whose server supplies external addresses rendered
+ * as `a[href]` links in both the rail panel and its panel card.
+ */
+export function seedLinkPanel(userDataDir: string): string {
+  const workspace = appPathsFor(userDataDir).personalWorkspaceDir;
+  const dir = join(workspace, LINK_PANEL_ID);
+  const cardsDir = join(dir, "cards");
+  mkdirSync(cardsDir, { recursive: true });
+  writeFileSync(
+    join(dir, "manifest.json"),
+    JSON.stringify({
+      api: 2,
+      title: "Bookmarks",
+      placement: { x: "left", y: "top" },
+      presence: { always: true },
+      cards: {
+        detail: {
+          view: "detail",
+          title: "Bookmark details",
+          width: "regular",
+        },
+      },
+      header: [{ id: "open", icon: "open", label: "Open details", emits: "detail" }],
+    }),
+  );
+  writeFileSync(
+    join(dir, "server.ts"),
+    ["export const actions = {", `  items: () => (${JSON.stringify(LINK_PANEL_URLS)}),`, "};"].join(
+      "\n",
+    ),
+  );
+  writeFileSync(
+    join(dir, "panel.tsx"),
+    [
+      'import type { PanelProps } from "@infinitary/contracts";',
+      'import { useEffect, useState } from "react";',
+      "",
+      "type LinkItems = {",
+      "  panelSafe: string;",
+      "  panelLoopback: string;",
+      "  panelUnsafeHttp: string;",
+      "  panelUnsafeFile: string;",
+      "};",
+      "",
+      "export default function Panel({ id, invoke, rail }: PanelProps) {",
+      "  const [items, setItems] = useState<LinkItems | null>(null);",
+      '  useEffect(() => rail?.summarize([{ text: "2 links" }]), [rail]);',
+      "  useEffect(() => {",
+      "    if (!invoke) return;",
+      '    void invoke("items").then((value) => setItems(value as LinkItems));',
+      "  }, [invoke]);",
+      "  if (!items) return <p data-fixture-loading={id}>Loading</p>;",
+      "  return (",
+      '    <div data-fixture={id} style={{ display: "flex", flexDirection: "column", gap: "var(--space-1)" }}>',
+      '      <a data-link="safe" href={items.panelSafe}>Guide</a>',
+      '      <a data-link="loopback" href={items.panelLoopback}>Local preview</a>',
+      '      <a data-link="unsafe-http" href={items.panelUnsafeHttp}>Plain HTTP</a>',
+      '      <a data-link="unsafe-file" href={items.panelUnsafeFile}>Local file</a>',
+      "    </div>",
+      "  );",
+      "}",
+    ].join("\n"),
+  );
+  writeFileSync(
+    join(cardsDir, "detail.tsx"),
+    [
+      'import type { PanelProps } from "@infinitary/contracts";',
+      'import { useEffect, useState } from "react";',
+      "",
+      "type CardItems = { cardSafe: string; cardUnsafeFile: string };",
+      "",
+      "export default function Detail({ invoke }: PanelProps) {",
+      "  const [items, setItems] = useState<CardItems | null>(null);",
+      "  useEffect(() => {",
+      "    if (!invoke) return;",
+      '    void invoke("items").then((value) => setItems(value as CardItems));',
+      "  }, [invoke]);",
+      '  if (!items) return <p data-fixture-card-loading="">Loading</p>;',
+      "  return (",
+      '    <div data-fixture-card="detail" style={{ display: "flex", flexDirection: "column", gap: "var(--space-1)" }}>',
+      '      <a data-card-link="safe" href={items.cardSafe}>Card guide</a>',
+      '      <a data-card-link="unsafe-file" href={items.cardUnsafeFile}>Card file</a>',
+      "    </div>",
+      "  );",
+      "}",
+    ].join("\n"),
+  );
+  return workspace;
+}
