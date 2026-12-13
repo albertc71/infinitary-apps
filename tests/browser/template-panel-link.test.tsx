@@ -1,8 +1,7 @@
 import { buildFrameDocument, frameMountUrl } from "@shared/plugins/frameDocument";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { panelCardEntryId } from "../../src/renderer/src/app/stack";
-import { GESTURE_FOCUS_FRAMES } from "../../src/renderer/src/plugins/frames/gestureFocusFrames";
 import {
   panelCardFrameAdmitted,
   panelFrameAdmitted,
@@ -26,18 +25,19 @@ const MOUNT_ID = "template-links-1";
 
 let disposePanel: (() => void) | null = null;
 
-async function waitGestureFrames(): Promise<void> {
-  for (let i = 0; i <= GESTURE_FOCUS_FRAMES + 1; i++) {
-    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-  }
-}
-
 afterEach(() => {
   disposePanel?.();
   disposePanel = null;
+  vi.restoreAllMocks();
 });
 
 test("a template panel opens focused safe links and blocks unsafe or unfocused clicks", async () => {
+  const linkLogs: string[] = [];
+  vi.spyOn(console, "info").mockImplementation((...args: unknown[]) => {
+    const line = String(args[0] ?? "");
+    if (line.startsWith("[infinitary] link ")) linkLogs.push(line);
+  });
+
   const home = subscribed(freshHome());
   const defaultMount = home["inf:frames:mount"];
   if (typeof defaultMount !== "function") throw new Error("the fresh home answers every mount");
@@ -100,16 +100,29 @@ test("a template panel opens focused safe links and blocks unsafe or unfocused c
 
   await safe.click();
   await expect.poll(() => bridge.requests("inf:app:open-external")).toEqual([[SAFE_URL]]);
+  await expect
+    .poll(() => linkLogs)
+    .toContain(`[infinitary] link ${SAFE_URL}: opening it in the browser`);
 
   await unsafe.click();
-  await waitGestureFrames();
+  await expect
+    .poll(() => linkLogs)
+    .toContain(`[infinitary] link ${UNSAFE_URL}: not opened, it is not an address a card may open`);
   expect(bridge.requests("inf:app:open-external")).toEqual([[SAFE_URL]]);
 
   const outside = document.querySelector<HTMLElement>("textarea, button");
   outside?.focus();
   expect(document.activeElement).not.toBe(iframe);
   iframe.contentWindow?.postMessage("synthetic-click", "*");
-  await waitGestureFrames();
+  await expect
+    .poll(() =>
+      linkLogs.some((line) =>
+        line.startsWith(
+          `[infinitary] link ${SAFE_URL}: not opened, its frame did not hold the window's focus`,
+        ),
+      ),
+    )
+    .toBe(true);
   expect(bridge.requests("inf:app:open-external")).toEqual([[SAFE_URL]]);
 });
 
