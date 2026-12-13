@@ -1658,9 +1658,17 @@ describe("a frame's link on the console (FI3-1093)", () => {
       const onLink = vi.fn();
       const { controller } = harness({ onLink });
       controller.receive({ fm: 2, type: "ready", document: "doc-1" });
+      controller.receive({ fm: 2, type: "link", document: "doc-1", href: PR, pressed: true });
       controller.receive({ fm: 2, type: "link", document: "doc-1", href: PR });
-      expect(onLink).toHaveBeenCalledWith(PR);
-      expect(lines()).toEqual([`[infinitary] link ${PR}: heard from its frame`]);
+      // Issue #883: the bridge's word that the person pressed the link reaches the mount, and no word is no press.
+      expect(onLink.mock.calls).toEqual([
+        [PR, true],
+        [PR, false],
+      ]);
+      expect(lines()).toEqual([
+        `[infinitary] link ${PR}: heard from its frame`,
+        `[infinitary] link ${PR}: heard from its frame`,
+      ]);
     } finally {
       info.mockRestore();
     }

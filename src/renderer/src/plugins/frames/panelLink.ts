@@ -34,6 +34,7 @@ export function panelCardFrameAdmitted(
 }
 
 export type PanelFrameLinkSteps = {
+  pressed: boolean;
   frame: () => HTMLIFrameElement | null;
   admitted: (sender: HTMLIFrameElement | null) => boolean;
   holdsFocus?: (frame: () => HTMLIFrameElement | null) => Promise<boolean>;
@@ -73,6 +74,11 @@ export function openPanelFrameLink(href: string, steps: PanelFrameLinkSteps): vo
             if (!admittedNow()) {
               // i18n-exempt: not shown (a console line)
               noteFrameLink(href, "not opened, its panel is not shown on screen");
+              return;
+            }
+            if (!steps.pressed) {
+              // i18n-exempt: not shown (a console line)
+              noteFrameLink(href, "not opened, no uncancelled press on this panel link");
               return;
             }
             then();

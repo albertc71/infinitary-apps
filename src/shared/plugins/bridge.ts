@@ -514,6 +514,8 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
     fm: fmMarker,
     type: z.literal("link"),
     href: z.string().min(1).max(FRAME_LINK_HREF_MAX),
+    /** The person's own click, held tap or Enter that no handler before the bridge's cancelled. */
+    pressed: z.boolean().optional(),
   }),
   /** A press on a `data-inf-draft` control: the start of an ask, for the message box. */
   z.object({

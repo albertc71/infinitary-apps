@@ -679,7 +679,8 @@ export const FRAME_VISUAL_SCRIPT = `
         if (action.matches("a[href], [data-inf-task], [data-inf-entry], [data-inf-log]")) {
           var ar = action.getBoundingClientRect();
           post({ type: "visual-moved", top: Math.max(0, ar.top + window.scrollY), height: Math.max(0, ar.height), focus: "frame" });
-          action.click();
+          if (action.matches("a[href]")) bridgeClicks(action);
+          else action.click();
           cursorDraw(words, c, { focus: "card" });
         } else {
           action.click();

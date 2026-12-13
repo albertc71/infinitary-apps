@@ -440,8 +440,9 @@ export function FramedPanelBody({ content }: { content: FramedPanelContent }) {
           // consented integrations, so only personal and built-in panels wire onLink.
           ...(source !== "installed"
             ? {
-                onLink: (href: string) =>
+                onLink: (href: string, pressed: boolean) =>
                   openPanelFrameLink(href, {
+                    pressed,
                     frame,
                     admitted: (sender) => panelFrameAdmitted(sender, draft),
                   }),
@@ -597,8 +598,9 @@ function FramedCard({
           onAction: (actionId, value) => page.onAction(actionId, value),
           ...(source !== "installed"
             ? {
-                onLink: (href: string) =>
+                onLink: (href: string, pressed: boolean) =>
                   openPanelFrameLink(href, {
+                    pressed,
                     frame,
                     admitted: (sender) => panelCardFrameAdmitted(id, cardId, sender),
                   }),

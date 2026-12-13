@@ -236,7 +236,7 @@ export function useFrameController(
         onInteraction: () => specRef.current.onInteraction?.(),
         onPressed: () => specRef.current.onPressed?.(),
         onLiveChange: () => specRef.current.onLiveChange?.(),
-        onLink: (href) => specRef.current.onLink?.(href),
+        onLink: (href, pressed) => specRef.current.onLink?.(href, pressed),
         onDraft: (text, starter) => specRef.current.onDraft?.(text, starter),
         // Only a mount that opens pictures makes them stops for the keyboard.
         ...(specRef.current.onImage

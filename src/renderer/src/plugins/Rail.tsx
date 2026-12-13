@@ -22,7 +22,6 @@ import { hasShellPainted } from "../design/reveals";
 import { CreatePanelSlot } from "./CreatePanelSlot";
 import type { PanelSource, SidePanelContribution } from "./contributions";
 import { FrameMount } from "./frames/FrameMount";
-import { openPanelFrameLink, panelFrameAdmitted } from "./frames/panelLink";
 import { knownArrangedPanels, pluginHost } from "./host";
 import { PanelHeaderButtons } from "./PanelHeaderButtons";
 import { askToRemovePanel } from "./PanelRemoveBar";
@@ -510,38 +509,25 @@ function TemplatePanelBody({
   theme: FrameTheme;
   reveal: boolean;
 }) {
-  const holder = useRef<HTMLDivElement>(null);
-  const frame = () => holder.current?.querySelector("iframe") ?? null;
   if (!panel.frame) return null;
   return (
-    <div ref={holder} style={{ display: "contents" }}>
-      <FrameMount
-        title={panel.title}
-        reveal={reveal}
-        template={panel.frame}
-        spec={{
-          pluginId: panel.pluginId,
-          reads: pluginHost.declaredReads(panel.pluginId),
-          grant: pluginHost.grantOf(panel.pluginId),
-          actions: [],
-          onAction: () => undefined,
-          ...(panel.attribution === null
-            ? {
-                onLink: (href: string) =>
-                  openPanelFrameLink(href, {
-                    frame,
-                    admitted: (sender) => panelFrameAdmitted(sender),
-                  }),
-              }
-            : {}),
-          onEnd: (reads) => noteEndedReads(panel.id, reads),
-        }}
-        theme={theme}
-        layout={panel.size === "fill" ? "fill" : "auto"}
-        minAutoHeight={0}
-        maxAutoHeight={FRAME_PANEL_MAX_AUTO_HEIGHT}
-      />
-    </div>
+    <FrameMount
+      title={panel.title}
+      reveal={reveal}
+      template={panel.frame}
+      spec={{
+        pluginId: panel.pluginId,
+        reads: pluginHost.declaredReads(panel.pluginId),
+        grant: pluginHost.grantOf(panel.pluginId),
+        actions: [],
+        onAction: () => undefined,
+        onEnd: (reads) => noteEndedReads(panel.id, reads),
+      }}
+      theme={theme}
+      layout={panel.size === "fill" ? "fill" : "auto"}
+      minAutoHeight={0}
+      maxAutoHeight={FRAME_PANEL_MAX_AUTO_HEIGHT}
+    />
   );
 }
 
