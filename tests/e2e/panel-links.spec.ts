@@ -45,7 +45,7 @@ function captureLinkLogs(page: Page): string[] {
 test("personal panel and panel card links open on click and Enter while unsafe, unfocused and collapsed links stay blocked", async () => {
   const userDataDir = scratchDir("infinitary-e2e-panel-links-");
   seedLinkPanel(userDataDir);
-  const launched = await launchApp({ userDataDir });
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
   try {
     const { app, page } = launched;
     await resizeWindow(app, page, { width: 1600, height: 900 });
