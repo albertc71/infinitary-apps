@@ -411,11 +411,15 @@ function TemplatePanelBody({
           grant: pluginHost.grantOf(panel.pluginId),
           actions: [],
           onAction: () => undefined,
-          onLink: (href) =>
-            openPanelFrameLink(href, {
-              frame,
-              admitted: () => panelFrameAdmitted(frame()),
-            }),
+          ...(panel.attribution === null
+            ? {
+                onLink: (href: string) =>
+                  openPanelFrameLink(href, {
+                    frame,
+                    admitted: (sender) => panelFrameAdmitted(sender),
+                  }),
+              }
+            : {}),
         }}
         theme={theme}
         layout={panel.size === "fill" ? "fill" : "auto"}
