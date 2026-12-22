@@ -1,0 +1,76 @@
+import { secretsCrewOff } from "@shared/secrets";
+import { secretAllowsLately } from "./approvalCard";
+import { keyringPasswordHere, lockedCopy } from "./keyringFromAWindow";
+import type { ProtectedSecrets } from "./protected";
+import type { SecretRequests } from "./requests";
+import type { SecretsSettingsOptions } from "./settings";
+import { sharedRead } from "./sharedRead";
+
+/** What the page reads of Secrets' protected owner (`SecretsSettings`' own). */
+type Owner = { protected: ProtectedSecrets; requests: SecretRequests };
+
+/** What `SecretsSettings` lends the page's read. */
+export type PageFactsHost = {
+  options: SecretsSettingsOptions;
+  /** The protected owner, opened when it is not open yet. */
+  ready: () => Promise<Owner | undefined>;
+  /** The owner open now, without opening one. */
+  owner: () => Owner | undefined;
+  /** Ends once no entry is being forgotten, so none is shown as left over. */
+  swept: () => Promise<void>;
+  /** Moves on at each change that makes a read begun before it stale. */
+  epoch: () => number;
+};
+
+/**
+ * What the Secrets page needs that takes a native read, a file or a program,
+ * and nothing of the window that asked, read once for every window that asks
+ * (docs/secrets.md, "One refresh at a time").
+ */
+export function pageFacts(host: PageFactsHost) {
+  return sharedRead(() => read(host), host.epoch);
+}
+
+/**
+ * Recovery can replace the owner, and a change can overtake a read: the first
+ * always reads again, the second at most twice, since each change also asks
+ * every page for a new read and a read that waits for a quiet moment would
+ * never end on a busy home.
+ */
+async function read({ options, ...host }: PageFactsHost) {
+  for (let rereads = 2; ; rereads -= 1) {
+    const owner = await host.ready().catch(() => undefined);
+    await host.swept();
+    const epoch = host.epoch();
+    if (!owner) return undefined;
+    const metadata = await owner.protected.metadata();
+    const availability = await owner.protected.status();
+    // What the store lacks before Secrets can keep anything (`ProtectedSecrets.setup`).
+    const setup = await owner.protected.setup(availability);
+    const allows = await secretAllowsLately(owner.protected);
+    // Only the crew-off notice on a package install names its way out by it.
+    const desktop =
+      options.install === "package" && secretsCrewOff({ availability, allows })
+        ? await options.desktop?.().catch(() => undefined)
+        : undefined;
+    const noPassword = allows !== "here" && (await owner.protected.lacksPassword());
+    const historyBytes = await owner.protected.storageUse();
+    // Read for every window, so as the store has it; `view` keeps it from a window that cannot see a seal.
+    const copyLocked = await lockedCopy(options, options.seal?.state());
+    const keyringPassword = await keyringPasswordHere(options, availability, setup, copyLocked);
+    if (host.owner() === owner && (host.epoch() === epoch || rereads <= 0)) {
+      return {
+        owner,
+        metadata,
+        availability,
+        setup,
+        allows,
+        desktop,
+        noPassword,
+        historyBytes,
+        copyLocked,
+        keyringPassword,
+      };
+    }
+  }
+}
