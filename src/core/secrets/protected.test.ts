@@ -364,6 +364,22 @@ describe("protected Secrets owner", () => {
     return { ...opened, tool, cwd, receipt, proof };
   }
 
+  // Intent: the approved fix that lets read-only reviews skip the standby wait
+  // skips it for nothing else (docs/devices.md, "Before an act that cannot be undone").
+  it("starts an approved program only once the standby copies hold the record", async () => {
+    const cwd = project();
+    const { backend } = await owner();
+    const ranBeforeTheWaitEnded: boolean[] = [];
+    const requests = new SecretRequests(backend, Date.now, undefined, async () => {
+      ranBeforeTheWaitEnded.push(existsSync(join(cwd, "runs.log")));
+    });
+    const { request } = await requests.inject(deploy(cwd));
+    await requests.approve(request, await approveLocally(backend, requests, request));
+    expect(ranBeforeTheWaitEnded).toEqual([false]);
+    expect(requests.status(request)).toMatchObject({ state: "completed", exitCode: 7 });
+    expect(readFileSync(join(cwd, "runs.log"), "utf8")).toBe("run\n");
+  });
+
   it("runs the approved copy of a program found on the search path, even after the program changes", async () => {
     const { backend, requests, tool, cwd, receipt, proof } = await toolOwner();
     expect(backend.describe(receipt.request)?.facts).toMatchObject({

@@ -145,7 +145,7 @@ export class SecretRemoteDecisions {
       offered: this.host.offering(`enroll-${device}`),
       asked: !!view && this.host.enrollments.isAsked(view),
       waiting,
-      ...(owner && !(await owner.protected.canConfirm())
+      ...(owner && !(await owner.protected.couldConfirm())
         ? { approvers: secretApprovers(owner.protected) }
         : {}),
       brings: owner ? (this.host.options.keyBrings?.(nonceFor) ?? []) : [],

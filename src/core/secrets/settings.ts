@@ -41,7 +41,7 @@ import type {
 } from "@shared/workSecrets";
 import { askingView, askingViewLists } from "../askedFromAView";
 import type { HostSecretsRecovery } from "../host";
-import { checkedFacts, secretAllowsWhere } from "./approvalCard";
+import { checkedFacts, secretAllowsLately, secretAllowsWhere } from "./approvalCard";
 import { approvalCode, type ChallengeNonce, type RemoteDecision } from "./approvals";
 import { type HiddenEntryInput, SecretAppServices } from "./appServices";
 import type { SecretAskAnswer, SecretAskEnded, SecretAskInput } from "./asks";
@@ -497,7 +497,7 @@ export class SecretsSettings {
     const owner = await this.ready().catch(() => undefined);
     const availability = (await owner?.protected.status().catch(() => null)) ?? "unavailable";
     const crewOff = owner
-      ? secretsCrewOff({ availability, allows: await secretAllowsWhere(owner.protected) })
+      ? secretsCrewOff({ availability, allows: await secretAllowsLately(owner.protected) })
       : false;
     if (this.lockedStart && (availability === "locked" || availability === "unavailable")) {
       const { homeName } = this.options;
@@ -656,10 +656,7 @@ export class SecretsSettings {
       const availability = await owner.protected.status();
       // What the store lacks before Secrets can keep anything (`ProtectedSecrets.setup`).
       const setup = await owner.protected.setup(availability);
-      const allows = await secretAllowsWhere({
-        canConfirm: () => owner.protected.couldConfirm(),
-        approvers: () => owner.protected.approvers(),
-      });
+      const allows = await secretAllowsLately(owner.protected);
       // Only the crew-off notice on a package install names its way out by it.
       const desktop =
         this.options.install === "package" && secretsCrewOff({ availability, allows })

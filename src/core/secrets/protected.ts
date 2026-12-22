@@ -1593,7 +1593,7 @@ export class ProtectedSecrets implements SecretsBackend {
     }
   }
 
-  /** `canConfirm` for a page to draw, never for a press (`FreshAuthentication.availableLately`). */
+  /** `canConfirm` for what only draws, never for a press (`FreshAuthentication.availableLately`). */
   async couldConfirm(): Promise<boolean> {
     const lately = this.options.authentication?.availableLately;
     if (!lately) return this.canConfirm();

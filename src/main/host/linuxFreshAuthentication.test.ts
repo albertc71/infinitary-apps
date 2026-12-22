@@ -223,6 +223,19 @@ describe.skipIf(process.platform !== "linux")("Linux fresh authentication", () =
     });
   });
 
+  // Intent: the approved fix for reviews that timed out behind Secrets - an
+  // open window starts none of these programs at each key use, and a press
+  // still asks polkit as it stands (docs/secrets.md, "Trusted approvals").
+  it("checks afresh for a press once a password can be asked for, while a page draws from the last check", async () => {
+    const { dir, programs } = polkit(1);
+    const system = createLinuxFreshAuthentication(programs);
+    expect(await system?.availableLately?.()).toBe(false);
+    standIn(dir, "pkcheck", 2);
+    expect(await system?.availableLately?.()).toBe(false);
+    expect(await system?.available()).toBe(true);
+    expect(await system?.availableLately?.()).toBe(true);
+  });
+
   it("never runs a polkit command from the person's search path", async () => {
     const { dir, programs } = polkit(0);
     vi.stubEnv("PATH", `${dir}:${process.env.PATH ?? ""}`);
