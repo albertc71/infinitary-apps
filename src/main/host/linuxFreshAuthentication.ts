@@ -40,9 +40,10 @@ const PROBE_PATH = "/app/infinitary/AgentProbe";
 const AGENT_EXISTS = "An authentication agent already exists for the given subject";
 
 /**
- * How long one check of whether polkit could ask stands, in milliseconds:
- * each runs four programs, and an open Settings page asks at every change. A
- * confirmation never rests on it, since `confirm` asks polkit itself.
+ * How long a page may draw from one check of whether polkit could ask, in
+ * milliseconds: each check runs four programs, and an open Settings page asks
+ * at every change. A press checks afresh, so one made just after the password
+ * agent starts is not refused from an older no.
  */
 const AVAILABLE_FOR_MS = 10_000;
 
@@ -68,12 +69,14 @@ export function createLinuxFreshAuthentication(
     return resolved;
   };
   let checked: { answer: Promise<boolean>; until: number } | undefined;
+  const check = () => {
+    checked = { answer: canAsk(), until: performance.now() + AVAILABLE_FOR_MS };
+    return checked.answer;
+  };
   return {
-    available: () => {
-      if (!checked || performance.now() >= checked.until)
-        checked = { answer: canAsk(), until: performance.now() + AVAILABLE_FOR_MS };
-      return checked.answer;
-    },
+    available: check,
+    availableLately: () =>
+      checked && performance.now() < checked.until ? checked.answer : check(),
     confirm: async () => {
       // Whatever polkit answers here, the next look at the page checks afresh.
       checked = undefined;

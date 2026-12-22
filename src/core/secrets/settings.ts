@@ -105,7 +105,7 @@ import { sharedRead } from "./sharedRead";
 import { SecretUseOffers } from "./useOffers";
 
 export type SecretsSettingsOptions = {
-  /** Waited on before a secret is used, which cannot be taken back (docs/devices.md). */
+  /** Waited on before a use that cannot be taken back (`SecretRequests.beforeUse`). */
   beforeUse?: () => Promise<void>;
   open?: (initialize: boolean) => Promise<ProtectedSecrets>;
   unlock?: () => Promise<boolean>;
@@ -656,7 +656,10 @@ export class SecretsSettings {
       const availability = await owner.protected.status();
       // What the store lacks before Secrets can keep anything (`ProtectedSecrets.setup`).
       const setup = await owner.protected.setup(availability);
-      const allows = await secretAllowsWhere(owner.protected);
+      const allows = await secretAllowsWhere({
+        canConfirm: () => owner.protected.couldConfirm(),
+        approvers: () => owner.protected.approvers(),
+      });
       // Only the crew-off notice on a package install names its way out by it.
       const desktop =
         this.options.install === "package" && secretsCrewOff({ availability, allows })

@@ -318,9 +318,9 @@ export type CoreServices = {
   /** This computer's line about staying awake while its crew works, for its own row (`startHomeAwake`). */
   ownAwakeLine: () => AwakeLine | undefined;
   /**
-   * The wait before a merge, a push, a secret use or a computer's kept
-   * events, which the copies on other computers follow while they run
-   * (docs/devices.md, "Before an act that cannot be undone").
+   * The wait before an act that cannot be undone, which the copies on other
+   * computers follow while they run (`SettledBeforeAct` names the acts;
+   * docs/devices.md, "Before an act that cannot be undone").
    */
   settledBeforeAct: SettledBeforeAct;
   /**

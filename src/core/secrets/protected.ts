@@ -1593,6 +1593,13 @@ export class ProtectedSecrets implements SecretsBackend {
     }
   }
 
+  /** `canConfirm` for a page to draw, never for a press (`FreshAuthentication.availableLately`). */
+  async couldConfirm(): Promise<boolean> {
+    const lately = this.options.authentication?.availableLately;
+    if (!lately) return this.canConfirm();
+    return (await lately().catch(() => false)) === true;
+  }
+
   /** Whether it cannot because this person's account has no password (`FreshAuthentication.lacksPassword`). */
   async lacksPassword(): Promise<boolean> {
     try {

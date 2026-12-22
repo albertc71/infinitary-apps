@@ -80,7 +80,9 @@ async function verdicts(page: Page, taskId: string): Promise<GateRecord[]> {
 
 /** The words the gate serves the crewmate for a stop, from their owner. */
 const stoppedWords = (record: GateRecord | undefined) =>
-  record ? blockedText(record, record.key) : "no stop recorded";
+  record
+    ? blockedText(record, record.key, undefined, undefined, record.failure)
+    : "no stop recorded";
 
 /** The refusal of a card naming a key the gate never stopped, from its owner. */
 function neverStoppedRefusal(key: string): string {

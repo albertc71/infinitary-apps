@@ -500,7 +500,7 @@ export class StandbyStream {
   /**
    * Resolves once every copy in reach that follows this stream holds every
    * change saved so far (docs/devices.md, "Before an act that cannot be
-   * undone"): the home asks it before a merge, a push or a secret use, and
+   * undone"): the home asks it before the acts `SettledBeforeAct` names, and
    * before telling a computer that runs work what it kept, so a computer that
    * takes over finds the act recorded. It waits for no copy out of reach, one
    * still taking its full copy, or one that drops meanwhile, and keeps no

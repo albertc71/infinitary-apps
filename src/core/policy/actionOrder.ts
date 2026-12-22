@@ -142,7 +142,8 @@ const REVIEW_WHY: Record<Exclude<ReviewVerdict, "allow">, string> = {
   // i18n-exempt: served to the crewmate's model, never shown
   "hard-deny": "the reviewer read it as against a rule the administrator allows no exception to",
   // i18n-exempt: served to the crewmate's model, never shown
-  failed: "the reviewer gave no clear answer, and a call it cannot review does not run",
+  failed:
+    "the reviewer gave no answer in time or no clear one, and a call it cannot review does not run",
 };
 
 /** The same for a review known to have failed one way. */
@@ -154,7 +155,8 @@ const FAILURE_WHY: Record<ReviewFailure, string> = {
   // i18n-exempt: served to the crewmate's model, never shown
   secrets:
     "Secrets did not hand the reviewer its key and no other model answered, and a call it cannot review does not run",
-  "no-answer": REVIEW_WHY.failed,
+  // i18n-exempt: served to the crewmate's model, never shown
+  "no-answer": "the reviewer gave no clear answer, and a call it cannot review does not run",
 };
 
 /** Why the reviewer did not allow a call, in the words the crewmate reads. */

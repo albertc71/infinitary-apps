@@ -118,9 +118,9 @@ export class BrokeredUses {
     const written = this.host.writes(refs);
     const entries: VaultEntry[] = [];
     for (const ref of refs) {
-      const entry = await ready.vault.entry(ref);
+      const entry = signal?.aborted ? undefined : await ready.vault.entry(ref);
       // A registered app service may use hidden credentials; registration alone is not approval.
-      if (!entry) {
+      if (!entry || signal?.aborted) {
         await prepared.dispose?.();
         return undefined;
       }
@@ -274,7 +274,7 @@ export class BrokeredUses {
             }
             values[name] = opened.value;
           }
-          const stands = await current();
+          const stands = !signal?.aborted && (await current());
           if (signal?.aborted) {
             await end("cancelled");
             return { state: "cancelled" };

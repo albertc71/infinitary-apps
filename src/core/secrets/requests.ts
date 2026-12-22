@@ -342,7 +342,10 @@ export class SecretRequests {
     private readonly backend: SecretsBackend,
     private readonly now: () => number = Date.now,
     private readonly changed: (receipt: UseReceipt) => void = () => {},
-    /** Waited on before a use runs, so a computer that takes over finds it recorded. */
+    /**
+     * Waited on before a use runs, so a computer that takes over finds it
+     * recorded; the app's own sign-in reads alone do not wait (`signInRead`).
+     */
     private readonly beforeUse: () => Promise<void> = async () => {},
     /**
      * Told once when a use's effect began: its program started here, or the

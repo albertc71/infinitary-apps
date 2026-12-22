@@ -146,10 +146,10 @@ export type HistoryItem = {
 
 /**
  * The ends of a use whose secrets left for its program: running, finished, or
- * cut off once started, which may have run. `invalidated` and `unavailable`
- * can follow `consumed` too, but only where no value was handed over: the
- * secret changed before its program started, or the clipboard or a computer
- * that runs work never took it.
+ * cut off once started, which may have run. `invalidated`, `unavailable`
+ * and `cancelled` can follow `consumed` too, but only where no value was
+ * handed over: the secret changed before its program started, the clipboard
+ * or a computer that runs work never took it, or its caller gave up first.
  */
 const GAVE_OUT = new Set<UseState>(["executing", "completed", "unknown"]);
 

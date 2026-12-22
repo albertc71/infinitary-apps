@@ -29,7 +29,7 @@ type Hooks = {
   act?: () => void;
 };
 
-async function home(read: boolean, hooks: Hooks) {
+async function home(read: boolean, hooks: Hooks, discoverable = false) {
   const custody = disposableCustody();
   const plain = custody.read;
   custody.read = async (slot) => {
@@ -69,7 +69,7 @@ async function home(read: boolean, hooks: Hooks) {
     brokers: [broker],
   };
   const backend = await ProtectedSecrets.open({ ...options, initialize: true });
-  await backend.putSecret("review-key", "Review key", Buffer.from(KEY));
+  await backend.putSecret("review-key", "Review key", Buffer.from(KEY), { discoverable });
   vi.restoreAllMocks();
   const append = UseJournal.prototype.append;
   vi.spyOn(UseJournal.prototype, "append").mockImplementation(function (this: UseJournal, entry) {
@@ -127,6 +127,7 @@ describe("a use whose caller gives up", () => {
           handedBefore ? ["completed", [KEY]] : ["cancelled", []],
         );
         for (const { state: kept } of f.backend.history()) expect(kept, where).toBe(state);
+        if (step === "prepare") expect(f.backend.history(), where).toEqual([]);
         return true;
       };
       for (const step of steps) expect(await at(step, 1), step).toBe(true);
@@ -174,6 +175,24 @@ describe("the wait for a standby computer", () => {
 
   it("comes before the key is handed over for the app's own sign-in writing", async () => {
     const f = await home(false, {});
+    expect(await f.use()).toBe("completed");
+    expect(f.acts).toEqual(["standby 0"]);
+    expect(f.handed).toEqual([KEY]);
+  });
+
+  it("comes before a read of a secret the crew can use, though a saved Always allowed starts it alone", async () => {
+    const f = await home(true, {}, true);
+    const authority = f.backend.authority();
+    const proposal =
+      authority &&
+      f.backend.proposeAuthority({
+        rules: authority.rules,
+        devices: authority.devices,
+        alwaysAllowed: ["review-key"],
+      });
+    if (!proposal) throw new Error("No proposal.");
+    const proof = await f.backend.confirmAuthority(proposal.digest, Date.now() + 60_000, "Allow");
+    expect(await f.backend.saveAuthority(proposal.authority, proof)).toBe("stored");
     expect(await f.use()).toBe("completed");
     expect(f.acts).toEqual(["standby 0"]);
     expect(f.handed).toEqual([KEY]);
