@@ -990,7 +990,7 @@ A `counted` line has no `request` of its own, so a build that predates it reads 
 Every window that shows Secrets, Settings → Devices included, reads the view again at each change, and each use of a key is a change.
 What the view needs from the keyring, a file or a program is read once for all of them (`SecretsSettings.facts`, `sharedRead.ts`): one read runs at a time, and those that ask during it share the one that follows, so nobody gets a read that began before they asked.
 A change to the secrets or decisions themselves makes a running read out of date, and the next ask starts its own instead of waiting behind it.
-A read that a change overtakes reads again at most twice, because a refresh that waits for a quiet moment never ends while reviews keep using a key.
+A read that a change overtakes reads again at most twice, because each change also asks every page to read again, and on a busy home a read that waits for a quiet moment might never end.
 Settings → Devices reads the view once for all its rows (`OpenSecretsForRows`).
 
 ## Trusted approvals
