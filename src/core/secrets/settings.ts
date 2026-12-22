@@ -101,6 +101,7 @@ import {
 } from "./requests";
 import { type SealHost, SecretsRecovery } from "./settingsRecovery";
 import { identitiesOf, savedIdentities } from "./settingsUseView";
+import { sharedRead } from "./sharedRead";
 import { SecretUseOffers } from "./useOffers";
 
 export type SecretsSettingsOptions = {
@@ -218,6 +219,8 @@ export class SecretsSettings {
   /** The switch on each paired device's row in Settings -> Devices, and the code cards it leads to. */
   private readonly enrollments: SecretEnrollments;
   private viewEpoch = 0;
+  /** Asks every page to read again, and leaves `viewEpoch` as it is. */
+  private readonly announce: () => void;
   private readonly asks: SecretAsks;
   private readonly appServices: SecretAppServices;
   private readonly usesElsewhere: SecretUsesElsewhere;
@@ -227,8 +230,10 @@ export class SecretsSettings {
 
   constructor(private readonly options: SecretsSettingsOptions) {
     this.now = options.now ?? Date.now;
-    // Every published change invalidates older async snapshots, including ones
-    // that kept the same owner (for example an explicit history deletion).
+    // Every published change makes a read of the page's facts begun before it
+    // stale. A use's own receipt does not (`receiptChanged`): none of those
+    // facts tells of one but the history's size, which the next read has.
+    this.announce = options.changed;
     this.options = {
       ...options,
       changed: () => {
@@ -436,7 +441,7 @@ export class SecretsSettings {
         this.options.settled?.(task, { ...receipt, state: receipt.state });
       }
     }
-    this.options.changed();
+    this.announce();
   }
 
   private track(owner: Owner, receipt: UseReceipt, task: string): void {
@@ -511,11 +516,13 @@ export class SecretsSettings {
     return { crewOff };
   }
 
+  /**
+   * The page as the asking window sees it. Every window and row asks again at
+   * each change, so what takes a native read or a program is read once for all
+   * of them (`facts`); the rest is taken as it stands when that read ends.
+   */
   async view(): Promise<SecretsView> {
-    const owner = await this.ready().catch(() => undefined);
-    // An entry a sweep is forgetting is not shown as left over.
-    await this.appServices.sweeping;
-    const epoch = this.viewEpoch;
+    const facts = await this.facts();
     const empty: SecretsView = {
       availability: this.options.open ? "unavailable" : "not-enabled",
       home: null,
@@ -532,19 +539,9 @@ export class SecretsSettings {
       devices: [],
       message: this.message,
     };
-    if (!owner) return empty;
+    if (!facts) return empty;
+    const { owner, metadata, availability, setup, allows, desktop, noPassword } = facts;
     const authority = owner.protected.authority();
-    const metadata = await owner.protected.metadata();
-    const availability = await owner.protected.status();
-    // What the store lacks before Secrets can keep anything (`ProtectedSecrets.setup`).
-    const setup = await owner.protected.setup(availability);
-    const allows = await secretAllowsWhere(owner.protected);
-    // Only the crew-off notice on a package install names its way out by it.
-    const desktop =
-      this.options.install === "package" && secretsCrewOff({ availability, allows })
-        ? await this.options.desktop?.().catch(() => undefined)
-        : undefined;
-    const noPassword = allows !== "here" && (await owner.protected.lacksPassword());
     const removalMac =
       allows === "elsewhere" && (!fromAnotherWindow() || askingViewLists(SIGNED_SECRET_REMOVALS))
         ? this.authorityChanges.removalMac(authority?.devices)?.label
@@ -552,8 +549,8 @@ export class SecretsSettings {
     const history = owner.protected.history();
     const historyByRequest = new Map(history.map((item) => [item.request, item]));
     const seal = sealReading(this.options);
-    const copyLocked = await lockedCopy(this.options, seal);
-    const snapshot: SecretsView = {
+    const copyLocked = !!seal && facts.copyLocked;
+    return {
       ...empty,
       availability,
       home: authority?.home ?? null,
@@ -596,7 +593,7 @@ export class SecretsSettings {
       alwaysAllowed: allowedKept(authority?.alwaysAllowed ?? [], metadata),
       ...(this.options.alwaysOff?.() ? { alwaysOff: true as const } : {}),
       history,
-      historyBytes: await owner.protected.storageUse(),
+      historyBytes: facts.historyBytes,
       reads: owner.protected.readPermissions(),
       allowances: owner.protected.taskAllowances().map((kept) => ({
         id: kept.id,
@@ -631,13 +628,65 @@ export class SecretsSettings {
       ...(owner.protected.needsRestart() ? { restart: true as const } : {}),
       ...(seal ? { seal } : {}),
       ...(copyLocked ? { copyLocked: true as const } : {}),
-      ...((await keyringPasswordHere(this.options, availability, setup, copyLocked))
-        ? { keyringPassword: true }
-        : {}),
+      // The password opens only a locked copy, which a window that cannot see the seal is not told of.
+      ...(facts.keyringPassword && copyLocked === facts.copyLocked ? { keyringPassword: true } : {}),
     };
-    // Recovery can replace the owner; other changes can invalidate its snapshot
-    // while native status or metadata is being read.
-    return this.owner === owner && this.viewEpoch === epoch ? snapshot : this.view();
+  }
+
+  private readonly facts = sharedRead(
+    () => this.readFacts(),
+    () => this.viewEpoch,
+  );
+
+  /**
+   * What the page needs that takes a native read, a file or a program, and
+   * nothing of the window that asked. Recovery can replace the owner, and a
+   * change can overtake a read: the first always reads again, the second at
+   * most twice, since each change also asks every page for a new read and a
+   * read that waits for a quiet moment would never end on a busy home.
+   */
+  private async readFacts() {
+    for (let rereads = 2; ; rereads -= 1) {
+      const owner = await this.ready().catch(() => undefined);
+      // An entry a sweep is forgetting is not shown as left over.
+      await this.appServices.sweeping;
+      const epoch = this.viewEpoch;
+      if (!owner) return undefined;
+      const metadata = await owner.protected.metadata();
+      const availability = await owner.protected.status();
+      // What the store lacks before Secrets can keep anything (`ProtectedSecrets.setup`).
+      const setup = await owner.protected.setup(availability);
+      const allows = await secretAllowsWhere(owner.protected);
+      // Only the crew-off notice on a package install names its way out by it.
+      const desktop =
+        this.options.install === "package" && secretsCrewOff({ availability, allows })
+          ? await this.options.desktop?.().catch(() => undefined)
+          : undefined;
+      const noPassword = allows !== "here" && (await owner.protected.lacksPassword());
+      const historyBytes = await owner.protected.storageUse();
+      // Read for every window, so as the store has it; `view` keeps it from a window that cannot see a seal.
+      const copyLocked = await lockedCopy(this.options, this.options.seal?.state());
+      const keyringPassword = await keyringPasswordHere(
+        this.options,
+        availability,
+        setup,
+        copyLocked,
+      );
+      if (this.owner === owner && (this.viewEpoch === epoch || rereads <= 0)) {
+        return {
+          owner,
+          metadata,
+          availability,
+          setup,
+          allows,
+          desktop,
+          noPassword,
+          historyBytes,
+          copyLocked,
+          keyringPassword,
+        };
+      }
+    }
   }
 
   /**
@@ -1329,8 +1378,8 @@ export class SecretsSettings {
     return this.appServices.takeBrokerResult(request);
   }
 
-  use(input: BrokeredUse): Promise<{ state: UseState; result?: unknown }> {
-    return this.appServices.use(input);
+  use(input: BrokeredUse, signal?: AbortSignal): Promise<{ state: UseState; result?: unknown }> {
+    return this.appServices.use(input, signal);
   }
 
   keepHidden(input: HiddenEntryInput): Promise<string | undefined> {

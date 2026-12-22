@@ -102,12 +102,14 @@ export class BrokeredUses {
     input: BrokeredUse,
     request: string,
     _expires: number,
+    signal?: AbortSignal,
   ): Promise<PreparedUse | undefined> {
     if (this.host.stopped()) return undefined;
     const ready = this.ready;
     const adapter = this.brokers.get(input.broker);
     const recoveries = this.host.recoveries();
     if (!ready || !adapter || !(await this.host.current())) return undefined;
+    if (signal?.aborted) return undefined;
     const prepared = await adapter.prepare(structuredClone(input.input));
     if (!prepared) return undefined;
     const facts = structuredClone(prepared.facts);
@@ -185,7 +187,8 @@ export class BrokeredUses {
       },
     };
     try {
-      await ready.journal.append({
+      // Both lines are asked for at once, so they share one sync.
+      const requested = ready.journal.append({
         kind: "requested",
         request,
         intent: input.id,
@@ -198,12 +201,15 @@ export class BrokeredUses {
         ...(consent === "given" ? { given: true as const } : {}),
         ...(!consent && evaluation.allowedBy === "setting" ? { bySetting: true as const } : {}),
       });
-      if (consent !== "given" && (evaluation.effect === "allow" || permission))
-        await ready.journal.append({
-          kind: "approved",
-          request,
-          method: consent ?? (permission ? "short-read" : "rule"),
-        });
+      const approved =
+        consent !== "given" && (evaluation.effect === "allow" || permission)
+          ? ready.journal.append({
+              kind: "approved",
+              request,
+              method: consent ?? (permission ? "short-read" : "rule"),
+            })
+          : undefined;
+      await Promise.all([requested, approved]);
     } catch {
       await prepared.dispose?.();
       return undefined;
@@ -234,8 +240,13 @@ export class BrokeredUses {
     return {
       digest,
       rule: permission ? "allow" : evaluation.effect,
+      ...(consent === "sign-in" && facts.read ? { signInRead: true as const } : {}),
       current,
       execute: async (began) => {
+        if (signal?.aborted) {
+          await end("cancelled");
+          return { state: "cancelled" };
+        }
         if (kept.permission && !this.host.readAccess.consume(kept.permission, key)) {
           await end("invalidated");
           return { state: "invalidated" };
@@ -263,7 +274,12 @@ export class BrokeredUses {
             }
             values[name] = opened.value;
           }
-          if (!(await current()) || !authorized()) {
+          const stands = await current();
+          if (signal?.aborted) {
+            await end("cancelled");
+            return { state: "cancelled" };
+          }
+          if (!stands || !authorized()) {
             await end("invalidated");
             return { state: "invalidated" };
           }

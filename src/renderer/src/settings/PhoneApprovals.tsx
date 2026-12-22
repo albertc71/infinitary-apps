@@ -5,7 +5,16 @@ import {
   type SecretAction,
   type SecretsView,
 } from "@shared/secrets";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useShellStore } from "../app/store";
 import { Button, Switch } from "../design";
 import { isView } from "../devices/viewWords";
@@ -50,8 +59,20 @@ function showCard(card: string): void {
   shell.focusCard(card);
 }
 
+type OpenSecrets = [SecretsView | null, (action: SecretAction) => void, boolean];
+
+const OpenSecretsContext = createContext<OpenSecrets>([null, () => {}, false]);
+
+/**
+ * The one reading of Secrets every device's row under it draws its switch from.
+ * It opens Secrets only while one of those rows approves secret uses (`wanted`).
+ */
+export function OpenSecretsForRows({ wanted, children }: { wanted: boolean; children: ReactNode }) {
+  return <OpenSecretsContext value={useOpenSecrets(wanted)}>{children}</OpenSecretsContext>;
+}
+
 /** The Secrets view while storage is open, read again whenever Secrets change; null otherwise. */
-function useOpenSecrets(): [SecretsView | null, (action: SecretAction) => void, boolean] {
+function useOpenSecrets(wanted: boolean): OpenSecrets {
   const [view, setView] = useState<SecretsView | null>(null);
   const read = useCallback(async (round = new ReadRound()) => {
     const secrets = window.infinitary.secrets;
@@ -60,11 +81,12 @@ function useOpenSecrets(): [SecretsView | null, (action: SecretAction) => void, 
     const next = await round.ask("inf:secrets:view", [], () => secrets.view()).catch(() => null);
     setView(next?.availability === "available" ? next : null);
   }, []);
-  useEffect(() => windowReads.follow(read), [read]);
+  useEffect(() => (wanted ? windowReads.follow(read) : undefined), [wanted, read]);
   useEffect(() => {
+    if (!wanted) return;
     void read();
     return window.infinitary.secrets.onChange(() => void read());
-  }, [read]);
+  }, [wanted, read]);
   const [busy, setBusy] = useState(false);
   const act = useCallback((action: SecretAction) => {
     setBusy(true);
@@ -81,7 +103,7 @@ function useOpenSecrets(): [SecretsView | null, (action: SecretAction) => void, 
 
 /** The line under a paired phone's, Mac's or Windows PC's summary and its switch, or nothing while Secrets are not open. */
 export function PhoneApprovals({ paired, name }: { paired: string; name: string }) {
-  const [view, act, busy] = useOpenSecrets();
+  const [view, act, busy] = useContext(OpenSecretsContext);
   // In a window on another computer the switch is that computer's own window's (docs/secrets.md).
   const there = useShellStore((s) => (isView(s.thisMac) ? s.thisMac.name : null));
   const approval = view ? phoneApprovalOf(view, paired) : null;

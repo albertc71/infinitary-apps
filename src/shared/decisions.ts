@@ -151,6 +151,11 @@ export const decisionAnswerSchema = z.object({
    * place. Never parsed by a caller and never a typed field in disguise.
    */
   detail: z.string().optional(),
+  /**
+   * The native model's own `reason`, when it failed and the adapter was asked
+   * in its place.
+   */
+  nativeReason: z.string().optional(),
 });
 export type DecisionAnswer = z.infer<typeof decisionAnswerSchema>;
 
@@ -182,6 +187,12 @@ export type DecisionCaller = {
    * a range; the answers are read as before and the working is not kept.
    */
   working?: string;
+  /**
+   * How long a native model may take before the person's own models are asked
+   * instead, for a caller whose own bound must leave them time. Absent, a
+   * native model has the caller's whole bound.
+   */
+  nativeMs?: number;
 };
 
 /**

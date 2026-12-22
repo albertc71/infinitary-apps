@@ -177,12 +177,20 @@ export type PreparedUse = {
   rule: "never" | "ask" | "allow";
   /** Every secret it names is set to Always allowed, which is why `rule` is allow. */
   allowedBy?: "setting";
+  /**
+   * The app reads with its own sign-in, which the person consented to by
+   * making it (docs/secrets.md, "App sign-ins"). It starts by itself and
+   * changes nothing elsewhere, so it is announced once, at its end, waits for
+   * no standby computer, and `execute` alone checks its facts before the
+   * values are handed over.
+   */
+  signInRead?: true;
   /** Revalidates every bound fact, including custody availability, immediately before consumption. */
   current: () => Promise<boolean>;
   /**
    * Journal and consume once before launching; never returns values, logs or arbitrary results.
    * A fact that changed after consumption, or a journal that could not be written, stops the
-   * launch and says so; `unknown` or a thrown error means the effect may have happened.
+   * launch and says so, as does a caller that gave up (`cancelled`); `unknown` or a thrown error means the effect may have happened.
    * `launched` is called once the last authorization check passed and the effect began,
    * after which a change to the saved decisions no longer stops it.
    */
@@ -190,7 +198,7 @@ export type PreparedUse = {
     | { exitCode: number; filesRemoved?: number; failure?: UseFailure }
     | { completed: true }
     | {
-        state: "invalidated" | "unavailable" | "unknown";
+        state: "invalidated" | "unavailable" | "unknown" | "cancelled";
         filesRemoved?: number;
         failure?: UseFailure;
       }
@@ -235,11 +243,15 @@ export interface SecretsBackend {
     asker?: UseAsker,
     checkedAgain?: readonly string[],
   ): Promise<ElsewhereCheck>;
-  /** A registered trusted adapter, not an arbitrary value getter. */
+  /**
+   * A registered trusted adapter, not an arbitrary value getter. Once `signal`
+   * aborts, nothing more of the use is prepared, consumed or handed over.
+   */
   prepareBrokered?(
     input: BrokeredUse,
     request: string,
     expires: number,
+    signal?: AbortSignal,
   ): Promise<PreparedUse | undefined>;
   /** Trusted controller checks fresh authentication, nonce, expiry and exact digest. Not an agent operation. */
   authenticate(request: string, digest: string, expires: number, proof: unknown): Promise<boolean>;
@@ -248,6 +260,11 @@ export interface SecretsBackend {
    * a restarted owner answers an earlier intent instead of running it again.
    */
   restored?(): { intent: string; inputDigest: string; receipt: UseReceipt }[];
+  /**
+   * Ended uses the journal has counted since it was last asked, by request:
+   * no intent of theirs is answered after a restart, so none is kept till then.
+   */
+  takeCounted?(): string[];
 }
 
 /**
@@ -262,7 +279,11 @@ export const SECRET_REQUEST_LIFETIME_MS = 300_000;
 export type UseAsker = { task: string };
 
 type Kept = {
+  intent: string;
   inputDigest: string;
+  /** Set while a caller can still give up (`broker`). */
+  signal?: AbortSignal;
+  signInRead?: true;
   prepared?: PreparedUse;
   receipt: UseReceipt;
   /** When a waiting use ends unanswered; null while it waits for the captain however long. */
@@ -331,6 +352,7 @@ export class SecretRequests {
   ) {
     for (const { intent, inputDigest, receipt } of backend.restored?.() ?? []) {
       const kept: Kept = {
+        intent,
         inputDigest,
         receipt: { ...receipt },
         notified: { ...receipt },
@@ -452,15 +474,22 @@ export class SecretRequests {
     }
   }
 
-  /** Trusted consumers submit brokered operations; AXI still exposes no raw result reader. */
-  async broker(input: BrokeredUse): Promise<UseReceipt> {
+  /**
+   * Trusted consumers submit brokered operations; AXI still exposes no raw
+   * result reader. A use whose `signal` aborts before its values are handed
+   * over ends `cancelled`; one already handed over ends as its adapter does.
+   */
+  async broker(input: BrokeredUse, signal?: AbortSignal): Promise<UseReceipt> {
     if (!validBrokeredUse(input)) throw new Error("Invalid brokered request.");
     const copied = structuredClone(input);
     return this.submit(
       copied.id,
       brokerInputDigest(copied),
       (request, expires) =>
-        this.backend.prepareBrokered?.(copied, request, expires) ?? Promise.resolve(undefined),
+        this.backend.prepareBrokered?.(copied, request, expires, signal) ??
+        Promise.resolve(undefined),
+      false,
+      signal,
     );
   }
 
@@ -469,11 +498,12 @@ export class SecretRequests {
     digest: string,
     prepare: (request: string, expires: number) => Promise<Prepared>,
     waits = false,
+    signal?: AbortSignal,
   ): Promise<UseReceipt> {
     if (this.paused) return { request: randomUUID(), state: "unavailable" };
     let work = this.intents.get(intent);
     if (!work) {
-      work = this.track(this.prepare(prepare, digest, waits));
+      work = this.track(this.prepare(prepare, intent, digest, waits, signal));
       this.intents.set(intent, work);
     }
     const kept = await work;
@@ -483,23 +513,38 @@ export class SecretRequests {
 
   private async prepare(
     prepare: (request: string, expires: number) => Promise<Prepared>,
+    intent: string,
     inputDigest: string,
     waits: boolean,
+    signal?: AbortSignal,
   ): Promise<Kept> {
     const kept: Kept = {
+      intent,
       inputDigest,
+      ...(signal ? { signal } : {}),
       expires: waits ? null : this.now() + SECRET_REQUEST_LIFETIME_MS,
       receipt: { request: randomUUID(), state: "unavailable" },
     };
     this.requests.set(kept.receipt.request, kept);
     try {
-      const prepared = await prepare(kept.receipt.request, this.window(kept));
+      const prepared = signal?.aborted
+        ? undefined
+        : await prepare(kept.receipt.request, this.window(kept));
       if (prepared && "refused" in prepared) kept.receipt.reason = prepared.refused;
       else kept.prepared = prepared;
-      if (kept.prepared) {
+      if (kept.prepared?.signInRead) kept.signInRead = true;
+      if (signal?.aborted) {
+        kept.receipt.state = "cancelled";
+        await this.dispose(kept);
+      } else if (kept.prepared) {
         kept.receipt.state = kept.prepared.rule === "never" ? "denied" : "waiting";
         if (kept.prepared.rule === "allow") void this.start(kept);
         else if (kept.prepared.rule === "never") await this.dispose(kept);
+        // One still waiting on its card has no step of its own that would read the signal.
+        else
+          signal?.addEventListener("abort", () => void this.cancel(kept.receipt.request), {
+            once: true,
+          });
       }
       this.notify(kept);
     } catch {
@@ -681,9 +726,11 @@ export class SecretRequests {
     kept.receipt.state = "executing";
     this.notify(kept);
     try {
-      await this.beforeUse();
-      const current = await kept.prepared.current();
-      if ((kept.expires !== null && this.now() >= kept.expires) || !current) {
+      if (!kept.signInRead) await this.beforeUse();
+      const current = kept.signInRead || (await kept.prepared.current());
+      if (kept.signal?.aborted) {
+        kept.receipt.state = "cancelled";
+      } else if ((kept.expires !== null && this.now() >= kept.expires) || !current) {
         kept.receipt.state = "invalidated";
       } else {
         let begun = false;
@@ -720,7 +767,15 @@ export class SecretRequests {
     } finally {
       await this.dispose(kept);
       this.notify(kept);
+      for (const counted of this.backend.takeCounted?.() ?? []) this.forget(counted);
     }
+  }
+
+  private forget(request: string): void {
+    const kept = this.requests.get(request);
+    if (!kept) return;
+    this.requests.delete(request);
+    this.intents.delete(kept.intent);
   }
 
   private dispose(kept: Kept): Promise<void> {
@@ -745,6 +800,8 @@ export class SecretRequests {
   private notify(kept: Kept): void {
     if (kept.disposing) return;
     kept.notified = { ...kept.receipt };
+    if (kept.signInRead && (kept.receipt.state === "waiting" || kept.receipt.state === "executing"))
+      return;
     try {
       this.changed({ ...kept.receipt });
     } catch {

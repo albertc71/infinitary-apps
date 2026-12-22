@@ -245,6 +245,10 @@ export class UseJournal {
   private writing: Promise<unknown> = Promise.resolve();
   /** A partial deletion may have removed the chain on disk; never append to that uncertain state. */
   private writable = true;
+  /** The lines asked for since the writer last took some: they share its next write and sync. */
+  private batch: { asked: Pick<Line, "at" | "entry">[]; written: Promise<void> } | undefined;
+  /** Uses folded into counted lines that `takeCounted` has not handed out yet. */
+  private counted: string[] = [];
   /** A fold that could not be written is not tried again until the journal next opens. */
   private foldRefused = false;
   /** True when a line failed its check: the lines after it were not read. */
@@ -333,32 +337,57 @@ export class UseJournal {
     );
   }
 
-  /** Append and sync. Rejects when the line could not be made durable. */
+  /**
+   * Append and sync. Rejects when the line could not be made durable. Lines
+   * asked for while the writer is busy share one write and one sync, in the
+   * order they were asked.
+   */
   append(entry: JournalEntry): Promise<void> {
     return this.appendAt(entry, this.now());
   }
 
   private appendAt(entry: JournalEntry, at: number): Promise<void> {
-    const work = this.writing.then(async () => {
-      if (!this.writable) throw new Error("Secrets history is unavailable.");
-      const line = { seq: this.lines.length, at, entry };
-      const mac = this.keys.mac("journal", this.lastMac + canonical(line));
-      const full: Line = { ...line, mac };
-      const handle = await open(this.path, "a", 0o600);
-      try {
-        await handle.write(`${JSON.stringify(full)}\n`);
-        await handle.sync();
-      } finally {
-        await handle.close();
-      }
-      this.lines.push(full);
-      this.lastMac = mac;
-    });
-    this.writing = work.catch(() => {});
+    this.batch ??= this.nextBatch();
+    this.batch.asked.push({ at, entry });
+    const work = this.batch.written;
     if (entry.kind !== "completed" && entry.kind !== "ended") return work;
     // The line that ends a use answers once any fold it made due is on disk.
     const folded = this.fold();
     return work.then(() => folded);
+  }
+
+  /** A writer turn of its own, which takes every line asked for before it begins. */
+  private nextBatch(): NonNullable<UseJournal["batch"]> {
+    const asked: Pick<Line, "at" | "entry">[] = [];
+    const batch = {
+      asked,
+      written: this.writing.then(() => {
+        if (this.batch === batch) this.batch = undefined;
+        return this.write(asked);
+      }),
+    };
+    this.writing = batch.written.catch(() => {});
+    return batch;
+  }
+
+  /** Runs only in the writer turn. */
+  private async write(asked: readonly Pick<Line, "at" | "entry">[]): Promise<void> {
+    if (!this.writable) throw new Error("Secrets history is unavailable.");
+    let lastMac = this.lastMac;
+    const added = asked.map(({ at, entry }, index): Line => {
+      const line = { seq: this.lines.length + index, at, entry };
+      lastMac = this.keys.mac("journal", lastMac + canonical(line));
+      return { ...line, mac: lastMac };
+    });
+    const handle = await open(this.path, "a", 0o600);
+    try {
+      await handle.write(added.map((line) => `${JSON.stringify(line)}\n`).join(""));
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
+    for (const line of added) this.lines.push(line);
+    this.lastMac = lastMac;
   }
 
   /** A fold in the writer turn, after every line already asked for; it never rejects. */
@@ -414,6 +443,7 @@ export class UseJournal {
     }
     this.lines = rewritten;
     this.lastMac = lastMac;
+    for (const request of folded) this.counted.push(request);
     // The rename already replaced the journal; a directory that will not sync keeps it.
     await syncDirectory(dirname(this.path)).catch(() => {});
   }
@@ -523,6 +553,14 @@ export class UseJournal {
     }));
   }
 
+  /**
+   * The uses folded into counted lines since this was last asked, which a
+   * restart no longer answers by their intents either (`restored`).
+   */
+  takeCounted(): string[] {
+    return this.counted.splice(0);
+  }
+
   /** The uses this opening ended (`reconcile`), with the intent that named each. */
   cutOff(): { intent: string; receipt: EndedUseReceipt }[] {
     return this.cut.map(({ intent, receipt }) => ({ intent, receipt: { ...receipt } }));
@@ -557,6 +595,8 @@ export class UseJournal {
    */
   clear(retained: readonly string[] = []): Promise<"cleared" | "busy"> {
     const paths = [...retained];
+    // A line asked for from here on follows the deletion instead of joining lines it removes.
+    this.batch = undefined;
     const work = this.writing.then(async (): Promise<"cleared" | "busy"> => {
       if (this.liveHistory().some((item) => item.state === "waiting" || item.state === "executing"))
         return "busy";

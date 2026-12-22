@@ -133,12 +133,15 @@ export function decisionKeys(deps: DecisionKeysDeps): KeptDecisionKeys {
       pending.set(call, { row, create, caller, state, questions, signal });
       try {
         const used = await Promise.race([
-          deps.secrets.use({
-            id: call,
-            reason: m.settingsDecisionsUseReason({ model: row.name }),
-            broker: DECISION_MODELS_BROKER,
-            input: { model: row.id, call },
-          }),
+          deps.secrets.use(
+            {
+              id: call,
+              reason: m.settingsDecisionsUseReason({ model: row.name }),
+              broker: DECISION_MODELS_BROKER,
+              input: { model: row.id, call },
+            },
+            signal,
+          ),
           stopped(signal),
         ]);
         if (!used) return fail(endedBy(signal));

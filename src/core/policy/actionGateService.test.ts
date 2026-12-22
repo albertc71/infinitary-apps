@@ -151,6 +151,32 @@ describe("Automatic review", () => {
     expect(denied.grants.get(PUSH_KEY)).toBe("card-push");
   });
 
+  // The approved fix for reviews that timed out behind Secrets: only a review that ran out of
+  // time says so, to the crewmate and on the timeline.
+  it("says on the stop and its record why the reviewer failed", async () => {
+    const stopped = async (answer: Partial<DecisionAnswer>) => {
+      const f = harness("auto", { value: "unsure", ...answer });
+      const verdict = await f.gate.decide(TASK.id, "local", PUSH);
+      return [f.records[0]?.record.failure, verdict.text, f.records[0]?.text];
+    };
+    expect(await stopped({ outcome: "failed", reason: "timeout" })).toEqual([
+      "timeout",
+      expect.stringContaining("gave no answer in time"),
+      expect.stringContaining("did not answer in time"),
+    ]);
+    for (const [answer, failure, words] of [
+      [{ outcome: "abstained" }, "unsure", "too unsure"],
+      [{ outcome: "failed", reason: "secrets-unavailable" }, "secrets", "Secrets did not hand"],
+      [{ outcome: "failed", reason: "bad-response" }, "no-answer", "reviewer"],
+    ] as const) {
+      const [kind, text, line] = await stopped(answer);
+      expect(kind).toBe(failure);
+      expect(text).toContain(words);
+      expect(line).toContain(words);
+      expect(`${text} ${line}`).not.toContain("in time");
+    }
+  });
+
   // The captain's choice on the review: "Read up to 100,000; longer commands wait for your yes".
   it("stops a command too long to read whole without asking the reviewer, and runs it once on the captain's yes", async () => {
     const rows = '{"id":1,"name":"fixture row"},\n'.repeat(4_000);

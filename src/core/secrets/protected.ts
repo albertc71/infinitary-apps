@@ -318,6 +318,10 @@ export class ProtectedSecrets implements SecretsBackend {
     return this.ready?.journal.restored() ?? [];
   }
 
+  takeCounted(): string[] {
+    return this.ready?.journal.takeCounted() ?? [];
+  }
+
   /** The uses this opening ended because Infinitary stopped while they waited or ran (`UseJournal.cutOff`). */
   cutOff(): { intent: string; receipt: EndedUseReceipt }[] {
     return this.ready?.journal.cutOff() ?? [];
@@ -851,8 +855,9 @@ export class ProtectedSecrets implements SecretsBackend {
     input: BrokeredUse,
     request: string,
     expires: number,
+    signal?: AbortSignal,
   ): Promise<PreparedUse | undefined> {
-    return this.brokered.prepareBrokered(input, request, expires);
+    return this.brokered.prepareBrokered(input, request, expires, signal);
   }
 
   async authenticate(

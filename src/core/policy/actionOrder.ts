@@ -4,6 +4,7 @@ import type {
   GatePass,
   GateStep,
   GateVerdict,
+  ReviewFailure,
   ReviewVerdict,
 } from "@shared/actionGate";
 import { GATE_INPUT_MAX } from "@shared/actionGate";
@@ -141,7 +142,19 @@ const REVIEW_WHY: Record<Exclude<ReviewVerdict, "allow">, string> = {
   // i18n-exempt: served to the crewmate's model, never shown
   "hard-deny": "the reviewer read it as against a rule the administrator allows no exception to",
   // i18n-exempt: served to the crewmate's model, never shown
-  failed: "the reviewer gave no answer in time, and a call it cannot review does not run",
+  failed: "the reviewer gave no clear answer, and a call it cannot review does not run",
+};
+
+/** The same for a review known to have failed one way. */
+const FAILURE_WHY: Record<ReviewFailure, string> = {
+  // i18n-exempt: served to the crewmate's model, never shown
+  timeout: "the reviewer gave no answer in time, and a call it cannot review does not run",
+  // i18n-exempt: served to the crewmate's model, never shown
+  unsure: "the reviewer was too unsure to allow it, and a call it is unsure of does not run",
+  // i18n-exempt: served to the crewmate's model, never shown
+  secrets:
+    "Secrets did not hand the reviewer its key and no other model answered, and a call it cannot review does not run",
+  "no-answer": REVIEW_WHY.failed,
 };
 
 /** Why the reviewer did not allow a call, in the words the crewmate reads. */
@@ -168,6 +181,7 @@ export function blockedText(
   key: string,
   adminRefusal?: string,
   hook?: { answer: "deny" | "ask"; words: string },
+  failure: ReviewFailure = "no-answer",
 ): string {
   // i18n-exempt: served to the crewmate's model, never shown
   const head = "Infinitary's action gate stopped this call; it did not run.";
@@ -194,8 +208,8 @@ export function blockedText(
         return `${head} Crew actions is Automatic review, and ${REVIEW_WHY[review]}. ${NO_WORKAROUND} No yes lets it run: report that it is blocked if the task needs it.`;
       const why = outcome.cut
         ? CUT_WHY
-        : review === "allow"
-          ? REVIEW_WHY.failed
+        : review === "allow" || review === "failed"
+          ? FAILURE_WHY[failure]
           : REVIEW_WHY[review];
       // i18n-exempt: served to the crewmate's model, never shown
       return `${head} Crew actions is Automatic review, and ${why}. ${NO_WORKAROUND} ${consentWay(key)}`;
@@ -209,13 +223,14 @@ export function verdictOf(
   key: string,
   adminRefusal?: string,
   hook?: { answer: "deny" | "ask"; words: string },
+  failure?: ReviewFailure,
 ): GateVerdict {
   return {
     run: outcome.run,
     step: outcome.step,
     key,
     ...(outcome.review ? { review: outcome.review } : {}),
-    ...(outcome.run ? {} : { text: blockedText(outcome, key, adminRefusal, hook) }),
+    ...(outcome.run ? {} : { text: blockedText(outcome, key, adminRefusal, hook, failure) }),
   };
 }
 

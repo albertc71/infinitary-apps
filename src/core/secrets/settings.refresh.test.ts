@@ -1,0 +1,86 @@
+import { expect, it } from "vitest";
+import { disposableCustody } from "../../../tests/helpers/disposableCustody";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { sha256 } from "./custody";
+import { ProtectedSecrets } from "./protected";
+import { SecretsSettings } from "./settings";
+
+// Intent: the approved fix for an open Settings page that jammed key reads
+// until reviews timed out: "first let only one Settings refresh run at a time".
+// docs/secrets.md, "One refresh at a time".
+
+/** A home whose system check, which each refresh makes once, ends when the test says. */
+async function home(check: () => Promise<void>) {
+  let key = "";
+  const settings = new SecretsSettings({
+    open: (initialize) =>
+      ProtectedSecrets.open({
+        dir: scratchDir("secrets-refresh-"),
+        custody: disposableCustody(),
+        initialize,
+        environment: () => ({}),
+        authentication: {
+          available: async () => {
+            await check();
+            return true;
+          },
+          confirm: async () => true,
+        },
+      }),
+    raise: () => {},
+    withdraw: () => {},
+    changed: () => {},
+  });
+  settings.registerBroker({
+    id: "decision-models",
+    signIn: true,
+    prepare: async () => ({
+      facts: {
+        broker: "decision-models",
+        label: "Decision model",
+        destination: "https://example.invalid/v1",
+        operation: "Answer a decision",
+        inputDigest: sha256("jev"),
+        read: true,
+        secrets: { key },
+        result: "The answer to the host",
+      },
+      run: async () => "answered",
+    }),
+  });
+  await settings.ready(true);
+  const ref = await settings.keepHidden({
+    label: "Review key",
+    value: Buffer.from("ts-live-invented"),
+  });
+  if (!ref) throw new Error("The key was not kept.");
+  key = ref;
+  return {
+    settings,
+    review: (id: string) =>
+      settings.use({ id, reason: "Review one action", broker: "decision-models", input: {} }),
+  };
+}
+
+it("answers a page while reviews keep using a key, reading once however many windows ask", async () => {
+  let reviews = 0;
+  let checks = 0;
+  let checking = 0;
+  let most = 0;
+  let open = false;
+  const f = await home(async () => {
+    if (!open) return;
+    checks += 1;
+    most = Math.max(most, ++checking);
+    // A whole review starts and ends inside every refresh, as on a busy home.
+    if (reviews < 50)
+      expect(await f.review(`review-${++reviews}`)).toMatchObject({ state: "completed" });
+    checking -= 1;
+  });
+  open = true;
+  const pages = await Promise.all(Array.from({ length: 4 }, () => f.settings.view()));
+  expect(pages.map(({ availability }) => availability)).toEqual(Array(4).fill("available"));
+  // The first window's read, then one the three that asked during it share.
+  expect(checks).toBe(2);
+  expect(most).toBe(1);
+});

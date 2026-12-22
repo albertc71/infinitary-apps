@@ -72,6 +72,24 @@ export function transcriptTail(lines: readonly CrewLine[]): string {
   return cutTextEnd(text, ACTION_REVIEW_LIMITS.transcript);
 }
 
+/** The reviewer's answer in a timeline line's words. */
+function reviewerAnswered(record: Pick<GateRecord, "review" | "failure">): string {
+  switch (record.review === undefined || record.review === "failed" ? record.failure : undefined) {
+    case "timeout":
+      // i18n-exempt: a timeline row's words, like the app's other record rows, kept in English with typed data
+      return "the reviewer did not answer in time";
+    case "unsure":
+      // i18n-exempt: a timeline row's words, like the app's other record rows, kept in English with typed data
+      return "the reviewer was too unsure to answer";
+    case "secrets":
+      // i18n-exempt: a timeline row's words, like the app's other record rows, kept in English with typed data
+      return "Secrets did not hand the reviewer its key, and no other model answered";
+    default:
+      // i18n-exempt: a timeline row's words, like the app's other record rows, kept in English with typed data
+      return `the reviewer answered ${record.review ?? "failed"}`;
+  }
+}
+
 /** A timeline line's words for a verdict; its facts ride as data. */
 export function verdictLine(record: GateRecord): string {
   // i18n-exempt: a timeline row's words, like the app's other record rows, kept in English with typed data
@@ -88,9 +106,7 @@ export function verdictLine(record: GateRecord): string {
           : `the hook ${record.hook?.name ?? "of the captain's"} refuses it`,
     full: "Full access",
     "runtime-review": "the model's own reviewer decides",
-    reviewer: record.cut
-      ? "too long for the reviewer to read"
-      : `the reviewer answered ${record.review ?? "failed"}`,
+    reviewer: record.cut ? "too long for the reviewer to read" : reviewerAnswered(record),
     consent: "the captain's yes for this exact call",
     ask: "Ask first, with no yes for this call",
     held: "its program held it, with no yes for this call",
@@ -108,7 +124,7 @@ export function writeReviewLine(record: GateRecord): string {
   // i18n-exempt: a timeline row's words, like the app's other record rows, kept in English with typed data
   const cut = "too long for the reviewer to read";
   // i18n-exempt: a timeline row's words, like the app's other record rows, kept in English with typed data
-  const read = record.cut ? cut : `the reviewer answered ${record.review ?? "failed"}`;
+  const read = record.cut ? cut : reviewerAnswered(record);
   // i18n-exempt: a timeline row's words, like the app's other record rows, kept in English with typed data
   const goes = "it goes on to the captain's yeses";
   // i18n-exempt: a timeline row's words, like the app's other record rows, kept in English with typed data
@@ -208,7 +224,7 @@ export class ActionGate {
         ...(outcome.cut ? { cut: true } : {}),
         usesGrant: false,
       };
-    const verdict = verdictOf(outcome, key, undefined, stop);
+    const verdict = verdictOf(outcome, key, undefined, stop, answer?.failure);
     if (recordsStep(outcome.step)) {
       const record: GateRecord = {
         runtime: action.runtime,
@@ -218,6 +234,7 @@ export class ActionGate {
         step: outcome.step,
         mode: approval.mode,
         ...(outcome.review ? { review: outcome.review } : {}),
+        ...(answer?.failure ? { failure: answer.failure } : {}),
         ...(outcome.cut ? { cut: true } : {}),
         ...(stop && hook && (outcome.step === "hook" || outcome.step === "consent")
           ? { hook: { name: hook.name, answer: stop.answer } }
@@ -265,6 +282,7 @@ export class ActionGate {
       step: "reviewer",
       mode: approval.mode,
       review: answer.verdict,
+      ...(answer.failure ? { failure: answer.failure } : {}),
       ...(cut ? { cut: true } : {}),
       ...(answer.source ? { source: answer.source } : {}),
       ...(answer.version ? { version: answer.version } : {}),

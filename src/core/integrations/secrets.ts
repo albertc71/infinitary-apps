@@ -37,8 +37,12 @@ export interface IntegrationKeys {
   forgetHidden(ref: string): Promise<boolean>;
   /** Code registered once at composition; never data from an agent or a renderer. */
   registerBroker(broker: SecretBroker): void;
-  /** One use through a registered broker, awaited to its end, with the broker's private result. */
-  use(input: BrokeredUse): Promise<{ state: UseState; result?: unknown }>;
+  /**
+   * One use through a registered broker, awaited to its end, with the broker's
+   * private result. Once `signal` aborts, a use whose values are not handed
+   * over yet ends `cancelled`, so a caller that gave up holds no place.
+   */
+  use(input: BrokeredUse, signal?: AbortSignal): Promise<{ state: UseState; result?: unknown }>;
 }
 
 /** The words a key is replaced with wherever it might leave. */

@@ -1683,6 +1683,7 @@ A work request not yet answered is asked once of the home that welcomes it, as a
 
 Before a merge, a push, a secret use, or telling a computer that runs work what was kept, the home waits until each copy in reach holds every change so far (`SettledBeforeAct`, `src/core/standby/settled.ts`; `StandbyStream.settled`).
 A copy out of reach, or one whose version cannot keep a copy, holds nothing up, and the wait has no timer: it ends when the copies answer or leave reach.
+A read the app makes with its own sign-in, such as a decision model's, changes nothing elsewhere and does not wait ([Secrets](secrets.md), "App sign-ins").
 A computer that takes over then finds the act recorded, and checks it rather than repeating it.
 
 ### The goodbye

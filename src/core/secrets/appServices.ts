@@ -95,12 +95,12 @@ export class SecretAppServices {
   }
 
   /** Host-registered consumers only. The caller keeps raw results inside its trusted boundary. */
-  async broker(input: BrokeredUse, task?: string): Promise<UseReceipt> {
+  async broker(input: BrokeredUse, task?: string, signal?: AbortSignal): Promise<UseReceipt> {
     const copied = structuredClone(input);
     if (!validBrokeredUse(copied)) throw new Error("Invalid brokered request.");
     const owner = await this.host.ready();
     if (!owner) return { request: copied.id, state: "unavailable" };
-    return this.brokerOn(owner, copied, task);
+    return this.brokerOn(owner, copied, task, signal);
   }
 
   /**
@@ -108,8 +108,13 @@ export class SecretAppServices {
    * elsewhere between two openings gives the second a new owner, and a use
    * must read its receipt and result from the owner that holds it.
    */
-  private async brokerOn(owner: Owner, input: BrokeredUse, task?: string): Promise<UseReceipt> {
-    const receipt = await owner.requests.broker(input);
+  private async brokerOn(
+    owner: Owner,
+    input: BrokeredUse,
+    task?: string,
+    signal?: AbortSignal,
+  ): Promise<UseReceipt> {
+    const receipt = await owner.requests.broker(input, signal);
     if (task) this.host.track(owner, receipt, task);
     if (receipt.state === "waiting") await this.host.offerUse(owner, receipt.request);
     return receipt;
@@ -122,9 +127,13 @@ export class SecretAppServices {
    * A host-registered consumer's use, awaited to its end (docs/secrets.md,
    * "App services"): the receipt once it is no longer waiting or running,
    * and the broker's private result when it completed. A use with no saved
-   * decision raises the ordinary exact-use card and waits on it.
+   * decision raises the ordinary exact-use card and waits on it. One whose
+   * `signal` aborts before its values are handed over ends `cancelled`.
    */
-  async use(input: BrokeredUse): Promise<{ state: UseState; result?: unknown }> {
+  async use(
+    input: BrokeredUse,
+    signal?: AbortSignal,
+  ): Promise<{ state: UseState; result?: unknown }> {
     let resolve: (receipt: UseReceipt) => void = () => {};
     const ended = new Promise<UseReceipt>((done) => {
       resolve = done;
@@ -133,7 +142,7 @@ export class SecretAppServices {
     if (!owner) return { state: "unavailable" };
     const copied = structuredClone(input);
     if (!validBrokeredUse(copied)) throw new Error("Invalid brokered request.");
-    const receipt = await this.brokerOn(owner, copied);
+    const receipt = await this.brokerOn(owner, copied, undefined, signal);
     let final: UseReceipt = receipt;
     if (receipt.state === "waiting" || receipt.state === "executing") {
       this.ending.set(receipt.request, resolve);

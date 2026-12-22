@@ -1,5 +1,6 @@
 import { anotherUserHere, HERE } from "@shared/deviceNames";
 import {
+  approvesSecretUses,
   type DeviceView,
   deviceRunsWork,
   isPhone,
@@ -44,6 +45,7 @@ import { DirectedLine } from "./DirectedLine";
 import { readTailnets } from "./deviceTailnet";
 import { HomeMoveQuestion, useHomeMove } from "./HomeMove";
 import { ThisComputerAlone } from "./LocalTailscaleRow";
+import { OpenSecretsForRows } from "./PhoneApprovals";
 import { StandbyQuestion, useStandbyViews } from "./Standby";
 import { KeepHomeQuestion } from "./TakeOverSection";
 import { TakeoverAddresses } from "./TakeoverAddresses";
@@ -228,6 +230,7 @@ export function DevicesTabView(
       onChanged={readOwnNames}
     />
   );
+  const rows = selectedPeer ? [selectedPeer] : localUsers;
   const ownRow =
     renaming === THIS_ROW && ownNames ? (
       <RenameQuestion
@@ -418,98 +421,100 @@ export function DevicesTabView(
               {props.thisComputerAlone && <ThisComputerAlone home={home} />}
             </>
           )}
-          {(selectedPeer ? [selectedPeer] : localUsers).map((device) => (
-            <Fragment key={device.id}>
-              {props.removing === device.id ? (
-                <RemoveQuestion device={device} {...props} />
-              ) : props.carrying && carryRow === device.id ? (
-                <CarryQuestion {...props} ask={props.carrying} />
-              ) : changing === device.id ? (
-                <AddressChange device={device} {...props} />
-              ) : renaming === device.id ? (
-                <RenameQuestion
-                  row={device.id}
-                  ownName={wordedDeviceLabel({
-                    ...device,
-                    name: ownNameOf(device),
-                    ownName: undefined,
-                  })}
-                  shown={wordedDeviceLabel(device)}
-                  onClose={() => setRenaming(null)}
-                />
-              ) : (
-                <>
-                  <DeviceRow
-                    {...props}
-                    device={device}
-                    busy={packageOwner ? "link" : props.busy}
-                    onAskRemove={ask(props.onAskRemove)}
-                    onAskCarry={props.onAskCarry ? ask(props.onAskCarry) : undefined}
-                    onAskChangeAddress={ask(props.onAskChangeAddress)}
-                    standby={standbys.get(device.id)}
-                    firstMate={firstMateOf(device)}
-                    onAskRename={ownNames ? ask(setRenaming) : undefined}
-                    askAbility={
-                      props.abilityAsk?.deviceId === device.id
-                        ? props.abilityAsk.ability
-                        : undefined
-                    }
-                    onAbilityAsked={props.onAbilityAsked}
+          <OpenSecretsForRows wanted={rows.some(approvesSecretUses)}>
+            {rows.map((device) => (
+              <Fragment key={device.id}>
+                {props.removing === device.id ? (
+                  <RemoveQuestion device={device} {...props} />
+                ) : props.carrying && carryRow === device.id ? (
+                  <CarryQuestion {...props} ask={props.carrying} />
+                ) : changing === device.id ? (
+                  <AddressChange device={device} {...props} />
+                ) : renaming === device.id ? (
+                  <RenameQuestion
+                    row={device.id}
+                    ownName={wordedDeviceLabel({
+                      ...device,
+                      name: ownNameOf(device),
+                      ownName: undefined,
+                    })}
+                    shown={wordedDeviceLabel(device)}
+                    onClose={() => setRenaming(null)}
                   />
-                  {props.packageUpdate?.id === device.id &&
-                    (props.workerAskingAddress ||
-                      props.workerConfirming ||
-                      props.workerPasswording) && (
-                      <div className="fm-devices-worker-update" data-worker-update={device.id}>
-                        {props.workerAskingAddress && (
-                          <AddressQuestion
-                            {...props}
-                            addressDraft={props.workerAddressDraft ?? ""}
-                            portDraft={props.workerPortDraft ?? ""}
-                            addressRefusal={props.workerAddressRefusal ?? null}
-                            onAddressDraft={props.onWorkerAddressDraft ?? (() => undefined)}
-                            onPortDraft={props.onWorkerPortDraft ?? (() => undefined)}
-                            onCancelAddress={cancelWorker}
-                          />
-                        )}
-                        {props.workerConfirming && (
-                          <ConfirmQuestion
-                            {...props}
-                            question={props.workerConfirming}
-                            onCancelConfirm={cancelWorker}
-                          />
-                        )}
-                        {props.workerPasswording && (
-                          <PasswordQuestion
-                            {...props}
-                            question={props.workerPasswording}
-                            onCancelPassword={cancelWorker}
-                          />
-                        )}
-                      </div>
+                ) : (
+                  <>
+                    <DeviceRow
+                      {...props}
+                      device={device}
+                      busy={packageOwner ? "link" : props.busy}
+                      onAskRemove={ask(props.onAskRemove)}
+                      onAskCarry={props.onAskCarry ? ask(props.onAskCarry) : undefined}
+                      onAskChangeAddress={ask(props.onAskChangeAddress)}
+                      standby={standbys.get(device.id)}
+                      firstMate={firstMateOf(device)}
+                      onAskRename={ownNames ? ask(setRenaming) : undefined}
+                      askAbility={
+                        props.abilityAsk?.deviceId === device.id
+                          ? props.abilityAsk.ability
+                          : undefined
+                      }
+                      onAbilityAsked={props.onAbilityAsked}
+                    />
+                    {props.packageUpdate?.id === device.id &&
+                      (props.workerAskingAddress ||
+                        props.workerConfirming ||
+                        props.workerPasswording) && (
+                        <div className="fm-devices-worker-update" data-worker-update={device.id}>
+                          {props.workerAskingAddress && (
+                            <AddressQuestion
+                              {...props}
+                              addressDraft={props.workerAddressDraft ?? ""}
+                              portDraft={props.workerPortDraft ?? ""}
+                              addressRefusal={props.workerAddressRefusal ?? null}
+                              onAddressDraft={props.onWorkerAddressDraft ?? (() => undefined)}
+                              onPortDraft={props.onWorkerPortDraft ?? (() => undefined)}
+                              onCancelAddress={cancelWorker}
+                            />
+                          )}
+                          {props.workerConfirming && (
+                            <ConfirmQuestion
+                              {...props}
+                              question={props.workerConfirming}
+                              onCancelConfirm={cancelWorker}
+                            />
+                          )}
+                          {props.workerPasswording && (
+                            <PasswordQuestion
+                              {...props}
+                              question={props.workerPasswording}
+                              onCancelPassword={cancelWorker}
+                            />
+                          )}
+                        </div>
+                      )}
+                    {canMove && standbyAsking === device.id && (
+                      <StandbyQuestion
+                        device={device}
+                        view={standbys.get(device.id)}
+                        onClose={() => setStandbyAsking(null)}
+                      />
                     )}
-                  {canMove && standbyAsking === device.id && (
-                    <StandbyQuestion
-                      device={device}
-                      view={standbys.get(device.id)}
-                      onClose={() => setStandbyAsking(null)}
-                    />
-                  )}
-                  {canMove && homeMove.asking === device.id && (
-                    <HomeMoveQuestion
-                      device={device}
-                      leave={homeMove.leave}
-                      progress={homeMove.progress}
-                      onClose={() => homeMove.ask(null)}
-                    />
-                  )}
-                </>
-              )}
-              {selectedPeer && !fromAView && standbys.has(device.id) && (
-                <TakeoverAddresses key={device.id} deviceId={device.id} observed={standbyViews} />
-              )}
-            </Fragment>
-          ))}
+                    {canMove && homeMove.asking === device.id && (
+                      <HomeMoveQuestion
+                        device={device}
+                        leave={homeMove.leave}
+                        progress={homeMove.progress}
+                        onClose={() => homeMove.ask(null)}
+                      />
+                    )}
+                  </>
+                )}
+                {selectedPeer && !fromAView && standbys.has(device.id) && (
+                  <TakeoverAddresses key={device.id} deviceId={device.id} observed={standbyViews} />
+                )}
+              </Fragment>
+            ))}
+          </OpenSecretsForRows>
         </div>
         {peers
           .filter(

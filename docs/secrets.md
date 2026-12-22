@@ -109,6 +109,7 @@ Every read and write is silent unless the caller asks for interaction: a locked 
 
 The Linux Secret Service adapter [`../src/main/host/linuxSecretCustody.ts`](../src/main/host/linuxSecretCustody.ts) keeps each slot as an item of the schema `app.infinitary.Secrets`, creating it in the default collection through libsecret on the session bus and replacing an existing item in its original collection.
 It refuses libsecret's file backend.
+Its operations run one at a time over the session; lookups of one item that wait in that line share one read, each with its own copy of the value, and a lookup asked after a write, a removal or an unlock always reads after it.
 With no store on the session bus this adapter alone keeps nothing, so the Ubuntu and Fedora packages recommend one, GNOME Keyring first, and the Arch recipe lists them as optional ([Linux packages](linux-packages.md), "A secret store").
 Reads search for unlocked and locked paths separately: a locked match returns `locked`, without calling Unlock or Prompt.
 Its schema is made with `SECRET_SCHEMA_DONT_MATCH_NAME`, so searches match the store and slot alone: GNOME Keyring loads a keyring that is locked at its start, as after an automatic login, without each item's plain `xdg:schema`, and a search naming the schema would find nothing there and read a locked root as absent, then `lost`.
@@ -786,6 +787,7 @@ It refuses redirects and omits ambient HTTP credentials.
 A raw response remains private for that trusted consumer to take once; neither the command facade, the Settings view nor history receives it.
 The owner keeps its registered adapters, their waiting uses and their untaken responses in `BrokeredUses` (`brokeredUses.ts`), behind its own methods.
 A completed brokered operation reports completion without inventing a process exit code.
+A caller that gives up passes an aborted signal (`SecretsSettings.use`): a use whose values are not handed over by then ends `cancelled`, takes its card away and hands nothing over, and one already handed over ends as its adapter does.
 
 Only an adapter-declared supported read without an explicit Ask or Never rule offers the optional bounded permission.
 It covers the exact checked operation and sealed-record revisions for 600 seconds or 20 uses, whichever ends first, including the approving read.
@@ -813,6 +815,8 @@ A sign-in the person makes in the app itself is their consent to the app's own u
 A broker declares it with `signIn` (`SecretBroker`, `httpSecretBroker`): its adapter spends a sign-in made in the app, sent only to an address its own code names or, for an MCP server's sign-in (`mcp-sign-in`), the token or revocation address that sign-in's own documents named when the person signed in, saved with it and checked again on each send.
 A sign-in where projects live (`forge-sign-in`) is spent only on a use the app's own sign-in service began, by its one-use id: a renewal sent to that host, or the token read into the app's memory for its own requests to that host and its git endpoint.
 `prepareBrokered` allows a use with no card, no system confirmation and no saved decision only when the adapter declares `signIn` and every secret it names is a hidden entry not marked `forProgram`; the journal records the method `sign-in`, and history marks the use `signIn` with no approval ("Your sign-in" in Use history).
+A sign-in's use its adapter declares a read (`PreparedUse.signInRead`), such as a decision model's or a web search, changes nothing elsewhere, so it waits for no standby computer ([Devices](devices.md), "Before an act that cannot be undone") and tells the app of itself once, at its end.
+Its facts are checked again just before its key is handed over, as for every use.
 Anything else is evaluated as before: an undeclared broker, a declaring broker that names a crew-visible secret, and every crewmate run.
 Signing out where the sign-in was made withdraws the consent: the service forgets its hidden entry.
 A saved decision naming a sign-in's hidden entry no longer applies and is not listed, and the next decision the captain confirms leaves it out of the record (`withoutKept` in `keptDecisions.ts`), since every authority write needs a fresh confirmation and none is made silently.
@@ -962,12 +966,14 @@ A computer without the change hears no `inPlace` and keeps today's card.
 ## Journal and reconciliation
 
 The journal (`<userData>/secrets/history.jsonl`) records each use's request, approval, consumption and end, one line per event, synced before the call returns.
+Lines asked for while the writer is busy share its next write and sync, in the order they were asked, and a line asked for after Delete history follows the deletion.
 Each line carries a check chained to the line before it, so a forged or edited line ends what is read.
 Consumption is written before the recipient starts; a journal that cannot be written refuses the launch.
 Quitting Infinitary neither waits for a running recipient nor stops it: the program goes on with its values until it ends by itself, so the quit ends as promptly as one with nothing running (the restart journey in `tests/e2e/secrets.spec.ts` quits during a run and asserts it).
 At the next start, a use consumed with no recorded end is `unknown`, because its effect may have happened, and a use still waiting is `invalidated`.
 The app opens Secrets once as it starts (`SecretsSettings.resumeUses`), as the Settings page does, which reads custody without any dialog; the uses that opening ended (`UseJournal.cutOff`) are told to their tasks then, each once, rather than at the task's next Secrets read.
 A Settings refresh reads the journal history once and uses that snapshot to supply details for restored receipts.
+Once the journal counts an ended use, Infinitary also stops keeping its receipt in memory (`takeCounted`).
 Where custody is locked at start, they are told when it next opens.
 The same intent ID then answers its earlier receipt instead of running again, so a restart never replays a use.
 Private folders a previous process left are removed at start.
@@ -979,6 +985,14 @@ A fold that cannot be written leaves the journal as it was and is not tried agai
 A counted use no longer answers its intent ID after a restart, and none needs to: an app service names each use with a new ID.
 A `counted` line has no `request` of its own, so a build that predates it reads past it and lists only the whole uses; the counts come back when a build with them opens the journal again.
 
+### One refresh at a time
+
+Every window that shows Secrets, Settings → Devices included, reads the view again at each change, and each use of a key is a change.
+What the view needs from the keyring, a file or a program is read once for all of them (`SecretsSettings.facts`, `sharedRead.ts`): one read runs at a time, and those that ask during it share the one that follows, so nobody gets a read that began before they asked.
+A change to the secrets or decisions themselves makes a running read out of date, and the next ask starts its own instead of waiting behind it.
+A read that a change overtakes reads again at most twice, because a refresh that waits for a quiet moment never ends while reviews keep using a key.
+Settings → Devices reads the view once for all its rows (`OpenSecretsForRows`).
+
 ## Trusted approvals
 
 A human Allow needs the operating system to confirm the person now, for that one use.
@@ -987,6 +1001,7 @@ On Linux, [`../src/main/host/linuxFreshAuthentication.ts`](../src/main/host/linu
 Only `pkcheck`'s exit 0 confirms, and `pkcheck` and `pkaction` run only from a root-owned system folder with an environment of their own, so a program on the person's search path cannot answer in polkit's place.
 The computer counts as able to confirm (`available`) only where `pkaction` lists the action and a `pkcheck` for this process without `--allow-user-interaction`, which shows no dialog, answers exit 2 (a password would confirm it) or 0; the policy's `no` for a remote, SSH, inactive or session-less process answers exit 1, so such a start reads as unable to confirm rather than offering allows that come back unconfirmed.
 `pkaction` lists an action it has by printing its id and prints nothing for one it lacks, and `available` reads that listing rather than its exit code, because `pkaction` before polkit 0.111, such as Ubuntu 22.04's 0.105, exits 1 even after listing an installed action.
+The answer stands for ten seconds and is asked again right after each confirmation, so a page that refreshes starts no program each time.
 On exit 2 the computer also needs an authentication agent in that session, because polkit asks for the password only through one and answers a press in a session without one with exit 2 again.
 Nothing in polkit says whether an agent is registered, but it refuses a second agent for a session with fixed words, so `available` asks it, through a root-owned `busctl`, to register one for logind's `auto` session (the caller's own, else the user's display session, as polkit finds a process's session): refused with "An authentication agent already exists", there is an agent; accepted, there is none, and the registration ends a moment later when `busctl` exits, having served nothing.
 Any other answer, or no `busctl` (a system without systemd), leaves the session counted as able to confirm.
