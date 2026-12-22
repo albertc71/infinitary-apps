@@ -74,30 +74,50 @@ export function OpenSecretsForRows({ wanted, children }: { wanted: boolean; chil
 /** The Secrets view while storage is open, read again whenever Secrets change; null otherwise. */
 function useOpenSecrets(wanted: boolean): OpenSecrets {
   const [view, setView] = useState<SecretsView | null>(null);
-  const read = useCallback(async (round = new ReadRound()) => {
-    const secrets = window.infinitary.secrets;
-    const offer = await round.ask("inf:secrets:shown", [], () => secrets.shown()).catch(() => null);
-    if (!offer?.shown) return setView(null);
-    const next = await round.ask("inf:secrets:view", [], () => secrets.view()).catch(() => null);
-    setView(next?.availability === "available" ? next : null);
+  // The spell of being wanted that a read or a press belongs to: one that ends
+  // after its spell would leave an old view for the next row to draw first.
+  const spell = useRef(0);
+  const show = useCallback((during: number, next: SecretsView | null) => {
+    if (spell.current === during) setView(next?.availability === "available" ? next : null);
   }, []);
+  const read = useCallback(
+    async (round = new ReadRound()) => {
+      const during = spell.current;
+      const secrets = window.infinitary.secrets;
+      const offer = await round
+        .ask("inf:secrets:shown", [], () => secrets.shown())
+        .catch(() => null);
+      if (!offer?.shown) return show(during, null);
+      show(during, await round.ask("inf:secrets:view", [], () => secrets.view()).catch(() => null));
+    },
+    [show],
+  );
   useEffect(() => (wanted ? windowReads.follow(read) : undefined), [wanted, read]);
   useEffect(() => {
     if (!wanted) return;
     void read();
-    return window.infinitary.secrets.onChange(() => void read());
+    const off = window.infinitary.secrets.onChange(() => void read());
+    return () => {
+      off();
+      spell.current += 1;
+      setView(null);
+    };
   }, [wanted, read]);
   const [busy, setBusy] = useState(false);
-  const act = useCallback((action: SecretAction) => {
-    setBusy(true);
-    void window.infinitary.secrets
-      .action(action)
-      .then(
-        (next) => setView(next.availability === "available" ? next : null),
-        () => undefined,
-      )
-      .finally(() => setBusy(false));
-  }, []);
+  const act = useCallback(
+    (action: SecretAction) => {
+      const during = spell.current;
+      setBusy(true);
+      void window.infinitary.secrets
+        .action(action)
+        .then(
+          (next) => show(during, next),
+          () => undefined,
+        )
+        .finally(() => setBusy(false));
+    },
+    [show],
+  );
   return [view, act, busy];
 }
 

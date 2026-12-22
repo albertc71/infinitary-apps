@@ -16,8 +16,14 @@ import type { ApprovalDevice } from "./authority";
  * one reason, and an adapter never caches a confirmation.
  */
 export interface FreshAuthentication {
-  /** Whether this computer can confirm the person at all. Not a confirmation. */
+  /** Whether this computer can confirm the person at all, checked now. Not a confirmation. */
   available(): Promise<boolean>;
+  /**
+   * The same for a page that asks at every change: it may answer from a check
+   * some seconds old. A press never asks it, since what it refuses would show
+   * no prompt.
+   */
+  availableLately?(): Promise<boolean>;
   /**
    * Whether it cannot because this person's account has no password to ask
    * for, which names the way out. Only Windows answers it.

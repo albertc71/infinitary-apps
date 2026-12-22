@@ -119,12 +119,12 @@ export class BrokeredUses {
     const written = this.host.writes(refs);
     const entries: VaultEntry[] = [];
     for (const ref of refs) {
-      const entry = await ready.vault.entry(ref);
+      const entry = signal?.aborted ? undefined : await ready.vault.entry(ref);
       // A registered app service may use hidden credentials; registration alone is not approval.
       // A hand-over copies only a secret the crew's catalog lists.
-      if (!entry || (adapter.handsOver && !entry.discoverable)) {
+      if (!entry || signal?.aborted || (adapter.handsOver && !entry.discoverable)) {
         await prepared.dispose?.();
-        return { gone: true };
+        return signal?.aborted ? undefined : { gone: true };
       }
       entries.push(entry);
     }
@@ -288,7 +288,7 @@ export class BrokeredUses {
             }
             values[name] = opened.value;
           }
-          const stands = await current();
+          const stands = !signal?.aborted && (await current());
           if (signal?.aborted) {
             await end("cancelled");
             return { state: "cancelled" };

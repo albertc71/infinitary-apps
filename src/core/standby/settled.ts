@@ -1,6 +1,7 @@
 /**
  * The home's wait before an act it cannot take back (docs/devices.md,
- * "Before an act that cannot be undone"): a merge, a push, a secret use, or
+ * "Before an act that cannot be undone"): a merge, a push, a secret use
+ * except a read of the app's own sign-in (`PreparedUse.signInRead`), or
  * telling a computer that runs work what was kept, so it forgets it. Each
  * waits until every computer in reach that keeps a copy holds the record
  * so far, so a computer that takes over finds the act recorded and checks
