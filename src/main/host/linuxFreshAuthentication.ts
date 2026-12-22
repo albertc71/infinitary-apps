@@ -39,6 +39,13 @@ const PROBE_PATH = "/app/infinitary/AgentProbe";
 // i18n-exempt: polkit's error text, matched and never shown
 const AGENT_EXISTS = "An authentication agent already exists for the given subject";
 
+/**
+ * How long one check of whether polkit could ask stands, in milliseconds:
+ * each runs four programs, and an open Settings page asks at every change. A
+ * confirmation never rests on it, since `confirm` asks polkit itself.
+ */
+const AVAILABLE_FOR_MS = 10_000;
+
 /** busctl is optional: without it the agent check cannot run, and the session counts as it did before the check. */
 export type PolkitPrograms = {
   pkcheck: string;
@@ -60,36 +67,16 @@ export function createLinuxFreshAuthentication(
     resolved ??= programs ? Promise.resolve(programs) : trustedPolkit();
     return resolved;
   };
+  let checked: { answer: Promise<boolean>; until: number } | undefined;
   return {
-    available: async () => {
-      const found = await polkit();
-      const subject = await thisProcess();
-      if (!found || !subject) return false;
-      // pkaction prints the action's id when polkit has it and nothing on
-      // standard output when not. Its exit code cannot tell: before polkit
-      // 0.111, such as Ubuntu 22.04's 0.105, it exits 1 after printing it.
-      const listed = await run(found.pkaction, ["--action-id", POLKIT_ACTION]);
-      if (!listed.stdout.split("\n").includes(POLKIT_ACTION)) return false;
-      // Without --allow-user-interaction pkcheck shows no dialog: exit 2 says
-      // a password would confirm this process (a local active session, where
-      // the policy says auth_self), exit 0 that a local rule already allows
-      // it. A remote desktop, an SSH start, an inactive session or a process
-      // outside every session gets exit 1 - the policy's "no" - and a press
-      // there could only come back unconfirmed.
-      const code = await exitCode(found.pkcheck, [
-        "--action-id",
-        POLKIT_ACTION,
-        "--process",
-        subject,
-      ]);
-      if (code === 0) return true;
-      if (code !== 2) return false;
-      // Exit 2 says a password would confirm, but polkit asks for it only
-      // through an authentication agent registered for the session; a console
-      // or a desktop with none answers a press with exit 2 again, unconfirmed.
-      return (await sessionAgent(found.busctl)) !== "none";
+    available: () => {
+      if (!checked || performance.now() >= checked.until)
+        checked = { answer: canAsk(), until: performance.now() + AVAILABLE_FOR_MS };
+      return checked.answer;
     },
     confirm: async () => {
+      // Whatever polkit answers here, the next look at the page checks afresh.
+      checked = undefined;
       const found = await polkit();
       const subject = await thisProcess();
       if (!found || !subject) return false;
@@ -105,6 +92,35 @@ export function createLinuxFreshAuthentication(
       return code === 0;
     },
   };
+
+  async function canAsk(): Promise<boolean> {
+    const found = await polkit();
+    const subject = await thisProcess();
+    if (!found || !subject) return false;
+    // pkaction prints the action's id when polkit has it and nothing on
+    // standard output when not. Its exit code cannot tell: before polkit
+    // 0.111, such as Ubuntu 22.04's 0.105, it exits 1 after printing it.
+    const listed = await run(found.pkaction, ["--action-id", POLKIT_ACTION]);
+    if (!listed.stdout.split("\n").includes(POLKIT_ACTION)) return false;
+    // Without --allow-user-interaction pkcheck shows no dialog: exit 2 says
+    // a password would confirm this process (a local active session, where
+    // the policy says auth_self), exit 0 that a local rule already allows
+    // it. A remote desktop, an SSH start, an inactive session or a process
+    // outside every session gets exit 1 - the policy's "no" - and a press
+    // there could only come back unconfirmed.
+    const code = await exitCode(found.pkcheck, [
+      "--action-id",
+      POLKIT_ACTION,
+      "--process",
+      subject,
+    ]);
+    if (code === 0) return true;
+    if (code !== 2) return false;
+    // Exit 2 says a password would confirm, but polkit asks for it only
+    // through an authentication agent registered for the session; a console
+    // or a desktop with none answers a press with exit 2 again, unconfirmed.
+    return (await sessionAgent(found.busctl)) !== "none";
+  }
 }
 
 async function trustedPolkit(): Promise<PolkitPrograms | undefined> {

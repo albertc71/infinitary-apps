@@ -402,6 +402,54 @@ describe("DecisionModels", () => {
     );
   });
 
+  // The approved fix for reviews that timed out behind Secrets: "protecting fallback time".
+  it("asks the adapter when a native model's share of the time ends, with the caller's own still running", async () => {
+    const caller = new AbortController();
+    let shared: AbortSignal | undefined;
+    const stuck: DecisionModel = {
+      id: "jev",
+      native: true,
+      decide: (_caller, _state, questions, signal) =>
+        new Promise((resolve) => {
+          signal.addEventListener("abort", () =>
+            resolve({
+              answers: Object.fromEntries(
+                Object.entries(questions).map(([id, question]) => [
+                  id,
+                  failedAnswer(question, "timeout", "q1-abc", "jev/v1"),
+                ]),
+              ),
+              usage: [],
+            }),
+          );
+        }),
+    };
+    const adapted = answering("adapted", false, "left");
+    const answers = await serviceWith(
+      {
+        ...adapted,
+        decide: (asker, state, questions, signal) => {
+          shared = signal;
+          return adapted.decide(asker, state, questions, signal);
+        },
+      },
+      stuck,
+      NATIVE_SETTINGS,
+    ).decide(
+      { purpose: "test", use: "kind", nativeMs: 20 },
+      { facts: {} },
+      { q: QUESTION },
+      caller.signal,
+    );
+    expect(answers.q).toMatchObject({
+      value: "left",
+      outcome: "answered",
+      source: "adapted/v1",
+      nativeReason: "timeout",
+    });
+    expect(shared?.aborted).toBe(false);
+  });
+
   // The person's ruling on the merge readings fix: "drop. don't fallback".
   // A native model that cannot tell keeps its abstention; only a failed call
   // reaches the person's own model.

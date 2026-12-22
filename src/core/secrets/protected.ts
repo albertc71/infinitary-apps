@@ -337,6 +337,10 @@ export class ProtectedSecrets implements SecretsBackend {
     return this.ready?.journal.restored() ?? [];
   }
 
+  takeCounted(): string[] {
+    return this.ready?.journal.takeCounted() ?? [];
+  }
+
   /** The uses this opening ended because Infinitary stopped while they waited or ran (`UseJournal.cutOff`). */
   cutOff(): { intent: string; receipt: EndedUseReceipt }[] {
     return this.ready?.journal.cutOff() ?? [];

@@ -686,7 +686,11 @@ export class DecisionModels {
     const native = this.nativeModel();
     if (!native) return this.run(this.options.adapted, caller, state, questions, signal);
 
-    const answers = await this.run(native, caller, state, questions, signal);
+    const bound =
+      caller.nativeMs === undefined
+        ? signal
+        : AbortSignal.any([signal, AbortSignal.timeout(caller.nativeMs)]);
+    const answers = await this.run(native, caller, state, questions, bound);
     const retry = Object.entries(questions).filter(([id]) => answers[id]?.outcome === "failed");
     if (retry.length === 0) return answers;
     // A use turned off during the native request cannot start a new
@@ -703,8 +707,10 @@ export class DecisionModels {
       signal,
     );
     for (const [id, answer] of Object.entries(fallback)) {
+      const nativeReason = answers[id]?.reason;
       answers[id] = {
         ...answer,
+        ...(nativeReason ? { nativeReason } : {}),
         detail: [
           `decision model ${native.id} failed: ${reasons}`,
           answer.source ? `answered by adapted:${answer.source}` : "no model could answer",

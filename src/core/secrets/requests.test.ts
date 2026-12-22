@@ -195,6 +195,26 @@ describe("Secrets operation authority (disposable adapters only)", () => {
     expect(f.owner.status("another-task-label")).toBeUndefined();
   });
 
+  // The approved fix for reviews that timed out behind Secrets: each review is one use, so a
+  // home running for days must not keep every ended one it already folded into counted lines.
+  it("keeps no ended use the history has counted, and keeps the others", async () => {
+    const f = fixture();
+    f.prepared.rule = "allow";
+    let counted: string[] = [];
+    f.backend.takeCounted = () => counted.splice(0);
+    const ended = async (id: string) => {
+      const { request } = await f.owner.inject({ ...input, id });
+      await vi.waitFor(() => expect(f.owner.status(request)?.state).toBe("completed"));
+      return request;
+    };
+    const old = await ended("old-review");
+    const newer = await ended("newer-review");
+    counted = [old];
+    const last = await ended("last-review");
+    await vi.waitFor(() => expect(f.owner.status(old)).toBeUndefined());
+    expect(f.owner.receipts().map(({ request }) => request)).toEqual([newer, last]);
+  });
+
   it("reports cleanup failure honestly rather than certifying erasure", async () => {
     const f = fixture();
     f.dispose.mockRejectedValue(new Error("cleanup failed"));

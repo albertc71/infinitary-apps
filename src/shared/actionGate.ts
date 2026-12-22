@@ -129,6 +129,12 @@ export const REVIEW_VERDICTS = [
 export const reviewVerdictSchema = z.enum(REVIEW_VERDICTS);
 export type ReviewVerdict = z.infer<typeof reviewVerdictSchema>;
 
+/**
+ * Why a review `failed`: no answer in time, an answer too unsure to act on, a
+ * reviewer's key Secrets did not hand over, or no readable answer at all.
+ */
+export type ReviewFailure = "timeout" | "unsure" | "secrets" | "no-answer";
+
 export const gateVerdictSchema = z.object({
   run: z.boolean(),
   step: gateStepSchema,
@@ -154,6 +160,8 @@ export type GateRecord = {
   step: GateStep;
   mode: "full" | "auto" | "ask";
   review?: ReviewVerdict;
+  /** Why the review failed, when it did; absent on a record that predates it. */
+  failure?: ReviewFailure;
   /** The call was too long to review, so the reviewer was not asked. */
   cut?: true;
   /**

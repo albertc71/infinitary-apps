@@ -46,9 +46,14 @@ export interface IntegrationKeys {
   registerPlace?(place: KeyPlace): void;
   /**
    * One use through a registered broker, awaited to its end, with the
-   * broker's private result, or why it was unavailable.
+   * broker's private result, or why it was unavailable. Once `signal` aborts,
+   * a use whose values are not handed over yet ends `cancelled`, so a caller
+   * that gave up holds no place.
    */
-  use(input: BrokeredUse): Promise<{ state: UseState; result?: unknown; why?: KeyUnavailable }>;
+  use(
+    input: BrokeredUse,
+    signal?: AbortSignal,
+  ): Promise<{ state: UseState; result?: unknown; why?: KeyUnavailable }>;
 }
 
 /** The words a key is replaced with wherever it might leave. */

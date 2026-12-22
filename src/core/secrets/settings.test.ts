@@ -87,7 +87,9 @@ describe("trusted Secrets settings", () => {
     const receipt = await f.request("before-history-deletion");
     await f.click(SECRETS_WORDS.once);
     await f.settings.takeBrokerResult(receipt.request);
-    await f.settings.action({ kind: "delete-history" });
+    // The page answers the question its action returned; asking for another view would wait for
+    // the held read, since one refresh runs at a time (docs/secrets.md, "One refresh at a time").
+    const { question } = await f.settings.action({ kind: "delete-history" });
     let release!: () => void;
     let began!: () => void;
     const held = new Promise<void>((resolve) => {
@@ -110,7 +112,7 @@ describe("trusted Secrets settings", () => {
     const earlier = f.settings.view();
     await started;
     try {
-      await f.answer(SECRET_QUESTION_WORDS.deleteHistory);
+      await f.answer(SECRET_QUESTION_WORDS.deleteHistory, question);
       const current = await f.settings.view();
       expect(current.history).toEqual([]);
       release();

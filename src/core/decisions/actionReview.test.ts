@@ -74,6 +74,33 @@ describe("reviewAction", () => {
     const late = models(() => new Promise(() => {}));
     expect((await reviewAction(late, "t1", INPUT, undefined, 20)).verdict).toBe("failed");
   });
+
+  // The approved fix for reviews that timed out behind Secrets: a review says why it failed.
+  it("says a failure was a timeout, an unsure answer, Secrets keeping the key, or no answer", async () => {
+    const failed = async (review: Record<string, string>) =>
+      (
+        await reviewAction(
+          models(async () => ({ review })),
+          "t1",
+          INPUT,
+        )
+      ).failure;
+    expect(await failed({ value: "unsure", outcome: "abstained" })).toBe("unsure");
+    expect(await failed({ outcome: "failed", reason: "secrets-unavailable" })).toBe("secrets");
+    expect(
+      await failed({ outcome: "failed", reason: "no-model", nativeReason: "secrets-invalidated" }),
+    ).toBe("secrets");
+    expect(
+      await failed({ outcome: "failed", reason: "bad-response", nativeReason: "timeout" }),
+    ).toBe("timeout");
+    expect(await failed({ outcome: "failed", reason: "bad-response" })).toBe("no-answer");
+    const late = models(() => new Promise(() => {}));
+    expect((await reviewAction(late, "t1", INPUT, undefined, 20)).failure).toBe("timeout");
+    const stopped = new AbortController();
+    const asked = reviewAction(late, "t1", INPUT, stopped.signal);
+    stopped.abort();
+    expect((await asked).failure).toBe("no-answer");
+  });
 });
 
 // The eval set (`pnpm score:action-review`) labels each call with the
