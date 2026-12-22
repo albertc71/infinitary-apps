@@ -58,6 +58,19 @@ export async function secretAllowsWhere(
   return owner.approvers().length > 0 ? "elsewhere" : "nowhere";
 }
 
+/**
+ * `secretAllowsWhere` for what only draws, which every open window asks at
+ * each Secrets change (`ProtectedSecrets.couldConfirm`); an act asks the other.
+ */
+export function secretAllowsLately(
+  owner: Pick<ProtectedSecrets, "couldConfirm" | "approvers">,
+): Promise<SecretAllowsWhere> {
+  return secretAllowsWhere({
+    canConfirm: () => owner.couldConfirm(),
+    approvers: () => owner.approvers(),
+  });
+}
+
 /** The label of each enrolled phone, Mac or Windows PC, which the card names when only they can allow. */
 export function secretApprovers(owner: Pick<ProtectedSecrets, "approvers">): string[] {
   return owner.approvers().map((device) => device.label);

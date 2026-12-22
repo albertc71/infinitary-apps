@@ -9,8 +9,8 @@ import { SecretsSettings } from "./settings";
 // until reviews timed out: "first let only one Settings refresh run at a time".
 // docs/secrets.md, "One refresh at a time".
 
-/** A home whose system check, which each refresh makes once, ends when the test says. */
-async function home(check: () => Promise<void>) {
+/** A home whose system check, which each refresh makes once, ends when the test says; `lately` counts the page's own. */
+async function home(check: () => Promise<void>, lately?: () => void) {
   let key = "";
   const settings = new SecretsSettings({
     open: (initialize) =>
@@ -24,6 +24,14 @@ async function home(check: () => Promise<void>) {
             await check();
             return true;
           },
+          ...(lately
+            ? {
+                availableLately: async () => {
+                  lately();
+                  return true;
+                },
+              }
+            : {}),
           confirm: async () => true,
         },
       }),
@@ -83,4 +91,30 @@ it("answers a page while reviews keep using a key, reading once however many win
   // The first window's read, then one the three that asked during it share.
   expect(checks).toBe(2);
   expect(most).toBe(1);
+});
+
+// Intent: the same fix; docs/secrets.md, "Trusted approvals": a key use does
+// not start polkit's programs for every open window.
+it("draws every window and approving device from the last system check, asking the system nothing", async () => {
+  let fresh = 0;
+  let last = 0;
+  const f = await home(
+    async () => {
+      fresh += 1;
+    },
+    () => {
+      last += 1;
+    },
+  );
+  fresh = 0;
+  for (const draw of [
+    () => f.settings.windowStatus(),
+    () => f.settings.view(),
+    () => f.settings.approvals("paired-mac"),
+  ]) {
+    const before = last;
+    await draw();
+    expect(last).toBeGreaterThan(before);
+  }
+  expect(fresh).toBe(0);
 });
