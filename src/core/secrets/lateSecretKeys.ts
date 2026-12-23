@@ -32,8 +32,8 @@ export function lateSecretKeys(shown: () => boolean): {
         if (attached) attached.registerPlace(place);
         else places.push(place);
       },
-      use: async (input) =>
-        (await attached?.use(input)) ?? {
+      use: async (input, signal) =>
+        (await attached?.use(input, signal)) ?? {
           state: "unavailable" as const,
           why: "not-ready" as const,
         },
