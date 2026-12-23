@@ -20,7 +20,7 @@ import {
 } from "./authority";
 import type { SourceOutput } from "./bringOutput";
 import { BrokeredUses, type BrokerUseDescription } from "./brokeredUses";
-import type { BrokeredUse, SecretBroker } from "./brokers";
+import type { SecretBroker } from "./brokers";
 import type { MoveSeal, StandbyFiles } from "./carriedApprovers";
 import { type CustodyRefusal, canonical, RootKeys, type SecretCustody, sha256 } from "./custody";
 import { type HistoryItem, type JournalEntry, UseJournal } from "./journal";
@@ -54,7 +54,6 @@ import {
   type Injection,
   inputDigest,
   type Prepared,
-  type PreparedUse,
   type SecretReference,
   type SecretsBackend,
   type UseAsker,
@@ -851,13 +850,8 @@ export class ProtectedSecrets implements SecretsBackend {
     return this.firstInPlace.has(request);
   }
 
-  prepareBrokered(
-    input: BrokeredUse,
-    request: string,
-    expires: number,
-    signal?: AbortSignal,
-  ): Promise<PreparedUse | undefined> {
-    return this.brokered.prepareBrokered(input, request, expires, signal);
+  prepareBrokered(...use: Parameters<BrokeredUses["prepareBrokered"]>) {
+    return this.brokered.prepareBrokered(...use);
   }
 
   async authenticate(
