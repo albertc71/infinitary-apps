@@ -19,7 +19,7 @@ import {
 } from "./authority";
 import type { SourceOutput } from "./bringOutput";
 import { BrokeredUses, type BrokerUseDescription } from "./brokeredUses";
-import type { BrokeredUse, SecretBroker } from "./brokers";
+import type { SecretBroker } from "./brokers";
 import type { MoveSeal, StandbyFiles } from "./carriedApprovers";
 import { type CustodyRefusal, canonical, RootKeys, type SecretCustody, sha256 } from "./custody";
 import { type HistoryItem, type JournalEntry, UseJournal } from "./journal";
@@ -51,7 +51,6 @@ import {
   type Injection,
   inputDigest,
   type Prepared,
-  type PreparedUse,
   type SecretReference,
   type SecretsBackend,
   type UseAsker,
