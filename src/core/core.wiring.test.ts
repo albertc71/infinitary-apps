@@ -638,7 +638,15 @@ describe("a review the home gave up on", () => {
       const review = home.services.decisions.decide(
         { purpose: "action-review", use: ACTION_REVIEW_USE },
         { facts: {} },
-        { act: { type: "choice", instructions: "May it run?", criteria, abstain: "unsure" } },
+        {
+          act: {
+            type: "choice",
+            instructions: "May it run?",
+            criteria,
+            abstain: "unsure",
+            version: "ar1",
+          },
+        },
         caller.signal,
       );
       await vi.waitFor(() => expect(opened).toHaveBeenCalled());
