@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, it } from "vitest";
-import { geminiLiveModels } from "./liveVoiceKeys";
+import { expect, it, vi } from "vitest";
+import { deferred } from "../../../tests/helpers/deferred";
+import { integrationKeys } from "../../../tests/helpers/integrationKeys";
+import { openInMemoryDatabase } from "../storage/db";
+import { SettingsStore } from "../storage/settingsStore";
+import { geminiLiveModels, liveVoiceKeys } from "./liveVoiceKeys";
 
 /**
  * Settings' Live voice list offers only the Gemini models that can hold a
@@ -52,4 +56,39 @@ it("lists a model Google adds later with no change to the app", () => {
     })),
   };
   expect(offered(list)).toEqual(added);
+});
+
+/**
+ * docs/devices.md, "Before an act that cannot be undone": only a read skips
+ * the wait for a standby computer. A call's token is made at Google, so it
+ * waits; the list of models is read, so it does not.
+ */
+it("waits for a standby computer before it makes a call's token, and not to list the models", async () => {
+  const standby = deferred<void>();
+  let waits = 0;
+  const secrets = integrationKeys({
+    beforeUse: () => {
+      waits += 1;
+      return standby.promise;
+    },
+  });
+  const asked: string[] = [];
+  const keys = liveVoiceKeys({
+    secrets: secrets.keys,
+    settings: new SettingsStore(openInMemoryDatabase()),
+    url: "https://google.invalid",
+    fetch: async (url, init) => {
+      asked.push(`${init?.method ?? "GET"} ${new URL(String(url)).pathname}`);
+      return Response.json(init?.method === "POST" ? { name: "auth_tokens/one" } : fixture.list);
+    },
+  });
+  await keys.set("AIza-invented-live-voice-key");
+  expect(await keys.models()).toMatchObject({ ok: true });
+  expect([waits, asked]).toEqual([0, ["GET /v1beta/models"]]);
+  const token = keys.token();
+  await vi.waitFor(() => expect(waits + asked.length).toBeGreaterThan(1));
+  expect([waits, asked]).toEqual([1, ["GET /v1beta/models"]]);
+  standby.resolve();
+  expect(await token).toEqual({ ok: true, value: "auth_tokens/one" });
+  expect(asked).toEqual(["GET /v1beta/models", "POST /v1beta/auth_tokens"]);
 });

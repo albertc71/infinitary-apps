@@ -5,6 +5,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { ACTIONS } from "@shared/actions";
+import { DECISION_APPROVAL_VERSION } from "@shared/decisionUses";
 import { parsePairingLink } from "@shared/devices";
 import type { FeedLine } from "@shared/feed";
 import { providerLabel } from "@shared/modelSlots";
@@ -14,8 +15,11 @@ import { type MockProviderServer, startMockProvider } from "../../tests/e2e/mock
 import { latestContext } from "../../tests/e2e/providerRequest";
 import { fakeHost, quotaFixture, waitFor } from "../../tests/helpers/bootedCore";
 import { followCrewWatches } from "../../tests/helpers/crewWatches";
+import { deferred } from "../../tests/helpers/deferred";
+import { disposableCustody } from "../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { interruptedJobNote } from "./bootRecovery";
+import { ACTION_REVIEW_USE } from "./decisions/actionReview";
 import { createKeyIdentity } from "./devices/identity";
 import { DevicePairing } from "./devices/pairing";
 import { ForgeSignInStore } from "./forge/signIns";
@@ -23,6 +27,7 @@ import { hostEnv } from "./hostEnv";
 import { type Core, startCore } from "./index";
 import { TICK_PERIOD_MS } from "./orchestrator/ticker";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
+import { SecretVault } from "./secrets/vault";
 import { openDatabase } from "./storage/db";
 import { DecisionStore } from "./storage/decisionStore";
 import { JobStore } from "./storage/jobStore";
@@ -603,6 +608,54 @@ describe("stopping a copy outside the row", () => {
       expect(listed.standbys.map((one: { deviceId: string }) => one.deviceId)).toEqual([id]);
     } finally {
       await movable.dispose();
+    }
+  }, 60_000);
+});
+
+describe("a review the home gave up on", () => {
+  // The approved fix for reviews that timed out behind Secrets: "cancel expired calls".
+  it("ends its use of the model's key in Secrets as cancelled", async () => {
+    vi.stubEnv("INFINITARY_JEV_URL", "http://127.0.0.1:9/jev");
+    const home = await startCore({
+      ...fakeHost(scratchDir("infinitary-core-given-up-")).host,
+      secrets: { custody: disposableCustody() },
+    });
+    const release = deferred<void>();
+    try {
+      await home.dispatch("inf:decisions:key:set", ["jev", "ts-live-invented-review-key"]);
+      const egress = { jev: { enabled: true, consentedVersion: DECISION_APPROVAL_VERSION } };
+      await home.dispatch("inf:settings:decisions:set", [
+        { version: 1, answerer: { kind: "native", id: "jev" }, egress },
+      ]);
+      const open = SecretVault.prototype.open;
+      const opened = vi.spyOn(SecretVault.prototype, "open");
+      opened.mockImplementationOnce(async function (this: SecretVault, ref) {
+        await release.promise;
+        return open.call(this, ref);
+      });
+      const criteria = { yes: "it may", no: "it may not" };
+      const caller = new AbortController();
+      const review = home.services.decisions.decide(
+        { purpose: "action-review", use: ACTION_REVIEW_USE },
+        { facts: {} },
+        { act: { type: "choice", instructions: "May it run?", criteria, abstain: "unsure" } },
+        caller.signal,
+      );
+      await vi.waitFor(() => expect(opened).toHaveBeenCalled());
+      caller.abort();
+      expect((await review).act?.outcome).toBe("failed");
+      release.resolve();
+      const ended = await vi.waitFor(async () => {
+        const [use] = (await home.dispatch("inf:secrets:view", [])).history;
+        expect(["cancelled", "completed", "unknown"]).toContain(use?.state);
+        return use;
+      });
+      expect(ended).toMatchObject({ signIn: true, state: "cancelled" });
+    } finally {
+      release.resolve();
+      vi.restoreAllMocks();
+      await home.dispose();
+      vi.unstubAllEnvs();
     }
   }, 60_000);
 });

@@ -816,6 +816,7 @@ A broker declares it with `signIn` (`SecretBroker`, `httpSecretBroker`): its ada
 A sign-in where projects live (`forge-sign-in`) is spent only on a use the app's own sign-in service began, by its one-use id: a renewal sent to that host, or the token read into the app's memory for its own requests to that host and its git endpoint.
 `prepareBrokered` allows a use with no card, no system confirmation and no saved decision only when the adapter declares `signIn` and every secret it names is a hidden entry not marked `forProgram`; the journal records the method `sign-in`, and history marks the use `signIn` with no approval ("Your sign-in" in Use history).
 A sign-in's use its adapter declares a read (`PreparedUse.signInRead`), such as a decision model's or a web search, changes nothing elsewhere, so it waits for no standby computer ([Devices](devices.md), "Before an act that cannot be undone") and tells the app of itself once, at its end.
+A one-session token for a live voice call is made at Google, so its use is no read and waits.
 Its facts are checked again just before its key is handed over, as for every use.
 Anything else is evaluated as before: an undeclared broker, a declaring broker that names a crew-visible secret, and every crewmate run.
 Signing out where the sign-in was made withdraws the consent: the service forgets its hidden entry.

@@ -2,7 +2,8 @@ import { rmSync } from "node:fs";
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { DEFAULT_DECISIONS, type DecisionQuestion, decisionModelRow } from "@shared/decisions";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { deferred } from "../../../tests/helpers/deferred";
 import { integrationKeys } from "../../../tests/helpers/integrationKeys";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { IntegrationKeys } from "../integrations/secrets";
@@ -88,14 +89,18 @@ function setup(url: string, secrets: DecisionKeysDeps["secrets"] = integrationKe
 const create = (url: string) => (row: typeof JEV, key: string) =>
   new JevDecisionModel({ row, key: () => key, endpoint: url });
 
-async function decide(keys: ReturnType<typeof decisionKeys>, url: string) {
+async function decide(
+  keys: ReturnType<typeof decisionKeys>,
+  url: string,
+  signal = new AbortController().signal,
+) {
   const model = keys.model(JEV, create(url));
   if (!model) return undefined;
   const run = await model.decide(
     { purpose: "test", use: "kind" },
     { facts: { place: "hall" } },
     { door: QUESTION },
-    new AbortController().signal,
+    signal,
   );
   return run.answers.door;
 }
@@ -304,6 +309,33 @@ describe("an earlier version's key file", () => {
     expect(settings.getDecisionKeys().jev).toBe((await secrets.entries())[0]?.ref);
     expect(await decide(keys, stand.url)).toMatchObject({ value: "right" });
     expect(stand.keys).toEqual([KEY, KEY]);
+  });
+
+  // The approved fix for reviews that timed out behind Secrets: "protecting fallback time".
+  it("holds no decision past its time while it moves, and still moves with the key sent nowhere", async () => {
+    const stand = await jevStandIn();
+    const secrets = integrationKeys();
+    const release = deferred<void>();
+    const reference = secrets.keys.reference.bind(secrets.keys);
+    vi.spyOn(secrets.keys, "reference").mockImplementation(async (label) => {
+      await release.promise;
+      return reference(label);
+    });
+    const { files, build } = setup(stand.url, secrets.keys);
+    files.set("jev", KEY);
+    const keys = build();
+    const moving = keys.move();
+    const answered = decide(keys, stand.url, AbortSignal.timeout(20));
+    const first = await Promise.race([
+      answered,
+      new Promise((resolve) => setTimeout(resolve, 1_000, "still held by the move")),
+    ]);
+    release.resolve();
+    await Promise.all([moving, answered]);
+    expect(first).toMatchObject({ outcome: "failed", reason: "timeout" });
+    expect(files.has("jev")).toBe(false);
+    expect(await secrets.entries()).toHaveLength(1);
+    expect(stand.keys).toEqual([]);
   });
 
   it("never lands over a key the person gives while it moves", async () => {

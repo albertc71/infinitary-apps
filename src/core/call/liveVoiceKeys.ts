@@ -244,7 +244,8 @@ function broker(deps: LiveVoiceKeysDeps, pending: Map<string, Operation>): Secre
           operation:
             operation === "models" ? m.settingsLiveVoiceUseModels() : m.settingsLiveVoiceUseToken(),
           inputDigest: sha256(canonical({ operation })),
-          read: true,
+          // A token is made at Google, so it waits for a standby computer as any write does.
+          read: operation === "models",
           result: m.settingsLiveVoiceUseResult(),
           secrets: { key: ref },
         },

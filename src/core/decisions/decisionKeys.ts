@@ -121,7 +121,10 @@ export function decisionKeys(deps: DecisionKeysDeps): KeptDecisionKeys {
     async decide(caller, state, questions, signal) {
       const { fail } = nativeServing(questions, `${row.id}/${row.model}`);
       if (deps.files.has(row.id)) {
-        await moveFile(row.id);
+        // The move goes on by itself once the caller's time ends: one held by a
+        // busy Secrets would leave the caller's next model no time to answer.
+        await Promise.race([moveFile(row.id), stopped(signal)]);
+        if (signal.aborted) return fail(endedBy(signal));
         // A key Secrets cannot take yet, as while it starts, keeps answering
         // from its file as before, so a move never turns a working model off.
         const left = deps.files.read(row.id);

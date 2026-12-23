@@ -25,7 +25,8 @@ export function lateSecretKeys(shown: () => boolean): {
         if (attached) attached.registerBroker(broker);
         else brokers.push(broker);
       },
-      use: async (input) => (await attached?.use(input)) ?? { state: "unavailable" as const },
+      use: async (input, signal) =>
+        (await attached?.use(input, signal)) ?? { state: "unavailable" as const },
     },
     attach: (secrets) => {
       attached = secrets;
