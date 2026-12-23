@@ -317,9 +317,7 @@ export class ProtectedSecrets implements SecretsBackend {
     return this.ready?.journal.restored() ?? [];
   }
 
-  takeCounted(): string[] {
-    return this.ready?.journal.takeCounted() ?? [];
-  }
+  takeCounted = () => this.ready?.journal.takeCounted() ?? [];
 
   /** The uses this opening ended because Infinitary stopped while they waited or ran (`UseJournal.cutOff`). */
   cutOff(): { intent: string; receipt: EndedUseReceipt }[] {
@@ -1590,8 +1588,7 @@ export class ProtectedSecrets implements SecretsBackend {
   /** `canConfirm` for what only draws, never for a press (`FreshAuthentication.availableLately`). */
   async couldConfirm(): Promise<boolean> {
     const lately = this.options.authentication?.availableLately;
-    if (!lately) return this.canConfirm();
-    return (await lately().catch(() => false)) === true;
+    return lately ? (await lately().catch(() => false)) === true : this.canConfirm();
   }
 
   /** Whether it cannot because this person's account has no password (`FreshAuthentication.lacksPassword`). */
