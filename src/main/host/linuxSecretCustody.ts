@@ -257,58 +257,11 @@ export function libsecretFromService(service: LibsecretService): LibsecretApi {
   // Serialize operations over the service session without blocking the event loop.
   let tail: Promise<unknown> = Promise.resolve();
   let prompting: Promise<void> | undefined;
-  // Lookups in the line that have not begun, by item. One asked meanwhile takes
-  // the same answer, which is still read after it was asked.
-  const lookups = new Map<string, ((answer: LibsecretAnswer) => void)[]>();
-  const inLine = <T>(operation: () => Promise<T>): Promise<T> => {
+  const run = <T>(operation: () => Promise<T>): Promise<T> => {
     const next = tail.then(operation);
     tail = next.catch(() => {});
     return next;
   };
-  const run = <T>(operation: () => Promise<T>): Promise<T> => {
-    // A lookup asked after this operation must read after it, never join one ahead of it.
-    lookups.clear();
-    return inLine(operation);
-  };
-  const readItem = async (store: string, slot: CustodySlot): Promise<LibsecretAnswer> => {
-    try {
-      const found = await service.search(store, slot);
-      if (found.locked.length) return { kind: "error", locked: true };
-      if (found.unlocked.length === 0) return { kind: "absent" };
-      // A custody slot is one item; conflicting native records identify no unique root/head.
-      if (found.unlocked.length !== 1) return { kind: "error", locked: false };
-      const bytes = await service.read(found.unlocked[0] as string);
-      if (bytes) return { kind: "value", bytes };
-      // GetSecrets omits locked items rather than raising IsLocked. A racing
-      // lock must not masquerade as an absent root that may be initialized.
-      const current = await service.search(store, slot);
-      if (current.locked.length) return { kind: "error", locked: true };
-      return current.unlocked.length === 0 ? { kind: "absent" } : { kind: "error", locked: false };
-    } catch (error) {
-      return failure(error);
-    }
-  };
-  const lookup = (store: string, slot: CustodySlot): Promise<LibsecretAnswer> =>
-    new Promise((resolve) => {
-      const key = JSON.stringify([store, slot]);
-      const waiting = lookups.get(key);
-      if (waiting) {
-        waiting.push(resolve);
-        return;
-      }
-      const askers = [resolve];
-      lookups.set(key, askers);
-      void inLine(async () => {
-        if (lookups.get(key) === askers) lookups.delete(key);
-        const answer = await readItem(store, slot);
-        // Each asker clears the bytes it was given, so each gets its own.
-        for (const answered of askers)
-          answered(
-            answer.kind === "value" ? { ...answer, bytes: Buffer.from(answer.bytes) } : answer,
-          );
-        if (answer.kind === "value") answer.bytes.fill(0);
-      });
-    });
   const removeFound = async (
     found: Promise<{ unlocked: string[]; locked: string[] }>,
   ): Promise<"removed" | "absent" | LibsecretAnswer> => {
@@ -324,7 +277,27 @@ export function libsecretFromService(service: LibsecretService): LibsecretApi {
     }
   };
   return {
-    lookup,
+    lookup: (store, slot) =>
+      run(async () => {
+        try {
+          const found = await service.search(store, slot);
+          if (found.locked.length) return { kind: "error", locked: true };
+          if (found.unlocked.length === 0) return { kind: "absent" };
+          // A custody slot is one item; conflicting native records identify no unique root/head.
+          if (found.unlocked.length !== 1) return { kind: "error", locked: false };
+          const bytes = await service.read(found.unlocked[0] as string);
+          if (bytes) return { kind: "value", bytes };
+          // GetSecrets omits locked items rather than raising IsLocked. A racing
+          // lock must not masquerade as an absent root that may be initialized.
+          const current = await service.search(store, slot);
+          if (current.locked.length) return { kind: "error", locked: true };
+          return current.unlocked.length === 0
+            ? { kind: "absent" }
+            : { kind: "error", locked: false };
+        } catch (error) {
+          return failure(error);
+        }
+      }),
     store: (store, slot, label, password) =>
       run(async () => {
         let attempted = false;

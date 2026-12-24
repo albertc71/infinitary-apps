@@ -16,6 +16,7 @@ import { SecretsSettings } from "@core/secrets/settings";
 import { SecretVault } from "@core/secrets/vault";
 import { keepHalf, keepStandbyLock, readStandbyHalf, readStandbyLock } from "@core/standby/lock";
 import { describe, expect, it } from "vitest";
+import { deferred } from "../../../tests/helpers/deferred";
 import { disposableCustody, standInKeyring } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { Credentials, TpmProbe } from "./linuxCredentials";
@@ -783,5 +784,65 @@ describe("a selected Linux credential", () => {
     expect(await failed.view()).toMatchObject({ availability: "unavailable", seal: "no-copy" });
     expect(blobs.size).toBe(0);
     expect((await failed.action({ kind: "start-over" })).availability).toBe("available");
+  });
+});
+
+// The approved fix for key reads that queued behind a Settings page (issue 2416): speed up the
+// Linux keyring reads, while a read still never begins before it was asked for.
+describe("reads that wait in the custody's line", () => {
+  function held() {
+    const f = fixture();
+    f.ring.slots.set("root", randomBytes(32));
+    const begun = deferred<void>();
+    const release = deferred<void>();
+    const { read } = f.keyring;
+    let reads = 0;
+    f.keyring.read = async (slot) => {
+      reads += 1;
+      const answer = await read(slot);
+      if (reads === 1) {
+        begun.resolve();
+        await release.promise;
+      }
+      return answer;
+    };
+    return { ...f, custody: f.start(true), begun, release, reads: () => reads };
+  }
+  const bytesOf = async (answer: ReturnType<SecretCustody["read"]>) => {
+    const read = await answer;
+    if (read.kind !== "value") throw new Error(`The root read ${read.kind}.`);
+    return read.bytes;
+  };
+
+  it("share one keyring read, each with its own copy, and never one already begun", async () => {
+    const f = held();
+    const old = Buffer.from(f.ring.slots.get("root") as Buffer);
+    const next = randomBytes(32);
+    const first = f.custody.read("root");
+    await f.begun.promise;
+    f.ring.slots.set("root", Buffer.from(next));
+    const second = f.custody.read("root");
+    const third = f.custody.read("root");
+    f.release.resolve();
+    expect(await bytesOf(first)).toEqual(old);
+    (await bytesOf(second)).fill(0);
+    expect(await bytesOf(third)).toEqual(next);
+    expect(f.reads()).toBe(2);
+  });
+
+  it("never answer a read asked after a write from one ahead of the write", async () => {
+    const f = held();
+    const old = Buffer.from(f.ring.slots.get("root") as Buffer);
+    const next = randomBytes(32);
+    const first = f.custody.read("root");
+    await f.begun.promise;
+    const before = f.custody.read("root");
+    const written = f.custody.write("root", Buffer.from(next));
+    const after = f.custody.read("root");
+    f.release.resolve();
+    await first;
+    expect(await written).toBe("stored");
+    expect(await bytesOf(before)).toEqual(old);
+    expect(await bytesOf(after)).toEqual(next);
   });
 });
