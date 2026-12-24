@@ -3,7 +3,7 @@ import type { CrewApproval } from "@shared/approvalMode";
 import type { CrewLine } from "@shared/crewTranscript";
 import type { DecisionAnswer, DecisionAnswerer, DecisionState } from "@shared/decisions";
 import { DECISION_APPROVAL_VERSION } from "@shared/decisionUses";
-import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ActionReviewModels } from "../decisions/actionReview";
 import { DecisionModels, endedBy } from "../decisions/decisionModel";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -118,6 +118,7 @@ describe("Ask first", () => {
 });
 
 describe("Automatic review", () => {
+  afterEach(() => void vi.useRealTimers());
   it("hands the reviewer the call, the goal, only the captain's own words, the work and the remotes", async () => {
     const { gate, asked, records } = harness("auto");
     expect(await gate.decide(TASK.id, "local", PUSH)).toMatchObject({
@@ -184,7 +185,6 @@ describe("Automatic review", () => {
   // every way of not answering, a stuck one for the review's whole 20 seconds.
   it("never asks the person's own model for a picked decision model that cannot answer", async () => {
     vi.useFakeTimers();
-    onTestFinished(() => void vi.useRealTimers());
     const ok = { enabled: true, consentedVersion: DECISION_APPROVAL_VERSION };
     const egress = { jev: ok, gemini: ok, openrouter: ok };
     const reply = (review: object) => ({ answers: { review }, usage: [] });
