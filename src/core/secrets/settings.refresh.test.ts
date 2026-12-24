@@ -148,8 +148,8 @@ it("tells each window that shares a read only what it may know of a locked seale
     state = "user";
     return [view, read.seal, read.copyLocked, read.keyringPassword];
   };
-  const told = ["office-laptop", "user", true, true];
-  const untold = ["work-computer", undefined, undefined, undefined];
+  const told = ["office-laptop", "user", true, true] as const;
+  const untold = ["work-computer", undefined, undefined, undefined] as const;
   for (const [first, second] of [
     [untold, told],
     [told, untold],
