@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { asAView } from "../askedFromAView";
-import { sha256 } from "./custody";
+import { type SealState, sha256 } from "./custody";
 import { LINUX_SEALED_SECRETS } from "./fromAWindow";
 import { ProtectedSecrets } from "./protected";
 import { SecretsSettings, type SecretsSettingsOptions } from "./settings";
@@ -128,27 +128,36 @@ it("draws every window and approving device from the last system check, asking t
 
 // Main's rule for a sealed Linux home, "a window that cannot see a seal must not get a plain
 // Unlock instead", kept now that windows share one read, whichever of them began it.
-it("tells each window that shares a read only what it may know of a locked sealed copy", async () => {
+it("tells each window that shares a read only what it may know of a locked sealed copy, as one moment had it", async () => {
+  let state: SealState = "user";
+  let reads = 0;
+  const copyLocked = async () => {
+    reads += 1;
+    // A key read that fails meanwhile moves the seal on.
+    state = "recover";
+    return true;
+  };
   const { settings } = await home(async () => {}, undefined, {
-    seal: { state: () => "user", copyLocked: async () => true, recover: async () => "changed" },
+    seal: { state: () => state, copyLocked, recover: async () => "changed" },
     keyringPassword: { offered: async () => true, open: async () => "unlocked" },
     controller: (device) => device === "office-laptop",
   } as Partial<SecretsSettingsOptions>);
-  const from = (view: string) =>
-    asAView(() => settings.view(), { view, changes: [LINUX_SEALED_SECRETS] });
-  const told = { seal: "user", copyLocked: true, keyringPassword: true };
-  const untold = { seal: undefined, copyLocked: undefined, keyringPassword: undefined };
-  for (const views of [
-    ["work-computer", "office-laptop"],
-    ["office-laptop", "work-computer"],
-  ]) {
-    void settings.view();
-    const read = await Promise.all(views.map(from));
-    for (const [at, view] of views.entries()) {
-      const { seal, copyLocked, keyringPassword } = read[at] as (typeof read)[number];
-      expect({ seal, copyLocked, keyringPassword }).toEqual(
-        view === "office-laptop" ? told : untold,
-      );
-    }
+  const from = async (view: string) => {
+    const asked = () => settings.view();
+    const read = await asAView(asked, { view, changes: [LINUX_SEALED_SECRETS] });
+    state = "user";
+    return [view, read.seal, read.copyLocked, read.keyringPassword];
+  };
+  const told = ["office-laptop", "user", true, true];
+  const untold = ["work-computer", undefined, undefined, undefined];
+  for (const [first, second] of [
+    [untold, told],
+    [told, untold],
+  ] as const) {
+    reads = 0;
+    const asked = [first, first, second].map(([view]) => from(view));
+    expect(await Promise.all(asked)).toEqual([first, first, second]);
+    // The first window's read, then one the two that asked during it share.
+    expect(reads).toBe(2);
   }
 });
