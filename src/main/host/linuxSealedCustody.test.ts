@@ -787,62 +787,95 @@ describe("a selected Linux credential", () => {
   });
 });
 
-// The approved fix for key reads that queued behind a Settings page (issue 2416): speed up the
-// Linux keyring reads, while a read still never begins before it was asked for.
-describe("reads that wait in the custody's line", () => {
-  function held() {
-    const f = fixture();
-    f.ring.slots.set("root", randomBytes(32));
-    const begun = deferred<void>();
-    const release = deferred<void>();
-    const { read } = f.keyring;
-    let reads = 0;
-    f.keyring.read = async (slot) => {
-      reads += 1;
-      const answer = await read(slot);
-      if (reads === 1) {
-        begun.resolve();
-        await release.promise;
-      }
-      return answer;
-    };
-    return { ...f, custody: f.start(true), begun, release, reads: () => reads };
-  }
-  const bytesOf = async (answer: ReturnType<SecretCustody["read"]>) => {
-    const read = await answer;
-    if (read.kind !== "value") throw new Error(`The root read ${read.kind}.`);
-    return read.bytes;
-  };
+/**
+ * The rule, from the approved fix for key reads that queued behind a Settings page (issue 2416)
+ * and docs/secrets.md, "Linux TPM custody": reads of one slot that wait in the custody's line
+ * share one read, each with its own copy of the value, and a read asked after a write, a removal
+ * or a recovery reads after it. Every order of `OPERATIONS` over two slots, asked while a first
+ * read runs, goes through the real line.
+ */
+const OPERATIONS = 4;
+const pair = ["root", "authority-head"] as const;
+type Asked = { does: "read" | "write" | "remove" | "recover"; slot: (typeof pair)[number] };
+const kinds: Asked[] = [
+  ...(["read", "write", "remove"] as const).flatMap((does) => pair.map((slot) => ({ does, slot }))),
+  { does: "recover", slot: "root" },
+];
+const orders = (length: number): Asked[][] =>
+  length === 0 ? [[]] : orders(length - 1).flatMap((order) => kinds.map((one) => [...order, one]));
 
-  it("share one keyring read, each with its own copy, and never one already begun", async () => {
-    const f = held();
-    const old = Buffer.from(f.ring.slots.get("root") as Buffer);
-    const next = randomBytes(32);
-    const first = f.custody.read("root");
-    await f.begun.promise;
-    f.ring.slots.set("root", Buffer.from(next));
-    const second = f.custody.read("root");
-    const third = f.custody.read("root");
-    f.release.resolve();
-    expect(await bytesOf(first)).toEqual(old);
-    (await bytesOf(second)).fill(0);
-    expect(await bytesOf(third)).toEqual(next);
-    expect(f.reads()).toBe(2);
-  });
-
-  it("never answer a read asked after a write from one ahead of the write", async () => {
-    const f = held();
-    const old = Buffer.from(f.ring.slots.get("root") as Buffer);
-    const next = randomBytes(32);
-    const first = f.custody.read("root");
-    await f.begun.promise;
-    const before = f.custody.read("root");
-    const written = f.custody.write("root", Buffer.from(next));
-    const after = f.custody.read("root");
-    f.release.resolve();
-    await first;
-    expect(await written).toBe("stored");
-    expect(await bytesOf(before)).toEqual(old);
-    expect(await bytesOf(after)).toEqual(next);
-  });
+it(`answers each waiting read from after it was asked, sharing only between changes, in every order of ${OPERATIONS} operations`, async () => {
+  const { home, keyring, service } = fixture();
+  await Promise.all(
+    orders(OPERATIONS).map(async (order) => {
+      const where = order.map(({ does, slot }) => `${does} ${slot}`).join(", ");
+      const store = new Map<CustodySlot, number>(pair.map((slot, at) => [slot, 100 + at]));
+      const expected = new Map(store);
+      const begun = deferred<void>();
+      const release = deferred<void>();
+      let clock = 0;
+      let reads = 0;
+      const custody = linuxSealedCustody({
+        home,
+        name,
+        standby: false,
+        screen: async () => true,
+        probe: async () => service,
+        keyring: {
+          ...keyring,
+          read: async (slot) => {
+            reads += 1;
+            // Whatever ended before this read has said so by now.
+            await new Promise((done) => setImmediate(done));
+            const held = store.get(slot);
+            const answer = Buffer.from([held ?? 0, ++clock]);
+            begun.resolve();
+            await release.promise;
+            return held === undefined ? { kind: "absent" } : { kind: "value", bytes: answer };
+          },
+          write: async (slot, bytes) => {
+            store.set(slot, bytes.readUInt8());
+            return "stored";
+          },
+          remove: async (slot) => (store.delete(slot) ? "removed" : "absent"),
+        },
+      });
+      const first = custody.read("root");
+      await begun.promise;
+      let shared = 1;
+      const waiting = new Set<CustodySlot>();
+      const changes: { ended: number }[] = [];
+      const asked = order.map(async ({ does, slot }, at) => {
+        if (does === "read") {
+          const after = [...changes, { ended: ++clock }];
+          const value = expected.get(slot);
+          if (!waiting.has(slot)) shared += 1;
+          waiting.add(slot);
+          const answer = await custody.read(slot);
+          if (answer.kind !== "value")
+            return expect([answer.kind, value], where).toEqual(["absent", undefined]);
+          const [held, began] = answer.bytes;
+          // Each asker clears what it was given.
+          answer.bytes.fill(0);
+          expect(held, where).toBe(value);
+          for (const { ended } of after) expect(began, where).toBeGreaterThan(ended);
+          return;
+        }
+        waiting.clear();
+        const change = { ended: Number.POSITIVE_INFINITY };
+        changes.push(change);
+        if (does === "write") expected.set(slot, at + 1);
+        if (does === "remove") expected.delete(slot);
+        await (does === "write"
+          ? custody.write(slot, Buffer.from([at + 1]))
+          : does === "remove"
+            ? custody.remove?.(slot)
+            : custody.seal?.recover(Buffer.from(password), async () => "restored"));
+        change.ended = ++clock;
+      });
+      release.resolve();
+      await Promise.all([first, ...asked]);
+      expect(reads, where).toBe(shared);
+    }),
+  );
 });
