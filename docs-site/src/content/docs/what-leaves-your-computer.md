@@ -79,6 +79,7 @@ Infinitary sends it only to that model's service, with each question, without as
 On a Google AI Studio free-tier key, Google may use what is sent to improve its products, and people may read it.
 Google's terms for a billed key differ.
 If the model cannot answer, your own models answer instead.
+Automatic review of your crew's actions is the exception: an action the model cannot review waits for your yes.
 Turn it off, or remove it, in the same place.
 
 ## Your company's usage reporting

@@ -87,12 +87,7 @@ describe("reviewAction", () => {
       ).failure;
     expect(await failed({ value: "unsure", outcome: "abstained" })).toBe("unsure");
     expect(await failed({ outcome: "failed", reason: "secrets-unavailable" })).toBe("secrets");
-    expect(
-      await failed({ outcome: "failed", reason: "no-model", nativeReason: "secrets-invalidated" }),
-    ).toBe("secrets");
-    expect(
-      await failed({ outcome: "failed", reason: "bad-response", nativeReason: "timeout" }),
-    ).toBe("timeout");
+    expect(await failed({ outcome: "failed", reason: "timeout" })).toBe("timeout");
     expect(await failed({ outcome: "failed", reason: "bad-response" })).toBe("no-answer");
     const late = models(() => new Promise(() => {}));
     expect((await reviewAction(late, "t1", INPUT, undefined, 20)).failure).toBe("timeout");

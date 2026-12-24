@@ -153,8 +153,7 @@ const FAILURE_WHY: Record<ReviewFailure, string> = {
   // i18n-exempt: served to the crewmate's model, never shown
   unsure: "the reviewer was too unsure to allow it, and a call it is unsure of does not run",
   // i18n-exempt: served to the crewmate's model, never shown
-  secrets:
-    "Secrets did not hand the reviewer its key and no other model answered, and a call it cannot review does not run",
+  secrets: "Secrets did not hand the reviewer its key, and a call it cannot review does not run",
   // i18n-exempt: served to the crewmate's model, never shown
   "no-answer": "the reviewer gave no clear answer, and a call it cannot review does not run",
 };

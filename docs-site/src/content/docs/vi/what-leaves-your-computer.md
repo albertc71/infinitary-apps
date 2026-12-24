@@ -79,6 +79,7 @@ Infinitary chỉ gửi khóa đến dịch vụ của mô hình đó, kèm mỗi
 Với khóa Google AI Studio gói miễn phí, Google có thể dùng nội dung được gửi để cải thiện sản phẩm của họ, và con người có thể đọc nó.
 Điều khoản của Google cho khóa trả phí thì khác.
 Nếu mô hình không trả lời được, các mô hình của chính bạn sẽ trả lời thay.
+Ngoại lệ là việc rà soát tự động các thao tác của thủy thủ đoàn: thao tác mà mô hình không rà soát được sẽ chờ bạn đồng ý.
 Tắt hoặc gỡ nó ngay tại cùng chỗ đó.
 
 ## Báo cáo mức sử dụng của công ty bạn {#your-companys-usage-reporting}

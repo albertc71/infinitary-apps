@@ -79,6 +79,7 @@ Infinitary sendet ihn nur an den Dienst dieses Modells, mit jeder Frage und ohne
 Bei einem Schlüssel von Google AI Studio im kostenlosen Kontingent darf Google das Gesendete zur Verbesserung seiner Produkte nutzen, und Menschen können es lesen.
 Für einen kostenpflichtigen Schlüssel gelten andere Bedingungen von Google.
 Kann das Modell nicht antworten, antworten stattdessen deine eigenen Modelle.
+Die Ausnahme ist das automatische Review der Aktionen deiner Crew: Eine Aktion, die das Modell nicht prüfen kann, wartet auf dein Ja.
 Schalte es am selben Ort aus oder entferne es.
 
 ## Die Nutzungsberichte deiner Firma {#your-companys-usage-reporting}

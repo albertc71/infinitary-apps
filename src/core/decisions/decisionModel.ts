@@ -664,7 +664,8 @@ export class DecisionModels {
    * abstention with the short reason on the record. A native model that
    * fails is answered for by the adapter - so a vendor outage costs one
    * call on the user's own subscription, never a stall - and the fallback
-   * says so on the record rather than quietly looking like an answer.
+   * says so on the record rather than quietly looking like an answer. A
+   * crewmate's call under review is the exception: its failure is returned.
    */
   async decide(
     caller: DecisionCaller & { use: DecisionUseId },
@@ -672,25 +673,27 @@ export class DecisionModels {
     questions: Record<string, DecisionQuestion>,
     signal: AbortSignal,
   ): Promise<Record<string, DecisionAnswer>> {
-    const off = () =>
+    const off = (reason = "use-off") =>
       Object.fromEntries(
         Object.entries(questions).map(([id, question]) => [
           id,
-          failedAnswer(question, "use-off", questionVersion(question, question.instructions)),
+          failedAnswer(question, reason, questionVersion(question, question.instructions)),
         ]),
       );
     // A use that is off, or that the answering model's approval predates,
     // asks nothing: no model is read, no key, and the person's own models
     // do not answer in its place. This runs before any model or key is read.
     if (!this.allowsUse(caller.use)) return off();
+    // The person's ruling: "don't make native calls without user consent". A
+    // decision model picked to check a crewmate's calls is the only one asked.
+    const pickedOnly =
+      caller.use === "action-review" && decisionEgressKey(this.decisions().answerer) !== undefined;
     const native = this.nativeModel();
+    if (!native && pickedOnly) return off("no-model");
     if (!native) return this.run(this.options.adapted, caller, state, questions, signal);
 
-    const bound =
-      caller.nativeMs === undefined
-        ? signal
-        : AbortSignal.any([signal, AbortSignal.timeout(caller.nativeMs)]);
-    const answers = await this.run(native, caller, state, questions, bound);
+    const answers = await this.run(native, caller, state, questions, signal);
+    if (pickedOnly) return answers;
     const retry = Object.entries(questions).filter(([id]) => answers[id]?.outcome === "failed");
     if (retry.length === 0) return answers;
     // A use turned off during the native request cannot start a new
@@ -707,10 +710,8 @@ export class DecisionModels {
       signal,
     );
     for (const [id, answer] of Object.entries(fallback)) {
-      const nativeReason = answers[id]?.reason;
       answers[id] = {
         ...answer,
-        ...(nativeReason ? { nativeReason } : {}),
         detail: [
           `decision model ${native.id} failed: ${reasons}`,
           answer.source ? `answered by adapted:${answer.source}` : "no model could answer",
