@@ -109,7 +109,6 @@ Every read and write is silent unless the caller asks for interaction: a locked 
 
 The Linux Secret Service adapter [`../src/main/host/linuxSecretCustody.ts`](../src/main/host/linuxSecretCustody.ts) keeps each slot as an item of the schema `app.infinitary.Secrets`, creating it in the default collection through libsecret on the session bus and replacing an existing item in its original collection.
 It refuses libsecret's file backend.
-Its operations run one at a time over the session; lookups of one item that wait in that line share one read, each with its own copy of the value, and a lookup asked after a write, a removal or an unlock always reads after it.
 With no store on the session bus this adapter alone keeps nothing, so the Ubuntu and Fedora packages recommend one, GNOME Keyring first, and the Arch recipe lists them as optional ([Linux packages](linux-packages.md), "A secret store").
 Reads search for unlocked and locked paths separately: a locked match returns `locked`, without calling Unlock or Prompt.
 Its schema is made with `SECRET_SCHEMA_DONT_MATCH_NAME`, so searches match the store and slot alone: GNOME Keyring loads a keyring that is locked at its start, as after an automatic login, without each item's plain `xdg:schema`, and a search naming the schema would find nothing there and read a locked root as absent, then `lost`.
@@ -146,6 +145,7 @@ Windows custody therefore protects the sealed files and mediates requests throug
 
 `src/main/host/linuxSealedCustody.ts` selects the store without a setting on a computer without a session screen (`sessionScreen.ts`) or after a start found the store locked.
 A desktop whose login opens the keyring keeps that store.
+Whichever store it selects, its operations run one at a time; reads of one slot that wait in that line share one read, each with its own copy of the value, and a read asked after a write, a removal or a recovery always reads after it.
 A locked start leaves a request to move, not permission to open the keyring.
 Once it opens, the adapter seals and reads back every present slot under that flavor and custody name before publishing the whole directory by rename.
 The private, synced credential files live in `~/.local/share/infinitary-credentials/` outside the app data folder, so deleting the data folder does not reset custody.

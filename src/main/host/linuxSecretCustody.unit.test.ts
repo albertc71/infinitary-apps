@@ -431,49 +431,6 @@ describe("noninteractive Linux custody", () => {
     expect(f.service.create).not.toHaveBeenCalled();
   });
 
-  // The approved fix for key reads that queued behind a Settings page: speed up the Linux
-  // keyring reads, while a read still never begins before it was asked for.
-  it("reads an item once for the lookups that wait in line, each with its own copy", async () => {
-    const f = fixture();
-    f.add("root");
-    const held = deferred<{ unlocked: string[]; locked: string[] }>();
-    f.service.search.mockImplementationOnce(() => held.promise);
-    const first = f.api.lookup(STORE, "root");
-    await vi.waitFor(() => expect(f.service.search).toHaveBeenCalledTimes(1));
-    const second = f.api.lookup(STORE, "root");
-    const third = f.api.lookup(STORE, "root");
-    held.resolve({ unlocked: [], locked: [] });
-    // The first began before the others asked, so they never take its answer.
-    expect(await first).toEqual({ kind: "absent" });
-    const [two, three] = await Promise.all([second, third]);
-    expect(f.service.search).toHaveBeenCalledTimes(2);
-    if (two.kind !== "value" || three.kind !== "value") throw new Error("No value was read.");
-    two.bytes.fill(0);
-    expect(three.bytes.toString()).toBe(ROOT.toString("base64"));
-  });
-
-  it("never answers a lookup asked after a write from one ahead of the write", async () => {
-    const f = fixture();
-    f.add("root");
-    const next = Buffer.alloc(32, 9).toString("base64");
-    const held = deferred<{ unlocked: string[]; locked: string[] }>();
-    f.service.search.mockImplementationOnce(() => held.promise);
-    const running = f.api.lookup(STORE, "root");
-    await vi.waitFor(() => expect(f.service.search).toHaveBeenCalledTimes(1));
-    const before = f.api.lookup(STORE, "root");
-    const written = f.api.store(STORE, "root", "Infinitary", Buffer.from(next));
-    const after = f.api.lookup(STORE, "root");
-    held.resolve({ unlocked: [], locked: [] });
-    await running;
-    await written;
-    const read = async (answer: ReturnType<typeof f.api.lookup>) => {
-      const found = await answer;
-      return found.kind === "value" ? found.bytes.toString() : found.kind;
-    };
-    expect(await read(before)).toBe(ROOT.toString("base64"));
-    expect(await read(after)).toBe(next);
-  });
-
   it("retains a pending native write's buffer until it finishes, then clears it", async () => {
     const f = fixture();
     const entered = deferred<Buffer>();
