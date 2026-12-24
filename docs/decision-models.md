@@ -59,7 +59,7 @@ Rules every caller gets for free and cannot opt out of:
 - the call is bounded (the caller's signal, plus the transport's own 15 s);
 - it **never throws** - every failure is the question's abstention;
 - the burn lands in `usage_events` under `caller.taskId`, or under the caller's `purpose` when no task exists, and names the question by that `purpose` in `question`, so a question asked about a task stays apart from the task's own conversation (`docs/usage.md`, "What the ledger records");
-- a native model that fails is answered for by the adapter, never by silence, except in the review of a crewmate's action (`action-review`), whose failure is returned as it is ([Action gate](action-gate.md), "The reviewer").
+- a native model that fails is answered for by the adapter, never by silence, except in the review of a crewmate's action (`action-review`), whose failure is returned as it is ([Action gate](action-gate.md), "The reviewer"); wherever this page says the adapter or a fallback answers for a picked model, that review is the exception.
 
 ## The implementations
 
@@ -150,7 +150,7 @@ Six rules, from design section 6.
    The service checks again before a new fallback call, so a use switched off during the first request cannot start another one.
    The view's `stateVersion` and the key call keep the first screen's meaning, so an older view's approval is recorded as 1; a newer home adds `approvalVersion`, and a view approves the lower of that and its own screen, never a newer number it merely read from another computer.
 5. **Bounded and fail-soft, never silent.**
-   A native failure is one reason line on the routing decision (`decision model jev failed: 429; answered by adapted:openai-codex/gpt-5.6-luna`, carried as `WorkShape.kind_detail`) and the ADAPTED model answers in its place, so a vendor outage costs one call on the user's own subscription.
+   A native failure is one reason line on the routing decision (`decision model jev failed: 429; answered by adapted:openai-codex/gpt-5.6-luna`, carried as `WorkShape.kind_detail`) and the ADAPTED model answers in its place, so a vendor outage costs one call on the user's own subscription; the review of a crewmate's action has no such fallback.
    Only the vendor's own authentication failure (a 401, and for Google a 400 naming `API_KEY_INVALID`) flips the row to `key rejected`, with one feed line, once per key; a rate limit, an outage or an unreadable body are transient and the row keeps saying `ready`.
    No card: the agent-down cards are the host's only cards and this is not one.
 6. **Attributable and measured.**
@@ -523,13 +523,13 @@ The first selection opens the consent dialog naming the model, its maker, the pr
 A saved `{ kind: "openrouter", model }`, which earlier versions wrote, is read as provider `openrouter`, and the next write saves it in the new shape (`currentDecisions()`).
 Later model changes within a provider keep its approval; choosing a model never raises an older approval.
 Returning to auto preserves consent and the pick may be restored without a second note.
-Signing out hides the provider's choice and uses the adapter; signing in restores it.
+Signing out hides the provider's choice and uses the adapter, except in the review of a crewmate's action, which fails; signing in restores it.
 A fresh installation has neither pick nor consent and sends no decision call.
 
 `ProviderDecisionModel` withholds the abstention unless the question explicitly offers it and requires a recognized choice plus a finite confidence in [0, 1].
-Below 0.6 it returns the consumer's abstention; missing confidence, malformed answers, refusals, errors, no credit and rate limits use the existing adapter fallback, with the reason in the task record, never a card.
+Below 0.6 it returns the consumer's abstention; missing confidence, malformed answers, refusals, errors, no credit and rate limits use the existing adapter fallback where the use has one, with the reason in the task record, never a card.
 Runtime construction and the request together are bounded to 15 seconds and honor caller cancellation.
-A reply past 64 KB, an answer or a refusal, is `oversized` and the adapter answers, as for Jev.
+A reply past 64 KB, an answer or a refusal, is `oversized` and counts as a failure, as for Jev.
 The app reads the reply in Pi's request callback with the bounded reader Jev's transport uses: it is never read to the end, and Pi never parses it.
 An oversized reply is never a verdict on the credential, even with a 401 status.
 Retries are disabled.

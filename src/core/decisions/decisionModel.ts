@@ -78,7 +78,7 @@ import { MERGE_DECISION_DEADLINE_MS } from "./mergeQuestion";
  * `reason` on the record; the burn lands in `usage_events` under the
  * caller's task; and a
  * native model that cannot answer is answered for by the adapter rather
- * than by silence.
+ * than by silence, except in the review of a crewmate's call (`action-review`).
  */
 
 /** Hard wall clock per decision: a caller waits no longer than this. */
