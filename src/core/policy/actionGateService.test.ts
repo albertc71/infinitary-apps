@@ -1,9 +1,11 @@
 import type { GateRecord } from "@shared/actionGate";
 import type { CrewApproval } from "@shared/approvalMode";
 import type { CrewLine } from "@shared/crewTranscript";
-import type { DecisionAnswer, DecisionState } from "@shared/decisions";
-import { describe, expect, it } from "vitest";
+import type { DecisionAnswer, DecisionAnswerer, DecisionState } from "@shared/decisions";
+import { DECISION_APPROVAL_VERSION } from "@shared/decisionUses";
+import { describe, expect, it, vi } from "vitest";
 import type { ActionReviewModels } from "../decisions/actionReview";
+import { type DecisionModel, DecisionModels, endedBy } from "../decisions/decisionModel";
 import type { TaskRecord } from "../storage/taskRecords";
 import { ActionGate, type ActionGateOptions } from "./actionGateService";
 import { gateAction } from "./actionKinds";
@@ -46,11 +48,12 @@ const LINES: CrewLine[] = [
   },
 ];
 
-function harness(mode: CrewApproval["mode"], answer?: Partial<DecisionAnswer>) {
+type Mode = CrewApproval["mode"];
+function harness(mode: Mode, answer?: Partial<DecisionAnswer>, service?: ActionReviewModels) {
   const grants = new Map<string, string>();
   const records: { record: GateRecord; text: string }[] = [];
   const asked: DecisionState[] = [];
-  const models: ActionReviewModels = {
+  const models: ActionReviewModels = service ?? {
     allowsUse: () => true,
     decide: async (_caller, state) => {
       asked.push(state);
@@ -174,6 +177,66 @@ describe("Automatic review", () => {
       expect(text).toContain(words);
       expect(line).toContain(words);
       expect(`${text} ${line}`).not.toContain("in time");
+    }
+  });
+
+  // The person's ruling: "don't make native calls without user consent". Every kind of pick meets
+  // every way of not answering, a stuck one for the review's whole 20 seconds.
+  it("never asks the person's own model for a picked decision model that cannot answer", async () => {
+    vi.useFakeTimers();
+    const ok = { enabled: true, consentedVersion: DECISION_APPROVAL_VERSION };
+    const egress = { jev: ok, gemini: ok, openrouter: ok };
+    const answers = (answer: Partial<DecisionAnswer>) => ({
+      answers: {
+        review: { value: "allow", outcome: "answered" as const, version: "v", ...answer },
+      },
+      usage: [],
+    });
+    const own = vi.fn<DecisionModel["decide"]>(async () => answers({}));
+    const review = async (answerer: DecisionAnswerer, way: string) => {
+      const decide: DecisionModel["decide"] = async (_caller, _state, _questions, signal) => {
+        if (way === "stuck") await new Promise((done) => signal.addEventListener("abort", done));
+        return answers({ outcome: "failed", reason: way === "stuck" ? endedBy(signal) : way });
+      };
+      const picked = () => ({ id: "picked", native: true, decide });
+      const models = way === "gone" ? [] : [{ id: "one", name: "One" }];
+      const service = new DecisionModels({
+        settings: {
+          getDecisions: () => ({ version: 1, answerer, egress }),
+          getDecisionUses: () => ({}),
+        },
+        adapted: { id: "own", native: false, decide: own },
+        keys: { has: () => way !== "gone", model: picked },
+        createNative: picked,
+        providers: { signedIn: () => [{ provider: "openrouter", models }], create: picked },
+      } as unknown as ConstructorParameters<typeof DecisionModels>[0]);
+      const { gate, records } = harness("auto", undefined, service);
+      const verdict = gate.decide(TASK.id, "local", PUSH);
+      await vi.advanceTimersByTimeAsync(20_000);
+      const { run, text } = await verdict;
+      return [run, records[0]?.record.failure, text?.includes(`allows.gate to ${PUSH_KEY}`)];
+    };
+    try {
+      for (const pick of [
+        { kind: "native", id: "jev" },
+        { kind: "native", id: "gemini" },
+        { kind: "provider", provider: "openrouter", model: "one" },
+        { kind: "openrouter", model: "one" },
+      ] satisfies DecisionAnswerer[])
+        for (const [way, failure] of [
+          ["rate-limited", "no-answer"],
+          ["timeout", "timeout"],
+          ["secrets-unavailable", "secrets"],
+          ["stuck", "timeout"],
+          ["gone", "no-answer"],
+        ] as const) {
+          expect(await review(pick, way), `${pick.kind} ${way}`).toEqual([false, failure, true]);
+          expect(own, `${pick.kind} ${way}`).not.toHaveBeenCalled();
+        }
+      // Their own model, when it is the pick, still reviews.
+      expect((await review({ kind: "adapted", offering: "auto" }, "gone"))[0]).toBe(true);
+    } finally {
+      vi.useRealTimers();
     }
   });
 

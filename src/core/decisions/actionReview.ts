@@ -107,14 +107,8 @@ export function actionReviewState(input: ActionReviewInput): DecisionState {
   };
 }
 
-/** How long one review may take, including any fallback model; past it the call is blocked. */
+/** How long one review may take, a wait for the model's key included; past it the call is blocked. */
 export const ACTION_REVIEW_DEADLINE_MS = 20_000;
-
-/**
- * What a native model has of that deadline, waiting on Secrets for its key
- * included: the rest is left for the person's own models to answer in its place.
- */
-export const ACTION_REVIEW_NATIVE_MS = 10_000;
 
 export type ActionReviewModels = {
   decide(
@@ -134,15 +128,11 @@ export type ReviewAnswer = {
   version?: string;
 };
 
-/**
- * Why no option came back. A native model's use that Secrets ended is named
- * over what its fallback then met, since it is what the person can mend.
- */
+/** Why no option came back. */
 export function reviewFailureOf(answer: DecisionAnswer | undefined): ReviewFailure {
   if (answer?.outcome === "abstained") return "unsure";
-  const reasons = [answer?.nativeReason, answer?.reason];
-  if (reasons.some((reason) => reason?.startsWith("secrets-"))) return "secrets";
-  return reasons.includes("timeout") ? "timeout" : "no-answer";
+  if (answer?.reason?.startsWith("secrets-")) return "secrets";
+  return answer?.reason === "timeout" ? "timeout" : "no-answer";
 }
 
 /** The verdict an answer comes to: an answered option, or `failed` for anything else. */
@@ -189,12 +179,7 @@ export async function reviewAction(
     const answers = await Promise.race([
       models
         .decide(
-          {
-            purpose: "action-review",
-            taskId,
-            use: ACTION_REVIEW_USE,
-            nativeMs: Math.min(ACTION_REVIEW_NATIVE_MS, deadlineMs / 2),
-          },
+          { purpose: "action-review", taskId, use: ACTION_REVIEW_USE },
           actionReviewState(input),
           { review: ACTION_REVIEW_QUESTION },
           controller.signal,

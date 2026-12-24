@@ -59,8 +59,7 @@ Rules every caller gets for free and cannot opt out of:
 - the call is bounded (the caller's signal, plus the transport's own 15 s);
 - it **never throws** - every failure is the question's abstention;
 - the burn lands in `usage_events` under `caller.taskId`, or under the caller's `purpose` when no task exists, and names the question by that `purpose` in `question`, so a question asked about a task stays apart from the task's own conversation (`docs/usage.md`, "What the ledger records");
-- a native model that fails is answered for by the adapter, never by silence;
-- a caller that sets `nativeMs` gives a native model only that much of its bound, and the adapter has the rest; the answer then carries the native model's own `reason` as `nativeReason`.
+- a native model that fails is answered for by the adapter, never by silence, except in the review of a crewmate's action (`action-review`), whose failure is returned as it is ([Action gate](action-gate.md), "The reviewer").
 
 ## The implementations
 

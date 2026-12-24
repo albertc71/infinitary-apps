@@ -311,7 +311,7 @@ describe("an earlier version's key file", () => {
     expect(stand.keys).toEqual([KEY, KEY]);
   });
 
-  // The approved fix for reviews that timed out behind Secrets: "protecting fallback time".
+  // The approved fix for reviews that timed out behind Secrets: "cancel expired calls".
   it("holds no decision past its time while it moves, and still moves with the key sent nowhere", async () => {
     const stand = await jevStandIn();
     const secrets = integrationKeys();

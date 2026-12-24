@@ -83,7 +83,7 @@ function reviewerAnswered(record: Pick<GateRecord, "review" | "failure">): strin
       return "the reviewer was too unsure to answer";
     case "secrets":
       // i18n-exempt: a timeline row's words, like the app's other record rows, kept in English with typed data
-      return "Secrets did not hand the reviewer its key, and no other model answered";
+      return "Secrets did not hand the reviewer its key";
     default:
       // i18n-exempt: a timeline row's words, like the app's other record rows, kept in English with typed data
       return `the reviewer answered ${record.review ?? "failed"}`;
