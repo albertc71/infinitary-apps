@@ -65,12 +65,7 @@ import {
 } from "./fromAWindow";
 import { type HistoryItem, lastUseOf } from "./journal";
 import { allowedKept, withoutKept } from "./keptDecisions";
-import {
-  failedSeal,
-  keyringPasswordHere,
-  sealReading,
-  unlockStorage,
-} from "./keyringFromAWindow";
+import { failedSeal, keyringPasswordHere, sealReading, unlockStorage } from "./keyringFromAWindow";
 import { type Offer, SecretOffers } from "./offers";
 import { pageFacts } from "./pageFacts";
 import type { ProtectedSecrets, ProtectedSecretsOptions, RecoveryRestore } from "./protected";
@@ -635,7 +630,9 @@ export class SecretsSettings {
       ...(seal ? { seal } : {}),
       ...(copyLocked ? { copyLocked: true as const } : {}),
       // The password opens only a locked copy, which a window that cannot see the seal is not told of.
-      ...(facts.keyringPassword && copyLocked === facts.copyLocked ? { keyringPassword: true } : {}),
+      ...(facts.keyringPassword && copyLocked === facts.copyLocked
+        ? { keyringPassword: true }
+        : {}),
     };
   }
 
