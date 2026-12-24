@@ -55,9 +55,12 @@ async function read({ options, ...host }: PageFactsHost) {
         : undefined;
     const noPassword = allows !== "here" && (await owner.protected.lacksPassword());
     const historyBytes = await owner.protected.storageUse();
-    // Read for every window, so as the store has it; `view` keeps it from a window that cannot see a seal.
-    const copyLocked = await lockedCopy(options, options.seal?.state());
-    const keyringPassword = await keyringPasswordHere(options, availability, setup, copyLocked);
+    // Read for every window, so as the store has it; `view` keeps it from a window that cannot see a
+    // seal. A key read meanwhile can move the seal on, so all three answer for the one read here.
+    const seal = options.seal?.state();
+    const asRead = { ...options, seal: options.seal && { ...options.seal, state: () => seal } };
+    const copyLocked = await lockedCopy(asRead, seal);
+    const keyringPassword = await keyringPasswordHere(asRead, availability, setup, copyLocked);
     if (host.owner() === owner && (host.epoch() === epoch || rereads <= 0)) {
       return {
         owner,
@@ -68,6 +71,7 @@ async function read({ options, ...host }: PageFactsHost) {
         desktop,
         noPassword,
         historyBytes,
+        seal,
         copyLocked,
         keyringPassword,
       };

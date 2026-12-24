@@ -85,8 +85,10 @@ export function failedSeal(host: SecretsSettingsOptions): boolean {
   return seal === "recover" || seal === "no-copy" || seal === "unavailable";
 }
 
-export function sealReading(host: SecretsSettingsOptions): SecretsView["seal"] {
-  const seal = host.seal?.state();
+export function sealReading(
+  host: SecretsSettingsOptions,
+  seal = host.seal?.state(),
+): SecretsView["seal"] {
   const remote = askingView();
   if (seal && remote && (!host.controller?.(remote) || !askingViewLists(LINUX_SEALED_SECRETS)))
     return undefined;

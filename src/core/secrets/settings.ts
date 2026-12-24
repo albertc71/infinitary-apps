@@ -549,7 +549,7 @@ export class SecretsSettings {
         : undefined;
     const history = owner.protected.history();
     const historyByRequest = new Map(history.map((item) => [item.request, item]));
-    const seal = sealReading(this.options);
+    const seal = sealReading(this.options, facts.seal);
     const copyLocked = !!seal && facts.copyLocked;
     return {
       ...empty,
