@@ -231,9 +231,8 @@ export class SecretsSettings {
 
   constructor(private readonly options: SecretsSettingsOptions) {
     this.now = options.now ?? Date.now;
-    // Every published change makes a read of the page's facts begun before it
-    // stale. A use's own receipt does not (`receiptChanged`): none of those
-    // facts tells of one but the history's size, which the next read has.
+    // Every published change makes a read of the page's facts begun before it stale. A use's own
+    // receipt does not (`receiptChanged`): it changes only the history's size, which the next read has.
     this.announce = options.changed;
     this.options = {
       ...options,
@@ -525,9 +524,8 @@ export class SecretsSettings {
   }
 
   /**
-   * The page as the asking window sees it. Every window and row asks again at
-   * each change, so what takes a native read or a program is read once for all
-   * of them (`facts`); the rest is taken as it stands when that read ends.
+   * Every window and row asks again at each change, so what takes a native read or a program is
+   * read once for all of them (`facts`); the rest is taken as it stands when that read ends.
    */
   async view(): Promise<SecretsView> {
     const facts = await this.facts();
