@@ -107,7 +107,7 @@ export function actionReviewState(input: ActionReviewInput): DecisionState {
   };
 }
 
-/** How long one review may take, a wait for the model's key included; past it the call is blocked. */
+/** How long one review may take, including any fallback model; past it the call is blocked. */
 export const ACTION_REVIEW_DEADLINE_MS = 20_000;
 
 export type ActionReviewModels = {
@@ -128,11 +128,15 @@ export type ReviewAnswer = {
   version?: string;
 };
 
-/** Why no option came back. */
+/**
+ * Why no option came back. A native model's use that Secrets ended is named
+ * over what its fallback then met, since it is what the person can mend.
+ */
 export function reviewFailureOf(answer: DecisionAnswer | undefined): ReviewFailure {
   if (answer?.outcome === "abstained") return "unsure";
-  if (answer?.reason?.startsWith("secrets-")) return "secrets";
-  return answer?.reason === "timeout" ? "timeout" : "no-answer";
+  const reasons = [answer?.nativeReason, answer?.reason];
+  if (reasons.some((reason) => reason?.startsWith("secrets-"))) return "secrets";
+  return reasons.includes("timeout") ? "timeout" : "no-answer";
 }
 
 /** The verdict an answer comes to: an answered option, or `failed` for anything else. */

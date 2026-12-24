@@ -397,6 +397,9 @@ describe("DecisionModels", () => {
       new AbortController().signal,
     );
     expect(answers.q).toMatchObject({ value: "left", outcome: "answered", source: "adapted/v1" });
+    // The approved fix for reviews that timed out behind Secrets: a stopped
+    // command says why its reviewer failed, whatever the fallback then met.
+    expect(answers.q?.nativeReason).toBe("rate-limited");
     expect(answers.q?.detail).toBe(
       "decision model jev failed: rate-limited; answered by adapted:adapted/v1",
     );

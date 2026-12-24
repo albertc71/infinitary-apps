@@ -151,6 +151,11 @@ export const decisionAnswerSchema = z.object({
    * place. Never parsed by a caller and never a typed field in disguise.
    */
   detail: z.string().optional(),
+  /**
+   * The native model's own `reason`, when it failed and the adapter was asked
+   * in its place.
+   */
+  nativeReason: z.string().optional(),
 });
 export type DecisionAnswer = z.infer<typeof decisionAnswerSchema>;
 
