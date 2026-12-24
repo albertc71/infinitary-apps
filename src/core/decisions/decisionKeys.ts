@@ -265,7 +265,7 @@ function decisionsBroker(deps: DecisionKeysDeps, pending: Map<string, Pending>):
         },
         async run(values) {
           const key = values.key;
-          // i18n-exempt: never shown; a failed run ends the use, and the decision counts it as failed.
+          // i18n-exempt: never shown; a failed run ends the use, and the decision falls back.
           if (!key) throw new Error("Credential unavailable.");
           return create(row, key.toString("utf8")).decide(caller, state, questions, signal);
         },

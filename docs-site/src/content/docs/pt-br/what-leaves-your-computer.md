@@ -79,7 +79,6 @@ O Infinitary a envia só ao serviço desse modelo, a cada pergunta, sem pergunta
 Com uma chave do Google AI Studio do nível gratuito, o Google pode usar o que é enviado para melhorar seus produtos, e pessoas podem lê-lo.
 Os termos do Google para uma chave paga são diferentes.
 Se o modelo não puder responder, os seus próprios modelos respondem no lugar dele.
-A exceção é a revisão automática das ações da sua tripulação: uma ação que o modelo não consegue revisar espera o seu sim.
 Desative-o ou remova-o no mesmo lugar.
 
 ## Os relatórios de uso da sua empresa {#your-companys-usage-reporting}

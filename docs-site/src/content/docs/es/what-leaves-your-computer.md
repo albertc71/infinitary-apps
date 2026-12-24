@@ -79,7 +79,6 @@ Infinitary la envía solo al servicio de ese modelo, con cada pregunta y sin pre
 Con una clave de Google AI Studio del nivel gratuito, Google puede usar lo que se envía para mejorar sus productos, y personas pueden leerlo.
 Las condiciones de Google para una clave de pago son distintas.
 Si el modelo no puede responder, responden en su lugar tus propios modelos.
-La excepción es la revisión automática de las acciones de tu tripulación: una acción que el modelo no puede revisar espera tu sí.
 Desactívalo o quítalo en el mismo lugar.
 
 ## Los informes de uso de tu empresa {#your-companys-usage-reporting}

@@ -79,7 +79,6 @@ Infinitary l’envoie seulement au service de ce modèle, avec chaque question, 
 Avec une clé Google AI Studio de l’offre gratuite, Google peut utiliser ce qui est envoyé pour améliorer ses produits, et des personnes peuvent le lire.
 Les conditions de Google pour une clé payante sont différentes.
 Si le modèle ne peut pas répondre, vos propres modèles répondent à sa place.
-La revue automatique des actions de votre équipage fait exception : une action que le modèle ne peut pas examiner attend votre oui.
 Désactivez-le ou retirez-le au même endroit.
 
 ## Les rapports d’utilisation de votre entreprise {#your-companys-usage-reporting}
