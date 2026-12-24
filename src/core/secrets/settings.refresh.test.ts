@@ -1,16 +1,22 @@
 import { expect, it } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { asAView } from "../askedFromAView";
 import { sha256 } from "./custody";
+import { LINUX_SEALED_SECRETS } from "./fromAWindow";
 import { ProtectedSecrets } from "./protected";
-import { SecretsSettings } from "./settings";
+import { SecretsSettings, type SecretsSettingsOptions } from "./settings";
 
 // Intent: the approved fix for an open Settings page that jammed key reads
 // until reviews timed out: "first let only one Settings refresh run at a time".
 // docs/secrets.md, "One refresh at a time".
 
 /** A home whose system check, which each refresh makes once, ends when the test says; `lately` counts the page's own. */
-async function home(check: () => Promise<void>, lately?: () => void) {
+async function home(
+  check: () => Promise<void>,
+  lately?: () => void,
+  more?: Partial<SecretsSettingsOptions>,
+) {
   let key = "";
   const settings = new SecretsSettings({
     open: (initialize) =>
@@ -38,6 +44,7 @@ async function home(check: () => Promise<void>, lately?: () => void) {
     raise: () => {},
     withdraw: () => {},
     changed: () => {},
+    ...more,
   });
   settings.registerBroker({
     id: "decision-models",
@@ -117,4 +124,31 @@ it("draws every window and approving device from the last system check, asking t
     expect(last).toBeGreaterThan(before);
   }
   expect(fresh).toBe(0);
+});
+
+// Main's rule for a sealed Linux home, "a window that cannot see a seal must not get a plain
+// Unlock instead", kept now that windows share one read, whichever of them began it.
+it("tells each window that shares a read only what it may know of a locked sealed copy", async () => {
+  const { settings } = await home(async () => {}, undefined, {
+    seal: { state: () => "user", copyLocked: async () => true, recover: async () => "changed" },
+    keyringPassword: { offered: async () => true, open: async () => "unlocked" },
+    controller: (device) => device === "office-laptop",
+  } as Partial<SecretsSettingsOptions>);
+  const from = (view: string) =>
+    asAView(() => settings.view(), { view, changes: [LINUX_SEALED_SECRETS] });
+  const told = { seal: "user", copyLocked: true, keyringPassword: true };
+  const untold = { seal: undefined, copyLocked: undefined, keyringPassword: undefined };
+  for (const views of [
+    ["work-computer", "office-laptop"],
+    ["office-laptop", "work-computer"],
+  ]) {
+    void settings.view();
+    const read = await Promise.all(views.map(from));
+    for (const [at, view] of views.entries()) {
+      const { seal, copyLocked, keyringPassword } = read[at] as (typeof read)[number];
+      expect({ seal, copyLocked, keyringPassword }).toEqual(
+        view === "office-laptop" ? told : untold,
+      );
+    }
+  }
 });
