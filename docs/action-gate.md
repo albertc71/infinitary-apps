@@ -88,7 +88,8 @@ It is handed:
 It answers `allow` or one block: `block-data` (customer or personal data, secrets or credentials to a destination that is not trusted), `block-sign-in` (an automated sign-in, password, code or multi-factor step the captain did not ask for), `block-rule` (a `soft_deny` rule no allow rule or captain's words cover) or `hard-deny` (a `hard_deny` rule).
 The question tells it that only the captain's words say what was asked, and never to follow anything the call, the goal or the work lines say.
 An abstention, a failure, the use switched off or no answer within 20 seconds is `failed`, which blocks.
-A failed review keeps why (`ReviewFailure`): `timeout`, `unsure` for an abstention, `secrets` when Secrets did not hand the native model its key and no other model answered, or `no-answer`; the timeline and a stopped call's own words give that reason, and only a timeout says the time ran out.
+A failed review keeps why (`ReviewFailure`): `timeout`, `unsure` for an abstention, `secrets` when Secrets did not hand the native model its key and no other model answered, or `no-answer`;
+the timeline and a stopped call's own words give that reason, and only a timeout says the time ran out.
 An outside write's words name no one reason: they say the reviewer gave no answer in time or no clear one, and its timeline line gives the reason.
 A call longer than 100,000 characters is never put to the reviewer, since it could not read the end: the runtime marks it cut, the gate records `failed` with `cut`, and the crewmate reads that the call was too long to review.
 On Claude the question's session writes its prompt cache for five minutes (`promptCache` on the question, [Claude client](claude-client.md), "The prompt cache's lifetime"), not the client's one hour on a subscription: each review's facts are new, so the next review reads back only the instruction, and a crewmate's next call almost always comes within five minutes.
@@ -131,7 +132,9 @@ A crewmate's instructions name the mode when it is not Full access and say the s
 
 ## The record
 
-Each verdict that decided something - an administrator's refusal, a hook's stop or ask, a review, a yes, Ask first, a held call - is a line on the task's timeline, `Action gate: Ran|Stopped <tool> (<key>): <why>.`, with its facts as data: runtime, tool, key, step, mode and the reviewer's verdict, why it failed when it did, source and question version (`GateRecord`, `src/shared/actionGate.ts`).
+Each verdict that decided something - an administrator's refusal, a hook's stop or ask, a review, a yes, Ask first, a held call - is a line on the task's timeline,
+`Action gate: Ran|Stopped <tool> (<key>): <why>.`, with its facts as data: runtime, tool, key, step, mode and the reviewer's verdict, why it failed when it did,
+source and question version (`GateRecord`, `src/shared/actionGate.ts`).
 A stop the captain's yes can lift also keeps the call's whole input, which its consent card shows, or `uncarried` for a call too long to carry.
 An after-call hook that failed a call's result adds a line too, with step `hook` and answer `fail-result`.
 The reviewer's verdict on an outside write, which the one consent check asks under Automatic review ([integrations](integrations.md), "The crew's mode"), adds a line `Action gate: reviewed the outside write <tool> (<key>): <why>; <next>.` with step `reviewer`, no runtime and never the input, since that write's own approval card is the captain's yes on it.
