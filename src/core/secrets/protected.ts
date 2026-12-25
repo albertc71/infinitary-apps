@@ -316,7 +316,6 @@ export class ProtectedSecrets implements SecretsBackend {
   restored(): { intent: string; inputDigest: string; receipt: UseReceipt }[] {
     return this.ready?.journal.restored() ?? [];
   }
-
   takeCounted = () => this.ready?.journal.takeCounted() ?? [];
 
   /** The uses this opening ended because Infinitary stopped while they waited or ran (`UseJournal.cutOff`). */
@@ -848,9 +847,8 @@ export class ProtectedSecrets implements SecretsBackend {
     return this.firstInPlace.has(request);
   }
 
-  prepareBrokered(...use: Parameters<BrokeredUses["prepareBrokered"]>) {
-    return this.brokered.prepareBrokered(...use);
-  }
+  prepareBrokered = (...use: Parameters<BrokeredUses["prepareBrokered"]>) =>
+    this.brokered.prepareBrokered(...use);
 
   async authenticate(
     request: string,
@@ -1586,10 +1584,9 @@ export class ProtectedSecrets implements SecretsBackend {
   }
 
   /** `canConfirm` for what only draws, never for a press (`FreshAuthentication.availableLately`). */
-  async couldConfirm(): Promise<boolean> {
-    const lately = this.options.authentication?.availableLately;
-    return lately ? (await lately().catch(() => false)) === true : this.canConfirm();
-  }
+  couldConfirm = async (): Promise<boolean> =>
+    (await this.options.authentication?.availableLately?.().catch(() => false)) ??
+    this.canConfirm();
 
   /** Whether it cannot because this person's account has no password (`FreshAuthentication.lacksPassword`). */
   async lacksPassword(): Promise<boolean> {
