@@ -9,6 +9,7 @@ import {
   updatingNow,
   world,
 } from "../../../tests/helpers/placedWorld";
+import { IdleLadder } from "../orchestrator/idleLadder";
 import { innerFactsOf } from "../orchestrator/wakes";
 
 // Integration budget as placedReach.test.ts: real git on both sides.
@@ -64,8 +65,8 @@ it("names the computer holding a card reply and clears the wait after reconnecti
   const record = home.tasks.get(taskId);
   const awayPlace = record && home.supervisor.placement.taskPlace(record);
   if (!awayPlace) throw new Error("No placed task place");
-  const heldBy = vi.spyOn(home.supervisor.ladder, "heldBy");
-  const cutOffHolds = vi.spyOn(home.supervisor.ladder, "cutOffHolds");
+  const heldBy = vi.spyOn(IdleLadder.prototype, "heldBy");
+  const cutOffHolds = vi.spyOn(IdleLadder.prototype, "cutOffHolds");
   const taskPlace = vi.spyOn(home.supervisor.placement, "taskPlace");
   try {
     connectingNow.add(at.deviceId);
