@@ -922,8 +922,8 @@ struct PhoneCardPane: View {
     }
 
     /// INF-1919, the Mac's collapsed-thread row at the face's foot: who wrote last in their color and the newest words
-    /// on one line, then working while the author is at work, the replies new since the back last showed, with a dot
-    /// on the chevron, or how many messages there are. A tap, or Command-backslash, turns the card over.
+    /// on one line, or the status of a held reply. The end reads working, the unread count with a dot on the chevron,
+    /// or the thread count. A tap, or Command-backslash, turns the card over.
     var latestLine: some View {
         let last = messages.last
         let who = last?["who"].text ?? "host"
@@ -931,9 +931,12 @@ struct PhoneCardPane: View {
             : unread > 0 ? PhoneCardWords.newCount(unread) : PhoneCardWords.messageCount(messages.count)
         return Button { turnOver(back: true) } label: {
             HStack(spacing: PhoneTheme.space2) {
-                Text(PhoneCardWords.threadWho[who] ?? who).font(PhoneFont.mono).foregroundStyle(PhoneCardThread.color(who))
-                Text(last.map(PhoneSentLine.cue) ?? "").font(PhoneFont.caption).lineLimit(1)
-                    .foregroundStyle(who == "host" ? PhoneTheme.muted : PhoneTheme.secondary)
+                if computerWait == nil {
+                    Text(PhoneCardWords.threadWho[who] ?? who).font(PhoneFont.mono).foregroundStyle(PhoneCardThread.color(who))
+                }
+                Text(computerWait ?? last.map(PhoneSentLine.cue) ?? "").font(PhoneFont.caption)
+                    .lineLimit(computerWait == nil ? 1 : 2)
+                    .foregroundStyle(computerWait != nil || who == "host" ? PhoneTheme.muted : PhoneTheme.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(state).font(PhoneFont.mono).foregroundStyle(unread > 0 && !working ? PhoneTheme.accent : PhoneTheme.muted)
                 if working { ProgressView().controlSize(.mini) }
@@ -949,7 +952,7 @@ struct PhoneCardPane: View {
         .buttonStyle(.plain)
         .keyboardShortcut(shown && !showsBack ? KeyboardShortcut("\\", modifiers: .command) : nil)
         .accessibilityLabel(PhoneCardWords.threadCount(messages.count))
-        .accessibilityValue(state)
+        .accessibilityValue(computerWait ?? state)
         .accessibilityIdentifier("thread-cue")
     }
 

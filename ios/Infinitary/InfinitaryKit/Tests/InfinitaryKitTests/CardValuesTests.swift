@@ -135,6 +135,26 @@ struct CardValuesTests {
         #expect(!(try card(["ending": .object(["how": .string("closed")])])).workingBeforeThread(taskActivity: "running", messages: 0))
     }
 
+    @Test func onlyTheCardWithTheUnsentReplyNamesTheComputer() throws {
+        let wire = #"{"state":"active","reason":"turn","replyHeldOnComputer":{"name":"Mac mini","cardIds":["survey"]}}"#
+        let hold = try JSONDecoder().decode(PhoneTask.WorkPosture.self, from: Data(wire.utf8)).replyHeldOnComputer
+        let oldWire = #"{"state":"active","reason":"turn"}"#
+        let old = try JSONDecoder().decode(PhoneTask.WorkPosture.self, from: Data(oldWire.utf8))
+        func card(_ fields: [String: PhoneJSON] = [:]) throws -> PhoneCard {
+            try PhoneCard(.object([
+                "id": .string("survey"), "title": .string("Survey"), "author": .string("crewmate"),
+                "taskId": .string("survey-task"), "awaiting": .string("answer"),
+                "body": .string("<p>The survey is ready.</p>"), "actions": .array([])
+            ].merging(fields) { $1 }))
+        }
+        #expect(try card().computerWait(hold) == PhoneMessages.cardThreadWaitComputer(computer: "Mac mini"))
+        #expect(try card().computerWait(old.replyHeldOnComputer) == nil)
+        #expect(try card(["id": .string("sibling")]).computerWait(hold) == nil)
+        #expect(try card(["answeredBy": .string("firstmate")]).computerWait(hold) == nil)
+        #expect(try card(["replies": .bool(false)]).computerWait(hold) == nil)
+        #expect(try card(["ending": .object(["how": .string("closed")])]).computerWait(hold) == nil)
+    }
+
     /// INF-6265 piece 1: the Mac's own card for a crewmate's ask takes a reply on the phone as on the Mac, answered by
     /// the crewmate that asked; without its task nobody can answer it.
     @Test func appAskTakesAReplyForItsCrewmate() throws {

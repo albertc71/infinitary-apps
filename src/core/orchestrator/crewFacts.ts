@@ -774,7 +774,7 @@ export class CrewFacts {
 
   replyHeldOnComputer(record: TaskRecord) {
     const place = this.core.placement.taskPlace(record);
-    if (place?.reach !== "out-of-reach" || place.noNewWork) return undefined;
+    if (place?.reach !== "out-of-reach" || place.noNewWork || place.updating) return undefined;
     if (this.laneHold(record.id)?.kind !== "out-of-reach") return undefined;
     const cardIds = new Set<string>();
     for (const row of this.core.options.inbox.allFor(record.id)) {
@@ -784,12 +784,11 @@ export class CrewFacts {
       const card = this.core.cards.get(reply.card.id);
       if (card && card.lifecycleId === reply.card.lifecycle) cardIds.add(card.id);
     }
-    return cardIds.size > 0
-      ? {
-          name: this.core.moves.computerName(this.core.moves.computerOf(record)),
-          cardIds: [...cardIds],
-        }
-      : undefined;
+    if (cardIds.size === 0) return undefined;
+    const computer = this.core.moves.computerOf(record);
+    const name =
+      this.core.options.machines?.placeOf(computer).who ?? this.core.moves.computerName(computer);
+    return { name, cardIds: [...cardIds] };
   }
 
   /** The cut-off standing on the account the task's lane runs on (`IdleLadder.heldBy`). */

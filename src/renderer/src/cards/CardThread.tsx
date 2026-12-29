@@ -766,7 +766,7 @@ export function CardThread({
 export function ThreadCue({
   cardId,
   card,
-  working: authorWorking,
+  working,
   onOpen,
 }: {
   cardId: string;
@@ -778,7 +778,6 @@ export function ThreadCue({
   const messages = useShellStore((s) => s.threads[cardId]) ?? [];
   const notes = useShellStore((s) => s.replyNotes[cardId] ?? NO_NOTES);
   const waiting = useThreadWait(card);
-  const working = authorWorking && waiting?.on !== "computer";
   const doing = useReplyDoing(card, messages, working === true);
   const keys = useCommandKeys("cards.thread");
   if (!messages.length && notes.length)
@@ -817,7 +816,7 @@ export function ThreadCue({
 export function LatestLine({
   cardId,
   messages,
-  working = false,
+  working: authorWorking = false,
   doing,
   waiting,
   keyShortcuts,
@@ -828,7 +827,6 @@ export function LatestLine({
   working?: boolean;
   /** What the crewmate is doing on the reply while it works (`useReplyDoing`). */
   doing?: string | undefined;
-  /** The waiting line; `working` wins while a turn runs. */
   waiting?: ThreadWaitLine;
   /** Every key of the command that does the same, for assistive technology. */
   keyShortcuts?: string | undefined;
@@ -836,6 +834,7 @@ export function LatestLine({
 }) {
   const last = messages.at(-1);
   if (!last) return null;
+  const working = authorWorking && waiting?.on !== "computer";
   const waitingText = working ? doing : waiting?.text;
   const who = WHO[last.who];
   const count = messageCountWords(messages.length);
@@ -869,14 +868,13 @@ export function LatestLine({
 export function LiveMessageList({
   card,
   messages,
-  working: authorWorking,
+  working,
 }: {
   card: ThreadCard;
   messages: readonly ThreadLine[];
   working?: boolean;
 }) {
   const waiting = useThreadWait(card);
-  const working = authorWorking && waiting?.on !== "computer";
   const notes = useShellStore((s) => (card.id ? (s.replyNotes[card.id] ?? NO_NOTES) : NO_NOTES));
   const doing = useReplyDoing(card, messages, working === true);
   return (
@@ -973,7 +971,7 @@ export function MessageList({
   messages,
   pending,
   pendingCount = 0,
-  working = false,
+  working: authorWorking = false,
   doing,
   waiting,
   ended,
@@ -986,7 +984,6 @@ export function MessageList({
   working?: boolean;
   /** What the crewmate is doing on the reply, beside `working` (`useReplyDoing`). */
   doing?: string | undefined;
-  /** The waiting line; `working` wins while a turn runs. */
   waiting?: ThreadWaitLine;
   /** An ended card's app line, in place of any wait (INF-3071). */
   ended?: ReactNode;
@@ -1005,6 +1002,7 @@ export function MessageList({
   const listRef = useRef<HTMLDivElement>(null);
   const count = messages.length;
   const workingEntrance = useWorkingEntrance();
+  const working = authorWorking && waiting?.on !== "computer";
   const tailRow = working ? (
     <WorkingRow entrance={workingEntrance} doing={doing} />
   ) : (

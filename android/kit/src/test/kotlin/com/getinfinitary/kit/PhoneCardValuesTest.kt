@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -44,6 +45,28 @@ class PhoneCardValuesTest {
         val soundings = sent("card-soundings", "crewmate", "Soundings", "<p>Checked the soundings on this computer.</p>")
         assertSame(soundings, PhoneCard.read(soundings, "R&D Mac mini").value)
         assertEquals(body, PhoneCard.read(sent("card-device-update-old-studio", "host", "Update Infinitary on Mac Studio", body)).body)
+    }
+
+    @Test fun onlyTheCardWithTheUnsentReplyNamesTheComputer() {
+        val wire = PhoneJson.obj("state" to JsonPrimitive("active"), "reason" to JsonPrimitive("turn"))
+        val hold = PhoneTask.WorkPosture.read(PhoneJson.obj(
+            *wire.entries.map { it.key to it.value }.toTypedArray(),
+            "replyHeldOnComputer" to PhoneJson.obj(
+                "name" to JsonPrimitive("Mac mini"), "cardIds" to JsonArray(listOf(JsonPrimitive("survey"))),
+            ),
+        )).replyHeldOnComputer
+        val old = PhoneTask.WorkPosture.read(wire)
+        fun card(vararg fields: Pair<String, JsonElement>) = PhoneCard.read(PhoneJson.obj(
+            "id" to JsonPrimitive("survey"), "title" to JsonPrimitive("Survey"), "author" to JsonPrimitive("crewmate"),
+            "taskId" to JsonPrimitive("survey-task"), "awaiting" to JsonPrimitive("answer"),
+            "body" to JsonPrimitive("<p>The survey is ready.</p>"), "actions" to JsonArray(emptyList()), *fields,
+        ))
+        assertEquals(PhoneMessages.cardThreadWaitComputer(computer = "Mac mini"), card().computerWait(hold))
+        assertNull(card().computerWait(old.replyHeldOnComputer))
+        assertNull(card("id" to JsonPrimitive("sibling")).computerWait(hold))
+        assertNull(card("answeredBy" to JsonPrimitive("firstmate")).computerWait(hold))
+        assertNull(card("replies" to JsonPrimitive(false)).computerWait(hold))
+        assertNull(card("ending" to PhoneJson.obj("how" to JsonPrimitive("closed"))).computerWait(hold))
     }
 
     private fun escaped(text: String) =

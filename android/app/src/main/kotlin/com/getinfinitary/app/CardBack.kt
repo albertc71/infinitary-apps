@@ -125,11 +125,11 @@ private fun whoColor(who: String) = LocalPalette.current.let {
 
 /**
  * INF-1919, the latest line at the card face's foot, as the iPhone's: who wrote last in their color and the newest words on
- * one line, then working while the author is at work, the lines new since the back last showed, with a dot on the chevron,
- * or how many lines there are. A press, or Ctrl+backslash, turns the card over to its thread.
+ * one line, or the status of a held reply. The end reads working, the unread count with a dot on the chevron,
+ * or the thread count. A press, or Ctrl+backslash, turns the card over to its thread.
  */
 @Composable
-internal fun ThreadCue(messages: List<JsonElement>, working: Boolean, unread: Int, onTurn: () -> Unit) {
+internal fun ThreadCue(messages: List<JsonElement>, working: Boolean, unread: Int, computerWait: String?, onTurn: () -> Unit) {
     val palette = LocalPalette.current
     val last = messages.lastOrNull()
     val who = last["who"].text ?: "host"
@@ -145,15 +145,16 @@ internal fun ThreadCue(messages: List<JsonElement>, working: Boolean, unread: In
             .clearAndSetSemantics {
                 testTag = "thread-cue"
                 contentDescription = label
-                stateDescription = state
+                stateDescription = computerWait ?: state
             }
             .padding(horizontal = PhoneTheme.space4),
         horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(PhoneCardWords.threadWho[who] ?: who, style = PhoneFonts.mono, color = whoColor(who))
+        if (computerWait == null) Text(PhoneCardWords.threadWho[who] ?: who, style = PhoneFonts.mono, color = whoColor(who))
         Text(
-            PhoneSentLine.cue(last), style = PhoneFonts.caption.ownDirectionFromLeading(), maxLines = 1, overflow = TextOverflow.Ellipsis,
-            color = if (who == "host") palette.muted else palette.secondary, modifier = Modifier.weight(1f),
+            computerWait ?: PhoneSentLine.cue(last), style = PhoneFonts.caption.ownDirectionFromLeading(),
+            maxLines = if (computerWait == null) 1 else 2, overflow = TextOverflow.Ellipsis,
+            color = if (computerWait != null || who == "host") palette.muted else palette.secondary, modifier = Modifier.weight(1f),
         )
         Text(state, style = PhoneFonts.mono, color = if (unread > 0 && !working) palette.accent else palette.muted)
         if (working) CircularProgressIndicator(Modifier.size(12.dp), color = palette.muted, strokeWidth = 1.5.dp)

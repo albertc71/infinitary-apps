@@ -22,6 +22,25 @@ describe("card thread working state", () => {
     expect(idle).not.toContain("data-thread-working");
   });
 
+  it("shows the queued reply rather than stale working status in either view", () => {
+    const waiting = { on: "computer", text: "Waiting for Mac mini to return." } as const;
+    const open = renderToStaticMarkup(<MessageList messages={[]} working waiting={waiting} />);
+    const cue = renderToStaticMarkup(
+      <LatestLine
+        cardId="c"
+        messages={[{ id: 1, cardId: "c", who: "captain", text: "Mark the pier", at: 0 }]}
+        working
+        waiting={waiting}
+        onOpen={() => {}}
+      />,
+    );
+    expect(open).toContain('data-thread-waiting="computer"');
+    expect(open).not.toContain("data-thread-working");
+    expect(cue).toContain(waiting.text);
+    expect(cue).not.toContain("author working");
+    expect(cue).not.toContain("Mark the pier");
+  });
+
   // INF-990 friction 3: what the crewmate does on the reply shows beside
   // `working`, open and collapsed, in place of the newest message.
   it("names what the crewmate is doing on the reply beside working", () => {

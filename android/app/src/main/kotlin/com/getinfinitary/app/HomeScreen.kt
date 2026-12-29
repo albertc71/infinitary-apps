@@ -1489,7 +1489,7 @@ internal fun CardPage(
                     // pager when a focused body left it (Compose's "pending composition has not been applied", in the
                     // cards-form and cards-run journeys).
                     if (facts.stands) CardFactsStrip(card, facts, drawsBody, session, front, faceUp)
-                    if (messages.isNotEmpty()) ThreadCue(messages, working, unread) { turnOver(true) }
+                    if (messages.isNotEmpty()) ThreadCue(messages, working, unread, computerWait) { turnOver(true) }
                     else if (workingBefore) WorkingCue {
                         card.workTaskId?.let { id -> RecordVoiceTabs.asked.value = id to "crewmate"; openers?.task?.invoke(id) }
                     }

@@ -1044,7 +1044,7 @@
   },
   "cardThreadSettingsNote": "已作為背景資訊送給作者。回覆絕不代表核准建置。",
   "cardThreadSettingsSent": "設定已在 {time} 隨你的回覆送出",
-  "cardThreadWaitComputer": "回覆已儲存，尚未傳送：聯絡不上 {computer}。這台電腦恢復連線後，回覆會自動傳送。",
+  "cardThreadWaitComputer": "回覆已儲存，尚未傳送：連絡不上 {computer}。等連絡得上，回覆就會送出。",
   "cardThreadWaitModelCredits": "已儲存，尚未傳送：這個任務的模型需要你 {provider} 方案的額外用量，而它已用完。額外用量重新有餘裕或方案重置後，它會自動傳給 {who}。",
   "cardThreadWaitReworkAuthor": "已回答。{who} 仍在為新版本更新這張卡片，完成後它會回到你面前。",
   "cardThreadWaitReworkChecks": "已回答。新版本的檢查執行中，檢查結束後這張卡片會回到你面前。",

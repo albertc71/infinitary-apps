@@ -35,6 +35,7 @@ describe("what a captain reply under a crewmate's card waits on", () => {
     expect(threadWait(card, posture)).toEqual({ on: "computer", computer: "Mac mini" });
     expect(threadWait({ ...card, id: "another" }, posture)).toBeUndefined();
     expect(threadWait({ ...card, answeredBy: "firstmate" }, posture)).toBeUndefined();
+    expect(threadWait({ ...card, replies: false }, posture)).toBeUndefined();
     expect(threadWait({ ...card, awaiting: undefined }, posture)).toBeUndefined();
   });
 
