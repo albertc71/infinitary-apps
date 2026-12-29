@@ -51,6 +51,35 @@
   "uiCardStackShowNew": "顯示下一張新卡片",
   "uiCardTaskRecord": "任務紀錄",
   "uiCardViews": "檢視",
+  "uiChecksCancelledHeading": "完成前遭取消",
+  "uiChecksCountCancelled": "{count} 項已取消",
+  "uiChecksCountFailed": "失敗 {count}",
+  "uiChecksCountNotPassed": "{count} 項沒有通過",
+  "uiChecksCountPassed": "通過 {count}",
+  "uiChecksCountRunning": "執行中 {count}",
+  "uiChecksFailed": "{check} 失敗",
+  "uiChecksFailedCount": {
+    "plural": "count",
+    "other": "{count} 項檢查失敗"
+  },
+  "uiChecksFailedFirst": "{check} 最先失敗",
+  "uiChecksFailedFirstMore": {
+    "plural": "count",
+    "other": "{check} 最先失敗，之後還有 {count} 項失敗"
+  },
+  "uiChecksFailedList": "失敗的檢查",
+  "uiChecksFailedRunning": "{check} 失敗。其他檢查仍在執行。",
+  "uiChecksFold": "檢查",
+  "uiChecksNoneFailed": {
+    "plural": "count",
+    "other": "沒有檢查失敗。{count} 項在完成前遭取消。"
+  },
+  "uiChecksNotPassed": {
+    "plural": "count",
+    "other": "{count} 項檢查沒有通過"
+  },
+  "uiChecksNotPassedList": "沒有通過的檢查",
+  "uiChecksPassedOnRerun": "重新執行已通過",
   "uiConsentNotNow": "暫時不要",
   "uiFileViewerNextPage": "下一頁",
   "uiFileViewerNotViewable": "這個檔案不是檢視器能顯示的 PDF、錄製內容、圖片或聲音。請儲存後再開啟。",
@@ -60,6 +89,11 @@
   "uiFileViewerUnreadable": "無法顯示這個檔案。請儲存後再開啟。",
   "uiFileViewerZoomIn": "放大",
   "uiFileViewerZoomOut": "縮小",
+  "uiListShowFewer": "顯示較少",
+  "uiListShowMore": {
+    "plural": "count",
+    "other": "再顯示 {count} 個"
+  },
   "uiLogReaderClose": "關閉日誌",
   "uiLogReaderDone": "完成",
   "uiLogReaderFrom": "來自 {title} 的日誌",

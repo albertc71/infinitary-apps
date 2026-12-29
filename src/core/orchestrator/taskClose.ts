@@ -22,6 +22,7 @@ import { clickedMergeCards, writeCancelledLines } from "./cancelledOnCard";
 import type { AnswerTaskClosedPayload } from "./captainWakes";
 import { escapeCardText } from "./cardText";
 import type { PrOutcome } from "./changeMerge";
+import { standsForClose } from "./endedWithTask";
 import { liveAdviceUnder } from "./intakeAdvice";
 import { PULL_REPAIR_TITLE } from "./intentBrief";
 import type { KeptApproval } from "./keptApproval";
@@ -207,6 +208,9 @@ export class TaskClosing {
    *   card of the task is up, and a finish stays quiet;
    * - otherwise the first mate's sentence goes up as the app's one closing
    *   note, marked as the answer.
+   * A question this close took down in front of the captain stands in for
+   * that closing note, marked ended with the same sentence, and answers the
+   * message when the note would have (`standsForClose`).
    * Work no message of the captain's covers - work the fleet started on
    * its own - puts a note up only when code merged or was released, only
    * when nothing of the task is still on their stack, and only when they
@@ -283,6 +287,7 @@ export class TaskClosing {
     // Its repository's merge notes are off (docs/card-authoring.md, "Merge
     // notes turned off"): the sentence stays on the task's record.
     if (outcome === "merged" && this.host.askEnding.leavesNoNote(record.id)) return;
+    if (standsForClose(this.host.cards.ended, this.host.tasks, record.id, !beside)) return;
     const closed = this.host.tasks.get(record.id) ?? record;
     const prUrl = closed.delivery?.prUrl;
     const prNumber = closed.delivery?.prNumber;
@@ -585,7 +590,10 @@ export class TaskClosing {
         // Every close keeps a copy whose work cannot be saved (INF-3169's one
         // drop); only dropping the closed task again removes it.
         const { retiring } = step("close-worktree", () => ({
-          retiring: this.retireClosedCopyOf(closed, { force: close.removeKept === true }),
+          retiring: this.underWay(
+            taskId,
+            this.retireClosedCopyOf(closed, { force: close.removeKept === true }),
+          ),
         }));
         await retiring;
       }
@@ -819,11 +827,34 @@ export class TaskClosing {
     taskId: string,
     options: { keepAlways?: boolean; noteKept?: boolean } = {},
   ): Promise<"removed" | "kept" | "none"> {
-    const retirement = this.retireClosedWorkspace(taskId, options).finally(() => {
-      if (this.retirements.get(taskId) === retirement) this.retirements.delete(taskId);
-    });
-    this.retirements.set(taskId, retirement);
-    return retirement;
+    return this.underWay(taskId, this.retireClosedWorkspace(taskId, options));
+  }
+
+  /**
+   * Keeps a retire findable by its task until it has settled. One that fails
+   * is found as `kept`, since a start waiting on it goes on either way; only
+   * the close that began it hears the error.
+   */
+  private underWay(
+    taskId: string,
+    retiring: Promise<"removed" | "kept" | "none">,
+  ): Promise<"removed" | "kept" | "none"> {
+    const settled = retiring
+      .catch(() => "kept" as const)
+      .finally(() => {
+        if (this.retirements.get(taskId) === settled) this.retirements.delete(taskId);
+      });
+    this.retirements.set(taskId, settled);
+    return retiring;
+  }
+
+  /**
+   * Resolves once the retire under way for this task has settled, however it
+   * ended, and at once when there is none. It begins none, unlike
+   * `finishWorkspaceRetirement`.
+   */
+  async workspaceRetired(taskId: string): Promise<void> {
+    await this.retirements.get(taskId);
   }
 
   /** A replacement waits for the close's save before reading its predecessor's work. */

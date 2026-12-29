@@ -36,6 +36,7 @@
   "updateLinuxInstallerStopped": "Das Installationsprogramm des Systems hat angehalten, daher hat sich nichts geändert. Es meldete: {said}",
   "updateLinuxInstallerStoppedSilent": "Das Installationsprogramm des Systems hat angehalten, daher hat sich nichts geändert.",
   "updateLinuxNoPrompt": "Dieser Computer hat keine Möglichkeit, nach deinem Passwort zu fragen, daher wurde nichts installiert.",
+  "updateMacNoAnswer": "macOS hat nicht rechtzeitig geantwortet, daher wurde das Update nicht installiert. Beende Infinitary auf dem Computer, der aktualisiert werden sollte, und öffne es erneut, dann kann das Update durchlaufen.",
   "updateMacNotInApplications": "Kopiere Infinitary in den Ordner „Programme“ und öffne diese Kopie, bevor du aktualisierst.",
   "updateMacNotInstalled": "Das Update konnte nicht installiert werden. Versuche es erneut oder lade das Disk-Image von der Release-Seite herunter.",
   "updateMacNotStaged": "Das Update wurde heruntergeladen, konnte aber nicht vorbereitet werden, um diese Kopie zu ersetzen, daher hat sich nichts geändert. Versuche es erneut oder lade das Disk-Image von der Release-Seite herunter.",

@@ -41,12 +41,14 @@ import {
   type BrowsersCore,
   browserCountWord,
   heldRefusal,
+  insideOnly,
   keptAddress,
   loadWithinBound,
   type PageEntry,
   pageAddress,
   Queues,
   sameSize,
+  servesPort,
   shown,
   signedIn,
   siteOf,
@@ -64,6 +66,7 @@ import { onGoogleRefusal } from "./googleRefusal";
 import { HiddenKeys } from "./hiddenKeys";
 import { RefBook } from "./outline";
 import { PageActions } from "./pageActions";
+import { answerProbeOf } from "./pageAnswers";
 import { PageDialogs } from "./pageDialogs";
 import { PageEvents } from "./pageEvents";
 import { downloadsOffWords, PageNotices, refusalWords } from "./pageNotices";
@@ -671,7 +674,8 @@ export class TaskBrowsers {
       navigate: async ({ start: asked, ...input }) => {
         if (this.disabled()) return browserPolicyRefusal();
         const cancelled = this.policyCancellation();
-        const { starts, probe } = this.options;
+        const { starts } = this.options;
+        const probe = answerProbeOf(this.options, taskId);
         // A saved start runs before the queue: the captain's moves never wait behind a build.
         const before =
           asked && !this.control.held(taskId)
@@ -1113,6 +1117,7 @@ export class TaskBrowsers {
     claim: { held: boolean },
     cancelled: () => boolean,
   ): Promise<Browser | undefined> {
+    const inside = await this.options.inside?.(taskId);
     const allowed = this.allowanceOf(taskId);
     // A page the captain's own click opens is his, signed in to nothing of the task's.
     const saved = options.captains ? new Map<string, string>() : allowed;
@@ -1120,6 +1125,7 @@ export class TaskBrowsers {
     const browser: Browser = {
       pages: [first],
       size: this.pageSize(taskId),
+      ...(inside ? { contained: true as const } : {}),
       current: first,
       guard: undefined as unknown as ConnectionGuardHandle,
       firstUrl: url,
@@ -1155,6 +1161,7 @@ export class TaskBrowsers {
         // crewmate opened, a live-reload socket on the same port included.
         local: (host, port) => reachesOrigin(browser, host, port),
         insecure: (host, port) => allowsHttp(browser, host, port),
+        inside: (port) => (servesPort(browser, port) ? undefined : inside?.connect(port)),
       });
     } catch {
       return undefined;
@@ -1266,6 +1273,7 @@ export class TaskBrowsers {
           password: guard.password,
         },
         ...(kept ? { kept: true as const } : {}),
+        ...(!kept && browser.contained ? { guardsLoopback: true as const } : {}),
         ...(installedOnly ? { installedOnly: true as const } : {}),
         allow: (request) => {
           if (cancelled()) return false;
@@ -1297,6 +1305,12 @@ export class TaskBrowsers {
             else if (toldApp(browser, request, this.options.host.openApp !== undefined)) {
               this.options.onChange?.(taskId);
             }
+            return false;
+          }
+          // The kept profile's pages reach loopback on this computer, which is not this task's.
+          if (kept && insideOnly(browser, request.url)) {
+            if (request.topLevel) this.grants.keptMayOpen(taskId, browser, request.url);
+            page("refused", "kept-profile");
             return false;
           }
           // A page of the kept profile goes only to the sites its task may use there.

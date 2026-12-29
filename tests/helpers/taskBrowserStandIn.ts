@@ -413,6 +413,8 @@ export function harness(
     keptPages?: TaskBrowsersOptions["kept"];
     /** What a loopback port answers; unknown, and so nothing, when absent. */
     probe?: TaskBrowsersOptions["probe"];
+    /** The loopback of a task's container; every task is in a working copy when absent. */
+    inside?: TaskBrowsersOptions["inside"];
     /** This run's name, so a test can start the browsers again after a restart. */
     session?: string;
     /** The pages' saved starts; none, so `--start` is refused, when absent. */
@@ -491,6 +493,7 @@ export function harness(
     onSlotFree: (taskId, wake) => slotFree.push({ taskId, free: wake }),
     // A unit test never reaches a real port: unknown changes nothing.
     probe: options.probe ?? (async () => "unknown"),
+    ...(options.inside ? { inside: options.inside } : {}),
     ...(options.keptPages ? { kept: options.keptPages } : {}),
     ...(options.starts ? { starts: options.starts } : {}),
     ...(options.session ? { session: options.session } : {}),

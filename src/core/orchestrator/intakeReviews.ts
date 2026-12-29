@@ -8,7 +8,6 @@ import {
   PLAN_CRITIQUE_VERDICT_SCHEMA,
 } from "@shared/planCritique";
 import { shortTaskTitle } from "@shared/taskTitle";
-import { keepAppToolMentions, renderKeptAppToolMentions } from "../axi/appToolWords";
 import { NOTHING_SPAWNED, type ReviewAssigned } from "../pi/crewTools";
 import { tierFor } from "../routing/policy";
 import type { RouteResult } from "../routing/router";
@@ -180,12 +179,11 @@ export class IntakeReviews {
     // record, so its later turns keep the same scope.
     const passedHead =
       builder.delivery?.reviewVerdict === "pass" ? builder.delivery.reviewSha : undefined;
-    // Kept for its reader: the reviewer's conversation names the app's tools
-    // in its own words, known only once it opens (docs/axi-commands.md).
-    const brief = keepAppToolMentions(() =>
-      renderReviewBrief(intent, delivery, passedHead ? { ...facts, passedHead } : facts),
+    const brief = renderReviewBrief(
+      intent,
+      delivery,
+      passedHead ? { ...facts, passedHead } : facts,
     );
-    const told = renderKeptAppToolMentions(brief, "tools");
     const taskId = randomUUID().slice(0, 8);
     const title = shortTaskTitle(`Review: ${builder.title}`);
     // The host establishes the kind: a review is never classified, and its
@@ -212,7 +210,7 @@ export class IntakeReviews {
       : await reviewPick(this.options, this.host.placement, {
           builder,
           reviewId: taskId,
-          brief: told,
+          brief,
           shape: leveled,
           route,
           started: input.behind ? "first-mate" : "click",
@@ -226,7 +224,7 @@ export class IntakeReviews {
     // Use on reads the review as a task of its builder's project before its row is filed.
     expectTaskProject(this.options.tasks, taskId, builder.projectId ?? null);
     const routed = await this.host.placement
-      .routeTask(taskId, told, shape, builder.deviceId ?? null, route, (routed) => {
+      .routeTask(taskId, brief, shape, builder.deviceId ?? null, route, (routed) => {
         refuseUnservedName(this.options, this.host, builder, input.named, routed);
         // Two asks for the same review at once - the captain's click and the
         // first mate's spawn - open one review: the second finds the first.
@@ -382,14 +380,11 @@ export class IntakeReviews {
       input.words,
       input.userWords,
     );
-    const brief = keepAppToolMentions(() =>
-      renderPlanCritiqueBrief({
-        ...facts,
-        ...(constraints.length ? { constraints } : {}),
-        ...(deliveryNote ? { deliveryNote } : {}),
-      }),
-    );
-    const told = renderKeptAppToolMentions(brief, "tools");
+    const brief = renderPlanCritiqueBrief({
+      ...facts,
+      ...(constraints.length ? { constraints } : {}),
+      ...(deliveryNote ? { deliveryNote } : {}),
+    });
     // i18n-exempt: a task title the critic and the record read, like a review's
     const title = shortTaskTitle(`Critique: ${planner.title}`);
     const asked = withBasisVerdict(this.options.tasks, {
@@ -409,7 +404,7 @@ export class IntakeReviews {
       : await reviewPick(this.options, this.host.placement, {
           builder: planner,
           reviewId: taskId,
-          brief: told,
+          brief,
           shape: leveled,
           route,
           started: input.started,
@@ -421,7 +416,7 @@ export class IntakeReviews {
       !this.host.placement.startFindsModel(planner.deviceId ?? null, routed);
     expectTaskProject(this.options.tasks, taskId, planner.projectId ?? null);
     const routed = await this.host.placement
-      .routeTask(taskId, told, shape, planner.deviceId ?? null, route, (routed) => {
+      .routeTask(taskId, brief, shape, planner.deviceId ?? null, route, (routed) => {
         refuseUnservedName(this.options, this.host, planner, input.named, routed);
         if (unserved(routed)) return;
         const raced = this.options.tasks.graph

@@ -182,6 +182,11 @@ A change that leaves a cycle or an unresolved need refuses the call, and nothing
 
 In that write each part is filed in an order where its part needs come first, when-ready, with the plan as basis, the plan's user words, its parent, and a constraint naming the part and what it needs, with each merged need's `why`.
 Its parent is the plan's parent; when the plan has none and files two or more parts, it is the plan itself, so the stream keeps one head and no container task is added: pinning the plan lists its parts under it in Tasks' Pinned (`pinnedRowsOf` in `src/panels/now/rows.ts`), and a by-key read of the plan counts them.
+When the first mate pins a part,
+the answer names its head (the topmost parent) and how many open parts the head lists when pinned,
+and `update_task`'s `pinned` tells the first mate to pin a stream's head,
+never each part;
+a part the captain names still pins.
 Once the plan closed more than seven days ago, Tasks and the board list it in no Done group or lane unless it is pinned; its parts still read part of its key (`closedPastWeek`, `docs/task-board.md`).
 The plan keeps its answered close while its parts carry the work on ("The close rules" below), and the next-move check reads each part on its own, as it reads any part under a task that delivers an answer, so begun work still always has a next move (INF-3846).
 Under a plan with no parent, a part in a project other than the plan's stays without a parent, since a child lives in its parent's project; a plan of one part files it with none.
@@ -330,7 +335,12 @@ An earlier build reads no `doer` and treats the task as crew work (`docs/saved-d
 A started part follows the part its `built_on` names while that part's work has not merged (`IdleLadder.followBase`, `newestBase`).
 The part under it's newest approved version is the newest head its standing approval covers: the approved version, or the last repair a kept approval accepted (`TaskGraph.newestApproved`).
 A part that starts at its prerequisite's approval starts on that version, and a prerequisite that merged counts as merged at the version its merge's receipt names (`TaskGraph.mergedAt`), so a part replayed onto a repaired version is not left behind once that version merges first.
-When that version is newer than the part's `built_on.head`, unless the approved batch can carry the part as described below, the idle ladder tells the part's crewmate once for each such version (`base-moved`), naming the old and the new version so it replays only its own commits onto the new one.
+When that version is newer than the part's `built_on.head`,
+unless the approved batch can carry the part as described below,
+the idle ladder tells the part's crewmate once for each such version (`base-moved`),
+naming the old and the new version so it brings its branch onto the new one:
+by replaying only its own commits,
+or by a merge where the project's rules ask for one.
 For a child already approved for the same project's batch, the approval can bind its exact head to the earlier parent's standing approval and admitted base.
 The batch tests whether the parent's own difference replays unchanged and the child's own difference fits after every preceding member (`docs/forge.md`, “Batches of your own”).
 A parent not yet carried waits; a child that fits keeps its branch, review, approval and recorded build base unchanged.
@@ -338,11 +348,16 @@ The idle ladder reads the batch's version-bound decision rather than running Git
 Without the original boundary or the same standing approvals, the usual recovery applies.
 If the parent merges separately, the batch checks its receipt; a child still on the earlier parent receives one instruction to rebuild only its own commits on the fetched default branch, even across restarts.
 When the part under it closes without merging, the idle ladder tells the part's crewmate once (`base-closed-unmerged`), naming the version it was built on and the newest version that part's approval covered, to report to the first mate, which decides whether the part is rebuilt without that work, waits for the work that replaces it, or is dropped; the steer the closed wait would send otherwise is not sent, since this one says more.
+A contributor's pull request the part reviews (`checkTarget`) whose branch,
+at the version its review read,
+holds no version of the part under it hears none of these three steers,
+as its merge card follows no part (`reviewHoldsNoPart`,
+below).
 Each steer rides the durable inbox under a name of its own, so it is queued once, even across a restart, and the parts above follow one level at a time: a part hears only when the part directly under it has a newer approved version.
 Where the host reads the part's version - its review commission, its merge card and its kept approval's repair, declared or accepted by an assessment - `followBase` moves `built_on.head` to the newest approved version under it once that version is in the part's version, through the one writer (`TaskPlacement.setBuiltOn`).
 Its review, line count and story then read its own difference against the moved version, and a re-review after a passed review lines up its own commits against that version.
 A merge card, whether shown with `show_merge_card` or `emit_card`, at a version that does not hold the newest approved version under it is refused in the batch line's own words (`LEFT_OUT_WORDS.behindBase`), since the batch would leave it out; a version this computer cannot read is left to the batch line.
-A contributor's pull request the part reviews (`checkTarget`) is refused only while its branch holds some version of the part under it:
+A contributor's pull request the part reviews (`checkTarget`) is refused only while its branch holds some version of the part under it (`reviewHoldsNoPart`):
 a branch that holds none was never built on it,
 and its click puts it in line with no part to go behind (docs/forge.md,
 "An outside pull request in a batch").

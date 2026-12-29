@@ -38,6 +38,7 @@ import {
 import { claimedPort } from "./claimedPort";
 import { piStubRuntime } from "./piStubRuntime";
 import { scratchDir } from "./scratchDirs";
+import { throughCommandTool } from "./scriptedCalls";
 import { scriptedClaudeCleanup } from "./scriptedClaudeContract";
 import type { ContractWorld } from "./sessionContract";
 import { moveWorkFolder, olderWorkFolder } from "./workFolderMove";
@@ -88,7 +89,7 @@ export function png(width = 4): Buffer {
   ]);
 }
 
-/** What the model does on one request: call tools, or answer and end the turn. */
+/** What the model does on one request: call tools, an app tool through the command tool, or answer and end the turn. */
 export type Step = { tools: { name: string; args: Record<string, unknown> }[] } | { text: string };
 
 /** The model, one step per request from now on; past the last step it answers "Done." */
@@ -102,7 +103,7 @@ export function model(steps: Step[]): void {
       finishAnthropicStream(res, "end_turn", 3);
       return;
     }
-    for (const [index, tool] of step.tools.entries())
+    for (const [index, tool] of step.tools.map((tool) => throughCommandTool(tool)).entries())
       writeAnthropicToolUse(res, index, {
         id: `toolu_${request.n}_${index}`,
         name: tool.name,
@@ -516,6 +517,8 @@ export async function placed(
       "tasks",
       "github_write",
     ],
+    // As the home asks: commands in the shell where a task channel grants them, else a command tool.
+    ...(options.commands ? { appCommands: true } : { appCommandTool: true }),
   };
   return {
     home,

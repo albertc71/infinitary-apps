@@ -355,6 +355,7 @@ describe("every workflow", () => {
       "linux-packages.yml:build",
       "linux-packages.yml:build-arm64",
       "mac-installer.yml:build",
+      "mac-installer.yml:build-again",
       "release.yml:release",
       "windows.yml:build",
     ]);

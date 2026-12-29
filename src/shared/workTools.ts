@@ -492,6 +492,8 @@ export const WORK_TOOL_REQUESTS = {
         action: z.string().min(1),
         input: z.record(z.string(), z.unknown()).optional(),
         reason: z.string().optional(),
+        /** `integration-call-replaces.md`. */
+        replaces: z.string().optional(),
       }),
     }),
     response: toolTextSchema,

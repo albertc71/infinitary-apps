@@ -66,7 +66,19 @@ A later turn whose assignment changed is served only the difference (`renderRevi
 7. What it left out as unchanged, and the `tasks` query on the builder's record that reads its reports and earlier entries.
 
 A turn whose assignment did not change serves none.
-A handoff the conversation has not read yet is not counted as read: the next turn serves the whole assignment again.
+A handoff the conversation has not read yet, or whose prompt came back unread, is not counted as read: the next turn serves the whole assignment again.
+A reviewer that has not reported yet hears no assignment on a retry while the builder's head is still the one its brief names;
+once a turn moved it to a newer head,
+a retry serves that assignment like any later turn (`ReviewReads.refreshReview`).
+
+A Claude reviewer that waits for its builder gets a quiet look inside its prompt cache's hour (`docs/report-sort.md`, "The quiet look"),
+so the handoff that ends the wait reads this same conversation from the cache.
+A look's turn reads no assignment and moves none:
+the reviewer's working copy and `heldReview` stay at the version its verdict read,
+and the handoff serves the difference from there.
+A look that opens a new conversation is the exception:
+that conversation has read no assignment,
+so its turn takes the builder's newest version.
 
 ## On another computer
 

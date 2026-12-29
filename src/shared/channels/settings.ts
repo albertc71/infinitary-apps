@@ -7,7 +7,13 @@ import { dictationSettingsSchema } from "../dictation";
 import { hookFileTextSchema, hooksChangeSchema, hooksViewSchema } from "../hooks";
 import { imageGenerationRowSchema, imageGenerationViewSchema } from "../imageGeneration";
 import { mineItemSchema, shareRequestSchema, shareStartSchema } from "../listingShare";
-import { listedAddAnswerSchema, listedLookSchema, listingsViewSchema } from "../listings";
+import {
+  listedAddAnswerSchema,
+  listedAskSchema,
+  listedFoundSchema,
+  listedLookSchema,
+  listingsViewSchema,
+} from "../listings";
 import { managedPolicySchema } from "../managedPolicy";
 import {
   outputReportAnswerSchema,
@@ -472,9 +478,10 @@ export const settingsChannels = {
     response: z.object({ ok: z.literal(true) }),
   },
   /**
-   * The public list of shared panels and runbooks as the home keeps it
+   * The whole public list of shared panels and runbooks as the home keeps it
    * (docs/personal-panels.md, "Adding a listed one"); true asks for it again
-   * first, else it is asked for only when a day old.
+   * first, else it is asked for only when a day old. For the phone apps,
+   * and windows from before `inf:settings:listings:find`, which answers a page.
    */
   "inf:settings:listings:get": {
     effect: "read",
@@ -482,6 +489,14 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([z.boolean()]),
     response: listingsViewSchema,
+  },
+  /** What a question to the public list finds, at most a page of rows (docs/personal-panels.md, "Finding one"). */
+  "inf:settings:listings:find": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([listedAskSchema]),
+    response: listedFoundSchema,
   },
   /** Share on a panel or runbook of the captain's own (docs/listing-share.md, "Where it starts"). */
   "inf:settings:share": {

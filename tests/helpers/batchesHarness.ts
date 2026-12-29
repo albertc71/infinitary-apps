@@ -478,6 +478,8 @@ function standInHost(ways: MergeWays) {
  * app has read the branch without it, or it never lands.
  */
 export type PushCut = "landed" | "lands-later" | "lost";
+/** A read a pass makes that a test can keep waiting (`slowRead`). */
+export type SlowRead = "combine" | "builtOnVersion" | "story" | "checks";
 
 export function setup(
   ways: MergeWays = EVERY_WAY,
@@ -521,6 +523,11 @@ export function setup(
     } finally {
       land?.();
     }
+  };
+  const { checks } = forge;
+  forge.checks = async (change) => {
+    await slowReads.get("checks");
+    return checks(change);
   };
   /** The story each task last confirmed on its own branch, which the app keeps across a restart. */
   const confirmedStories = new Map<string, ConfirmedFix>();
@@ -573,6 +580,8 @@ export function setup(
   /** The looks for leftover branches waiting for the test to let them go, while `looksHeld`. */
   const looks: (() => void)[] = [];
   let looksHeld = false;
+  /** The reads that wait for the test to let them go, as git does on a computer short of processor time. */
+  const slowReads = new Map<SlowRead, Promise<void>>();
   /** How many more reads of a merged batch's landed commits fail to fetch the default branch. */
   let landedUnread = 0;
   const heard = {
@@ -680,7 +689,11 @@ export function setup(
       },
       merged: (taskId) => mergedTasks.get(taskId),
       mergedBase: (change) => mergedBases.get(change.taskId),
-      story: async (member) => storyOf(member),
+      story: async (member) => {
+        const told = storyOf(member);
+        await slowReads.get("story");
+        return told;
+      },
       settle: (taskIds) => heard.settled.push(taskIds),
       // As the app does it: a change sent back keeps its approval, and its crewmate hears why.
       sentBack: (change, sent) =>
@@ -709,8 +722,10 @@ export function setup(
       checksRead: (repoId) => heard.checksRead.push(repoId),
       taskNote: (taskId, text) => heard.taskNotes.push({ taskId, text }),
       // As git reads it (combine.test.ts): the open batch version a change's branch builds on.
-      builtOnVersion: async (input) =>
-        input.versions.find((version) => builtOn.get(input.head) === version),
+      builtOnVersion: async (input) => {
+        await slowReads.get("builtOnVersion");
+        return input.versions.find((version) => builtOn.get(input.head) === version);
+      },
       ...(opts.name ? { name: opts.name } : {}),
       ...(opts.mergeWait ? { mergeWait: opts.mergeWait } : {}),
       ...(opts.request ? { request: opts.request } : {}),
@@ -737,6 +752,7 @@ export function setup(
         heard.combinedOn.push(input.held);
         heard.combinedRegenerates.push(input.regenerates);
         heard.excludedHeads.push(input.excludeHeads);
+        await slowReads.get("combine");
         const base = host.branches.get(input.defaultBranch) as string;
         let head = base;
         const members: BatchMember[] = [];
@@ -961,6 +977,20 @@ export function setup(
       return () => {
         looksHeld = false;
         for (const go of looks.splice(0)) go();
+      };
+    },
+    /** Each `read` from now on waits until the answered function lets it go. */
+    slowRead(read: SlowRead) {
+      let go = () => {};
+      slowReads.set(
+        read,
+        new Promise<void>((resolve) => {
+          go = resolve;
+        }),
+      );
+      return () => {
+        slowReads.delete(read);
+        go();
       };
     },
     get batches() {

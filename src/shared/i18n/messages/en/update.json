@@ -36,6 +36,7 @@
   "updateLinuxInstallerStopped": "The system's installer stopped, so nothing changed. It said: {said}",
   "updateLinuxInstallerStoppedSilent": "The system's installer stopped, so nothing changed.",
   "updateLinuxNoPrompt": "This computer has no way to ask for your password, so nothing was installed.",
+  "updateMacNoAnswer": "macOS did not answer in time, so the update was not installed. Quit Infinitary on the computer that was updating and open it again, and the update can go through.",
   "updateMacNotInApplications": "Copy Infinitary into Applications and open that copy before updating.",
   "updateMacNotInstalled": "The update could not be installed. Try again, or download the disk image from the releases page.",
   "updateMacNotStaged": "The update downloaded, but it could not be prepared to replace this copy, so nothing changed. Try again, or download the disk image from the releases page.",

@@ -105,6 +105,7 @@
   "shellKeyReminderHint": "нажмите её один раз, и напоминание исчезнет",
   "shellKeyReminderNotTyping": "когда вы не печатаете",
   "shellLastTurnFromCommand": "Через {command}",
+  "shellLastTurnInterrupted": "Прервано",
   "shellLastTurnPictureOnly": "Изображение",
   "shellLastTurnRevert": "Отменить ваше последнее сообщение",
   "shellLastTurnReverted": "Отменено",

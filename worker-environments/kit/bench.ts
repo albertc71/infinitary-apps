@@ -9,6 +9,7 @@ import {
   type ExecEnd,
   startExec,
 } from "../lib/client.ts";
+import type { Start } from "../lib/files.ts";
 import type { DriverFacts, Environment, EnvironmentSpec, Failure } from "../lib/protocol.ts";
 import { EnvironmentError } from "../lib/protocol.ts";
 
@@ -74,6 +75,11 @@ export class Bench {
 
   start(id: string, command: readonly string[], values?: Record<string, string>): Promise<Exec> {
     return startExec(this.driver, id, command, values);
+  }
+
+  /** What the library's own file and journal readers start commands with. */
+  starter(id: string): Start {
+    return (command) => this.start(id, command);
   }
 
   async run(

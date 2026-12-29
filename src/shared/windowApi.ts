@@ -30,6 +30,7 @@ import type {
   CardLinkResult,
   CardLinksView,
   CardShareState,
+  LinkPost,
   ShareChoices,
   ShareLook,
   SharePreviewResult,
@@ -83,6 +84,7 @@ import type { MoveLeave } from "./firstMateRoles";
 import type { FirstMatesView, ShowFirstMateAnswer } from "./firstMates";
 import type { CrewWord, FirstRunView } from "./firstRun";
 import type { GenerationSettingsApi } from "./generationSettings";
+import type { SecretAsk, ShownSecret } from "./hiddenSecrets";
 import type { HomeAtAnswer, HomeAtOptions } from "./homeAt";
 import type { HomeMoveProgress, HomeMoveReady } from "./homeMove";
 import type { HomeUpdate } from "./homeUpdate";
@@ -131,7 +133,7 @@ import type { PanelMounts } from "./personal/mounts";
 import type { OffPanel, PanelRemoveAnswer } from "./personal/panelRemoval";
 import type { ComputerDirected } from "./placement";
 import type { MediatedFetchCall, MediatedFetchResult } from "./plugins/fetch";
-import type { FrameMountAnswer, FrameMountRequest } from "./plugins/frameDocument";
+import type { FrameWindowApi } from "./plugins/frameWindowApi";
 import type {
   Appearance,
   Layout,
@@ -229,6 +231,7 @@ import type {
   UsageConnectionSaved,
   UsageConnectionView,
 } from "./usageConnection";
+import type { UsageWrappedQuery, UsageWrappedRefusal } from "./usageWrapped";
 import type {
   MicAccess,
   RecognizerFailure,
@@ -325,6 +328,11 @@ export type FirstmateApi = SignInsApi & {
     /** The window's own copy command, the one its copy key runs, in the frame holding focus. */
     copy: () => Promise<{ ok: true }>;
     onWindowState: (listener: (state: WindowState) => void) => () => void;
+    /**
+     * A change is made, but the first mate's disk did not confirm its save: one this window asked,
+     * or work a card's press started, whichever window or phone pressed it.
+     */
+    onSaveUnconfirmed: (listener: () => void) => () => void;
     /** Whether someone is at this computer (docs/ambient-music.md), and each change to it. */
     presence: () => Promise<Presence>;
     onPresence: (listener: (presence: Presence) => void) => () => void;
@@ -600,14 +608,14 @@ export type FirstmateApi = SignInsApi & {
     adminStep: (source: AdminSource) => Promise<AdminOffer | null>;
     runAdminStep: (offer: AdminOffer, password: Uint8Array<ArrayBuffer>) => Promise<AdminResult>;
     macPrompt: (taskId?: string) => Promise<MacPrompt | null>;
+    /** How the container apps of the first mate's computer (null) or one that runs work are now; null where it cannot say. */
+    containerApps: (deviceId: string | null) => Promise<import("./runsIn").RuntimeFact[] | null>;
     /** Each Mac whose macOS question still stands. */
     macQuestions: () => Promise<MacQuestion[]>;
     stopCommand: (taskId: string, token: string) => Promise<boolean>;
     /** Opens Screen Sharing to the first mate's Mac, or to a Mac that runs work by its id. */
     screenSharing: (computerId?: string) => Promise<boolean>;
-    /**
-     * Whether this computer offers the Devices tab and device cards.
-     */
+    /** Whether this computer offers the Devices tab and device cards. */
     shown: () => Promise<{ shown: boolean }>;
     list: () => Promise<DeviceView[]>;
     /** A one-use ten-minute link, for this window alone. */
@@ -1013,6 +1021,8 @@ export type FirstmateApi = SignInsApi & {
     crewmateResult: (taskId: string, ref: string) => Promise<CrewResultText | null>;
     /** One picture a call's result holds in the Crewmate tab, by its ref. */
     crewmatePicture: (taskId: string, ref: string) => Promise<CrewPicture | null>;
+    /** The one hidden value a press asks for; null when it is no longer kept (docs/private-details.md). */
+    secret: (taskId: string, ask: SecretAsk) => Promise<ShownSecret | null>;
     onBoard: (listener: (board: TaskBoard) => void) => () => void;
     /**
      * The same validated board as `onBoard`, as its JSON text. A string
@@ -1156,6 +1166,8 @@ export type FirstmateApi = SignInsApi & {
     getUsageConnection: () => Promise<UsageConnectionView>;
     saveUsageConnection: (input: UsageConnectionSave) => Promise<UsageConnectionSaved>;
     removeUsageConnection: () => Promise<UsageConnectionView>;
+    /** Why the home's last Wrapped read of a period failed (docs/usage.md, "Wrapped"). */
+    getUsageWrappedRefusal: (query: UsageWrappedQuery) => Promise<UsageWrappedRefusal>;
     /** The person's Crew actions pick and what the policy allows (docs/managed-policy.md). */
     getCrewActions: () => Promise<CrewActionsView>;
     setCrewActions: (pick: ApprovalMode) => Promise<CrewActionsView>;
@@ -1307,6 +1319,10 @@ export type FirstmateApi = SignInsApi & {
       choices: ShareChoices | null,
       look: ShareLook,
     ) => Promise<SharePreviewResult>;
+    /** The picture and title the card's link would show in posts and chats, drawn on the first mate's computer. */
+    post: (cardId: string, choices: ShareChoices, look: ShareLook) => Promise<LinkPost>;
+    /** Keeps the switch's state for the next link. */
+    postSwitch: (on: boolean) => Promise<{ ok: true }>;
     create: (cardId: string, choices: ShareChoices, look: ShareLook) => Promise<CardLinkResult>;
     update: (linkId: string, choices: ShareChoices, look: ShareLook) => Promise<CardLinkResult>;
     end: (linkId: string) => Promise<CardLinkEndResult>;
@@ -1413,13 +1429,7 @@ export type FirstmateApi = SignInsApi & {
     detail: (sessionId: string) => Promise<ObserveSessionDetail>;
   };
   /** The plugin host's own needs: the frame vehicle, the read catalog, the fetch seam. */
-  plugins: {
-    mountFrame: (request: FrameMountRequest) => Promise<FrameMountAnswer>;
-    unmountFrame: (mountId: string) => Promise<{ ok: true }>;
-    /** Answers once the main process runs; the frame watchdog asks it each tick. */
-    mainAlive: () => Promise<{ ok: true }>;
-    /** The name of the window's frame Chromium has focus in, or null for the window's own page. */
-    focusedFrame: () => Promise<string | null>;
+  plugins: FrameWindowApi & {
     /**
      * Executes one read-catalog entry (src/shared/reads.ts) by name. `grant`
      * is what the plugin host adds from the plugin's manifest (the views a

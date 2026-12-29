@@ -1,4 +1,4 @@
-import { git, isGitRepo } from "./git";
+import { git, gitFailure, isGitRepo } from "./git";
 import { readBranchHead } from "./reviewRevision";
 import { pathExists, repositoryOf, worktreeAdmin } from "./worktreeLink";
 import { copyToTakeBack, detachedOnBranch } from "./worktreePool";
@@ -57,4 +57,12 @@ export async function isMatchingWorktree(cwd: string, branch: string): Promise<b
   } catch {
     return false;
   }
+}
+
+/** Drops git's notes on worktrees whose folders are gone; a failure is only logged, since it must not hold up a removal. */
+export async function pruneWorktrees(repoDir: string): Promise<void> {
+  await git(repoDir, ["worktree", "prune"]).catch((error: unknown) => {
+    // i18n-exempt: a log line
+    console.warn("[workspace] worktree metadata cleanup was unavailable:", gitFailure(error));
+  });
 }

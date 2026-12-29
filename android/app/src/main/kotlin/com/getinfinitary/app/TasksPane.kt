@@ -10,15 +10,17 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -34,7 +36,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -73,6 +74,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneAnswer
+import com.getinfinitary.kit.PhoneAskList
 import com.getinfinitary.kit.PhoneBoard
 import com.getinfinitary.kit.PhoneCardLinks
 import com.getinfinitary.kit.PhoneIntent
@@ -102,7 +104,7 @@ private const val SEARCH_MOST = 200
  * A long press, or the context-menu key, offers Open record and Pin. Ctrl+Shift+F opens the search from anywhere.
  * What it remembers, its open groups, search, tag and place, the workspace keeps while a record or another tab shows.
  */
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, found: () -> Unit, openTask: (String) -> Unit, modifier: Modifier) {
     val palette = LocalPalette.current
@@ -116,6 +118,13 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
     var tag by rememberSaveable { mutableStateOf<String?>(null) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf(setOf<String>()) }
+    // Your asks: whether the switch is on it, and the asks whose done work is open. A computer without the read shows
+    // Tasks, whatever the switch was on.
+    val asksOffered by session.asks.offered.collectAsState()
+    val asksRead by session.asks.answer.collectAsState()
+    var asksPicked by rememberSaveable { mutableStateOf(false) }
+    var asksOpen by rememberSaveable { mutableStateOf(setOf<String>()) }
+    val asksShown = asksOffered && asksPicked
     var earlier by remember { mutableStateOf(emptyList<PhoneTask>()) }
     var problem by remember { mutableStateOf<String?>(null) }
     val searchFocus = remember { FocusRequester() }
@@ -147,9 +156,22 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
     val list = remember(board, cards, query, tag, earlier, focus.focus) {
         PhoneTaskList(board, cards, query, tag, earlier, focus.focus)
     }
-    // Done opened, a search or a tag reads the closed rows the first board read left out.
+    LaunchedEffect(session, asksShown) { if (asksShown) session.asks.follow() }
+    // A board read again after a reconnect leaves its closed rows out at first, so the last whole reading stays until they
+    // are in, rather than asks short of their done work.
+    val lastAsks = remember(session) { arrayOfNulls<PhoneAskList>(1) }
+    val asks = remember(asksShown, asksRead, board, query, tag, focus.focus, asksOpen) {
+        val read = asksRead
+        val whole = board
+        when {
+            !asksShown || read == null || whole == null -> null
+            whole.closedLeftOut != null -> lastAsks[0]
+            else -> PhoneAskList(read, whole, query, list.tag, focus.focus, asksOpen)
+        }.also { lastAsks[0] = it }
+    }
+    // Done opened, a search, a tag or Your asks reads the closed rows the first board read left out.
     val wantsClosed = board?.closedLeftOut != null &&
-        (searchOpen || tag != null || PhoneTaskList.Section.group(PhoneTaskGroup.landed).id in expanded)
+        (searchOpen || tag != null || asksShown || PhoneTaskList.Section.group(PhoneTaskGroup.landed).id in expanded)
     LaunchedEffect(wantsClosed) { if (wantsClosed) session.readClosedRows() }
     LaunchedEffect(list.board != null && tag != null && list.tag == null) { if (list.board != null && tag != null && list.tag == null) tag = null }
 
@@ -166,7 +188,7 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
         when (val opening = PhoneBoard.opening(task, cards, back = aside.map { it.id }.toSet(), canChange = session.canChange)) {
             is PhoneRowOpening.card -> { focus.letThrough(opening.id); session.show(opening.id) }
             PhoneRowOpening.showCard -> scope.launch {
-                attempt { session.change(PhoneRequest.`run`, listOf(JsonPrimitive(task.id), JsonPrimitive("show-card"))) }
+                attempt { PhoneAnswer.read(session.change(PhoneRequest.`run`, listOf(JsonPrimitive(task.id), JsonPrimitive("show-card")))).accepted(session.mac.value.name) }
                     .onFailure { openTask(task.id) }
             }
             else -> openTask(task.id)
@@ -252,6 +274,11 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
     }
 
     Column(modifier.testTag("tasks-pane")) {
+        // While the keyboard is up, a small phone has room for the search's own rows and little else, so the switch steps
+        // aside until it is put away.
+        if (asksOffered && searchOpen && !WindowInsets.isImeVisible) {
+            TasksSwitch(asksPicked, { asksPicked = it }, Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4))
+        }
         if (searchOpen) {
             SearchField(query, { query = it }, searchFocus, ::closeSearch)
             if (list.tagChips.isNotEmpty()) {
@@ -276,7 +303,11 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
                 }
             }
         } else {
-            Row(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space2), horizontalArrangement = Arrangement.End) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = PhoneTheme.space4, end = PhoneTheme.space2),
+                horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (asksOffered) TasksSwitch(asksPicked, { asksPicked = it }, Modifier.weight(1f))
                 IconButton(
                     onClick = { searchOpen = true; focusAsked += 1 },
                     modifier = Modifier.size(44.dp).testTag("tasks-search-open").semantics { contentDescription = PhoneMessages.`phoneTasksFind`() },
@@ -285,6 +316,10 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
         }
         problem?.let { Text(it, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.warning, modifier = Modifier.padding(horizontal = PhoneTheme.space4)) }
 
+        if (asksShown) {
+            AsksList(asks, query.isNotBlank() || tag != null, { asksOpen = if (it in asksOpen) asksOpen - it else asksOpen + it }, { openTask(it.id) }, Modifier.weight(1f))
+            return@Column
+        }
         if (list.isEmpty) {
             Box(Modifier.fillMaxWidth().padding(PhoneTheme.space5), contentAlignment = Alignment.Center) {
                 Text(
@@ -294,15 +329,7 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
             }
             return@Column
         }
-        val scroll = rememberLazyListState()
-        // A lazy list keeps the item it shows first in place when items arrive before it, so a list resting at its top
-        // would leave new work out of sight above. Asked in composition, the scroll lands in the same measure as the new
-        // items, so a list at rest at its top stays there, as the iPhone's does; a list scrolled away keeps its rows.
-        // Read through derivedStateOf, so a scroll recomposes the pane only when the list reaches or leaves its top.
-        val atRestAtTop by remember(scroll) {
-            derivedStateOf { scroll.firstVisibleItemIndex == 0 && scroll.firstVisibleItemScrollOffset == 0 && !scroll.isScrollInProgress }
-        }
-        if (atRestAtTop) scroll.requestScrollToItem(0)
+        val scroll = rememberListAtTop()
         PhoneMotion.Scroll(scroll)
         LazyColumn(Modifier.fillMaxWidth().weight(1f).testTag("tasks-list"), state = scroll, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2)) {
             for (part in list.parts) {

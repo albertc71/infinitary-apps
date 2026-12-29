@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { machineLoginOutcomeSchema } from "./accounts";
 import { sentLineFields } from "./attachments";
-import { CUT_OFF_CLASSES } from "./authFailure";
+import { CREDITS_REFUSED_STATES, CUT_OFF_CLASSES } from "./authFailure";
 import { deviceAbilitySchema } from "./deviceAbilities";
 import { deviceKindSchema, foundToolsSchema } from "./devices";
 import { emoteWords, FIRSTMATE_EMOTES } from "./emotes";
@@ -174,6 +174,8 @@ export const cutOffSchema = z.object({
   model: z.string().min(1).optional(),
   /** The model group whose own spent limit holds `model`, as the provider names it (`model-hold-limits.md`). */
   limit: z.string().min(1).optional(),
+  /** What the refusal said of the credits past the allowance (`opencode-go-credits.md`). */
+  creditsState: z.enum(CREDITS_REFUSED_STATES).optional(),
 });
 
 /**
@@ -231,6 +233,13 @@ export const turnFailedSchema = z.object({
    * `error`, never in it. Absent from every other backend, and on an older side.
    */
   serverReason: z.string().optional(),
+  /**
+   * The app itself refused a custom connection's reply, or the conversation
+   * that holds one, by the named rule (`ReplyRefused`): `error` says the same
+   * in words, and neither holds anything from the reply. Absent from every
+   * other backend, and on an older side.
+   */
+  replyRefused: z.object({ rule: z.string(), conversation: z.literal(true).optional() }).optional(),
   /**
    * A Claude Code policy left the client in neither permission bypass nor
    * auto mode, so a crewmate's commands and edits would each wait for a yes
@@ -763,6 +772,8 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     words: z.string().optional(),
     /** Taken back before any turn read it (src/shared/lastTurn.ts). */
     withdrawn: z.literal(true).optional(),
+    /** Its turn was interrupted, and it waits for Try again (src/shared/lastTurn.ts). */
+    interrupted: z.literal(true).optional(),
     /**
      * The message the line stands beside: the newest, or one the captain
      * took back, whose undo the turn did or no turn read (docs/task-capture.md,

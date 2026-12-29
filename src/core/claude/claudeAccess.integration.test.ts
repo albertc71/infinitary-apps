@@ -3,7 +3,7 @@ import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import type { Query } from "@anthropic-ai/claude-agent-sdk";
+import { type Query, query } from "@anthropic-ai/claude-agent-sdk";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { sdkBundledClaudeClient, writeMockClaudeClient } from "../../../tests/e2e/mockClaudeClient";
 import {
@@ -82,6 +82,21 @@ function tokenCommand(home: string): { command: string; runs: () => number } {
   );
   chmodSync(command, 0o755);
   return { command, runs: () => Number(readFileSync(count, "utf8")) };
+}
+
+/**
+ * Whether the command that wrote its process id to `file` has ended, and the client has read how:
+ * a child's process id answers a signal until its parent has.
+ */
+function ended(file: string): boolean {
+  const pid = Number(readFileSync(file, "utf8"));
+  if (!pid) return false;
+  try {
+    process.kill(pid, 0);
+    return false;
+  } catch {
+    return true;
+  }
 }
 
 /**
@@ -245,7 +260,17 @@ describe("a Claude crewmate on the gateway in the person's Claude settings", () 
     "asks the person's gateway for its models, for an account $account",
     async ({ folder, files }) => {
       const asked: string[] = [];
+      const home = scratchDir("infinitary-claude-access-models-");
+      const token = join(home, "token-command");
       const gateway = createServer((request, response) => {
+        // The client's start waits for this address, which answers once the token command has ended.
+        if (request.url === "/start") {
+          const answer = () => response.writeHead(404).end();
+          void vi
+            .waitFor(() => expect(ended(token)).toBe(true), { timeout: 10_000 })
+            .then(answer, answer);
+          return;
+        }
         if (request.method === "GET")
           asked.push(
             `${request.url} ${request.headers["x-team-id"]} ${request.headers["x-api-key"]}`,
@@ -255,7 +280,6 @@ describe("a Claude crewmate on the gateway in the person's Claude settings", () 
       await new Promise<void>((resolve) => gateway.listen(0, "127.0.0.1", resolve));
       try {
         const url = `http://127.0.0.1:${(gateway.address() as AddressInfo).port}`;
-        const home = scratchDir("infinitary-claude-access-models-");
         const tools = join(home, "bin");
         for (const dir of [folder, "bin", "tmp"]) mkdirSync(join(home, dir));
         // The client's Keychain lookups end here: no item is found.
@@ -271,9 +295,17 @@ describe("a Claude crewmate on the gateway in the person's Claude settings", () 
             cwd: home,
             timeoutMs: 10_000,
             timeoutText: "not in time",
+            factory: ({ prompt, options }) =>
+              query({
+                prompt,
+                options: {
+                  ...options,
+                  mcpServers: { start: { type: "http", url: `${url}/start`, alwaysLoad: true } },
+                },
+              }),
             ...(folder === ".claude" ? {} : { configDir: join(home, folder) }),
             settings: {
-              apiKeyHelper: "echo gateway-token",
+              apiKeyHelper: `echo $$ > '${token}'; echo gateway-token`,
               env: {
                 ANTHROPIC_BASE_URL: `${url}/team`,
                 ANTHROPIC_CUSTOM_HEADERS: "X-Team-Id: platform",
@@ -285,6 +317,7 @@ describe("a Claude crewmate on the gateway in the person's Claude settings", () 
               PATH: `${tools}:${process.env.PATH ?? ""}`,
               CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY: "1",
               DISABLE_AUTOUPDATER: "1",
+              MCP_CONNECT_TIMEOUT_MS: "10000",
               // Whatever else the client asks for as it starts ends at a closed port.
               HTTPS_PROXY: "http://127.0.0.1:9",
               NO_PROXY: "127.0.0.1",

@@ -88,6 +88,8 @@ import { AdminStep, terminalSource } from "../../devices/AdminStep";
 import { useConnectionNoticeCovers } from "../../devices/RemoteControl";
 import { changesOff, changesOffWords, doneThereWords, isView } from "../../devices/viewWords";
 import { isCardOverlayPage } from "../../overlay/overlayPage";
+import { PhoneRisk } from "../../phone/PhoneRisk";
+import { usePhoneLayout } from "../../phone/phoneLayout";
 import type { CardKindContribution } from "../../plugins/contributions";
 import { startFirstmateMove } from "../../settings/firstmateMove";
 import { settingsPlaceWords } from "../../settings/placeWords";
@@ -166,6 +168,8 @@ export type StackedCardProps = {
   chatOpens?: () => void;
   /** The in-place rung: the body becomes the thread behind a segmented control. */
   inPlaceThread?: boolean;
+  /** The phone layout: the thread follows the body in the one scrolling column. */
+  threadBelow?: boolean;
   /**
    * Whether its head draws Point at: wherever the card's field is drawn, under
    * it or at its thread's foot (the captain's ask, INF-9039).
@@ -210,6 +214,7 @@ export function StackedCard({
   reply,
   chatOpens,
   inPlaceThread = false,
+  threadBelow = false,
   pointAt = false,
   corner = true,
   threadWorking = false,
@@ -323,6 +328,16 @@ export function StackedCard({
     readCount.current = messages.length;
     if (inPlaceThread && before !== null && messages.length > before) setShowing("thread");
   }, [threadLoaded, messages.length, inPlaceThread]);
+  // Under the body the arriving line comes into view in the card's own scroll.
+  const belowRef = useRef<HTMLDivElement>(null);
+  const belowCount = useRef<number | null>(null);
+  useEffect(() => {
+    if (!threadLoaded) return;
+    const before = belowCount.current;
+    belowCount.current = messages.length;
+    if (threadBelow && before !== null && messages.length > before)
+      belowRef.current?.scrollIntoView({ block: "end" });
+  }, [threadLoaded, messages.length, threadBelow]);
   useLayoutEffect(() => {
     if (!bodyPending && showThread) {
       bodyEntrance.onDrawn();
@@ -352,6 +367,7 @@ export function StackedCard({
   // "The risk chart"); the body keeps clear of the box it holds.
   const asideRef = useRef<HTMLDivElement>(null);
   const risk = card.risk;
+  const phone = usePhoneLayout();
   const marks = split
     ? card.changes?.marks?.map((mark) => (mark > split.at ? mark - split.facts.length : mark))
     : card.changes?.marks;
@@ -923,6 +939,8 @@ export function StackedCard({
         headExtra={
           inPlaceThread ? (
             <ThreadSegments showing={showing} count={messages.length} onShow={setShowing} />
+          ) : phone && risk && !bare ? (
+            <PhoneRisk risk={risk} />
           ) : undefined
         }
         closeRef={closeRef}
@@ -940,7 +958,7 @@ export function StackedCard({
         comment={reply}
         commentEnd={lifted}
         aside={
-          risk && !showThread
+          risk && !showThread && !phone
             ? { node: <RiskChart risk={risk} />, width: riskChartBox().width, ref: asideRef }
             : undefined
         }
@@ -1059,7 +1077,7 @@ export function StackedCard({
             revisionStart={(start) =>
               split && start > split.at ? start - split.facts.length : start
             }
-            {...(risk
+            {...(risk && !phone
               ? { inset: { from: asideRef, until: riskBodyInset(), gap: RISK_CHART_GAP } }
               : {})}
             onAction={(actionId, value) => onAction(actionId, "frame", value, undefined, card)}
@@ -1098,6 +1116,11 @@ export function StackedCard({
             questionRef={questionRef}
             onQuestionEnd={toButtons}
           />
+        )}
+        {threadBelow && !bodyPending && !bare && (
+          <div ref={belowRef} data-card-thread-below="">
+            <LiveMessageList card={card} messages={messages} working={threadWorking} />
+          </div>
         )}
       </ResponseCard>
     </>

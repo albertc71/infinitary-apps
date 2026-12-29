@@ -101,6 +101,8 @@ function isGuardLine(event: TaskEvent): boolean {
   if (!FOLDS.has(event.kind)) return true;
   if (event.kind === "note" && GUARD_KEYS.some((key) => event.data?.[key] !== undefined))
     return true;
+  // The policy a task was filed with, which its Timeline tab reads (docs/task-record.md, "Where a task's time went").
+  if (event.kind === "created") return event.data?.startPolicy !== undefined;
   if (event.kind !== "note") return false;
   const data = event.data ?? {};
   const changes = data.changes as { startPolicy?: unknown } | undefined;

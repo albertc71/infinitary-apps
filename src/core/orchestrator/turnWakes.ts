@@ -11,6 +11,7 @@ import type { RepetitionNotice, RepetitionOutcome } from "@shared/toolCompletion
 import { updateResumedWords } from "@shared/updateWords";
 import { seatTool } from "../axi/appToolWords";
 import { type CrewmateRestart, crewmateRestartText } from "./crewSession";
+import type { InterruptedRun } from "./firstmateInterrupt";
 import { type LostQuestion, lostQuestionsText } from "./lostQuestions";
 import { keptReportWords, sameAccountWords, serverReasonWords } from "./outageWakes";
 import type { RestartStanding } from "./restartStanding";
@@ -189,12 +190,15 @@ export type TurnFacts =
        * the first mate's lane carries it.
        * `provider`: the provider failed a turn the crewmate began by itself, such as after a
        * background command ended; the row rides the provider-failure retry (docs/inbox.md).
+       * `interrupted`: the captain interrupted the first mate's last turn; only its lane carries it.
        */
-      stopped: "update" | "quit" | "cost-limit" | "time-limit" | "provider";
+      stopped: "update" | "quit" | "cost-limit" | "time-limit" | "provider" | "interrupted";
       /** The computer that was updated, as Devices names it. */
       computer?: string;
       /** For `time-limit`: which of the seat's watched bounds cut the turn, and its length. */
       limit?: TurnTimeLimit;
+      /** For `interrupted`: what the turn was doing, and for how long. */
+      run?: InterruptedRun;
     }
   | {
       /**
@@ -334,6 +338,36 @@ function timeLimitWords(limit: TurnTimeLimit | undefined): string {
   return `[fm-op] The app stopped your last turn when it ran past ${limitWords(limit)}${limit?.waitedOn ? ` while it waited on your command ${limit.waitedOn}` : ""}; the captain did not stop it. A "[Request interrupted by user]" notice or a stopped tool call in that turn is the app's cut in the client's fixed words, so never tell the captain they stopped it. Before you repeat a step from that turn, check what already took effect - a card you showed, a crewmate you started, steered or interrupted - rather than doing it twice.`;
 }
 
+function lengthWords(seconds: number): string {
+  // i18n-exempt: a wake served to the first mate, not shown to a person
+  if (seconds >= 120) return `${Math.round(seconds / 60)} minutes`;
+  return `${seconds} ${seconds === 1 ? "second" : "seconds"}`;
+}
+
+function interruptedOn(run: InterruptedRun): string {
+  const ran = lengthWords(run.seconds);
+  // i18n-exempt: a wake served to the first mate, not shown to a person
+  const whole = ` The whole turn had run for ${lengthWords(run.turnSeconds)}.`;
+  if (run.on === "opening")
+    // i18n-exempt: a wake served to the first mate, not shown to a person
+    return ` Your conversation was still opening, for ${ran}, and nothing in that turn had begun.`;
+  if (run.on === "model")
+    // i18n-exempt: a wake served to the first mate, not shown to a person
+    return ` It had waited on the model's reply for ${ran}.${whole}`;
+  // i18n-exempt: a wake served to the first mate, not shown to a person
+  return ` It was on your ${run.on === "command" ? "command" : "tool call"} ${run.name ?? "of an unknown name"}, which had run for ${ran}.${whole}`;
+}
+
+/**
+ * What the first mate reads first after the captain interrupted it, in the
+ * captain's own ask: they interrupted by hand, likely because the turn was
+ * stuck, and it should avoid getting stuck again.
+ */
+function interruptedWords(run: InterruptedRun | undefined): string {
+  // i18n-exempt: a wake served to the first mate, not shown to a person
+  return `[fm-op] The captain interrupted your last turn by hand, likely because it was stuck on a tool or something else.${run ? interruptedOn(run) : ""} Avoid getting stuck again: do not repeat what it was stuck on the same way; take a smaller or different step, or tell the captain what blocks you. The message that turn was on waits for the captain's Try again: unless it is in this turn, do not take it up. The interrupt undid nothing: before you repeat a step from that turn, check what already took effect - a card you showed, a crewmate you started, steered or interrupted - rather than doing it twice.`;
+}
+
 /** What a crewmate whose turn the app stopped part way checks before it carries on. */
 const RESUME_CHECK =
   "Carry on where you left off. Before you repeat a step, check what already took effect - your working copy and branch, a push, a pull request, a job or workflow you started, a card you showed - rather than doing it twice.";
@@ -408,10 +442,12 @@ export const TURN_WORDS: KindWords<TurnFacts> = {
   "turn-resumed": (facts) =>
     facts.stopped === "time-limit"
       ? timeLimitWords(facts.limit)
-      : facts.stopped === "provider"
-        ? // i18n-exempt: served to the crewmate, never shown to a person
-          `Your last turn, one you began by yourself (such as after a background command ended), failed at its provider; this turn is the app's retry. ${RESUME_CHECK}`
-        : `${facts.stopped === "cost-limit" ? "Your last turn stopped at a safe point when this task passed its cost limit, and the captain let it go on." : facts.stopped === "update" ? updateResumedWords(facts.computer) : "Your last turn stopped part way when the app closed - a quit or an update; it is open again."} ${RESUME_CHECK}`,
+      : facts.stopped === "interrupted"
+        ? interruptedWords(facts.run)
+        : facts.stopped === "provider"
+          ? // i18n-exempt: served to the crewmate, never shown to a person
+            `Your last turn, one you began by yourself (such as after a background command ended), failed at its provider; this turn is the app's retry. ${RESUME_CHECK}`
+          : `${facts.stopped === "cost-limit" ? "Your last turn stopped at a safe point when this task passed its cost limit, and the captain let it go on." : facts.stopped === "update" ? updateResumedWords(facts.computer) : "Your last turn stopped part way when the app closed - a quit or an update; it is open again."} ${RESUME_CHECK}`,
 };
 
 /** What of a failed hand-over reached the task (INF-3060). */

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { withSwipes } from "./browserSwipes";
 import { APP_FRAME_SCHEME } from "./csp";
 
 /**
@@ -67,7 +68,7 @@ export function windowFrameDocument(html: string): string {
   const base = windowFrameBase();
   if (!base) return html;
   const marked = new RegExp(`(\\sdata-inf-[a-z-]+=["'])${escapeRegExp(base)}`, "g");
-  return html
+  return withSwipes(html)
     .split(SCRIPT_ELEMENT)
     .map((part, index) =>
       index % 2 === 1 ? part : inBrowserFrames(part, base).replace(marked, `$1${SCHEME_URL}`),

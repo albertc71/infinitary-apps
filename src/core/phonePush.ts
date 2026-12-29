@@ -286,7 +286,7 @@ export class PhonePushes {
   /**
    * Reads one cards broadcast for withdrawals: a card pushed to a phone that
    * takes them is withdrawn once its newest version was seen, or once it
-   * left the stage (gone, ended, or waiting on its author's answer). The
+   * left the stage (gone, ended with no closing note to stand in for, or waiting on its author's answer). The
    * first withdrawal to a phone goes at once, a later one
    * `WITHDRAW_SPACING_MS` after the one before, or `FCM_WITHDRAW_SPACING_MS`
    * to an Android phone.
@@ -700,10 +700,14 @@ function seal(key: string, what: PhonePushCard | PhonePushWithdrawal): string {
 
 /**
  * Whether a card pushed to a phone is withdrawn: its newest version was
- * seen, or it is no longer on the stage.
+ * seen, or it is no longer on the stage. An ended card is done too, but one
+ * standing in for its task's closing note is the news itself until it is read
+ * or closed.
  */
 export function withdrawable(card: Card | undefined): boolean {
-  return !card || card.ended !== undefined || !onStage(card) || card.currentUpdateSeen === true;
+  if (!card) return true;
+  if (card.currentUpdateSeen === true) return true;
+  return card.ended ? card.ended.note !== true : !onStage(card);
 }
 
 /**

@@ -248,34 +248,37 @@ describe("the pace of the watches (INF-18530)", () => {
       minute >= 40 && minute < 50 ? 1500 / 600 : 0,
     "1,000 by others through the hour": () => 1000 / 3600,
   };
+  // One hour a case: six in one ran past a case's time limit on hosted Linux.
   it.each(
     [1, 13, 60, 130].flatMap((cost) =>
-      Object.keys(OTHERS).map((others) => [cost, others] as const),
+      Object.keys(OTHERS).flatMap((others) =>
+        TRIPLES.map((triple) => {
+          const when = triple === undefined ? "never tripling" : `tripling at minute ${triple}`;
+          return [cost, others, when, triple] as const;
+        }),
+      ),
     ),
   )(
-    "never runs GitHub's hour out itself at %s points with %s, whenever the watches triple",
-    async (cost, others) => {
-      for (const triple of TRIPLES) {
-        let factor = 1;
-        const { w, hour } = onGitHub(() => Math.max(2, cost * factor));
-        const rounds = await drive(w, hour, 60, (minute, seconds) => {
-          if (triple !== undefined && minute >= triple) factor = 3;
-          hour.others((OTHERS[others]?.(minute) ?? 0) * seconds);
-        });
-        const said = `tripled at ${triple}`;
-        const turned = rounds.findIndex(({ refused }) => refused > 0);
-        if (others === "nothing else") {
-          expect(turned, said).toBe(-1);
-          expect(hour.used, said).toBeLessThan(5000);
-        } else if (turned !== -1) {
-          // Others spent the last of it after the answer before: by that answer a round fit, and none follows it.
-          const before = rounds[turned - 1] as Round;
-          expect(before.used + before.cost, said).toBeLessThanOrEqual(5000);
-          expect(rounds, said).toHaveLength(turned + 1);
-        }
-        // At least a round each five minutes, and the look that brings it.
-        expect(Math.max(...gapsOf(rounds)), said).toBeLessThanOrEqual(330);
+    "never runs GitHub's hour out itself at %s points with %s, the watches %s",
+    async (cost, others, _when, triple) => {
+      let factor = 1;
+      const { w, hour } = onGitHub(() => Math.max(2, cost * factor));
+      const rounds = await drive(w, hour, 60, (minute, seconds) => {
+        if (triple !== undefined && minute >= triple) factor = 3;
+        hour.others((OTHERS[others]?.(minute) ?? 0) * seconds);
+      });
+      const turned = rounds.findIndex(({ refused }) => refused > 0);
+      if (others === "nothing else") {
+        expect(turned).toBe(-1);
+        expect(hour.used).toBeLessThan(5000);
+      } else if (turned !== -1) {
+        // Others spent the last of it after the answer before: by that answer a round fit, and none follows it.
+        const before = rounds[turned - 1] as Round;
+        expect(before.used + before.cost).toBeLessThanOrEqual(5000);
+        expect(rounds).toHaveLength(turned + 1);
       }
+      // At least a round each five minutes, and the look that brings it.
+      expect(Math.max(...gapsOf(rounds))).toBeLessThanOrEqual(330);
     },
   );
 

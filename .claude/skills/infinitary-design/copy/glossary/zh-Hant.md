@@ -318,6 +318,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | the code (to scan) / comparison code | 條碼 / 代碼 | One is scanned, the other read and compared. |
 | the project's host | 專案的主機 | Literal and short. |
 | the record (a task's record) | 紀錄 / 任務紀錄 | Taiwan writes 紀錄 for a kept record, not 記錄. |
+| Theme look: corners, lines, glow, quiet text, scroll bar | 圓角, 線條, 光暈, 次要文字, 捲軸 | What a person's own theme sets beside its colors. |
 | Theme: Device / Dark / Light | 主題：跟隨裝置 / 深色 / 淺色 |  |
 | this computer | 這台電腦 | Counter 台. Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | 這支手機; 這台 iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   adoptHere,
   api,
+  computerAccount,
   gitProject,
   model,
   placedWorldHooks,
@@ -24,6 +25,7 @@ import { unnamedBackgroundWork } from "../orchestrator/jobWakes";
 import { crewmateSessionsDir } from "../paths";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import { crewmateComputersNote } from "../pi/piResources";
+import { crewmateFoldersNote } from "../prompts/crewGuides";
 import type { CrewmateTool } from "../session/tools";
 
 /**
@@ -60,6 +62,12 @@ placedWorldHooks({
     ahead = 0;
   },
 });
+
+/** Pictures made there: the one tool this world serves a crewmate outside the app's commands. */
+const PICTURES = {
+  pictures: true,
+  signedInTo: [computerAccount("acct_codex", "openai-codex")],
+};
 
 /** The crewmate tools a newer version binds, with one of them described in other words. */
 function reworded(name: string): CrewmateTool[] {
@@ -319,7 +327,7 @@ describe("a task that runs on a computer that runs work", () => {
   it("tells a Claude crewmate its brief and where its earlier conversation is when that computer's update starts it over, and only once (INF-296)", async () => {
     const claude = await scriptedClaudeWorld();
     stops.push(scriptedClaudeCleanup);
-    const at = await world(undefined, { claude });
+    const at = await world(undefined, { claude, ...PICTURES });
     claude.answer({ text: "Looking at the footer." });
     await at.start("t-renew");
     const home = at.home();
@@ -340,7 +348,7 @@ describe("a task that runs on a computer that runs work", () => {
 
     // Its update describes a tool the conversation had in other words, which
     // Claude's client would serve in the old ones: reopened there, it starts over.
-    await at.restartComputer({ tools: reworded("report") });
+    await at.restartComputer({ tools: reworded("generate_image") });
     // The record names the new conversation before any turn of it, and the timeline says why.
     await expect.poll(() => home.tasks.get("t-renew")?.sessionFile).not.toBe(earlier);
     const renewed = home.tasks.get("t-renew")?.sessionFile;
@@ -398,7 +406,16 @@ describe("a task that runs on a computer that runs work", () => {
       here: "Builder",
       workers: [{ name: "Builder", sameComputer: true }],
     });
-    expect(claude.served().at(-1)?.said).toBe(`${told}\n\nMake it blue too.\n\n${computers}`);
+    // It names the task's folders there too, since the prompt names none.
+    const own = at.folders("t-renew");
+    const folders = crewmateFoldersNote({
+      evidenceDir: own.evidence,
+      tempDir: own.temp,
+      cardBodiesDir: own.cardBodies,
+    });
+    expect(claude.served().at(-1)?.said).toBe(
+      `${told}\n\nMake it blue too.\n\n${folders}\n\n${computers}`,
+    );
     await expect.poll(() => home.tasks.get("t-renew")?.activity).toBe("idle");
 
     const completedSessions = home.tasks.archive.sessions("t-renew");
@@ -413,6 +430,11 @@ describe("a task that runs on a computer that runs work", () => {
     expect(since).toContain("And the header.");
     // What it was told stands once, in the conversation it goes on with.
     expect(since.split(told)).toHaveLength(2);
+    // Reopened, it has no known model again until a turn of it completes. The task can read idle
+    // before that write, so the wait is on the record itself.
+    await expect
+      .poll(() => after.tasks.archive.sessions("t-renew")[1]?.provider)
+      .toBe(CLAUDE_PROVIDER_ID);
     expect(after.tasks.get("t-renew")?.sessionFile).toBe(renewed);
     const restartedSessions = after.tasks.archive.sessions("t-renew");
     expect(restartedSessions).toHaveLength(2);
@@ -441,7 +463,7 @@ describe("a task that runs on a computer that runs work", () => {
     const project = await gitProject();
     const claude = await scriptedClaudeWorld();
     stops.push(scriptedClaudeCleanup);
-    const at = await world(undefined, { claude, knowledge: true });
+    const at = await world(undefined, { claude, knowledge: true, ...PICTURES });
     const home = at.home();
     const knowledge = home.knowledge;
     if (!knowledge) throw new Error("the home has no knowledge");
@@ -477,7 +499,7 @@ describe("a task that runs on a computer that runs work", () => {
 
     // Its update starts the conversation over there, under the session the home holds.
     const earlier = home.tasks.get("t-told")?.sessionFile;
-    await at.restartComputer({ tools: reworded("report") });
+    await at.restartComputer({ tools: reworded("generate_image") });
     await expect.poll(() => home.tasks.get("t-told")?.sessionFile).not.toBe(earlier);
     await steer("And the header.");
     expect(said()).toContain("Fix the footer.");
@@ -534,10 +556,12 @@ describe("a task that runs on a computer that runs work", () => {
       relative(moved.sessions, file),
     );
     await expect.poll(() => readFileSync(copy, "utf8")).toBe(readFileSync(file, "utf8"));
+    // Its next turn names the folders where they are now, and its prompt none of the old ones.
+    const next = said(api.requests[requests]);
+    expect(next).toContain(`Your evidence folder is ${moved.evidence} (`);
+    expect(next).toContain(`Your temporary folder is ${moved.temp} (`);
+    expect(next).toContain(`Your card body folder is ${moved.cardBodies} (`);
     const system = JSON.stringify(api.requests[requests]?.body.system);
-    expect(system).toContain(moved.evidence);
-    expect(system).toContain(moved.cardBodies);
-    expect(system).toContain(moved.temp);
     expect(system).not.toContain(`${join(older.root, "..", "..", "..")}/`);
     expect(said(api.requests[requests])).not.toContain("Your working copy was");
 

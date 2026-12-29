@@ -168,7 +168,7 @@ export const FIRSTMATE_SELECT_STYLE = {
   fontSize: "var(--text-sm)",
   color: "var(--fg-1)",
   background: "var(--bg-2)",
-  border: "1px solid var(--line-1)",
+  border: "1px solid var(--field-line, var(--line-1))",
   borderRadius: "var(--radius-m)",
   padding: "var(--space-2) var(--space-3)",
   maxWidth: "calc(var(--space-9) * 3)",

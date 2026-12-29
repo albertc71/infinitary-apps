@@ -3,11 +3,12 @@ import { dirname, join } from "node:path";
 import { writePrivate } from "../devices/identity";
 import { pathExists, rm, rmdir } from "../plainFs";
 import { bringKeptFiles, KEPT_FILES_DIR, readKeptIndex } from "../tasks/keptFilesFolder";
+import { lacking } from "../workspace/localFetch";
 import { worktreeAdmin } from "../workspace/worktreeLink";
 import { arriveNeeds } from "./arriving";
 import { handedOverDir, madeSinceOf } from "./handOver";
 import { HandOverJournal } from "./handOverJournal";
-import { bringObjects, lacking, namedObjects } from "./handOverObjects";
+import { bringObjects, namedObjects } from "./handOverObjects";
 import { joinNeeds } from "./joinHere";
 import { MOVED_AWAY_DIR } from "./record";
 

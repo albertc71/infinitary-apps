@@ -307,18 +307,11 @@ async function undoneMerge(input: MergeInput, undo: MergeUndo, caught: unknown):
   if (heldElsewhere(caught)) return caught;
   // i18n-exempt: retried, then worded for the first mate by `landInTurn`.
   if (moved) return new BranchMoved(`${into} moved during the merge: ${said}`);
+  // A conflict left unmerged paths above, so this failure is git's own, such as a project filter.
   return new Error(
-    `Merging ${branch} into ${into} hit a conflict; resolve it manually. ${firstGitError(said)}`,
+    // i18n-exempt: the first mate's settle result; Activity uses the catalog.
+    `Git could not merge ${branch} into ${into}, and nothing of the merge is left in ${repoDir}: ${gitFailure(caught)}`,
   );
-}
-
-// Keep the refusal short even when Git lists every conflicting hunk.
-function firstGitError(message: string): string {
-  const line = message
-    .split("\n")
-    .map((entry) => entry.trim())
-    .find((entry) => entry.startsWith("CONFLICT") || entry.startsWith("error:"));
-  return line ?? "";
 }
 
 /**

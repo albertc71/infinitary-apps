@@ -542,6 +542,7 @@ private fun LastRounds(
                     leaving = turnsLeaving && shown.isTurn && round == null,
                     open = if (hidden) null else open, moves = moves,
                     report = report.takeIf { !hidden && !(isNewest && sending) && PhoneOutputReport.reportable(round?.reply) },
+                    newest = isNewest,
                 )
                 if (isNewest && shown.live?.captions == false) {
                     readOut.ReadsOut("${shown.id} you", shown.words?.takeIf { !it.arriving }?.text)
@@ -600,6 +601,7 @@ private fun Round(
     open: (() -> Unit)?,
     moves: TakeBackMoves? = null,
     report: (() -> Unit)? = null,
+    newest: Boolean = false,
 ) {
     val palette = LocalPalette.current
     var menu by remember { mutableStateOf(false) }
@@ -625,7 +627,12 @@ private fun Round(
                 // The bubble hugs its words up to three quarters of the column, at its right edge, with the revert icon or
                 // the Reverted mark before it.
                 Box(Modifier.fillMaxWidth(0.75f), contentAlignment = Alignment.CenterEnd) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    // The revert icon's 32 dp stand taller than a one-line bubble at a small font scale, so the newest row
+                    // keeps that height when the icon leaves at the minute's end: a box at the top never moves for it.
+                    Row(
+                        if (newest) Modifier.heightIn(min = 32.dp) else Modifier,
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
                         // A revert icon, never a button reading Take back, as on the iPhone; its label names it.
                         moves?.let {
                             Box(

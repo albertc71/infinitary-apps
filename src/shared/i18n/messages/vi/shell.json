@@ -102,6 +102,7 @@
   "shellKeyReminderHint": "nhấn một lần để ẩn gợi ý này",
   "shellKeyReminderNotTyping": "khi không gõ chữ",
   "shellLastTurnFromCommand": "Từ {command}",
+  "shellLastTurnInterrupted": "Đã ngắt",
   "shellLastTurnPictureOnly": "Một ảnh",
   "shellLastTurnRevert": "Hoàn tác tin nhắn gần nhất của bạn",
   "shellLastTurnReverted": "Đã hoàn tác",

@@ -1,4 +1,5 @@
 import { BROWSER_FRAME_PATH } from "@shared/browserFrames";
+import { admitSwipes } from "@shared/browserSwipes";
 import { type BrowserPageFacts, browserPageFactsSchema } from "@shared/browsers";
 import { APP_FRAME_SCHEME, APP_MODEL_SCHEME, PRODUCTION_CSP } from "@shared/csp";
 
@@ -36,10 +37,8 @@ export function browserPageCsp(origin: string): string {
   // The desktop's frame scheme is the door's frame paths here, which answer a paired browser's key alone.
   const frames = `${origin}${BROWSER_FRAME_PATH}`;
   // i18n-exempt: the page's Content-Security-Policy, which no person reads
-  return `${PRODUCTION_CSP.replace(
-    `connect-src 'self' ${APP_MODEL_SCHEME}:`,
-    `connect-src 'self' ${socket}`,
-  )
+  return `${admitSwipes(PRODUCTION_CSP)
+    .replace(`connect-src 'self' ${APP_MODEL_SCHEME}:`, `connect-src 'self' ${socket}`)
     .replace(`media-src 'self' ${APP_FRAME_SCHEME}://media`, `media-src 'self' ${frames}`)
     .replaceAll(
       ` ${APP_FRAME_SCHEME}:`,
@@ -65,7 +64,7 @@ export function browserPage(
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
     <title>Infinitary</title>
     <link rel="manifest" href="/web/app.webmanifest" />

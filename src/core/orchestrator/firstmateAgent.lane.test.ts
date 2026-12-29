@@ -5,7 +5,7 @@ import type { Slot } from "@shared/quota";
 import { DEFAULT_SHARING } from "@shared/sharing";
 import { describe, expect, it, vi } from "vitest";
 import { freshDatabase as openInMemoryDatabase } from "../../../tests/helpers/database";
-import { fakeBinding, fakeSessionFactory } from "../../../tests/helpers/fakeSession";
+import { fakeBinding, fakeSessionFactory, heldTools } from "../../../tests/helpers/fakeSession";
 import {
   createTrackedAgent,
   drained,
@@ -853,7 +853,7 @@ describe("FirstmateAgent", () => {
       });
       await agent.converse("turn notifications off each morning");
       const tool = (name: string) => {
-        const found = specs[0]?.tools.find((entry) => entry.name === name);
+        const found = heldTools(specs[0]).find((entry) => entry.name === name);
         if (!found) throw new Error(`Missing ${name}`);
         return found;
       };
@@ -874,10 +874,8 @@ describe("FirstmateAgent", () => {
         "scheduled",
       );
       await tick();
-      const state = JSON.parse((await tool("app_state").run({ area: "general" })).text);
-      expect(
-        state.find((line: { action: string }) => line.action === "notifications").allowedNow,
-      ).toBe(true);
+      const state = JSON.parse((await tool("app_state").run({ action: "notifications" })).text);
+      expect(state.allowedNow).toBe(true);
       calls.length = 0;
       const outcome = await tool("app_change").run({
         action: "notifications",

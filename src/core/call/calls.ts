@@ -40,6 +40,7 @@ import {
   SECTION_CALL_SETUP,
   SECTION_REFUSALS,
   sectionShownResult,
+  WORK_FAILED_RESULT,
 } from "../prompts/liveVoiceCall";
 import { CallBridge, type WorkResult } from "./callBridge";
 import { type CallCard, CallCardHandles, callCardsText, weighGoTo } from "./callCards";
@@ -897,6 +898,8 @@ export class Calls {
     if (event.type === "user_turn") {
       if (event.askId) call.bridge.opened(event.askId);
       if (!event.spoken) this.turn(call, [{ at: this.clock(call), kind: "typed" }]);
+    } else if (event.type === "firstmate_reply" && event.askId && event.interrupted) {
+      this.failed(call, call.bridge.replied(event.askId, WORK_FAILED_RESULT));
     } else if (event.type === "firstmate_reply" && event.askId && !event.withdrawn) {
       // An answered request is no longer under way, so nothing said after its
       // answer finishes it: real voices flagged a new request as finishing an

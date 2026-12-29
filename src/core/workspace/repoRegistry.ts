@@ -942,6 +942,11 @@ export class RepoRegistry {
             // i18n-exempt: SQL, never shown
             .prepare("UPDATE repos SET merge_notes = ? WHERE id = ?")
             .run(changes.mergeNotes ? 1 : 0, id);
+        if (changes.runsIn !== undefined)
+          this.db
+            // i18n-exempt: SQL, never shown
+            .prepare("UPDATE repos SET runs_in = ? WHERE id = ?")
+            .run(changes.runsIn, id);
         // An account belongs to its host: a project that moves to another host leaves its own
         // behind and takes the one chosen for the new host with the move, if any.
         const account =

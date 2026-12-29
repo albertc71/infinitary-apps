@@ -125,6 +125,7 @@ Rolling Claude sessions use the client's standard OpenTelemetry request-cost exp
 The client keeps its five-second default log batching; the app makes no allowance request or transcript-history scan for these reports.
 With no company setup ("A company's Claude Code setup" below) it disables content, metric and trace exports for this app-owned path.
 It projects only required request-cost fields, and never persists the raw export, prompts, identity metadata or endpoint secret.
+The receiver sets no idle limit on the client's connection: after a main-thread stall such a limit would reset a batch still waiting to be read, and the client never sends a batch again after a reset.
 The last attachment removes its route and stops the receiver; a failed startup or malformed export never fails the model prompt.
 A reporting choice in the host environment other than a company setup's keys, an exporter the receiver cannot carry (one other than OTLP), a managed reporting setting, a policy helper or an unavailable policy read keeps result-only accounting rather than overwriting that configuration (`claudeCostPolicy.ts`).
 The policy read loads no personal settings or credential.
@@ -202,7 +203,9 @@ never on the main thread that handles clicks and keys and runs the core (`usageR
 `src/core/storage/homeUsage.ts`).
 While the tab is open each re-runs after every model response and task change, and on a long record each one took 15 to 200 ms (INF-6716).
 The core folds the daily totals first, as their one writer, and then hands the read to the process, which runs it on its read-only connection and never folds the totals.
-The process answers the summary's and Wrapped's models by their recorded ids, and the core names them as Settings does (`nameUsageSummary`, `nameUsageWrapped`).
+The process answers the summary's and Wrapped's models by their recorded ids, and the core names them as Settings does (`nameUsageSummary`, `usageWrapped`).
+Wrapped is read a step at a time ("Wrapped", "Reading it").
+A window's read the process refuses writes one log line with its kind and why it was refused, never what it asked for (`WINDOW_READS`, `src/core/recordReads/recordReader.ts`).
 Settings → Intelligence's cost limit row counts its recent task families there too (`appCostLimitView`, `src/core/storage/homeUsage.ts`; "The cost limit"): the count reads every ledger record of the last 30 days, so on the main thread a long record held the window with each read (issue #1144).
 It reads the ledger itself, not the daily totals, since its 30 days are a rolling window rather than whole local days, so it needs no fold first; the core passes the limit and the window's first moment, and a read the process fails counts on the main thread, so a saved limit still answers with its count.
 A host with no record process runs these reads on the main thread.
@@ -292,7 +295,7 @@ It shows whether tasks in a project take more work than before, as complexity or
 
 ## Wrapped
 
-`usageWrapped(usageStore, { period }, { now, names })` answers what the crew did over one period, `year` (from January 1), `30d` or `all`, for a picture a person may post (INF-8916's plan).
+`usageWrapped(read, { period }, { now, names })` answers what the crew did over one period, `year` (from January 1), `30d` or `all`, for a picture a person may post (INF-8916's plan).
 It answers counts and measures only: no project name, task title or card text.
 A number nothing in the record feeds is absent, never 0, a count of none included.
 
@@ -305,11 +308,18 @@ A number nothing in the record feeds is absent, never 0, a count of none include
 - **Changes merged.**
   Changes whose receipt says they merged in the period, dated by the receipt, else by the change's last write.
 - **Decisions.**
-  Cards the captain answered with one of the choices they offered, read as the closing offer showed them (`CardStore.resolutionHeadsSince`), on a card that recommended one (`default`).
+  Cards the captain answered with one of the choices they offered, read as the closing offer showed them (`CardStore.resolutionHeadsPage`), on a card that recommended one (`default`).
   Only the captain's own choice counts, read from how the card's row ended (`declaredChoice`; `docs/saved-data/card-row-endings.md`): a choice the first mate, a crewmate or the app made, and a card read, put away or withdrawn, never count, even when a withdrawal's reason is spelled like one of the card's actions.
   A card the host authored reads as an attention, never a decision (`cardPresentation`), so a stalled task's Nudge, the inbox's Got it or an approval never counts.
   Each is kept or changed (`keptRecommendation`): changed when the captain chose another action, wrote words of their own, or picked away from an option a question proposed; a staged preview's settings, a skipped question, a typed field and a pick on a question that proposed nothing never change it.
-  Which questions proposed an option is read, only for a card with a changed answer, from the body the closing offer showed (the offer `resolutionHeadsSince` names by `offerId`), else the card's own, by the card check's own question reader (`proposedQuestions`, `src/shared/cardQuestions.ts`): a question proposed one when it marked an option recommended or arrived with one picked, so past answers read the same as new ones.
+  Which questions proposed an option is read,
+  only for a card with a changed answer,
+  from the body the closing offer showed (the offer `resolutionHeadsPage` names by `offerId`),
+  else the card's own,
+  by the card check's own question reader (`proposedQuestions`,
+  `src/shared/cardQuestions.ts`):
+  a question proposed one when it marked an option recommended or arrived with one picked,
+  so past answers read the same as new ones.
   A question a card's own script builds while it runs is not in the saved body, so a pick away from its recommended option reads as kept.
 - **Tokens and estimated cost.**
   The ledger's total over all work in the period, added as the summary adds it, so the estimate is the one the tab shows, never repriced.
@@ -319,6 +329,28 @@ A number nothing in the record feeds is absent, never 0, a count of none include
 - **Peak crew.**
   The most tasks, the first mate aside, with a model response in one five-minute window (`PEAK_CREW_WINDOW_MS`).
   Crew time and peak crew read each ledger record of the period once, since no daily total keeps response times, so the catalog reads Wrapped when it opens, when its period changes and every `WRAPPED_POLL_MS` (10 minutes), never after each response.
+
+### Reading it
+
+On a long record a first read takes longer than the record process gives any one read (`RECORD_READER_TIMEOUTS.answerMs`),
+so `usageWrapped` asks for it in steps (`WrappedStep`) and adds their answers up.
+The ledger's total, the merged changes and peak crew are a step each.
+Finished tasks are read at most 1,000 a step,
+crew time at most 50,000 ledger records and decisions at most 250 answered cards (`WRAPPED_STEP_SIZES`),
+each slice starting where the one before it stopped.
+A step of crew time starts on the last record of the step before it, so the gap between two steps is counted once.
+Each step waits its own turn in the record process, so a task's start or another read goes between two of them, and the numbers are those of one whole read.
+A step past the limit is refused alone, and the whole of Wrapped's read with it.
+
+A failed read is asked once more by the view itself (`useWrappedRead.ts`), since a stopped read leaves the record warmer for the next.
+When that one fails too, the view says the numbers could not be read, why, and offers Try again, which reads the same way.
+Why is a fact the core keeps for each period's last read (`services.usage.wrappedRefusal`,
+`inf:usage:wrapped-refusal`),
+never read from an error's words:
+`slow` (a step went past the limit),
+`stopped` (the process ended while reading),
+`unopened` (it could not open the record) or `failed` (the read met an error).
+A first mate too old to say why leaves the reason out.
 
 ### The picture
 
@@ -463,6 +495,16 @@ Tab reaches See more under the recent tasks, past their keys; Enter or Space add
 - `src/core/storage/usageDays.test.ts`: one daily row per day, task and model; records written after a fold, by this writer or straight into the ledger, answer as a full recount does for every period; a changed time zone counts the days again.
 - `src/core/storage/usageStore.test.ts`: one row per served model; the summary reconciles days, models and where it went to one total, names models and places, groups by project and saved kind, counts finished work, filters, and answers an empty ledger; recent tasks in order, ties, limits, the period and each category's reporting; cost per task with its reviews and what sits under them, the week before the period, unpriced and silent tasks.
 - `src/core/storage/usageWrapped.test.ts`: across seeded generated homes, in every period, kept plus changed is every decision counted, tasks finished and the estimate are the summary's, the days add up to tasks finished, the models' shares add up to 100 and peak crew counts no more tasks than answered; and a known record's weekday, run, crew time, peak crew and merge, and an empty home with no numbers.
+  Read in steps of 1, 2, 3 and 7 records and cards, the same homes answer in every period exactly what one whole read does.
+- `src/core/recordReads/recordReader.test.ts` ("Usage's Wrapped numbers through the record process"):
+  a start goes between two steps,
+  a step past the limit is refused alone with its reason and one log line,
+  and each other way a read is refused has its own reason.
+- `tests/browser/wrapped-read-failed.test.tsx`:
+  the view reads a failed Wrapped once more by itself,
+  then says why and offers Try again,
+  which draws the picture;
+  a first mate too old to say why leaves the reason out.
 - `src/shared/usage.test.ts`: the sliding median, its window, too few tasks, the change, tasks left out and the Values days.
 - `src/shared/wrappedPicture.test.ts`: a bounded check over every set of numbers a read can answer, each look, every place and every choice its menu offers from the plan's order (and two swaps deep with all numbers present): a swap keeps every number once, the choice lands in its place and changes the picture, the lead can lead, Crew orbit keeps Peak crew, and a look is full; plus the plan's opening order, the lead's menu, absent numbers, a short record's days, and saved options read back with unknown values falling back to the plan's and a saved order kept whole.
 - `src/renderer/src/settings/wrappedWords.test.ts`: the longest run carries its unit, singular and plural, a number with nothing recorded has no figure, an estimate below the language's short forms draws whole dollars, and the corner stamp names each year when the two dates fall in different years.

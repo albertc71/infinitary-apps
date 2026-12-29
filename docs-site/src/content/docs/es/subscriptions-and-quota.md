@@ -55,6 +55,7 @@ En la pestaña de esa computadora en **Configuración → Inteligencia**, pulsa 
 Cada cuenta guarda su inicio de sesión en una carpeta propia ahí, así el inicio de sesión de Claude que usa una terminal ahí se queda como está.
 Para agregar otra suscripción de Claude ahí, pulsa **Agregar otra cuenta de Claude** e inicia sesión de la misma manera.
 El trabajo que se ejecuta en esa computadora usa sus propias cuentas de Claude: primero la cuenta marcada con **Preferir para el trabajo de la tripulación**, luego la que tenga más asignación por gastar.
+También allí, una cuenta preferida a la que le queda un 10 % o menos cede el paso a otra con más.
 El trabajo allí usa solo las cuentas de allí cuyo **Usar en** incluye su proyecto.
 Cuando una cuenta de allí se queda sin cuota a mitad de una tarea, las tareas que tiene pasan solas, entre turnos, a otra cuenta de Claude de allí con cuota restante que su proyecto puede usar, y el trabajo sigue en ese ordenador.
 **Desconectar** cierra la sesión de la carpeta de esa cuenta ahí.
@@ -169,6 +170,7 @@ Abre el menú de una cuenta, los tres puntos de su fila, para estas opciones.
 Sus ajustes van primero, cada uno con un interruptor que muestra si está activado; al elegir uno se activa o desactiva y el menú sigue abierto.
 
 - **Preferir para el trabajo de la tripulación** hace que tu tripulación use primero esta cuenta.
+  Cuando le queda un 10 % o menos y otra de las cuentas de tu tripulación con ese proveedor tiene más, el trabajo nuevo de la tripulación usa la otra, y Actividad lo dice una vez.
   Un ✱ la marca.
 - **En pausa** detiene todo el trabajo en esta cuenta mientras su interruptor está activado.
 - **Usar en** fija qué proyectos pueden usar esta cuenta: **Todos los proyectos**, la opción predeterminada, o **Proyectos elegidos**, que marcas en una lista que se abre bajo la fila.
@@ -253,9 +255,12 @@ En la tarjeta puedes elegir **Volver a consultar la asignación**, pasar a tu pr
 Si la consulta no encuentra ningún cambio, la tarjeta también ofrece intentarlo de nuevo con tu proveedor, como **Try Claude again**, para cuando tu primer oficial llegue a él con otro inicio de sesión; si la asignación sigue agotada, se vuelve a pausar.
 
 Algunos proveedores pueden seguir respondiendo con créditos que configuras con ellos.
-Para una cuenta de Claude o de Codex, el menú tiene **Seguir con créditos**.
+Para una cuenta de Claude, Codex u OpenCode Go, el menú tiene **Seguir con créditos**.
 Tu tripulación solo gasta créditos después de toda asignación incluida.
 Infinitary nunca compra créditos ni fija su límite; lo hace el propio sitio del proveedor.
+OpenCode Go gasta tu saldo de OpenCode, una vez que **Use balance** está activado en opencode.ai.
+OpenCode no indica si está activado, así que Infinitary lo averigua por su respuesta: si está desactivado, o tu saldo o presupuesto se ha agotado, OpenCode rechaza la solicitud y tu tripulación deja de usar esa cuenta hasta que se restablezca su asignación.
+Cuando lo hayas cambiado en opencode.ai, pulsa **Actualizar** en Ajustes → **Inteligencia** para volver a intentarlo.
 
 ### Restablecimientos guardados de Codex {#saved-codex-resets}
 

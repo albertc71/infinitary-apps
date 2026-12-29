@@ -113,6 +113,28 @@ const leaderRows = (pid: number) =>
 `) ?? [];
 
 describe("a computer's declared runs at the home", () => {
+  // INF-18976's goal: a contained task's container counts in the line for as long as it is open.
+  it("reads a task's open container on another computer as no running command", async () => {
+    const f = fixture();
+    const [run] = snapshot.runs;
+    if (!run) throw new Error("The recorded run is missing");
+    const seen = (runs: LoadSnapshot["runs"]) => {
+      f.ask.mockResolvedValueOnce({ runs });
+      return f.reader.refresh("mini").then(() => ({
+        busy: f.reader.hasTask("first", "mini"),
+        listed: f.reader.readProjection(() => f.reader.hasTask("first", "mini")),
+        job: f.reader.oldestLineJob("first", { id: "mini", label: "Mac mini" }, 0) !== undefined,
+      }));
+    };
+    const container = { ...run, ageMs: 60_000, container: true as const };
+    const none = { busy: false, listed: false, job: false };
+    const some = { busy: true, listed: true, job: true };
+    expect(await seen([container])).toEqual(none);
+    expect(await seen([{ ...container, state: "waiting" }])).toEqual(some);
+    const command = { ...run, id: "0d9c1b52-41a7-4c54-9f0b-7f7a4b1b6c1e", ageMs: 1_000 };
+    expect(await seen([container, command])).toEqual(some);
+  });
+
   // INF-2186: crewStatus's job check rebuilt the local declared-run queue per row.
   it("shares declared-run facts across one roster read without carrying freshness across reads", async () => {
     const f = fixture();
@@ -426,8 +448,9 @@ describe("a computer's line ranked by the home's priorities", () => {
       work.line.forTask(taskId).claim({ pid, demand: { cpu, memoryBytes: gib } });
     const order = () =>
       work.line.snapshot().runs.map((run) => [run.taskId, run.state, run.ahead, run.priority]);
-    const restart = () => {
+    const restart = async () => {
       work.line.dispose();
+      await work.line.written();
       work = start();
     };
     return {
@@ -523,7 +546,7 @@ describe("a computer's line ranked by the home's priorities", () => {
     ];
     expect(f.order()).toEqual(rebuildFirst);
 
-    f.restart();
+    await f.restart();
     await f.home.refresh("mini");
     expect(f.order()).toEqual(rebuildFirst);
 
@@ -574,7 +597,7 @@ describe("a computer's line ranked by the home's priorities", () => {
     ]);
 
     // The computer restarts; until the home's next order every run there reads as normal.
-    f.restart();
+    await f.restart();
     await f.home.refresh("mini");
     // V, urgent too, would fit beside A, but U's window ended with the restart: V waits behind it.
     expect(await f.claim("V", 4603, 1.5)).toMatchObject({
@@ -612,7 +635,7 @@ describe("a computer's line ranked by the home's priorities", () => {
 
     // The computer restarts. A ends before the home's order arrives, so N1, first before
     // the restart, starts, and N2 becomes first in line with a window of its own.
-    f.restart();
+    await f.restart();
     f.end(4302);
     expect(f.order()).toEqual([
       ["N1", "running", 0, undefined],

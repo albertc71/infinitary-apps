@@ -275,17 +275,22 @@ object PhoneSwipeDecision {
     }
 }
 
-/** A card's exact version, so a held choice is dropped when its card changes or closes before it goes. */
+/**
+ * What counts as a changed card, the iPhone's `PhoneSwipeCardVersion`: a held choice, an open swipe menu, the second
+ * question before Discard or Review carefully and a card still flying off all end when this differs. It holds the card's
+ * face, never its body: the computer rewrites the body's fact strip under the same offer about once a minute, and
+ * comparing it dropped choices unsent.
+ */
 data class PhoneSwipeCardVersion(
     val cardId: String,
     val offerId: String? = null,
     val lifecycleId: String? = null,
     val currentUpdateId: String? = null,
-    val body: String = "",
+    val face: String = "",
     val actions: List<JsonElement> = emptyList(),
 ) {
     companion object {
-        fun of(card: PhoneCard) = PhoneSwipeCardVersion(card.id, card.offerId, card.lifecycleId, card.currentUpdateId, card.body, card.actions)
+        fun of(card: PhoneCard) = PhoneSwipeCardVersion(card.id, card.offerId, card.lifecycleId, card.currentUpdateId, card.faceId, card.actions)
     }
 }
 

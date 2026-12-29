@@ -618,9 +618,18 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
       needs: { watch: { outputs: { failed: "true" } } },
     },
   },
+  {
+    file: "contributor-stop.yml",
+    trigger: "Pull request",
+    scenario: {
+      github: { event_name: "workflow_dispatch" },
+      inputs: { run: 52100000001, attempt: 2 },
+      needs: { watch: { outputs: { failed: "true" } } },
+    },
+  },
   // The failed-check note (failed-checks.yml, docs/public-ci.md "Outside
   // contributors"): a check workflow finishing for an outside pull request,
-  // and a dry run started by hand.
+  // by GitHub's event or by the run's id, and a dry run started by hand.
   {
     file: "failed-checks.yml",
     trigger: "Pull request",
@@ -639,8 +648,13 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
   },
   {
     file: "failed-checks.yml",
+    trigger: "Pull request",
+    scenario: { github: { event_name: "workflow_dispatch" }, inputs: { run: 52100000001 } },
+  },
+  {
+    file: "failed-checks.yml",
     trigger: "Manual request",
-    scenario: { github: { event_name: "workflow_dispatch" } },
+    scenario: { github: { event_name: "workflow_dispatch" }, inputs: { pull: 35 } },
   },
   // A batch's jobs GitHub never placed (unplaced-jobs.yml, docs/testing.md "A
   // job GitHub never placed"): a batch pull request's check that did not
@@ -803,6 +817,51 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
     trigger,
     scenario: { github: { event_name, ref: "refs/heads/main" } },
   })),
+  // The thank-yous for shipped outside work (intake-thank-yous.yml, docs/public-ci.md "Intake"):
+  // the end of a release run, its timer, and a preview started by hand.
+  ...(
+    [
+      [
+        "Release run",
+        {
+          event_name: "workflow_run",
+          event: { workflow_run: { conclusion: "success", head_branch: "main" } },
+        },
+      ],
+      ["Every four hours", { event_name: "schedule" }],
+      ["Manual request", { event_name: "workflow_dispatch" }],
+    ] as const
+  ).map(([trigger, github]) => ({
+    file: "intake-thank-yous.yml",
+    trigger,
+    scenario: {
+      github: { ...github, repository: releaseConfig.repository, ref: "refs/heads/main" },
+    },
+  })),
+  // The start of reviewed outside checks (outside-start.yml, docs/public-ci.md
+  // "Starting a reviewed version"): its timer, the end of main's run, a
+  // review's pass, and a start by hand.
+  ...(
+    [
+      ["Every 15 minutes", "schedule"],
+      ["Main push", "workflow_run"],
+      ["Pull request comment", "issue_comment"],
+      ["Manual request", "workflow_dispatch"],
+    ] as const
+  ).map(([trigger, event_name]) => ({
+    file: "outside-start.yml",
+    trigger,
+    scenario: {
+      github: {
+        event_name,
+        ref: "refs/heads/main",
+        event: {
+          issue: { pull_request: {} },
+          comment: { body: `<!-- infinitary-review-pass v1 sha=${"a".repeat(40)} -->` },
+        },
+      },
+    },
+  })),
   // The waiting-on-author timer (waiting-on-author.yml, docs/public-ci.md
   // "Intake"): its daily run, and a run started by hand.
   {
@@ -812,6 +871,18 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
   },
   {
     file: "waiting-on-author.yml",
+    trigger: "Manual request",
+    scenario: { github: { event_name: "workflow_dispatch" } },
+  },
+  // The recheck of whose turn each outside item is (whose-turn.yml,
+  // docs/outside-intake.md "Whose turn it is"): its timer, and a run started by hand.
+  {
+    file: "whose-turn.yml",
+    trigger: "Every 30 minutes",
+    scenario: { github: { event_name: "schedule" } },
+  },
+  {
+    file: "whose-turn.yml",
     trigger: "Manual request",
     scenario: { github: { event_name: "workflow_dispatch" } },
   },
@@ -844,6 +915,12 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
   })),
   {
     file: "phone-daily-result.yml",
+    trigger: "Manual request",
+    scenario: { github: { event_name: "workflow_dispatch" } },
+  },
+  // What a cut that needed a second look starts (cut-second-look.yml, docs/alpha.md "Failed alpha checks").
+  {
+    file: "cut-second-look.yml",
     trigger: "Manual request",
     scenario: { github: { event_name: "workflow_dispatch" } },
   },
@@ -999,7 +1076,7 @@ describe("CI job names (INF-2410 scheme A, trigger first)", () => {
     (_label, { file, trigger, scenario }) => {
       const names = runJobNames(file, scenario);
       expect(names.length).toBeGreaterThan(0);
-      if (file === "app-store-watch.yml") expect(names).toHaveLength(2);
+      if (file === "app-store-watch.yml") expect(names).toHaveLength(3);
       expect(TRIGGERS).toContain(trigger);
       for (const name of names) {
         for (const level of name.split(" / ")) {

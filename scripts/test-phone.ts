@@ -19,7 +19,7 @@ import { ciModeRefusal } from "./checks-mode.ts";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import { takeHeavyRunPlace } from "./heavy-run-place.ts";
 import { startPhoneActivity } from "./phone-activity.ts";
-import { keepPhonePasses, phonePassesLeft, readPhonePasses, readPhonePlan } from "./phone-test-plan.ts";
+import { keepPhonePasses, phoneAttemptWork, readPhonePasses, readPhonePlan } from "./phone-test-plan.ts";
 import { finishPhoneCheck, joinPhoneObserver, keepPhoneDiagnostic, runEveryCheck } from "./phone-checks.ts";
 import { keepPhoneFailureLogs, runPhoneLog } from "./phone-failure-logs.ts";
 import { GATE_SIMULATOR, removePhoneLeftovers, SCRATCH_PREFIX } from "./phone-leftovers.ts";
@@ -167,21 +167,23 @@ const jobs: PhoneJob[] = storeSizes ? devices.map((device) => ({ device, part: "
 // devices run would pass having checked nothing.
 if (!jobs.length) throw new Error(devices.map((device) => `None of the named parts runs on the ${device}; the parts that do: ${devicePartNames(device).join(" ")}`).join(". "));
 const simulators = Number(values.simulators);
-// INF-4496's fix 2: a rerun of a failed job runs only what its run's earlier attempts did not pass, at the same version.
+// INF-4496's fix 2: a rerun of a failed job runs only what its run's earlier attempts did not pass, at the same version,
+// the Swift package tests included (`phoneAttemptWork`).
 const earlierPasses = values.passes ? readPhonePasses(values.passes) : [];
-const left = phonePassesLeft(jobs, earlierPasses);
+const { left, packageTests: runsPackageTests } = phoneAttemptWork(jobs, earlierPasses, !packageTests && !onePartOnly && !values["skip-package-tests"]);
 if (earlierPasses.length) console.log(`Passed in an earlier attempt of this run, not run again: ${jobs.filter((job) => !left.includes(job)).map(phonePassName).join(", ") || "none"}`);
-if (!left.length) {
+if (!left.length && !runsPackageTests) {
   console.log("Every pass of this gate passed in an earlier attempt of this run, at this version");
   process.exit(0);
 }
+if (!left.length) console.log("Every pass of this gate passed in an earlier attempt of this run; only the Swift package tests run again");
 // INF-4326: a part on the Mac takes no lane; the plan's queues index the device jobs alone, as `runDeviceLanes` gets them.
 const recordedTimes = partTimes(readFileSync(join(REPO_ROOT, PHONE_PART_TIMES), "utf8"));
 const lanePlan = phoneLanePlan(left.filter((job) => !partOnMac(job.part)), simulators, recordedTimes);
 mkdirSync(evidence, { recursive: true });
 // INF-1541 piece 4 and INF-1664: a local gate waits in its computer's load line, never for a quieter
 // Mac; its parts ride the gate's place. CI's job, and a shell with no line, start at once (INF-2137).
-const runPlace = onePartOnly ? { close() {} } : await takeHeavyRunPlace("phone", { simulators: packageTests ? 1 : Math.min(simulators, lanePlan.lanes.length) });
+const runPlace = onePartOnly ? { close() {} } : await takeHeavyRunPlace("phone", { simulators: packageTests || !left.length ? 1 : Math.min(simulators, lanePlan.lanes.length) });
 // Capture the account home before the disposable app/test HOME replaces it.
 const invokingHome = userInfo().homedir;
 const root = scratchDir(SCRATCH_PREFIX);
@@ -375,7 +377,8 @@ const recording = {
   // INF-5183: a part presses a key once, as an attached keyboard does, and the answer names where the simulator sent
   // it: the app's own process, or nowhere. The keyboard is attached for the press alone, as XCTest's own is for its
   // key, so the simulator ends detached and still shows its own keyboard for the next field. The fold part needs it on
-  // the open Duo; a part marked `keys` needs it for a key XCTest's typist sends no event for, such as Escape.
+  // the open Duo; a part marked `keys` needs it for a key XCTest's typist sends no event for, such as Escape, and for
+  // the keys an open UIKit menu takes.
   ...(values["key-helper"] ? {
     key: async (key: PhoneKey) => {
       if (!simulator || !keyboard) throw new Error("No owned simulator keyboard observer exists");
@@ -763,7 +766,7 @@ const everyPartOn = async (starting: Map<string, Promise<Lane>>, xcode: string) 
   for (const line of past) console.log(`::warning title=Phone part work::${line}`);
   if (!past.length) console.log("Every part's work stayed within its recorded amount");
   // A rerun of this job skips what passed here (INF-4496's fix 2).
-  if (values.passes) keepPhonePasses(values.passes, earlierPasses, left, outcomes);
+  if (values.passes) keepPhonePasses(values.passes, earlierPasses, left, outcomes, runsPackageTests && !failures.length);
   // A full gate keeps its part times and work; any failed part fails it.
   endPhoneGate(left, outcomes, evidence);
 };
@@ -955,7 +958,7 @@ try {
     if (!packageTestsStarted(packageTests, output)) throw new Error(`swift test started none of ${packageTests.join(", ")}: its filter found no such suite`);
   }
   // INF-5387's plan, piece 2: a request's dealt jobs run the package tests once, in its first job.
-  else if (!onePartOnly && !values["skip-package-tests"]) {
+  else if (runsPackageTests) {
     // A failed check here is reported, and the simulator tests still run (INF-663). INF-2125 piece 3: the
     // generated files' checks are `pnpm check`'s, which every pull request runs on Linux.
     const testing = Date.now();
@@ -969,9 +972,12 @@ try {
     console.log(`Ran the Swift package tests in ${((Date.now() - testing) / 60_000).toFixed(1)} minutes`);
     for (const failure of failures) console.log(`::error::${failure}`);
   } else if (!onePartOnly && left.some((job) => partOnMac(job.part))) await resolveSwiftPackages();
-  if (!packageTests) await (values.mac ? macPart() : values.xctestrun ? onePart() : everyPart());
-  if (failures.length > 0) throw new Error(`The simulator tests passed, but ${failures.length} earlier check(s) failed: ${failures.join("; ")}`);
+  if (!left.length) {
+    if (values.passes) keepPhonePasses(values.passes, earlierPasses, [], [], !failures.length);
+  } else if (!packageTests) await (values.mac ? macPart() : values.xctestrun ? onePart() : everyPart());
+  if (failures.length > 0) throw new Error(`${left.length ? "The simulator tests passed" : "Every pass passed in an earlier attempt"}, but ${failures.length} earlier check(s) failed: ${failures.join("; ")}`);
   console.log(packageTests ? `${packageTests.join(", ")} passed on this Mac, with no app build or simulator.`
+    : !left.length ? "The Swift package tests passed; every pass of this gate passed in an earlier attempt of this run, at this version."
     : only ? `Native ${only === "waits" ? "wait-clock" : "tool"} tests passed on ${devices.join(" and ")}, with disposable simulators and homes.`
     : values.mac ? `The ${values.part![0]} part passed on this Mac, beside the simulated devices, against its own disposable Mac.`
     : values.xctestrun ? `The ${values.part![0]} part passed on the gate's simulator and its own disposable Mac.`

@@ -4,7 +4,10 @@ import { access, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { git } from "./git";
+import { linkOutOf } from "./linkOut";
 import { OPERATION_UNDER_WAY } from "./operationUnderWay";
+import { repositoryAt } from "./taskClone";
+import { taskCloneAt } from "./taskCloneFile";
 
 /**
  * The warm worktree pool (scout fm3000-warm-worktree-pool-s1, captain's
@@ -17,8 +20,9 @@ import { OPERATION_UNDER_WAY } from "./operationUnderWay";
  *
  * Treehouse's safety rules, not its binary:
  * - fail closed: a slot is handed out only when git proves it is a
- *   detached, pristine checkout of THIS repository; anything else is
- *   retired, never reused;
+ *   detached, pristine checkout of THIS repository, and no link in its
+ *   dependency trees leads out of it; anything else is retired, never
+ *   reused;
  * - anything on disk the pool cannot explain is retired, not trusted;
  * - stale git bookkeeping is pruned whenever a slot leaves.
  *
@@ -99,7 +103,7 @@ export class WorktreePool {
           await this.retire(slot.dir);
           continue;
         }
-        if (!(await isPristineSlot(slot.dir, common))) {
+        if (!(await isReusable(slot.dir, common))) {
           await this.retire(slot.dir);
           continue;
         }
@@ -204,7 +208,7 @@ export class WorktreePool {
       // tree's log goes: a linked worktree's HEAD log is its own.
       await git(staging, ["reflog", "expire", "--expire=all", "--expire-unreachable=all", "HEAD"]);
       await this.serial(async () => {
-        if (!(await isPristineSlot(staging, common))) {
+        if (!(await isReusable(staging, common))) {
           await this.retire(staging);
           return;
         }
@@ -292,7 +296,24 @@ export class WorktreePool {
 }
 
 /**
- * Whether a slot may be handed out: the root of its own checkout, of the
+ * Whether the next task may have a slot: pristine, with dependency trees that
+ * stay inside it, since an install writes and deletes through a link that
+ * leaves it (`linkOutOf`). Asked at the park and again at the hand-out, so a
+ * slot parked by a version that did not ask is covered too. A start's own
+ * leftover copy (`copyToTakeBack`) is not asked: a repository may track such a
+ * link, and refusing its copy there would block that task for good.
+ */
+async function isReusable(dir: string, common: string): Promise<boolean> {
+  if (!(await isPristineSlot(dir, common))) return false;
+  try {
+    return (await linkOutOf(dir)) === null;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether a slot is as a park leaves it: the root of its own checkout, of the
  * expected repository, detached (no task branch rides along), and holding
  * nothing but dependency trees - no change, no untracked or ignored file.
  * `read` compares the files with another index, and `missing` lets a
@@ -417,7 +438,10 @@ export async function detachedOnBranch(
   branch: string,
 ): Promise<boolean> {
   try {
-    if ((await ownCheckout(dir)) !== (await commonDir(repoDir))) return false;
+    const own = taskCloneAt(dir)
+      ? await commonDir(await repositoryAt(dir))
+      : await ownCheckout(dir);
+    if (own !== (await commonDir(repoDir))) return false;
     if ((await git(dir, ["rev-parse", "--abbrev-ref", "HEAD"])) !== "HEAD") return false;
     const head = await git(dir, ["rev-parse", "HEAD"]);
     const tip = await git(repoDir, [

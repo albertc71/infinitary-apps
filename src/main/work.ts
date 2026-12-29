@@ -68,7 +68,9 @@ registerFrameScheme();
 /**
  * The notes the core's parts leave on the console - the search path it
  * found, a file it could not read - go to `work.log` in the data folder,
- * never to the Terminal the person reads; an error stays on stderr.
+ * never to the Terminal the person reads. An error goes to both, since Task
+ * Scheduler keeps nothing of stderr and one that nothing catches
+ * (./processErrors.ts) can leave the run going without its home.
  */
 function noteToLog(dataDir: () => string): void {
   const note =
@@ -88,6 +90,12 @@ function noteToLog(dataDir: () => string): void {
   console.info = note("info");
   console.debug = note("debug");
   console.warn = note("warn");
+  const toLog = note("error");
+  const toStderr = console.error;
+  console.error = (...parts: unknown[]) => {
+    toLog(...parts);
+    toStderr(...parts);
+  };
 }
 
 /**
@@ -361,7 +369,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     },
   })
     .catch((error: unknown) => {
-      process.stderr.write(`${errorText(error)}\n`);
+      console.error(errorText(error));
       return 1;
     })
     .then((code) => {

@@ -30,7 +30,7 @@ import { savedShortTitle, shortTitleRefusal, taskTitleRefusal } from "@shared/ta
 import { cutText } from "@shared/textCut";
 import type { WebReadAsk } from "@shared/writeAsk";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
-import { appTool, keepAppToolMentions } from "../axi/appToolWords";
+import { appTool } from "../axi/appToolWords";
 import { crewmateCardPicturesDir } from "../paths";
 import {
   verifyKeptValidationEvidence,
@@ -47,7 +47,7 @@ import { TaskGraphRefusal } from "../tasks/taskGraph";
 import { resultRefusal } from "../tasks/taskResult";
 import { TaskService } from "../tasks/taskService";
 import type { ReportDeclaration } from "../tasks/taskTurns";
-import { crewmateAnswerAsk } from "./answerDelivery";
+import { CREWMATE_ANSWER_ASK } from "./answerDelivery";
 import type { AskEnding } from "./askEnding";
 import { cardEmitter, crewmateCardId } from "./cardEmit";
 import { lineWriterWords } from "./cardMutationText";
@@ -192,19 +192,16 @@ export class ReportIntake {
       ...(shortTitle ? { shortTitle } : {}),
       goal: keptGoal,
       why: keptWhy,
-      // Another task's crewmate reads it, in words known only once its conversation opens.
-      prompt: keepAppToolMentions(() =>
-        renderFollowupBrief(
-          {
-            goal: keptGoal,
-            why: reader ? `${keptWhy}\n${fencedListReminder(READER_DATA_LABEL)}` : why,
-            filedBy: task.crewmate,
-            originTitle: origin.title,
-            originKey: origin.key,
-          },
-          delivery,
-          personal ? this.host.personalFacts() : undefined,
-        ),
+      prompt: renderFollowupBrief(
+        {
+          goal: keptGoal,
+          why: reader ? `${keptWhy}\n${fencedListReminder(READER_DATA_LABEL)}` : why,
+          filedBy: task.crewmate,
+          originTitle: origin.title,
+          originKey: origin.key,
+        },
+        delivery,
+        personal ? this.host.personalFacts() : undefined,
       ),
       ...(input.blocksMe ? { blocksOrigin: true } : {}),
       ...(input.priority ? { priority: input.priority } : {}),
@@ -297,9 +294,13 @@ export class ReportIntake {
    * A Careful builder's report reads the version its branch holds commits
    * of its own at, for the sort at the turn's end (INF-7116 fix 3); any
    * other task reads nothing and the report stays synchronous. A version
-   * that cannot be read is no fact, never a refused report.
+   * that cannot be read is no fact, never a refused report. `at` is when
+   * the report it is read for was made.
    */
-  noteCommittedVersion(task: TaskRuntime): Promise<void> | undefined {
+  noteCommittedVersion(
+    task: Pick<TaskRuntime, "id" | "committed">,
+    at = Date.now(),
+  ): Promise<void> | undefined {
     const record = this.options.tasks.get(task.id);
     if (
       !record ||
@@ -311,7 +312,7 @@ export class ReportIntake {
     }
     return this.committedVersion(record).then(
       (head) => {
-        if (head) task.committed = { head, at: Date.now() };
+        if (head) task.committed = { head, at };
         else delete task.committed;
       },
       () => {
@@ -583,7 +584,7 @@ export class ReportIntake {
     // message reports finished with no card answering it, so its crewmate
     // is asked once for that card; a second finished report is its reason.
     if (declaration?.finished && this.host.askEnding.crewmateStep(task.id).length > 0) {
-      throw new Error(crewmateAnswerAsk());
+      throw new Error(CREWMATE_ANSWER_ASK);
     }
     const heldSummary = summary?.replace(/\s+/g, " ").trim();
     const { linked, responseReceipts } = this.options.tasks.atomic(

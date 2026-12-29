@@ -19,10 +19,16 @@ A stable build and an ordinary development run never start it.
 The main thread beats every 10 ms (`HEARTBEAT_MS`), each beat stamped on the process's monotonic clock (`process.hrtime`), which the main thread and the watchdog on its own worker thread read alike.
 It writes each beat's stamp and its speed probe ("The record") to memory the two threads share, and posts the watchdog a message only for a beat that ends a silence near the line, carries a changed window state, or is the run's first.
 That message carries `process.threadCpuUsage()`, the other readings of its own beat and of the beat before it, and the steps that ended between them ("The minute pass's steps"), so the watchdog notes the span before a stall from what the main thread took then, however long it rested before (INF-15537's plan, part quiet-heartbeat: a message every beat woke the watchdog a hundred times a second at rest).
-The watchdog looks the moment the main thread's silence would reach the line, and at least once each line's length, so it notices a stall within a millisecond or two of the line.
-When no heartbeat has come for 50 ms (`FREEZE_THRESHOLD_MS`, INF-2078's plan: the stall a person feels while typing or scrolling), the watchdog asks the main thread once for its call path, through the inspector (`inspector.Session.connectToMainThread()`).
-The watchdog asks first and hands on the incident's start right after,
-before it handles the answer or another heartbeat:
+The line is 50 ms without a heartbeat (`FREEZE_THRESHOLD_MS`, INF-2078's plan: the stall a person feels while typing or scrolling).
+The watchdog looks 5 ms before the main thread's silence would reach it (`ASK_EARLY_MS`) and asks the main thread once for its call path,
+through the inspector (`inspector.Session.connectToMainThread()`).
+It looks again at the line, and only a silence that reaches it is a stall:
+one that ends before it writes nothing, and its answer is dropped.
+Asking early keeps the place of a stall that ends just past the line,
+since the watchdog's own look comes up to a few milliseconds late on a busy computer:
+asked at the line, 36 of an alpha's newest 500 stalls had ended first, 34 of them of 50 to 53 ms (INF-21502).
+One question costs the main thread about a quarter of a millisecond.
+It hands on the incident's start at the line without waiting for the answer:
 a stall just past the line can end within milliseconds (INF-9755,
 which found a third of call paths read after their stall had ended while two rewrites of the record went ahead of the request).
 When the next heartbeat arrives, it completes the same incident with the processor time the main thread spent during it.
@@ -31,11 +37,10 @@ so nothing that happens after the watchdog notices the stall counts in it (INF-7
 which found stalls just past the line recorded 8 to 16 ms too long with a record an alpha user's size and,
 whatever its size,
 many never recorded).
-A gap the watchdog did not see while it lasted,
-such as one just past the line,
+A gap the watchdog did not see reach the line,
+such as one just past it,
 is recorded complete when its ending heartbeat arrives,
-with no start,
-no call path and no capture times;
+with no start and the call path it had asked for by then, if any;
 a long one can still hold a native sample ("The native sample").
 Elapsed times use the monotonic clock; wall time labels the record only.
 A gap through which the watchdog itself did not run for 50 ms past its next look's due time is the whole process or computer pausing,
@@ -105,7 +110,31 @@ the memory reading being written,
 the tally's thread after its last write ("The per-version tally") and the watchdog's thread,
 which ends only once the threads it started have.
 So nothing the recorder started writes in the app's data folder after the core has stopped (INF-16197, which found a core's stop resolving while both threads still ran, and a check that removed the folder right after it meeting a late file).
-A memory reading still being taken is dropped, and a thread the system still holds in a file call 2 seconds after it was told to end (`WRITERS_END_WAIT_MS`) holds the quit no longer.
+A memory reading still being taken is dropped.
+A thread the system holds in a file call holds the quit 2 seconds at most (`WRITERS_END_WAIT_MS`), which the stop and the process's end share, after up to 2 more for the tally's last write.
+
+On a Mac the ready thread ("The ready time") uses koffi,
+and a thread ended inside koffi aborts the whole process:
+Node refuses the exceptions koffi raises on a thread that is ending,
+and koffi answers that refusal by aborting (INF-20116,
+which found a stop in the thread's first tenth of a second,
+while it loads koffi,
+end the process).
+So the thread goes into koffi only through a gate in memory the threads share (`src/core/freeze/koffiGate.ts`),
+and whoever ends it first closes the gate,
+which lets it in no more,
+and waits until it is out:
+
+- The recorder's stop closes the gate, then terminates the watchdog.
+- A watchdog that fails closes it from its own `exit` listener.
+- A process that ends with the recorder running closes it from its `exit` listener.
+
+The load takes a few milliseconds and a reading a few microseconds,
+so none of them waits for long.
+The stop and the process's end give up after the 2 seconds above.
+The stop then leaves the thread and its watchdog running,
+and a process that ends with the thread still in koffi can abort.
+Any other code that uses koffi off a process's main thread needs such a gate too.
 
 ## The record
 
@@ -429,6 +458,14 @@ It does nothing else, and the main thread hears each program's end as a message:
 
 A slow collection there delays the answers of the other programs on that thread, never the window.
 That thread also makes the system call that starts each program, which held the main thread about 0.8 ms for each git.
+Since the main thread goes on meanwhile,
+it can close a port while the new program still holds a copy of it;
+the connection waits that out before it listens there again (`docs/connection.md`,
+"When and where it listens").
+
+Chromium collects the app's own helper processes the same way, on the app's main thread, whoever asked for their end.
+Such a stall is a wait named `(anonymous)` in Electron's `browser_init`, where the helper's exit is told to the app.
+So a helper that would end many times a minute is kept instead, such as the one task commands run in (`docs/axi-commands/kept-process.md`).
 
 Two kinds of program still start on the main thread, so the wait stays possible there:
 
@@ -571,6 +608,13 @@ On a record of 7,847 tasks with 13 live, every place that reading timed ran 2 to
 Earlier readings add the rest: 33 open messages in 13 chains, INF-3896's closed goals, 6,449 answered cards with the offers that carry their words, the change stories, live validation and CI repair records the board's closed rows keep, the earlier work the open cards name, and a heaviest task record of 248 offers.
 INF-4224's reading adds what makes each task heavier to read: the work shape a started task carries, delivery evidence on 6,030 tasks, 1,727 required-action offers and the 67 tasks the captain's required actions filed, and its column sizes add the words each task holds: every task's brief, the closed tasks' final reports and the words in the delivery evidence.
 Only counts and sizes come from the captain's record; every word is made in the seed, and every row goes through the stores the app writes with.
+Only the progress lines,
+most of the events,
+are written many at once instead,
+as the rows the one writer would leave (`seedProgressLines`,
+held to it by `tests/helpers/taskDelivery.test.ts`):
+one at a time,
+they took most of the journey's ten minutes on a slow hosted Linux machine.
 The seed prints how long each of its parts took.
 
 Before the app opens the record, the journey times the places the app repeats at rest on a copy of it, so the app opens the record as the seed left it, each the app's own code wired as `services.ts` wires it (`tests/e2e/recordPlaces.ts`): machine ties against one machine's 3,471 open files, a board build and push after one write, the first mate's context, the ready sweep, the closed-task pass a close sets off, and a minute pass.

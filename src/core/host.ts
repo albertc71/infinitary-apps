@@ -7,6 +7,7 @@ import type { BuildFlavor } from "@shared/userDataFolders";
 import type { VoiceDownloadProgress } from "@shared/voice";
 import type { BrowserKey } from "./browser/keys";
 import type { BrowserNode } from "./browser/outline";
+import type { LinkPreviewDrawer } from "./cardLinks/linkPreview";
 import type { MediaProbe, TypefaceProbe } from "./pi/cardImages";
 import type { FreshAuthentication } from "./secrets/approvals";
 import type { SecretCustody } from "./secrets/custody";
@@ -379,6 +380,11 @@ export type HostBrowserOpen = HostPageEvents & {
    */
   headers?: (url: string) => readonly { name: string; value: string }[];
   proxy: HostBrowserProxy;
+  /**
+   * Its connections to loopback go through `proxy` too: the browser of a task
+   * whose commands run in a container, where its own pages are served.
+   */
+  guardsLoopback?: true;
   onRefused: (refusal: HostBrowserRefusal) => void;
   /**
    * One of the browser's pages started a download (docs/task-browser.md,
@@ -526,7 +532,9 @@ export type HostBrowserPage = {
   /**
    * The visible page as a JPEG at two pixels per point, as base64, or
    * nothing where the engine cannot take one safely. The page sees no
-   * resize. One at a time: the caller waits for the last to answer.
+   * resize. A watched page's still is answered only after the page's next
+   * picture was handed to the watcher, so a page that changed around it is
+   * known to have. One at a time: the caller waits for the last to answer.
    */
   still: () => Promise<string | undefined>;
   /**
@@ -900,6 +908,11 @@ export type HostCapabilities = {
    */
   readonly typefaceProbe?: TypefaceProbe;
   /**
+   * The drawer of a shared link's own preview (docs/card-links.md "Preview in posts and chats"); absent on a host that
+   * cannot draw one, where every link shows the picture all links share.
+   */
+  readonly linkPreview?: LinkPreviewDrawer;
+  /**
    * Physical memory facts in bytes; absent or unreadable is unknown, never zero.
    * A Mac read awaits the system. On Windows, `gate` is this computer's heavy-run
    * line: the WSL 2 machine is read inside only while it holds a run.
@@ -961,11 +974,11 @@ export type HostCapabilities = {
    */
   readonly awake?: import("./placed/stayAwake").AwakePort;
   /**
-   * Starts the process that runs one task command (`infinitary-browser-axi`,
-   * src/core/axi/axiProcess.ts): axi-sdk-js writes `process.exitCode`, so
-   * each command runs in a process of its own. Electron spawns a utility
-   * process; a test forks the same entry with Node. Absent, no task is
-   * given a command, and so no crewmate has a browser.
+   * Starts the process task commands (`infinitary-browser-axi`) run in, each
+   * in a thread of its own (src/core/axi/axiProcess.ts): axi-sdk-js writes
+   * `process.exitCode`, so none runs in the core's own process. Electron
+   * spawns a utility process; a test forks the same entry with Node. Absent,
+   * no task is given a command, and so no crewmate has a browser.
    */
   readonly axiProcess?: HostChildSpawner;
   /**

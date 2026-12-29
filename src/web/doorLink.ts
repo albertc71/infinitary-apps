@@ -345,8 +345,11 @@ export class DoorLink {
         const waiting = this.waiting.get(id);
         if (!waiting) return;
         this.waiting.delete(id);
-        if (frame.ok === true) waiting.resolve(frame.value);
-        else waiting.reject(new Error(String(frame.error ?? "The first mate refused it.")));
+        if (frame.ok === true) {
+          // Said before the answer, as `HomeLink` does, so the window shows the change with it.
+          if (frame.unconfirmed === true) this.options.onPush("inf:save:unconfirmed", {}, false);
+          waiting.resolve(frame.value);
+        } else waiting.reject(new Error(String(frame.error ?? "The first mate refused it.")));
         return;
       }
       // The last frame of a removed browser: the page closes and dials no more.

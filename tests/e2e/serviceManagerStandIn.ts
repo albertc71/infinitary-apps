@@ -203,7 +203,9 @@ function supervise(label) {
   const at = switches.length ? job.words.indexOf("run") : job.words.length;
   const start = () => {
     // Its own process group, as launchd and systemd start a job's program in a session of its own.
-    child = spawn(job.words[0], [...job.words.slice(1, at), ...switches, ...job.words.slice(at)], { stdio: "inherit", detached: true, env: { ...process.env, ...job.env } });
+    // A launch that fails, as launchd counts one: a run of its own that exits 78 (INF-7226's macOS reading).
+    if (existsSync(join(STATE, "fail-launches"))) child = spawn(process.execPath, ["-e", "process.exit(78)"], { stdio: "inherit", detached: true });
+    else child = spawn(job.words[0], [...job.words.slice(1, at), ...switches, ...job.words.slice(at)], { stdio: "inherit", detached: true, env: { ...process.env, ...job.env } });
     appendFileSync(join(STATE, label + ".runs"), child.pid + "\n");
     gen += 1;
     child.on("exit", (code) => {
@@ -313,6 +315,8 @@ export type ServiceManagerStandIn = {
   said: (label: string) => string;
   /** Refuses the next `count` starts it is asked for, as launchd refuses an agent whose background item is off. */
   refuseStarts: (count: number) => void;
+  /** Fails every launch of a run from now on, as where launchd cannot run the job's program. */
+  failLaunches: () => void;
   /** On Linux, fails every `--user` ask, as where this user's systemd does not run. */
   noUserManager: () => void;
   /** At the job's next stop, its run now fails first, even one that ended by itself as the app asked it to, and the job starts it again as another process before the stop takes effect. */
@@ -429,6 +433,7 @@ export function serviceManagerStandIn(homeDir: string): ServiceManagerStandIn {
       const file = join(state, `${label}.log`);
       return existsSync(file) ? readFileSync(file, "utf8") : "";
     },
+    failLaunches: () => writeFileSync(join(state, "fail-launches"), ""),
     refuseStarts: (count) => writeFileSync(join(state, "refuse"), String(count)),
     noUserManager: () => writeFileSync(join(state, "no-user-manager"), ""),
     restartOnStop: (label) =>

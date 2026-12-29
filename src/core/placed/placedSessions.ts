@@ -141,6 +141,12 @@ export type PlacedSessionsOptions = {
    * forgets (docs/devices.md, "Before an act that cannot be undone").
    */
   beforeKept?: () => Promise<void>;
+  /**
+   * Resolves once everything the home saved before it is asked is on the disk
+   * (`OnDisk`): a callback's answer, and what a computer is told is kept, wait
+   * for it. Absent, nothing is waited for.
+   */
+  onDisk?: () => Promise<void>;
   tasks: TaskService;
   paths: AppPaths;
   devices: WorkDevices;
@@ -876,7 +882,11 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     const record = this.options.tasks.get(taskId);
     const left = record?.shape?.away_copies?.findLast((entry) => entry.from === machine);
     if (record?.deviceId !== machine && left?.kept && left.kept.removed === undefined) return true;
-    return (placed ?? this.load(taskId, machine)).through >= there.seq;
+    const held = placed ?? this.load(taskId, machine);
+    // Words claimed for an open that then waits for this read would sit unsent
+    // meanwhile, and a sweep that comes then would find nothing to send.
+    if (held.ledgerRead) return false;
+    return held.through >= there.seq;
   }
 
   conversationOpen(machine: string, taskId: string): boolean {
@@ -1050,6 +1060,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     await this.personal?.bring(device.id);
     if (this.stoppingCopies || device.contact !== contact) return;
     const adopting: Promise<unknown>[] = [];
+    let ahead = false;
     // Each entry's computer and close, in one read: a computer keeps every
     // task's folder for a while, thousands of them, and composing each
     // held the main thread a third of a second at every contact (INF-3040).
@@ -1079,7 +1090,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       }
       const placed = this.load(entry.task, device.id);
       const earlier = this.rosterFindsEarlier(placed, entry.seq);
-      if (earlier) adopting.push(this.takeCount(placed, entry.seq, entry.seq));
+      const counted = earlier ? this.takeCount(placed, entry.seq, entry.seq) : undefined;
       this.passLetGo(placed, entry);
       // Its row names the account that computer holds now, newer than one a let-go left here.
       placed.letGoAccount = undefined;
@@ -1092,6 +1103,15 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       } else if (session) session.adopt(entry, entry.seq >= placed.through);
       // A turn this Mac does not follow: a restart here left it running there.
       else if (entry.running) adopting.push(this.requests.live(placed).catch(() => undefined));
+      // Only a task with no open to wait for: until its conversation is open here, the
+      // rows its turn there took read as stranded, and its lane would send them again.
+      const quiet = !entry.running && (!session || entry.open);
+      // Its read may have ended before this roster came, when that computer asked first.
+      adopting.push(
+        Promise.all([counted, placed.ledgerRead]).then(() => {
+          if (quiet && device.contact === contact && this.releaseAhead(placed)) ahead = true;
+        }),
+      );
       this.heard(placed, entry, earlier ? asked : undefined);
     }
     for (const placed of this.placed.values()) {
@@ -1120,11 +1140,28 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       for (const taskId of this.options.tasks.closedPresentOn(device.id))
         if (!device.roster.tasks.has(taskId)) this.copies.forget(taskId);
     await Promise.all(adopting);
-    if (device.contact === contact) this.release(device.id);
+    if (device.contact === contact) this.release(device.id, ahead);
   }
 
-  /** Lets each of the computer's caught-up tasks go on, and says its work caught up. */
-  private release(deviceId: string): void {
+  /**
+   * Lets a caught-up task's lane go on before the computer's other tasks are
+   * caught up (`release`), so its words never wait for their ledgers; answers
+   * whether it did.
+   */
+  private releaseAhead(placed: Placed): boolean {
+    if (placed.released || this.current(placed.task) !== placed) return false;
+    if (!this.ready(placed.deviceId, placed.task)) return false;
+    placed.released = true;
+    this.host?.caughtUp([placed.task], true);
+    return true;
+  }
+
+  /**
+   * Lets each of the computer's caught-up tasks go on, and says its work
+   * caught up. `ahead` says some went before (`releaseAhead`), for whom the
+   * look at every waiting start and move is still owed.
+   */
+  private release(deviceId: string, ahead = false): void {
     const ready: string[] = [];
     let behind = false;
     // A task absent from the roster is ready too: it has no events to replay.
@@ -1153,7 +1190,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       const move = record.shape?.computer_move;
       return move?.phase === "waiting" && (move.to === deviceId || move.from === deviceId);
     });
-    if (ready.length > 0 || moving) this.host?.caughtUp(ready);
+    if (ready.length > 0 || moving || ahead) this.host?.caughtUp(ready);
     this.options.reachMoved?.();
   }
 
@@ -1289,9 +1326,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
 
   /**
    * That computer has let go of every event up to its row's `kept`, and this
-   * place is before it: this Mac told it they were kept, then lost the save, as
-   * a power cut loses one. None of them can come again, so the place moves past
-   * them and what follows is heard (docs/helper/place-the-home-lost.md).
+   * place is before it: a home from before its place was synced said they were
+   * kept and lost the save, or this Mac's drive lost what it said it held. None
+   * of them can come again, so the place moves past them and what follows is
+   * heard (docs/helper/place-the-home-lost.md).
    */
   private passLetGo(placed: Placed, entry: PlacedRosterTask): void {
     const { kept } = entry;

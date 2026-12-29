@@ -300,6 +300,7 @@ export const BATCH_CHECK_SAID = {
         : saidPart("settleBatchSentBackSummaryTimes", { count }),
   neverRan: (checks: readonly string[]): SaidPart =>
     saidPart("settleBatchNeverRan", { checks: checks.join(", ") }),
+  neverRanCount: (count: number): SaidPart => saidPart("settleBatchNeverRanCount", { count }),
   neverRanUnknown: saidPart("settleBatchNeverRanUnknown"),
 } as const;
 

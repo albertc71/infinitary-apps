@@ -41,6 +41,7 @@ import {
   ownOriginOf,
 } from "./browserAdmission";
 import { browserPage, type PageEntry, pageEntryOf } from "./browserPage";
+import { listenPastStarts } from "./listenPastStarts";
 import { TailnetListener } from "./tailnetListener";
 
 /**
@@ -498,7 +499,7 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
     for (const wanted of want) {
       if (listeners.some((each) => each.address === wanted.address)) continue;
       try {
-        listeners.push(await bind(wanted.address, wanted.certificate));
+        listeners.push(await listenPastStarts(() => bind(wanted.address, wanted.certificate)));
       } catch (error) {
         // Tried again at the next change; ::1 is absent where IPv6 is off.
         if ((error as NodeJS.ErrnoException).code === "EADDRNOTAVAIL") absent.add(wanted.address);

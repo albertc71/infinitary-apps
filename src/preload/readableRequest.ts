@@ -73,6 +73,8 @@ export const REQUEST_COPY = {
     fallback: "Could not read your repos. Please try again.",
     prefix: "",
   },
+  // A computer's row shows its refused sign-out itself, such as a computer out of reach.
+  "inf:forges:sign-out": { fallback: m.settingsForgeSignOutFailed(), prefix: "" },
   "inf:accounts:custom:review": {
     fallback: "Could not review this server address. Please try again.",
     prefix: "Could not review this server address: ",

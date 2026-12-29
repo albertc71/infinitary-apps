@@ -253,7 +253,8 @@ if (word) {
   // the data folder private on Windows - says why and ends with 1 (./startFailed.ts), instead of
   // staying up with no window and, past the folder's lock, taking every later launch.
   try {
-    if (await finishAskedReset()) {
+    const { leftForInstalledCopy } = await import("./installedCopy");
+    if (!(await leftForInstalledCopy()) && (await finishAskedReset())) {
       const { startApp } = await import("./app");
       await startApp(dirname(fileURLToPath(import.meta.url)));
     }

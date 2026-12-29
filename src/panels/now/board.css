@@ -95,14 +95,14 @@
   font-size: var(--text-sm);
   color: var(--fg-1);
   background: var(--surface-input);
-  border: 1px solid var(--line-1);
+  border: 1px solid var(--field-line, var(--line-1));
   border-radius: var(--radius-m);
   padding: var(--space-1) var(--space-2);
   outline: none;
 }
 
 .fm-board-find:focus {
-  border-color: var(--line-2);
+  border-color: var(--field-line, var(--line-2));
   box-shadow: var(--focus-ring);
 }
 

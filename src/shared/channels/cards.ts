@@ -19,6 +19,7 @@ import {
   cardLinkResultSchema,
   cardLinksViewSchema,
   cardShareStateSchema,
+  linkPostSchema,
   shareChoicesSchema,
   shareLookSchema,
   sharePreviewResultSchema,
@@ -502,6 +503,22 @@ export const cardChannels = {
     reach: "views",
     request: z.tuple([z.string().min(1).max(128), shareChoicesSchema.nullable(), shareLookSchema]),
     response: sharePreviewResultSchema,
+  },
+  // What a post or chat would show for the link, drawn on the first mate's computer; it sends nothing of the card.
+  "inf:card-links:post": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(128), shareChoicesSchema, shareLookSchema]),
+    response: linkPostSchema,
+  },
+  // Preview in posts and chats, kept as every next link's start; an open link changes only on Update link.
+  "inf:card-links:post-switch": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.boolean()]),
+    response: okSchema,
   },
   "inf:card-links:create": {
     effect: "change",

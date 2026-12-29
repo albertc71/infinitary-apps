@@ -19,6 +19,7 @@ import type { TaskEvent, TaskEventActor, TurnEnd } from "../storage/taskEventSto
 import type { AppUpdateWait, TaskActivity, TaskRecord } from "../storage/taskRecords";
 import type { TaskSession } from "../storage/taskSessionStore";
 import { promptDigest } from "./crewTranscript";
+import { RECOVERY_DETAILS } from "./hiddenSecrets";
 import { eventStartWait, gateAfterEventWait, waitingStep } from "./queueWait";
 import { declaredWorkWait, type WholeAsks } from "./reportEntry";
 import { liveGate, liveGates, matchesTimedHold } from "./taskHolds";
@@ -459,9 +460,7 @@ export class TaskTurns {
     const words = redactObserveText(input.text);
     const summary = redactObserveText(input.summary?.trim() ?? "") || reportSummary(words) || null;
     const recovery = reportRecoveryOf(input.declared);
-    const text = recovery.overflow
-      ? `${words}\n\nFull recovery details: ${recovery.overflow}`
-      : words;
+    const text = recovery.overflow ? `${words}${RECOVERY_DETAILS}${recovery.overflow}` : words;
     const wait = input.declared?.wait;
     const finished = input.declared?.finished === true;
     const request = input.declared?.needsFirstmate;
@@ -752,6 +751,8 @@ export class TaskTurns {
           ...(typed?.refused ? { refused: typed.refused } : {}),
           ...(typed?.bypassWithheld ? { bypassWithheld: true } : {}),
           ...(typed?.contextOverflow ? { contextOverflow: true } : {}),
+          ...(typed?.startShortage ? { startShortage: true } : {}),
+          ...(typed?.replyRefused ? { replyRefused: typed.replyRefused } : {}),
           ...(serverReason ? { serverReason } : {}),
           ...(retry ? { retry, feedOnce: providerOutageFold(retry.since) } : {}),
         },

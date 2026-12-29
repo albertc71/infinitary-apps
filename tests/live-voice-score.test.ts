@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ExpectedPress } from "../scripts/live-voice/calls.ts";
 import { HANDLE_ASKS, type Lookup } from "../scripts/live-voice/lookups.ts";
 import {
+  cutShort,
   type Judged,
   lookupOutcome,
   type PressRecord,
@@ -676,5 +677,26 @@ describe("the call replay's card lookups", () => {
     expect(score.faults.wrongCard).toEqual([]);
     expect(score.faults.needlessPress).toEqual([]);
     expect(score.routes.press.tp).toBe(3);
+  });
+});
+
+describe("a call the provider ended early", () => {
+  const requests = [
+    { say: "Okay, save it." },
+    { say: "Thanks." },
+    { say: "Merge it." },
+    { say: "Yes, go ahead." },
+  ];
+
+  it("names the call, why it ended and each request it never spoke", () => {
+    expect(cutShort("Call 9", requests, 2, "provider-closed")).toEqual({
+      unspoken: ["Merge it.", "Yes, go ahead."],
+      problem:
+        'Call 9: ended (provider-closed) before 2 of its 4 requests were spoken: "Merge it.", "Yes, go ahead."',
+    });
+  });
+
+  it("lists no problem once every request was spoken", () => {
+    expect(cutShort("Call 9", requests, 4, "provider-closed")).toBeUndefined();
   });
 });

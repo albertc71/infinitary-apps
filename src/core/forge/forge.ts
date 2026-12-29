@@ -4,6 +4,7 @@ import type { ForgeKind } from "@shared/forge";
 import { changeRequestHost } from "@shared/forgeKinds";
 import type { ForgeProject } from "@shared/forges";
 import type { PresentationDestination } from "@shared/presentationDestination";
+import type { ProjectBlock } from "@shared/projectBlocks";
 import type { ForgeApi } from "./api";
 import type { ForgeAttachments } from "./attachments";
 import type { ForgeContributions } from "./contributions";
@@ -151,6 +152,12 @@ export type ForgeCheck = {
    * its jobs are the checks, so nothing re-runs it by its name.
    */
   summary?: boolean;
+  /**
+   * A `pending` row for a workflow the version is expected to run and has no
+   * run of yet (`awaitedWorkflows.ts`): the app's own marker, never a check
+   * that ran.
+   */
+  awaited?: true;
   ref?: string;
   /** A commit status's description, as the host keeps it; the batch check's words. */
   detail?: string;
@@ -341,6 +348,17 @@ export type ForgeSkipMerge =
   | { status: "unknown"; message: string };
 
 export type { ForgeProject } from "@shared/forges";
+
+/**
+ * What a host says of a sign-in and one project: it opens; an organization
+ * stops it, as the host names it; the host hides it, or has none by that
+ * name; or no answer says.
+ */
+export type ProjectReading =
+  | { reads: "opens" }
+  | { reads: "blocked"; block: ProjectBlock }
+  | { reads: "hidden" }
+  | { reads: "unknown" };
 
 /**
  * Why a forge call failed, as a typed fact rather than words to match:
@@ -627,6 +645,8 @@ export interface Forge {
   storyDestination?(): Promise<PresentationDestination>;
   /** The person's projects on this host, newest first. */
   listProjects(): Promise<ForgeProject[]>;
+  /** What the host says stops its sign-in from opening this project; absent where a host names nothing of the kind. */
+  projectAccess?(): Promise<ProjectReading>;
   /** Every project the sign-in lists, and whether that was all; absent where the host pages none. */
   listProjectsPaged?(): Promise<{ projects: ForgeProject[]; complete: boolean }>;
   /** One project by its exact owner/name, or null; absent where the host cannot look one up. */

@@ -746,11 +746,10 @@ describe("the connection serves the core to paired devices", () => {
         abilities: { control: { on: false, fixed: "another-user" }, work: { on: true } },
       },
     ]);
-    const look = JSON.parse((await state.run({ area: "general" })).text) as {
-      action: string;
+    const look = JSON.parse((await state.run({ action: "device-remove" })).text) as {
       current: unknown;
-    }[];
-    expect(look.find((line) => line.action === "device-remove")?.current).toEqual({
+    };
+    expect(look.current).toEqual({
       devices: [{ id: grant.deviceId, kind: "work", name: "Mini" }],
     });
 

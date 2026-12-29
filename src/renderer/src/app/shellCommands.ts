@@ -37,6 +37,7 @@ import { SAVE_PICTURE_EVENT } from "../design/cards/PictureViewer";
 import { focusWithRing } from "../design/focus";
 import { callFromOverlay } from "../overlay/overlayCall";
 import { isCardOverlayPage } from "../overlay/overlayPage";
+import { phoneCommand } from "../phone/phoneCommands";
 import { giveFocusBack, moveInFrame } from "../plugins/frames/frameFocus";
 import { pluginHost } from "../plugins/host";
 import { panelCommandRefusal, runPanelCommand } from "../plugins/panelCommands";
@@ -1083,6 +1084,8 @@ export function focusPanelCard(entryId: string): void {
  */
 export function runWindowCommand(id: WindowCommandId | PanelCommandId, via: CommandVia): boolean {
   if (windowCommandRefusal(id) !== null) return false;
+  const onPhone = phoneCommand(id);
+  if (onPhone !== "window") return onPhone === "done";
   if (isPanelCommandId(id)) runPanelCommand(pluginHost, id, focusPanelCard);
   else if (isShellCommand(id)) SHELL_COMMANDS[id](via);
   else void window.infinitary.keyboard.run(id).catch(() => {});

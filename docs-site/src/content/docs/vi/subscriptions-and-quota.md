@@ -55,6 +55,7 @@ Trong thẻ của máy tính đó ở **Cài đặt → Trí tuệ**, nhấn **C
 Mỗi tài khoản giữ đăng nhập của nó trong một thư mục riêng ở đó, nên đăng nhập Claude mà terminal ở đó sử dụng vẫn giữ nguyên.
 Để thêm một gói đăng ký Claude khác ở đó, nhấn **Thêm một tài khoản Claude khác** và đăng nhập theo cách tương tự.
 Công việc chạy trên máy tính đó dùng các tài khoản Claude của chính máy tính đó, trước tiên là tài khoản được đặt **Ưu tiên cho công việc thủy thủ đoàn**, sau đó là tài khoản còn nhiều hạn mức nhất để dùng.
+Ở đó cũng vậy, tài khoản ưu tiên còn 10% hoặc ít hơn sẽ nhường chỗ cho tài khoản còn nhiều hơn.
 Công việc ở đó chỉ dùng những tài khoản ở đó có **Dùng cho** bao gồm dự án của công việc.
 Khi một tài khoản ở đó hết hạn mức giữa chừng một tác vụ, các tác vụ trên tài khoản đó tự chuyển, giữa các lượt, sang một tài khoản Claude khác ở đó còn hạn mức mà dự án của chúng được phép dùng, và công việc vẫn ở trên máy tính đó.
 **Ngắt kết nối** đăng xuất thư mục của tài khoản đó ở đó.
@@ -169,6 +170,7 @@ Mở menu của tài khoản, ba dấu chấm trên hàng của nó, để có c
 Các cài đặt của tài khoản nằm đầu tiên, mỗi cài đặt có một công tắc cho biết nó đang bật hay không; chọn một cài đặt sẽ bật hoặc tắt nó và giữ menu mở.
 
 - **Ưu tiên cho công việc thủy thủ đoàn** khiến thủy thủ đoàn dùng tài khoản này trước.
+  Khi tài khoản này còn 10% hoặc ít hơn và một tài khoản khác của thủy thủ đoàn với cùng nhà cung cấp còn nhiều hơn, công việc mới của thủy thủ đoàn dùng tài khoản kia, và Hoạt động báo một lần.
   Một dấu ✱ đánh dấu tài khoản đó.
 - **Đang tạm dừng** dừng mọi công việc trên tài khoản này trong lúc công tắc của nó bật.
 - **Dùng cho** đặt những dự án nào được dùng tài khoản này: **Tất cả dự án**, mặc định, hoặc **Dự án đã chọn**, được đánh dấu trong một danh sách mở ra dưới hàng.
@@ -253,9 +255,12 @@ Trên thẻ, bạn có thể chọn **Kiểm tra lại hạn mức**, chuyển t
 Nếu lần kiểm tra lại cho thấy không có gì thay đổi, thẻ cũng đề nghị thử lại nhà cung cấp của bạn, chẳng hạn **Thử lại Claude**, cho trường hợp thuyền phó kết nối được nhà cung cấp đó qua một đăng nhập khác; nếu hạn mức vẫn đã hết, thuyền phó lại tạm dừng.
 
 Một số nhà cung cấp có thể tiếp tục trả lời bằng tín dụng bạn thiết lập với họ.
-Với tài khoản Claude hoặc Codex, menu có **Tiếp tục dùng tín dụng**.
+Với tài khoản Claude, Codex hoặc OpenCode Go, menu có **Tiếp tục dùng tín dụng**.
 Khi đó thủy thủ đoàn chỉ dùng tín dụng sau khi đã dùng hết mọi hạn mức có sẵn trong gói.
 Infinitary không bao giờ mua tín dụng hay đặt giới hạn cho tín dụng; việc đó do trang của chính nhà cung cấp đảm nhận.
+OpenCode Go dùng số dư OpenCode của bạn, khi **Use balance** đang bật trên opencode.ai.
+OpenCode không cho biết nó có đang bật hay không, nên Infinitary biết qua câu trả lời: nếu đang tắt, hoặc số dư hay ngân sách của bạn đã hết, OpenCode từ chối và thủy thủ đoàn ngừng dùng tài khoản đó cho đến khi hạn mức đặt lại.
+Sau khi thay đổi trên opencode.ai, nhấn **Làm mới** trong Cài đặt → **Trí tuệ** để thử lại.
 
 ### Lượt đặt lại Codex đã lưu {#saved-codex-resets}
 

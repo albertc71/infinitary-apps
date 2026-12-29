@@ -196,9 +196,14 @@ export function taskWaitsOf(input: {
     });
   // A parent's parts do its work and it has no Start, so it never waits for
   // one: its record names what its parts do (INF-6805's plan, item 2). A task
-  // handed to the first mate is being done and waits for no Start either.
+  // handed to the first mate is being done and waits for no Start either, and
+  // a step only the person can do has none: its card asks for it.
   if (
-    (record.status === "open" && record.startPolicy === "on-request" && !parts && !handed) ||
+    (record.status === "open" &&
+      record.startPolicy === "on-request" &&
+      !parts &&
+      !handed &&
+      !delivery?.captainAction) ||
     (record.status === "active" && record.backlogSince != null)
   )
     waits.push({

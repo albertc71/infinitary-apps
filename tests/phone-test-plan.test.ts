@@ -19,6 +19,7 @@ import {
   macTestFilter,
   PHONE_APP,
   PHONE_DEVICES,
+  PHONE_PACKAGE_TESTS_PASS,
   PHONE_PART_TIMES,
   PHONE_PARTS,
   PHONE_PASS_TIMES,
@@ -44,6 +45,7 @@ import {
   partTestStarted,
   partTimes,
   phoneAnimationWaits,
+  phoneAttemptWork,
   phoneCasesEnded,
   phoneExecutionArguments,
   phoneJobMs,
@@ -1566,6 +1568,54 @@ describe("a gate's end", () => {
     keepPhonePasses(record, readPhonePasses(record), left, second);
     expect(readPhonePasses(record).sort()).toEqual(jobs.map(phonePassName).sort());
     expect(phonePassesLeft(jobs, readPhonePasses(record))).toEqual([]);
+  });
+
+  // A rerun of a job whose package tests alone failed would otherwise run nothing and turn its failed check green.
+  it("reruns the failed package tests when every pass passed in an earlier attempt", async () => {
+    const record = join(scratchDir("infinitary-phone-passes-"), "phone-passes", "passes.json");
+    const jobs = phonePasses(["iphone"], { parts: everyPart.slice(0, 2) });
+    expect(phoneAttemptWork(jobs, readPhonePasses(record), true)).toEqual({
+      left: jobs,
+      packageTests: true,
+    });
+    // The first attempt passes every pass while its package tests fail.
+    const first = phoneAttemptWork(jobs, readPhonePasses(record), true);
+    keepPhonePasses(record, readPhonePasses(record), first.left, await gate(first.left), false);
+    const rerun = phoneAttemptWork(jobs, readPhonePasses(record), true);
+    expect(rerun).toEqual({ left: [], packageTests: true });
+    // The rerun's package tests fail again: the next rerun still owes them.
+    keepPhonePasses(record, readPhonePasses(record), rerun.left, [], false);
+    expect(phoneAttemptWork(jobs, readPhonePasses(record), true)).toEqual({
+      left: [],
+      packageTests: true,
+    });
+    // Once they pass, a further rerun owes nothing.
+    keepPhonePasses(record, readPhonePasses(record), rerun.left, [], true);
+    expect(readPhonePasses(record)).toContain(PHONE_PACKAGE_TESTS_PASS);
+    expect(phoneAttemptWork(jobs, readPhonePasses(record), true)).toEqual({
+      left: [],
+      packageTests: false,
+    });
+    // A dealt job that leaves the package tests to the request's first job never owes them.
+    expect(phoneAttemptWork(jobs, jobs.map(phonePassName), false)).toEqual({
+      left: [],
+      packageTests: false,
+    });
+    // The package tests' name in the record leaves the passes left as they were.
+    expect(
+      phoneAttemptWork(jobs, [phonePassName(jobs[0]!), PHONE_PACKAGE_TESTS_PASS], true),
+    ).toEqual({ left: [jobs[1]], packageTests: false });
+  });
+
+  it("keeps the package tests apart from a failed part, so a rerun runs the part alone", async () => {
+    const record = join(scratchDir("infinitary-phone-passes-"), "phone-passes", "passes.json");
+    const jobs = phonePasses(["iphone"], { parts: everyPart.slice(0, 2) });
+    const failing = phonePassName(jobs[0]!);
+    keepPhonePasses(record, [], jobs, await gate(jobs, failing), true);
+    expect(phoneAttemptWork(jobs, readPhonePasses(record), true)).toEqual({
+      left: [jobs[0]],
+      packageTests: false,
+    });
   });
 });
 

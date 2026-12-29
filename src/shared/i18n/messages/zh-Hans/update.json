@@ -36,6 +36,7 @@
   "updateLinuxInstallerStopped": "系统的安装程序已停止，因此没有任何改变。它的信息：{said}",
   "updateLinuxInstallerStoppedSilent": "系统的安装程序已停止，因此没有任何改变。",
   "updateLinuxNoPrompt": "这台电脑没有办法请求你的密码，因此未安装任何内容。",
+  "updateMacNoAnswer": "macOS 没有及时响应，因此更新未安装。请在刚才正在更新的那台电脑上退出 Infinitary 并重新打开，更新即可完成。",
   "updateMacNotInApplications": "更新前，请把 Infinitary 复制到“应用程序”，并打开那份副本。",
   "updateMacNotInstalled": "无法安装更新。请重试，或从发布页面下载磁盘映像。",
   "updateMacNotStaged": "更新已下载，但无法准备好替换这份副本，所以没有任何变化。请重试，或从发布页面下载磁盘映像。",

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { ACTIONS, type ActionActor, type ActionName } from "@shared/actions";
 import { APP_FOLLOW_ONLY } from "@shared/appFollow";
+import type { Card } from "@shared/cards";
 import { isCustomApiProvider } from "@shared/customApi";
 import { computerPresenceOf } from "@shared/devices";
 import { isFeedbackRequest } from "@shared/feedback";
@@ -75,7 +76,7 @@ import { resetHandlers } from "./dispatcher/resetHandlers";
 import { signInActionHandlers } from "./dispatcher/signInActions";
 import { starHandlers } from "./dispatcher/starHandlers";
 import type { CoreEventSink } from "./events";
-import { SignInRequiredError, signInRefusal } from "./forge";
+import { blockedProjectError, SignInRequiredError, signInRefusal } from "./forge";
 import {
   configureWithAccount,
   setupWithAccount,
@@ -87,6 +88,7 @@ import { setAsideHandlers } from "./homeMove/setAsideHome";
 import type { HostCapabilities } from "./host";
 import { isAllowedOpenExternalUrl } from "./openExternal";
 import { CardChoiceUnavailableError } from "./orchestrator/cardActions";
+import { withPlaceQuestion } from "./orchestrator/placeQuestion";
 import { projectFilterOf } from "./orchestrator/projectFilter";
 import { removeOverflowFiles } from "./overflow";
 import type { OwnWindow } from "./ownWindow";
@@ -108,6 +110,7 @@ import { taskRowChannels } from "./tasks/taskRowChannels";
 import { dispatcherHomeUpdates } from "./update/homeUpdateWiring";
 import { createUpdateHold } from "./update/updateHold";
 import { homeViewWindows, pickerAt, type ViewWindows } from "./viewWindows";
+import { projectRefused } from "./workspace/forgeAuth";
 import { projectPageFile } from "./workspace/projectPage";
 
 /**
@@ -247,6 +250,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     card: T,
   ): T =>
     card.taskId && services.browserDisabled?.(card.taskId) ? withoutBrowserAttachment(card) : card;
+  /** An open card as the captain's screens draw it. */
+  const drawn = (card: Card): Card =>
+    withPlaceQuestion(withoutDisabledBrowser(card), services.tasks);
   const browserViews = new BrowserViews(() => services.browsers);
   const customApiFile = () => {
     if (!options.customApiFile) throw new Error("This computer reads no connection file.");
@@ -528,6 +534,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
                 context: `${where.name ?? "This project"} could not be cloned. Sign in, then try again.`,
               }),
             );
+          if (projectRefused(spec.origin, caught, services.forges.knownHosts())) {
+            const block = await services.homeForges.projectBlock(spec.origin, {
+              ...(spec.forgeAccount ? { account: spec.forgeAccount } : {}),
+            });
+            if (block) throw blockedProjectError(block, where.name ?? "This project");
+          }
         }
         throw caught;
       }
@@ -759,10 +771,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:devices:custom:recheck": (deviceId, accountId) =>
       signInActions["inf:accounts:custom:recheck"](accountId, deviceId),
 
-    "inf:cards:list": () => services.supervisor.cards.ended.stack().map(withoutDisabledBrowser),
+    "inf:cards:list": () => services.supervisor.cards.ended.stack().map(drawn),
     "inf:cards:places": () => {
       const { places, rows } = services.supervisor.cards.places();
-      return { places, rows: rows.map(withoutDisabledBrowser) };
+      return { places, rows: rows.map(drawn) };
     },
 
     // INF-2553: a captain's choice or close goes out to every view before its
@@ -795,11 +807,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       const { cards } = services.supervisor;
       if (cards.has(cardId)) cards.showOpenCard(cardId);
       const open = cards.shown(cardId);
-      if (open) return open;
+      if (open) return withPlaceQuestion(open, services.tasks);
       const past = cards.past(cardId);
       if (!past) throw new Error(`No card ${cardId}. Read its id from the task record.`);
       services.broadcastEvent({ type: "past_card_shown", cardId });
-      return past;
+      return withPlaceQuestion(past, services.tasks);
     },
     // Pointing, as show-card does (primitives/app-actions.md): the window
     // opens the record or the Settings page, and nothing is stored.
@@ -863,7 +875,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
 
     "inf:cards:file": (cardId, fileId, offset) => services.cardFiles.piece(cardId, fileId, offset),
-    "inf:cards:past": (cardId) => services.supervisor.cards.past(cardId) ?? null,
+    "inf:cards:past": (cardId) => {
+      const past = services.supervisor.cards.past(cardId);
+      return past ? withPlaceQuestion(past, services.tasks) : null;
+    },
     "inf:cards:show-past": (cardId) => {
       const past = services.supervisor.cards.past(cardId);
       if (!past)
@@ -871,7 +886,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
           `No closed card ${cardId}. Read the card id from the task's closing resolution (tasks by key); a card still on the stage is already shown.`,
         );
       services.broadcastEvent({ type: "past_card_shown", cardId });
-      return past;
+      return withPlaceQuestion(past, services.tasks);
     },
 
     // What's new (docs/release-notes.md "Reading a note again"): the notes the
@@ -900,6 +915,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     ...starHandlers(services),
 
     "inf:settings:listings:get": (fresh) => services.listings.view(fresh),
+    "inf:settings:listings:find": (ask) => services.listings.find(ask),
     "inf:settings:listings:look": (id) => services.listings.look(id),
     "inf:settings:listings:add": (id) => services.listings.add(id),
 
@@ -1103,6 +1119,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:tasks:crewmate:picture": (taskId, ref) =>
       services.taskProtocol.crewmatePicture(taskId, ref),
 
+    "inf:tasks:secret": (taskId, ask) =>
+      services.taskProtocol.secret(taskId, ask, services.crewLive.writing(taskId)),
+
     "inf:tasks:search": (query, read) => services.taskProtocol.search(query, read),
     "inf:tasks:keys": (keys) => services.taskProtocol.byKeys(keys),
     "inf:tasks:asks": () => services.askBoard.read(),
@@ -1197,6 +1216,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:card-links:preview": (cardId, choices, look) =>
       services.cardLinks.preview(cardId, choices, look),
+
+    "inf:card-links:post": (cardId, choices, look) =>
+      services.cardLinks.post(cardId, choices, look),
+
+    "inf:card-links:post-switch": (on) => services.cardLinks.postSwitch(on),
 
     "inf:card-links:create": (cardId, choices, look) =>
       services.cardLinks.create(cardId, choices, look),
@@ -1443,6 +1467,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:usage:tasks": (query) => services.usage.tasks(query),
     "inf:usage:task-costs": (query) => services.usage.taskCosts(query),
     "inf:usage:wrapped": (query) => services.usage.wrapped(query),
+    "inf:usage:wrapped-refusal": (query) => services.usage.wrappedRefusal(query),
     "inf:usage:reporting": () => services.usage.reporting(),
 
     "inf:plugins:fetch": (call) => services.pluginFetch(call),

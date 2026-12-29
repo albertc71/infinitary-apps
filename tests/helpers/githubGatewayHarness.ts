@@ -581,7 +581,10 @@ export async function fixture(
     } else if (url.pathname === "/repos/octo/meter/actions/workflows/verify.yml/runs") {
       const event = url.searchParams.get("event");
       json(RUN_LISTING(dispatchedRuns.filter((run) => !event || run.event === event)));
-    } else if (url.pathname === "/repos/octo/meter" && req.method === "GET") {
+    } else if (
+      (url.pathname === "/repos/octo/meter" || url.pathname === "/repositories/1296269") &&
+      req.method === "GET"
+    ) {
       json(repository("meter", "private"));
     } else if (url.pathname === "/repos/octo/lamp" && req.method === "GET") {
       json(repository("lamp", "public"));

@@ -152,7 +152,7 @@ public struct PhoneCard: Decodable, Identifiable, Sendable, Equatable {
         guard let label = done["label"].text else { return nil }
         return (worded.text(label, said: done["said"]["label"]), worded.text(done["restWords"].text ?? "", said: done["said"]["restWords"]))
     }
-    /// The computer's line on a card its author ended (INF-3071), in the phone's language from the fact saved beside it,
+    /// The computer's line on a card its author or its task's close ended, in the phone's language from the fact saved beside it,
     /// as the Mac's `endedLineWords`; the English as saved on a card ended before that fact. Nil on a card not ended.
     public var endedLine: String? {
         let ended = value["ended"]

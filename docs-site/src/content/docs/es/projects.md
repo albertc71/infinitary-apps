@@ -69,6 +69,20 @@ Tu inicio de sesión se queda en la computadora donde vive tu primer oficial.
 Si un inicio de sesión deja de funcionar, una tarjeta te pide que vuelvas a iniciar sesión.
 El trabajo que lo necesita espera hasta que lo hagas.
 
+### Una organización que bloquea Infinitary {#an-organization-that-blocks-infinitary}
+
+Una organización de GitHub puede limitar qué apps abren sus proyectos privados, y GitHub los oculta a Infinitary hasta que la organización lo apruebe.
+Cuando GitHub nombra la organización, **Agregar proyecto** y tu primer oficial también la nombran, y una tarea que no puede iniciarse espera en una tarjeta que la nombra.
+Hay dos maneras de seguir:
+
+- Uno de los propietarios de la organización aprueba Infinitary en su página de GitHub, a la que enlaza la tarjeta.
+  Un miembro puede pedírselo en la misma página.
+- Eliges **Usar GitHub CLI** en **Configuración → Integraciones**, en la computadora donde se ejecuta la tarea.
+  Infinitary le pide a GitHub CLI su inicio de sesión solo cuando lo eliges.
+
+Si la organización exige en cambio su inicio de sesión único, la tarjeta enlaza a esa página de GitHub.
+La tarea se inicia sola cuando GitHub abra el proyecto.
+
 ### Varias cuentas en un mismo sitio que aloja el código {#several-accounts-on-one-host}
 
 Puedes iniciar sesión en GitHub, GitLab, GitHub Enterprise o Bitbucket con más de una cuenta, y cada proyecto usa exactamente una de ellas para todo: clonar, insertar, sus solicitudes de incorporación de cambios y el nombre que llevan sus confirmaciones.
@@ -152,6 +166,12 @@ Tu tripulación nunca trabaja directamente en la carpeta de tu proyecto.
 Cada tripulante trabaja en su propia copia de trabajo de tu proyecto, en su propia rama.
 Tus archivos se quedan como están hasta que fusionas un cambio.
 
+En la página del proyecto, en **Configuración → Proyectos**, **Se ejecuta dentro de** elige dónde ejecuta tu tripulación sus comandos: **Copia de trabajo**, que es la opción predeterminada, o un contenedor local con **Docker**, **Podman** o **Apple container**.
+En un contenedor, los comandos llegan a la red y a la copia y las carpetas de la tarea, no a los demás archivos de tu computadora.
+Instala tú la app de contenedores y mantenla en marcha en cada computadora que ejecute las tareas del proyecto; si no, esas tareas no empiezan.
+Antigravity ejecuta sus comandos en la propia computadora, así que no toma tareas en un proyecto así.
+Una tarea ya iniciada se queda donde está cuando cambias esto.
+
 ## Centrarse en un proyecto {#focus-on-one-project}
 
 Con dos proyectos o más, la barra superior muestra una píldora de proyecto.
@@ -229,7 +249,8 @@ Esa línea también dice cuántos chocan con otro cambio o con la rama a la que 
 El resultado de cada cambio aparece en cuanto termina su propia prueba y se mantiene hasta que termina la siguiente.
 Los números se mantienen tras un reinicio y después de fusionarse un lote: la línea termina entonces con cuánto hace de la comprobación, como **comprobado hace 8 min**, hasta que una nueva la reemplaza.
 Mientras las comprobaciones de un lote retenido se ejecutan de nuevo con su corrección, esa línea cuenta los cambios en espera contra la versión de esa ejecución, marcada **en ejecución anticipada**, y no pide reconstruir ningún cambio hasta que esa ejecución pase a ser la versión del lote; sin esa ejecución, dice cuántos esperan la reparación del lote.
-Su tarjeta de detalles, desde el botón de la cabecera del panel o desde la fila de un lote, que la abre en ese lote, enumera cada comprobación fallida, la corrección y los cambios del lote, y cómo encaja cada cambio en espera en el siguiente lote, incluso cuando se comprueba contra la instantánea de un lote retenido sin mezclar el trabajo en espera con su reparación.
+Su tarjeta de detalles, desde el botón de la cabecera del panel o desde la fila de un lote, que la abre en ese lote, dice qué comprobación falló primero y cuántas más después, quién lo arregla y con qué corrección, y cómo encaja cada cambio en espera en el siguiente lote, incluso cuando se comprueba contra la instantánea de un lote retenido sin mezclar el trabajo en espera con su reparación.
+**Comprobaciones** y **Cambios** quedan plegados debajo con su número, y las listas más largas muestran cinco filas hasta que pidas el resto.
 
 Cuando las comprobaciones de tu proyecto vuelven a escribir sus archivos generados en un lote (los archivos que su `.gitattributes` marca como `linguist-generated`), un cambio que choca con el lote solo en esos archivos entra de todos modos.
 Esos archivos conservan la copia del lote, el lote los vuelve a escribir y la descripción de la solicitud de incorporación de cambios del lote los nombra.
@@ -238,11 +259,13 @@ Esos archivos conservan la copia del lote, el lote los vuelve a escribir y la de
 Esta opción está activada en los proyectos nuevos.
 Cuando se propone una fusión, el modelo compara la tarjeta y la lista de archivos modificados con tus directrices permanentes, sin leer el contenido del diff.
 También lee el dibujo del riesgo de la tarjeta, así que una directriz puede nombrar sus calificaciones, como «fusiona sin preguntar un cambio calificado bajo en todo» o «pregúntame primero por cualquier cambio calificado alto en Deshacer»; una calificación que el tripulante omitió nunca cuenta como baja.
-Si una directriz permite el cambio, la aplicación fusiona la versión propuesta e indica qué directriz siguió.
-Si pediste decidir tú, la tarjeta espera tu clic.
+Primero lee lo que cada directriz dice por sí misma sobre fusionar, así que una directriz sobre cómo se hace el trabajo, como el orden de tus capturas de pantalla, no aprueba ninguna fusión.
+Si una directriz que permite fusionar cambios sin ti abarca este cambio, la aplicación fusiona la versión propuesta e indica qué directriz siguió.
+Si tus directrices dicen que se te pregunte, o prohíben a la aplicación fusionar este cambio, la fusión espera tu clic.
+Una directriz que prohíbe algunas fusiones, como «nunca fusiones tú los cambios de facturación», también las detiene en un proyecto que fusiona por sí solo, y allí un cambio también te espera cuando el modelo de decisiones no puede saber si esa directriz lo abarca.
 Cuando una reparación cambia trabajo que ya aprobaste, como el arreglo de un lote detenido reconstruido sobre trabajo más reciente, su nueva tarjeta de fusión se compara con tus directrices de la misma forma, así que un arreglo que cubren se fusiona sin tu clic.
 Si ninguna directriz decide, se aplica el ajuste del proyecto.
-Tu primer oficial también puede configurar una tarea para que se fusione sola al empezar, cuando una de tus directrices nombra ese tipo de trabajo, como el arreglo de un lote detenido; su tarjeta de fusión sigue esperando tu clic cuando esa directriz dice que se pregunte por el cambio, sus calificaciones de riesgo no cumplen esa directriz o el modelo de decisiones no tiene una lectura clara de esa directriz; una vez que la tarjeta aparece, un cambio posterior en esa directriz no detiene la fusión.
+Tu primer oficial también puede configurar una tarea para que se fusione sola al empezar, cuando una de tus directrices nombra ese tipo de trabajo, como el arreglo de un lote detenido; su tarjeta de fusión sigue esperando tu clic cuando esa directriz no dice que los cambios puedan fusionarse sin ti o dice que se pregunte por el cambio, sus calificaciones de riesgo no cumplen esa directriz, el modelo de decisiones no tiene una lectura clara de esa directriz u otra directriz prohíbe la fusión; una vez que la tarjeta aparece, un cambio posterior en esa directriz no detiene la fusión, pero una directriz nueva que la prohíba sí.
 Si añades o cambias una directriz mientras espera una fusión que otra de tus directrices aprobó, el modelo vuelve a leer esa misma versión: la fusión sigue si una directriz aún la permite y, si no, te espera, y la tarea indica qué directriz cambió.
 Desactívalo, y el trabajo que supera las comprobaciones puede fusionarse sin preguntarte.
 

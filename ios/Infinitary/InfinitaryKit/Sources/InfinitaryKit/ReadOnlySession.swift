@@ -28,6 +28,8 @@ import Observation
     }
     public internal(set) var pastCards: [PhoneCard] = [] { didSet { homeReadings.settleCardTasks(board: board, cards: cards + pastCards) } }
     public var showCardID: String?
+    /// A card this phone just had the computer raise, for Home to show once it reaches the stack.
+    public var raisedCardID: String?
     @ObservationIgnored private var threadRevisions: [String: Int] = [:]
     public private(set) var board: PhoneBoard? {
         // The board's first read, or a project losing its pill, can move the focus the conversation reads for, which
@@ -90,7 +92,7 @@ import Observation
         didSet { if cardDrafts.cards(syncedCards) { readDrafts() } }
     }
     @ObservationIgnored private var syncedThreads: [String: PhoneJSON] = [:]
-    @ObservationIgnored private var syncedBoard: PhoneBoard?
+    @ObservationIgnored private(set) var syncedBoard: PhoneBoard?
     @ObservationIgnored private var syncedTurn: PhoneLastTurn?
     /// The captain's changes this phone already shows and its computer has not yet confirmed, in the order sent.
     public internal(set) var ledger = PhoneIntentLedger()
@@ -117,6 +119,7 @@ import Observation
     public private(set) var sceneGeneration = 0
     @ObservationIgnored private var sceneObservations = false
     public private(set) var workRevision = 0
+    public let asks = PhoneSessionAsks()
     /// Runs once for each Secrets change the home announces and each time contact comes back, so this phone reads its
     /// approvals again (`PhoneSecrets.changed`). It is called here, never through a view: SwiftUI drops a `.task(id:)`
     /// restart when its id moves twice in one frame, and the last of several changes that arrived together went unread.
@@ -197,6 +200,9 @@ import Observation
     /// Whether the computer counts a saved interval rule's preview from that rule's own next run when the phone names
     /// the rule beside its schedule (`automation-preview-rule`); a computer without it refuses the rule's id.
     public private(set) var homePreviewsRule = false
+    /// Whether the computer reads the public list of shared runbooks and panels and adds from it (`community-lists`);
+    /// Community asks an older one for neither.
+    public private(set) var homeSharesLists = false
     /// The Mac's stage rule: a new card waits for its author's close-out, but a replied-under card stays.
     /// A minimized card leaves the phone's stack and count too (INF-944 item 3).
     /// Worked out when the cards change (`settleHome`), not at each reading: one redraw of Home reads it many times.
@@ -284,19 +290,6 @@ import Observation
     public private(set) var homeRestartingSince: Date?
     public private(set) var homeNotBack = false
     @ObservationIgnored private var homeRestartTimer: Task<Void, Never>?
-    /// The line under the message box about the computer's update, naming it; nil when there is nothing to say.
-    public var homeUpdateLine: String? {
-        if homeNotBack { return PhoneMessages.viewHomeUpdateNotBack(name: mac.name) }
-        if homeRestartingSince != nil { return PhoneMessages.viewHomeUpdateRestarting(name: mac.name) }
-        guard homeUpdates, contact == "in-reach" else { return nil }
-        return homeUpdate?.line(name: mac.name, checks: homeUpdateChecks, now: Date().timeIntervalSince1970 * 1000,
-                                checkFailed: homeUpdateCheckFailed)
-    }
-    /// The phone reads the update again every few seconds only while it moves on by itself, or while the versions
-    /// differ, when bringing the computer up to date is the way back to changes.
-    public var homeUpdatePolls: Bool {
-        homeUpdates && contact == "in-reach" && (homeUpdate?.underWay == true || access != "full")
-    }
     /// INF-2668, the captain's answer "about 20 s": what the reach line and Settings' value say. A connection
     /// that was in reach keeps saying In reach while it redials, until the computer has been quiet for `patience`;
     /// only then do the words follow `contact`, so a cell pause passes unnoticed and a dead path is named within
@@ -330,9 +323,11 @@ import Observation
     /// The computer takes a report of a model's words (`output-report`; docs/sharing.md, "A report of a model's words").
     public private(set) var homeTakesReports = false
     /// The computer shares cards as links (`card-links`; docs/card-links.md, "Sharing from the app").
-    public private(set) var homeSharesCards = false
+    public internal(set) var homeSharesCards = false
     /// The computer counts what came in from a card's links (`card-link-input`).
-    public private(set) var homeCountsLinkInput = false
+    public internal(set) var homeCountsLinkInput = false
+    /// The computer draws what posts and chats show for a link (`card-link-previews`).
+    public internal(set) var homePreviewsLinks = false
     /// Every open link and the allowance, as the computer last said; nil until it answers.
     public internal(set) var cardLinks: PhoneCardLinksView?
     /// Each shared card's votes and notes by card id.
@@ -437,7 +432,7 @@ import Observation
 
     @ObservationIgnored private(set) var reaches = 0
     /// When the computer was last heard, on the clock the deadlines use.
-    @ObservationIgnored private var heard: ContinuousClock.Instant?
+    @ObservationIgnored public private(set) var heard: ContinuousClock.Instant?
     /// When the computer last sent a frame or a part of one, which a pong is not.
     @ObservationIgnored private var framed: ContinuousClock.Instant?
     @ObservationIgnored private var reachTimer: Task<Void, Never>?
@@ -640,8 +635,9 @@ import Observation
     private func clearContent() {
         computers = []
         held = nil; boardAwaitsRead = false; _ = moving.drain()
+        asks.clear()
         syncedCards = []; activity = []; syncedBoard = nil; syncedTurn = nil; notice = nil; firstmateBusy = false; firstmateObserved = false; firstmateFolding = false
-        syncedThreads = [:]; pastCards = []; showCardID = nil; threadRevisions = [:]; seenCards = []
+        syncedThreads = [:]; pastCards = []; showCardID = nil; raisedCardID = nil; threadRevisions = [:]; seenCards = []
         stripPage = nil; stripReadAt = nil; stripFocus = nil; conversationReadable = true
         ledger.clear(); owedSightings = []; restorers = [:]; changeNotice = nil; takenBack = [:]; refold()
         notified = [:]; awaited = []; primed = false; workRevision += 1
@@ -1062,10 +1058,10 @@ import Observation
         var hello: [String: Any] = ["t": "hello", "protocolVersion": PhoneContract.version,
             "as": "view", "viewFloor": PhoneContract.viewFloor, "system": "ios", "spellings": ["inf"],
             "changes": [PhoneContract.frameParts, PhoneContract.cardAnnotations, PhoneGoogleWords.signInReturn, PhoneGoogleWords.accounts, PhoneContract.secretsAsk, PhoneContract.secretsBring,
-                        PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.settingsCurrent,
+                        PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.reviewModelMenu, PhoneContract.settingsCurrent,
                         PhoneContract.choiceAttachments, PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown,
                         PhoneContract.removalNotice,
-                        PhoneContract.crewGrouping, PhoneContract.crewGroupingNone, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
+                        PhoneContract.crewGrouping, PhoneContract.crewGroupingNone, PhoneContract.themeLooks, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
                         PhoneContract.sentFiles, PhoneContract.planStepsInBody, PhoneContract.projectFileRules,
                         PhoneContract.integrationUseOn,
                         PhoneContract.cardLabelFacts, PhoneContract.pastCardFiles, PhoneContract.crewmateTranscriptTails,
@@ -1246,9 +1242,11 @@ import Observation
             homeTakesUsage = homeMajor >= PhoneContract.phoneDiagnosticsSince
                 || homeChanges.contains(PhoneDiagnosticEvent.change)
             homeTakesSignInReturn = folded || homeChanges.contains(PhoneGoogleWords.signInReturn)
+            asks.welcomed(homeChanges)
             homeLeavesClosed = folded || homeChanges.contains(PhoneContract.boardWithoutClosed)
             homeReadsSkips = homeChanges.contains(PhoneContract.cardAnswerSkipped)
             homeKeepsDrafts = homeChanges.contains(PhoneContract.cardDrafts)
+            cardDrafts.takesReviewModels = homeChanges.contains(PhoneContract.reviewModelMenu)
             homeStampsFeed = homeChanges.contains(PhoneContract.feedPushStamp)
             homeTakesChoiceAttachments = homeChanges.contains(PhoneContract.choiceAttachments)
             homeTakesPictureSets = homeChanges.contains(PhoneContract.pictureSets)
@@ -1261,14 +1259,12 @@ import Observation
             if !homeSaysCalls { homeOffersCalls = false }
             homeGroupsCrew = homeChanges.contains(PhoneContract.crewGrouping)
             homePreviewsRule = homeChanges.contains(PhoneContract.automationPreviewRule)
+            homeSharesLists = homeChanges.contains(PhoneContract.communityLists)
             if !homeGroupsCrew { crewGrouping = nil }
             homeWorksOutOwnThemes = homeChanges.contains(PhoneContract.ownThemesWorked)
             homeTakesPushes = homeChanges.contains(PhoneContract.phonePush)
             homeTakesReports = homeChanges.contains(PhoneContract.outputReport)
-            homeSharesCards = homeChanges.contains(PhoneContract.cardLinks)
-            homeCountsLinkInput = homeChanges.contains(PhoneContract.cardLinkInput)
-            if !homeSharesCards { cardLinks = nil }
-            if !homeCountsLinkInput { cardLinkCounts = [:] }
+            learnCardLinkDoors(homeChanges)
             homeTakesWithdrawals = homeChanges.contains(PhoneContract.phonePushWithdraw)
             homeTakesPhoneTailscale = homeChanges.contains(PhoneContract.phoneTailscale)
             homeKeepsGivenAddresses = homeChanges.contains(PhoneContract.homeAddedAddresses)
@@ -1395,6 +1391,7 @@ import Observation
                 if type == "user_turn" || type == "firstmate_reply" {
                     try await refresh(PhoneRequest.lastTurn.rawValue, on: socket)
                 }
+                asks.heard(type)
                 if ["task_changed", "task_event", "turn_end", "tool_execution_end"].contains(type) {
                     if holding { held?.work = true } else { workRevision += 1 }
                 }
@@ -1422,13 +1419,8 @@ import Observation
                 || (channel == "inf:event" && Self.settingsEvents.contains((frame["payload"] as? [String: Any])?["type"] as? String ?? "")) {
                 settingsRevision += 1
             }
-            // A page opens only as it is asked; an ending still ends the wait after a reconnect.
-            if frame["channel"] as? String == "inf:app:sign-in-page", !replayed, let page = PhoneSignInPage(frame["payload"]) {
-                onSignInPage?(page)
-            }
-            if frame["channel"] as? String == "inf:app:sign-in-ended", let id = (frame["payload"] as? [String: Any])?["id"] as? String {
-                onSignInEnded?(id)
-            }
+            hearSignIn(frame, replayed: replayed)
+            if frame["channel"] as? String == "inf:save:unconfirmed" { saySaveUnconfirmed() }
             if frame["channel"] as? String == "inf:cards:thread", let payload = frame["payload"] {
                 let thread = try PhoneJSON.read(payload)
                 if let id = thread["cardId"].text {
@@ -1452,6 +1444,7 @@ import Observation
             if let (_, continuation) = calls.removeValue(forKey: id) {
                 waitingSince.removeValue(forKey: id)
                 if frame["ok"] as? Bool == true, frame["value"] != nil {
+                    if frame["unconfirmed"] as? Bool == true { saySaveUnconfirmed() }
                     if let answer = decoded.answer { continuation.resume(returning: answer) }
                     else { continuation.resume(throwing: PhoneError.invalidReply) }
                 } else {

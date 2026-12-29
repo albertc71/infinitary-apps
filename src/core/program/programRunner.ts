@@ -127,8 +127,11 @@ export type ProgramHost = {
   spawner: HostChildSpawner | undefined;
   /** Files a part under the program, or says in words why it cannot. */
   filePart(program: TaskRecord, part: ProgramPartAsk): TaskRecord | { refused: string };
-  /** Closes a part whose result the program has read, done, its work kept. */
-  closePart(partId: string): Promise<void>;
+  /**
+   * A replayed call waits on a part already under way: closes it when its last report settled
+   * it before the quit, as the running app would have (`ReportSorting.replayProgramPart`).
+   */
+  replayPart(partId: string): Promise<void>;
   /** One tool-less typed read; null when no answer fit the schema. */
   ask(
     program: TaskRecord,
@@ -416,23 +419,12 @@ class RunningProgram {
       return;
     }
     this.waiters.set(part.id, [...(this.waiters.get(part.id) ?? []), call]);
-    // A part that reported its answer before a quit is closed on replay.
-    if (part.status === "active" && this.answered(part)) void this.host.closePart(part.id);
-  }
-
-  /**
-   * Whether the part's last report answers its call, by the report sort's
-   * own rule: none that names a check-back, whose work still runs; a result
-   * when it declared a shape, else a report that hands the turn to no one.
-   */
-  private answered(part: TaskRecord): boolean {
-    const last = this.host.tasks
-      .timeline(part.id)
-      .filter((event) => event.kind === "report")
-      .at(-1)?.data;
-    if (!last || last.checkBack !== undefined) return false;
-    if (part.shape?.result_schema) return last.result !== undefined;
-    return last.waitingOnCaptain === undefined && last.needsFirstmate === undefined;
+    if (part.status !== "active") return;
+    void this.host
+      .replayPart(part.id)
+      .catch((caught: unknown) =>
+        console.warn("[program] a part's last report could not be sorted:", caught),
+      );
   }
 
   private settledValue(part: TaskRecord): { value: unknown } | undefined {
@@ -953,13 +945,16 @@ export class CrewPrograms {
    * empty one, null or "" - leaves nothing to ship. A thrown error, a result that does not fit, or a
    * `branch` naming no part that finished done closes it dropped as failed.
    * Either way it is heard once: by the active crewmate whose task waits on
-   * it, as that wait's end, else by the first mate; a question its close
-   * took down unanswered is told to the first mate either way.
+   * it, as that wait's end, else by the first mate; a question its close,
+   * or its drop of a part, took down unanswered is told to the first mate
+   * either way.
    */
   async finishProgram(program: TaskRecord, end: ProgramEnd): Promise<void> {
     const tasks = this.options.tasks;
+    const dropped: string[] = [];
     for (const part of tasks.graph.children(program.id)) {
       if (TaskService.isClosed(part) || !part.shape?.program_part) continue;
+      dropped.push(part.id);
       await this.host.settling.closing.closeTask(part.id, {
         status: "dropped",
         reason: "superseded",
@@ -1030,7 +1025,7 @@ export class CrewPrograms {
     }
     this.boundTold.delete(program.id);
     this.host.broadcastCrewCounts();
-    const questions = questionsLostBy(tasks, program.id);
+    const questions = [program.id, ...dropped].flatMap((id) => questionsLostBy(tasks, id));
     // The crewmate whose task waits on it hears its close as that wait's end (always-wait).
     const starter = this.starter(program);
     if (

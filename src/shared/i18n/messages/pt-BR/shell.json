@@ -104,6 +104,7 @@
   "shellKeyReminderHint": "pressione uma vez e isto para",
   "shellKeyReminderNotTyping": "quando não estiver digitando",
   "shellLastTurnFromCommand": "De {command}",
+  "shellLastTurnInterrupted": "Interrompida",
   "shellLastTurnPictureOnly": "Uma imagem",
   "shellLastTurnRevert": "Reverter sua última mensagem",
   "shellLastTurnReverted": "Revertida",

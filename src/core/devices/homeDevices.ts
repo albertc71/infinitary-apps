@@ -106,7 +106,7 @@ import { thisDeviceUser } from "./deviceUser";
 import { runDnsSd, runDnsSdHeld, SYSTEM_DNS_SD } from "./dnsSd";
 import { type FarBuild, FarBuilds } from "./farBuilds";
 import { farSystemNamed } from "./farSystems";
-import { ownFirewallLook } from "./firewall";
+import { ownBrowserFirewallLook, ownFirewallLook } from "./firewall";
 import { appBundleOf, joinCommand } from "./joinCommand";
 import { MacQuestions } from "./macQuestions";
 import { NearbyMacs } from "./nearby";
@@ -140,6 +140,8 @@ export type HomeDevices = {
    */
   work: WorkDevices;
   loadLine: LoadLine;
+  /** Takes a resource reading here, for a task container waiting in that line (`computerEnvironments`). */
+  sampleHere: () => Promise<unknown>;
   /**
    * Each computer's System resource scheduler (docs/heavy-runs.md, "When the
    * scheduler is off"): null is this computer. `set` is the captain's click,
@@ -247,6 +249,7 @@ export type DevicesCrew = {
     | "observeRequiredActionDevice"
     | "holdRules"
     | "hostOps"
+    | "organizationWaits"
   >;
   keptRunning: Pick<KeptRunning, "list">;
   placed: Pick<PlacedSessions, "bringHome">;
@@ -351,6 +354,7 @@ export async function startHomeDevices(options: {
         log: privacyLog,
         shellGroups: options.shellGroups,
         places: taskPlaces,
+        someoneUsing: host.someoneUsing,
         changed: () => tellWatched(),
       })
     : undefined;
@@ -497,6 +501,7 @@ export async function startHomeDevices(options: {
     );
   const computer = (await physicalComputerId()) ?? (hostname() || null);
   const firewall = ownFirewallLook();
+  const browserFirewall = ownBrowserFirewallLook();
   const devices = new DevicePairing({
     dir: paths.devicesDir,
     remoteAccessDisabled,
@@ -520,6 +525,7 @@ export async function startHomeDevices(options: {
     // A Linux or Windows home says when its own firewall may keep devices
     // out (docs/devices.md, "A home's firewall"); a Mac's asks its person.
     ...(firewall ? { firewall } : {}),
+    ...(browserFirewall ? { browserFirewall } : {}),
     // A Windows PC's own ssh keeps no control connection, which adding by an address needs.
     ...(hostPlatform() === "win32" ? { addsByAddress: false as const } : {}),
     // One feed line when a device joins, or finds this Mac again; it names
@@ -968,6 +974,7 @@ export async function startHomeDevices(options: {
     computer,
     work: workDevices,
     loadLine,
+    sampleHere: () => localResources.readAgain(),
     scheduler,
     stopCrewWatch: () => {
       crewWatch.stop();
@@ -1184,12 +1191,14 @@ export async function startHomeDevices(options: {
         broadcastEvent,
         forgeNeeded: (deviceId, forgeHost, repo) =>
           supervisor.placement.projectForgeSignInNeeded(deviceId, forgeHost, repo),
-        forgeReady: (deviceId, forgeHost) =>
+        forgeReady: (deviceId, forgeHost, accounts) => {
+          void supervisor.organizationWaits.recheck({ computerId: deviceId });
           void supervisor.placement
-            .resumeDeviceForgeSignInTasks(deviceId, forgeHost)
+            .resumeDeviceForgeSignInTasks(deviceId, forgeHost, accounts)
             .catch((caught: unknown) => {
               console.warn("[crew] a held task's start after a computer's sign-in failed:", caught);
-            }),
+            });
+        },
       });
       deviceSetup = setup;
       repos.onRunsOn((repo) => setup.runsOnChanged(repo));

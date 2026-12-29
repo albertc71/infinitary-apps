@@ -67,6 +67,7 @@ export function crewmateToolDelegate(): Required<
     },
     taskId: "task-1",
     cwd: "/nowhere",
+    guides: true,
     tempDir: "/nowhere-temp",
     onCard: (card) => {
       calls.push({ callback: "onCard", input: card });

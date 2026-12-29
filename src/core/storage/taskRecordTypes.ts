@@ -278,7 +278,11 @@ export type MergeWait =
   /** The review's questions about the task wait on the captain's answers. */
   | "questions"
   /** The captain's answer holds it at the last look: an open question about the task, or a recorded wait or gate on him. */
-  | "decisions";
+  | "decisions"
+  /** The task's scheduled continuation holds it at the last look; it runs once the task continues. */
+  | "continuation"
+  /** The task waits for the plan's allowance at the last look; it runs once the allowance is back. */
+  | "allowance";
 
 /**
  * The captain's merge approval (FI3-304), version 1: minted by his click on
@@ -1227,6 +1231,12 @@ export type TaskRecord = {
    * Null while it is not there; only `task_execution` holds it.
    */
   backlogSince?: number | null;
+  /**
+   * The container runtime its commands run in, fixed as it starts; null or
+   * absent in a working copy. Only `task_execution` holds it, and
+   * `savedRunsIn` reads it where a command would run.
+   */
+  runsIn?: string | null;
   /**
    * When the captain pinned this task to the top of Tasks (INF-3127). Null
    * while it is not pinned, and on rows written before the column.

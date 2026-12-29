@@ -31,14 +31,31 @@ export const CLOSED_ORIGIN = "http://127.0.0.1:9";
  */
 export const LIVE_LANES = [
   "INFINITARY_ANTIGRAVITY_TOOLS_LIVE",
+  "INFINITARY_CLAUDE_QUIET_LOOK_LIVE",
   "INFINITARY_CLAUDE_REATTACH_LIVE",
   "INFINITARY_CLAUDE_SEAT_LIVE",
+  "INFINITARY_CLAUDE_REVIEWER_LOOK_LIVE",
   "INFINITARY_CLAUDE_TIMED_WAIT_LIVE",
   "INFINITARY_LIVE_PUSH_RELAY",
 ] as const;
 
 export function liveLane(env: NodeJS.ProcessEnv): string | undefined {
   return LIVE_LANES.find((name) => env[name] === "1");
+}
+
+/**
+ * Whether a live test's opt-in switch is on, for its `describe.runIf`. A
+ * switch that is on but missing from `LIVE_LANES` leaves its run fenced,
+ * where every request fails as refused; this throws instead, naming the list.
+ */
+export function liveSwitch(name: string, env: NodeJS.ProcessEnv = process.env): boolean {
+  if (env[name] !== "1") return false;
+  if (!(LIVE_LANES as readonly string[]).includes(name)) {
+    throw new Error(
+      `${name}=1 asks for a live run, but ${name} is not in LIVE_LANES (tests/helpers/closedRun.ts), so the run stays closed to the network. Add it there.`,
+    );
+  }
+  return true;
 }
 
 /** Where a run's folder-bound stand-ins live; the caller owns and removes it. */
@@ -129,6 +146,7 @@ export const CLOSED_STAND_INS: { [K in keyof StandIns]-?: Closed } = {
   },
   claudePolicy: { open: "a fixture file a journey names" },
   managedClaudeSettings: { open: "a fixture file a journey names" },
+  copyInside: { open: "a switch on where a task's files are kept; reaches nothing" },
   loopbackPort: { open: "the port a launch keeps its own connection to; the launcher names it" },
   browserDoorPort: {
     open: "the loopback port a journey's own browser door answers on; the journey names it",

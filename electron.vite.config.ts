@@ -98,7 +98,7 @@ export default defineConfig({
           // The voice helper, a utility process that holds the Whisper model
           // (src/main/voice/voiceHelper.ts, docs/architecture.md section 8).
           voiceHelper: resolve(__dirname, "src/main/voice/voiceHelperEntry.ts"),
-          // The process that runs one task command, also a utility process:
+          // The process task commands run in, also a utility process:
           // axi-sdk-js writes process.exitCode (src/core/axi/axiProcess.ts).
           axiProcess: resolve(__dirname, "src/core/axi/axiProcess.ts"),
           programProcess: resolve(__dirname, "src/core/program/programProcess.ts"),

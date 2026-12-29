@@ -932,6 +932,14 @@ describe("the TestFlight tag", () => {
     expect(denied.calls).toHaveLength(1);
   });
 
+  it("names the tag to make by hand when GitHub refuses the run's own token", async () => {
+    const refusal = tagRelease(tagEnv, github([[403, {}]]).request, "android-v");
+    await expect(refusal).rejects.toThrow(`may not tag ${tagSource}`);
+    await expect(refusal).rejects.toThrow(
+      "Make the tag android-v0.24.0 on that commit with a GitHub sign-in that may change workflow files",
+    );
+  });
+
   // Bounded check of the tag rule: whatever GitHub answers, the job's only write creates
   // phone-v<version> at the build's source, so it never moves or deletes a tag, and it passes
   // exactly when the tag is new, names the source, or names a commit on the source's line of history.

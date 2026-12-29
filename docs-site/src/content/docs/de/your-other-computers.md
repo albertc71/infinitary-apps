@@ -127,10 +127,14 @@ Drück dann **Zertifikat abrufen**.
 Das Zertifikat von Tailscale schreibt den Namen dieses Computers in öffentliche Zertifikatsprotokolle, die jeder lesen kann.
 Solange integriertes Tailscale eingeschaltet ist, verwendet der zweite Link dessen eigenen Namen, der mit `infinitary-` beginnt.
 
+Auf einem Handy oder in jedem Browserfenster, das schmaler als 960 Pixel ist, bekommst du die Bildschirme von Infinitary auf dem iPhone: **Übersicht**, **Aufgaben**, **Aktivität** und **Panels**, mit den Einstellungen oben.
+Wisch über eine Karte, um die nächste zu sehen.
+
 Ein Browser hat kein Diktat, keine Taste, die Karten über anderen Apps zeigt, und keine eigenen Updates.
 
 Ein Browser kann dich über neue Karten und über Antworten auf deine Nachrichten benachrichtigen, auch wenn seine Seite geschlossen ist.
 Öffne in diesem Browser die Einstellungen → **Geräte**, drück **Benachrichtigungen einschalten** und erlaube sie, wenn der Browser fragt.
+Auf einem Handy findest du das in den Einstellungen → **Dieses Telefon** → **Mitteilungen**.
 In der Zeile jedes Browsers steht, ob seine Benachrichtigungen an sind und wann zuletzt eine angezeigt wurde.
 Nichts wird gesendet, solange du an einem Computer oder einer Seite bist, die deinen ersten Offizier zeigt.
 Leg die Seite auf einem iPhone oder iPad zuerst über das Menü **Teilen** in Safari auf deinen Home-Bildschirm und kopple sie dort mit einem neuen Link aus **Über einen Webbrowser steuern**.

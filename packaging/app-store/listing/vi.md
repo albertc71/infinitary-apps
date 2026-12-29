@@ -36,19 +36,11 @@ Chưa có máy tính? Chạm Xem thử bản mẫu để dùng thử ứng dụn
 
 ## What's New
 
-- Gọi cho thuyền phó bằng nút bên cạnh ô tin nhắn và trao đổi bằng giọng nói. Trong cuộc gọi, hãy nhờ lướt qua các thẻ của bạn hoặc trả lời thẻ đang ở trước mặt. Cần chọn một mô hình giọng nói trực tiếp trên máy tính.
-- Thẻ lấp đầy màn hình khi bạn đọc trên iPhone và trong cửa sổ hẹp trên iPad.
-- Chia sẻ thẻ dưới dạng liên kết web để người khác đọc, bỏ phiếu và để lại ghi chú.
-- Sao chép thư nháp, câu trả lời hoặc lệnh từ thẻ chỉ bằng một lần chạm.
-- Xem toàn màn hình ảnh đang chờ trước khi gửi.
-- Cài đặt giờ có hai phía, Thuyền phó và Điện thoại này, và bạn có thể kiểm tra bản cập nhật cho máy tính ở đó.
-- Báo cáo nội dung xúc phạm hoặc gây hại do mô hình viết.
-- Ứng dụng giờ nói được tiếng Ba Lan và tiếng Séc.
-- Bớt nóng máy và đỡ tốn pin: bảng bạn không nhìn thấy sẽ nghỉ cho đến khi mở, và hoạt ảnh thủy thủ đoàn phải xử lý ít hơn nhiều.
-- Cuộn và vuốt mượt hơn trong khi đội của bạn làm việc.
-- Ghi chú nay mở được ghi chú cho bất kỳ chữ nào bạn chọn trong thẻ.
-- Thẻ Tác vụ không còn bị đơ khi bạn có nhiều tác vụ.
-- Video trên thẻ giờ phát tiếng cả ở chế độ im lặng.
+- Đã sửa lỗi khiến ứng dụng có thể bị đơ khoảng một lần mỗi phút khi không thao tác.
+- Tìm và thêm sổ tay quy trình và bảng điều khiển được chia sẻ trong mục Cộng đồng của Cài đặt.
+- Tìm các tác vụ trước đây bằng từ ngữ trong tin nhắn, thẻ và báo cáo của chúng.
+- Khi bạn vuốt để trả lời thẻ hợp nhất, lựa chọn của bạn được giữ nguyên nếu chỉ trạng thái kiểm tra thay đổi.
+- Khi hủy ghi chú, phần văn bản được chọn trên thẻ sẽ không còn được tô sáng.
 
 Một số thay đổi cần phiên bản Infinitary mới nhất trên máy tính của bạn.
 

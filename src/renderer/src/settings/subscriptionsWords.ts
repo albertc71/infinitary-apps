@@ -3,6 +3,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { AccountView } from "../../../shared/accounts";
 import { API_KEY_LABEL } from "../../../shared/providers";
 import {
+  learnsCredits,
   type QuotaCreditsView,
   type QuotaSavedResetsView,
   SAVED_RESETS_PAGE,
@@ -100,6 +101,7 @@ export const CREDITS_SITE: Record<string, string> = {
   claude: "claude.ai",
   codex: "chatgpt.com",
   copilot: "github.com",
+  "opencode-go": "opencode.ai",
 };
 
 /**
@@ -107,7 +109,10 @@ export const CREDITS_SITE: Record<string, string> = {
  * "Credits past the allowance"): what the provider says, then where to
  * change it, or, while the account's Keep going on credits switch is on,
  * that it keeps going on them. Unknown says nothing, and a provider this
- * build reads no credits for has no line.
+ * build reads no credits for has no line. OpenCode Go differs where only its
+ * answers say what its credits are: with the switch on, not knowing is said,
+ * and a refusal says where to change it and to press Refresh, since only
+ * that press tries the account again.
  */
 export function creditsLine(
   provider: string,
@@ -115,12 +120,23 @@ export function creditsLine(
   keepsGoing = false,
 ) {
   const site = CREDITS_SITE[provider];
-  if (!credits || !site || credits.state === "unknown") return undefined;
-  const fact = creditsFact(provider, credits);
+  if (!site) return undefined;
+  const learned = learnsCredits(provider);
+  const known = credits !== undefined && credits.state !== "unknown";
+  if (!known && !(learned && keepsGoing)) return undefined;
+  const fact = known
+    ? creditsFact(provider, credits)
+    : m.settingsSubscriptionsCreditsOpenCodeUnknown();
   if (!fact) return undefined;
-  const after = keepsGoing
-    ? m.settingsSubscriptionsCreditsKeepsGoing()
-    : m.settingsSubscriptionsCreditsWhere({ site });
+  const refused = learned && (credits?.state === "off" || credits?.state === "spent");
+  const after = !keepsGoing
+    ? m.settingsSubscriptionsCreditsWhere({ site })
+    : refused
+      ? m.settingsSubscriptionsCreditsWhereRefresh({
+          site,
+          refresh: m.settingsSubscriptionsRefresh(),
+        })
+      : m.settingsSubscriptionsCreditsKeepsGoing();
   return `${fact} · ${after}`;
 }
 
@@ -160,6 +176,11 @@ function creditsFact(provider: string, credits: QuotaCreditsView): string | unde
     return credits.balance !== undefined
       ? m.settingsSubscriptionsCreditsCodexBalance({ balance: balanceText(credits.balance) })
       : m.settingsSubscriptionsCreditsCodexAvailable();
+  }
+  if (provider === "opencode-go") {
+    if (state === "off") return m.settingsSubscriptionsCreditsOpenCodeOff();
+    if (state === "spent") return m.settingsSubscriptionsCreditsOpenCodeSpent();
+    return m.settingsSubscriptionsCreditsOpenCodeInUse();
   }
   if (provider === "copilot") {
     if (state === "available") return m.settingsSubscriptionsCreditsCopilotAvailable();

@@ -55,6 +55,7 @@ On that computer's tab in **Settings → Intelligence**, press **Claude** under 
 Each account keeps its login in a folder of its own there, so the Claude sign-in a terminal there uses stays as it is.
 To add another Claude subscription there, press **Add another Claude account** and sign in the same way.
 Work that runs on that computer uses its own Claude accounts, the account set to **Prefer for crew work** first, then the one with the most allowance to spend.
+There too, a preferred account with 10% or less left gives way to one with more.
 Work there uses only the accounts there whose **Use on** includes its project.
 When an account there runs out mid-task, the tasks on it move by themselves, between turns, to another Claude account there with allowance left that their project may use, and the work stays on that computer.
 **Disconnect** signs that account's folder out there.
@@ -169,6 +170,7 @@ Open an account's menu, the three dots on its row, for these choices.
 Its settings come first, each with a switch that shows whether it is on; picking one turns it on or off and leaves the menu open.
 
 - **Prefer for crew work** makes your crew use this account first.
+  When it has 10% or less left and another of your crew's accounts with that provider has more, new crew work uses the other one, and Activity says so once.
   A ✱ marks it.
 - **Paused** stops all work on this account while its switch is on.
 - **Use on** sets which projects may use this account: **All projects**, the default, or **Selected projects**, ticked in a list that opens under the row.
@@ -253,9 +255,12 @@ On the card you can choose **Recheck allowance**, move your first mate to anothe
 If a recheck finds nothing changed, the card also offers to try your provider again, such as **Try Claude again**, for when your first mate reaches it on another sign-in; if the allowance is still used up, it pauses again.
 
 Some providers can keep answering on credits you set up with them.
-For a Claude or Codex account, the menu holds **Keep going on credits**.
+For a Claude, Codex or OpenCode Go account, the menu holds **Keep going on credits**.
 Your crew then spends credits only after every included allowance.
 Infinitary never buys credits or sets their limit; the provider's own site does.
+OpenCode Go spends your OpenCode balance, once **Use balance** is on at opencode.ai.
+OpenCode does not say whether it is on, so Infinitary finds out from its answer: if it is off, or your balance or budget is used up, OpenCode refuses and your crew stops using that account until its allowance resets.
+Once you have changed that on opencode.ai, press **Refresh** in Settings → **Intelligence** to try again.
 
 ### Saved Codex resets
 

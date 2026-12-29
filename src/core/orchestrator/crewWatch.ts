@@ -27,7 +27,7 @@ import { TaskService } from "../tasks/taskService";
 import { recordLocalTip, recordUnpushed } from "./checkedOutHead";
 import { CheckWatcher } from "./checkWatch";
 import type { CrewCore } from "./crewCore";
-import { inTaskWords, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
+import { SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
 import { IDLE_CLIENT_LOOK_MS } from "./crewSessions";
 import { JOB_BOUND_MS } from "./idleLadder";
 import { retireLeftoverBranches } from "./leftoverBranches";
@@ -621,12 +621,7 @@ export class CrewWatch {
     }
   }
 
-  /** Its lane's rows are served in the words its conversation names the app's tools in. */
-  sweepTaskLane(taskId: string, now: number): Promise<void> {
-    return inTaskWords(this.core.tasks.get(taskId), () => this.sweepLaneInWords(taskId, now));
-  }
-
-  private async sweepLaneInWords(taskId: string, now: number): Promise<void> {
+  async sweepTaskLane(taskId: string, now: number): Promise<void> {
     if (this.core.options.inbox.isServiceRecipient(taskId)) return;
     // A steer's copies a quit cut off cross again before its lane is read, once its computer is back.
     this.core.steer.resumeOwed(taskId);
@@ -1246,6 +1241,7 @@ export class CrewWatch {
       laneHeld: (taskId) => this.core.facts.laneHeld(taskId),
       rests: (taskId) => this.core.facts.laneRest(taskId)?.rest.rests === true,
       bypassesSupervision: (taskId) => this.core.bypassesSupervision(taskId),
+      builderWait: (review) => this.core.reviews.builderWait(review),
       steer: (taskId, wake) => this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER),
     });
   }

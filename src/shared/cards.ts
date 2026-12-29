@@ -177,7 +177,7 @@ export const cardActionSchema = z.object({
    * card it words; no agent declares it, and a body's script cannot press it.
    */
   care: rigorSchema.optional(),
-  /** Only the host marks its merge card’s Discard for inline confirmation. */
+  /** The press asks inline before it is sent. The host marks every discard (`discardsAsk`); no agent declares it. */
   confirmDiscard: z.literal(true).optional(),
   /**
    * The soft hold the captain's click passes at the card's version before
@@ -919,12 +919,20 @@ export const cardSchema = z.strictObject({
     .optional(),
   /** Snapshot-only: the captain has seen an offer in this lifecycle, from card observations. */
   seen: z.boolean().optional(),
-  /** Snapshot-only: the exact released update, distinct from its historical offer. */
+  /**
+   * Snapshot-only: the exact released update, distinct from its historical
+   * offer, or the ending of a card standing in for its task's closing note
+   * (`CardEnded.note`). Any other ended card has none.
+   */
   currentUpdateId: z.string().max(64).optional(),
-  /** An accepted sighting of that exact update, shared by every updated view. */
+  /**
+   * An accepted sighting of that exact update, shared by every updated view;
+   * always true on an ended card with no update to read.
+   */
   currentUpdateSeen: z.boolean().optional(),
   /**
-   * Its author ended it while the captain had seen it (INF-3071): the record
+   * Its author ended it while the captain had seen it (INF-3071), or the app
+   * did as its task closed with it unanswered (INF-18590): the record
    * has closed it, and the stack keeps drawing it with no actions, one Close
    * and this app line until the captain closes it. Host stamp, never an
    * author's; absent on every live card.
@@ -1252,6 +1260,19 @@ export function cardWord(card: { actions: readonly unknown[] }): "decision" | "n
 /** The discard a card action asks for, if any. */
 export function settleEffectOf(action: Pick<CardAction, "effect">): SettleEffect | undefined {
   return action.effect?.kind === "settle" ? action.effect : undefined;
+}
+
+/**
+ * A card's actions with every discard marked to ask before it is sent (#3161),
+ * whoever wrote the card. Each card write passes it (`CardEvidence.stamp`), and
+ * so does each stored card's read, so a card saved before the mark asks too.
+ */
+export function discardsAsk<A extends Pick<CardAction, "effect" | "confirmDiscard">>(
+  actions: A[],
+): A[] {
+  return actions.map((action) =>
+    settleEffectOf(action) && !action.confirmDiscard ? { ...action, confirmDiscard: true } : action,
+  );
 }
 
 /**

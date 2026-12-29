@@ -9,7 +9,7 @@ import type { MergeReview } from "@shared/mergeReview";
 import { MERGE_HOLD_REFUSAL } from "@shared/plainProblem";
 import { hostedPresentation } from "@shared/presentationDestination";
 import { opensPullRequest } from "@shared/repos";
-import { seatTool, seatWords } from "../axi/appToolWords";
+import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import type { ForgePull } from "../forge";
 import { appMergedAt, currentChange } from "../storage/changeProjection";
 import type { DirectionApproval, TaskDelivery, TaskRecord } from "../storage/taskRecords";
@@ -34,7 +34,7 @@ import {
   standingAuthorization,
 } from "./mergeAuthorization";
 import type { MergeIssuer } from "./mergeIssuerWords";
-import { type DecisionsHold, type LastLookRefusal, reasonOf } from "./mergeOutcome";
+import { type GateHold, type LastLookRefusal, reasonOf } from "./mergeOutcome";
 import { asksAbout, openReviewQuestions } from "./reviewCard";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
 import type { SettleLease, SettleLocks } from "./settleLocks";
@@ -197,9 +197,9 @@ export class SettleService {
         // only another commit stops the click.
         const ready = readyPresentation(record.delivery?.presentation);
         if (!ready || !initialStory || ready.head !== at)
-          return `${MERGE_HOLD_REFUSAL.storyNotReady} ${seatWords(softHoldWords("story", "firstmate"))}`;
+          return `${MERGE_HOLD_REFUSAL.storyNotReady} ${inSeatCommands(softHoldWords("story", "firstmate"))}`;
         if (ready.head !== initialStory.head)
-          return `${MERGE_HOLD_REFUSAL.commitAfterCard} ${seatWords(softHoldWords("story", "firstmate"))}`;
+          return `${MERGE_HOLD_REFUSAL.commitAfterCard} ${inSeatCommands(softHoldWords("story", "firstmate"))}`;
       }
       if (!clickedByCaptain(record, actor)) {
         const decisions = this.decisionsHold(record, taskId, at);
@@ -222,7 +222,7 @@ export class SettleService {
     record: TaskRecord,
     taskId: string,
     at: string | undefined,
-  ): string | DecisionsHold | undefined {
+  ): GateHold | undefined {
     // The first mate's own cards never hold its own merge (INF-242's
     // question 9): a crewmate's question, a write request or a
     // validation question still does.
@@ -253,10 +253,11 @@ export class SettleService {
         ? MERGE_HOLD_REFUSAL.captainWait(wait.reason)
         : gateHoldWords(record, passed, reading);
     if (!reason) return undefined;
-    const text = `${reason}. ${seatWords(softHoldWords("decisions", "firstmate"))}`;
+    const text = `${reason}. ${inSeatCommands(softHoldWords("decisions", "firstmate"))}`;
     // A scheduled continuation or the plan's allowance ends without the captain's answer.
-    if (!question && !wait && !reading.decision) return text;
-    return { decisions: true, text, ...(question ? { asked: question.title } : {}) };
+    if (!question && !wait && !reading.decision)
+      return { wait: reading.allowance ? "allowance" : "continuation", text };
+    return { wait: "decisions", text, ...(question ? { asked: question.title } : {}) };
   }
 
   /**
@@ -1234,24 +1235,31 @@ export class SettleService {
           destination && !hostedPresentation(destination)
             ? readyPresentation(presentation)
             : undefined;
-        const waited = await lease.waitForTurnEnd(
-          existing ?? {
-            mode,
-            actor,
-            requestedAt: this.host.now(),
-            proceedWithOpen,
-            ...(direction ? { direction } : {}),
-            ...(questionHead ? { questionHead } : {}),
-            ...(after === "continue" ? { continues: true as const } : {}),
-            ...(story ? { story } : {}),
-          },
-        );
-        if (!waited.ended)
-          return {
-            ok: false,
-            text: `Cannot ${mode} task ${taskId}: ${waited.cancelled} while it waited for its crewmate's turn to end.`,
-            ...reasonOf(saidPart("settleHoldMergeWayChanged")),
-          };
+        const intent = existing ?? {
+          mode,
+          actor,
+          requestedAt: this.host.now(),
+          proceedWithOpen,
+          ...(direction ? { direction } : {}),
+          ...(questionHead ? { questionHead } : {}),
+          ...(after === "continue" ? { continues: true as const } : {}),
+          ...(story ? { story } : {}),
+        };
+        for (;;) {
+          const waited = await lease.waitForTurnEnd(intent);
+          if (!waited.ended)
+            return {
+              ok: false,
+              text: `Cannot ${mode} task ${taskId}: ${waited.cancelled} while it waited for its crewmate's turn to end.`,
+              ...reasonOf(saidPart("settleHoldMergeWayChanged")),
+            };
+          // The app's own merge waits out a direction's first read here too: refused for it, a
+          // merge resumed after a restart would have no card left to go on from.
+          const record = this.host.tasks.get(taskId);
+          const heard = actor === "app" && record && this.host.directionsHeard?.(record);
+          if (!heard) break;
+          await heard;
+        }
       }
       return await this.settleTaskOnce(
         taskId,
@@ -1387,7 +1395,7 @@ export class SettleService {
     return {
       ok: false,
       // i18n-exempt: a refusal served to the first mate, not shown to a person
-      text: `Cannot merge yet: ${MERGE_HOLD_REFUSAL.reviewQuestions}${one ? "question" : "questions"} ${names} ${one ? "waits" : "wait"} for the captain's answer, and the merge waits for it. ${seatWords(softHoldWords("decisions", "firstmate"))}`,
+      text: `Cannot merge yet: ${MERGE_HOLD_REFUSAL.reviewQuestions}${one ? "question" : "questions"} ${names} ${one ? "waits" : "wait"} for the captain's answer, and the merge waits for it. ${inSeatCommands(softHoldWords("decisions", "firstmate"))}`,
       stop: "questions",
     };
   }
@@ -1453,7 +1461,7 @@ export class SettleService {
         return {
           ok: false,
           // i18n-exempt: a refusal served to the first mate, not shown to a person
-          text: `Cannot merge yet: ${typeof decisions === "string" ? decisions : decisions.text}`,
+          text: `Cannot merge yet: ${decisions.text}`,
           stop: "questions",
         };
       const minted = this.approvals.authorizeMerge(

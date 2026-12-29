@@ -1,13 +1,14 @@
-import type { NotificationsHere } from "@shared/browserPush";
 import type { BrowserInvite, BrowsersView, BrowserTailscale, BrowserView } from "@shared/browsers";
+import type { DeviceFirewall } from "@shared/devices";
 import { formatDate, formatDateTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { TAILSCALE_CONSOLE_DNS_URL } from "@shared/tailscale";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button, focusWithRing } from "../design";
 import { thisDesktop } from "../design/core/desktop";
-import { useCopied } from "./DevicesLinks";
+import { FirewallLine, useCopied } from "./DevicesLinks";
 import { linkTimeLeft } from "./devicesWords";
+import { notifyWords, useNotificationsHere } from "./notificationsHere";
 import { PhoneCode } from "./PhoneCode";
 import { rowStep } from "./panelsWords";
 import { SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
@@ -20,8 +21,22 @@ const browsersApi = () => window.infinitary.devices.browsers;
  * at this home's browser door with Remove, and the button's one-use link on
  * this computer and, at the computer's Tailscale name, with its code. A home
  * without the browser door refuses the list, and then nothing is drawn.
+ *
+ * While a link that names the door's port is open, its panel holds the line
+ * about the home's firewall there, and `onLinkAtPort` says so, so the tab says
+ * it in one place. A link at the built-in Tailscale device names no port here,
+ * so no firewall on this computer stands in its way.
  */
-export function BrowsersSection({ fromAView }: { fromAView: boolean }) {
+export function BrowsersSection({
+  fromAView,
+  firewall,
+  onLinkAtPort,
+}: {
+  fromAView: boolean;
+  /** The home's firewall that may keep browsers on other devices out. */
+  firewall: DeviceFirewall | undefined;
+  onLinkAtPort: (open: boolean) => void;
+}) {
   const [view, setView] = useState<BrowsersView | null>(null);
   const [invite, setInvite] = useState<BrowserInvite | null>(null);
   const [expired, setExpired] = useState(false);
@@ -72,6 +87,10 @@ export function BrowsersSection({ fromAView }: { fromAView: boolean }) {
       setExpired(true);
     }
   }, [invite, linked, now]);
+
+  const atPort = invite?.tailscale !== undefined && new URL(invite.tailscale).port !== "";
+  // Before the paint, so the line never shows in both places.
+  useLayoutEffect(() => onLinkAtPort(atPort), [atPort, onLinkAtPort]);
 
   // A certificate, or built-in Tailscale, that came after the link was made: the link at the name
   // Settings now says replaces it.
@@ -220,6 +239,7 @@ export function BrowsersSection({ fromAView }: { fromAView: boolean }) {
                 <>
                   <div className="fm-devices-panel-say">{m.devicesBrowserPanelTailscale()}</div>
                   <PhoneCode link={invite.tailscale} label={m.devicesBrowserCodeLabel()} />
+                  {atPort && <FirewallLine browsers={firewall} />}
                   <BrowserLink link={invite.tailscale} />
                 </>
               ) : (
@@ -343,51 +363,23 @@ function NotificationsLine({ browser }: { browser: BrowserView }) {
  * browser's own settings. Nothing once they are on, which its row says.
  */
 function NotificationsHereLine({ view }: { view: BrowsersView }) {
-  const [here, setHere] = useState<NotificationsHere["state"] | null>(null);
-  const [busy, setBusy] = useState(false);
-  // The browser's own settings may have changed: read again as the list does and as focus comes back.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new view is the reason to read again.
-  useEffect(() => {
-    let live = true;
-    const read = () =>
-      void browsersApi()
-        .notificationsHere()
-        .then(
-          ({ state }) => live && setHere(state),
-          () => undefined,
-        );
-    read();
-    window.addEventListener("focus", read);
-    return () => {
-      live = false;
-      window.removeEventListener("focus", read);
-    };
-  }, [view]);
-  if (here === "blocked")
+  const { here, busy, turnOn } = useNotificationsHere(view);
+  if (here !== "ask" && here !== "failed" && here !== "blocked") return null;
+  const { say, press } = notifyWords(here);
+  if (!press)
     return (
-      <div className="fm-browser-tailscale fm-devices-panel-say" data-browser-notify="blocked">
-        {m.devicesBrowserNotifyBlocked()}
+      <div className="fm-browser-tailscale fm-devices-panel-say" data-browser-notify={here}>
+        {say}
       </div>
     );
-  if (here !== "ask" && here !== "failed") return null;
-  const turnOn = () => {
-    setBusy(true);
-    void browsersApi()
-      .notifyHere()
-      .then(
-        ({ state }) => setHere(state),
-        () => setHere("failed"),
-      )
-      .finally(() => setBusy(false));
-  };
   return (
     <div className="fm-browser-tailscale" data-browser-notify={here}>
       <div className="fm-devices-panel-say" data-tone={here === "failed" ? "warn" : undefined}>
-        {here === "failed" ? m.devicesBrowserNotifyFailed() : m.devicesBrowserNotifySay()}
+        {say}
       </div>
       <div className="fm-devices-panel-foot">
         <Button variant="secondary" size="sm" disabled={busy} onClick={turnOn}>
-          {here === "failed" ? m.devicesBrowserTryAgain() : m.devicesBrowserNotifyTurnOn()}
+          {press}
         </Button>
       </div>
     </div>

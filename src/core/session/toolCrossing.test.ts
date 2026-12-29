@@ -387,7 +387,7 @@ describe("a crewmate tool on a computer that runs work", () => {
       "Refused: the computer where your first mate lives runs an older Infinitary that does not take this follow-up's issue or offer. Nothing was filed.",
     );
     expect(await computer.onReport?.("Blocked.", undefined, { waitsOn: ["INF-8802"] })).toBe(
-      "Refused: the computer where your first mate lives runs an older Infinitary that cannot keep a report's waits_on. Nothing was reported; report again without waits_on and name the tasks in your text.",
+      "Refused: the computer where your first mate lives runs an older Infinitary that cannot keep a infinitary-task-axi report's waits_on. Nothing was reported; infinitary-task-axi report again without waits_on and name the tasks in your text.",
     );
     await expect(
       Promise.resolve().then(() => computer.onQueryTasks?.({ key: "INF-8730", tag: "^desktop-v" })),

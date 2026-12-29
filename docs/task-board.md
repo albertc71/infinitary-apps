@@ -198,6 +198,7 @@ for at most 30 days after its close:
 past that the read asks no release fact for it,
 and the message goes even when the change is not in your app yet.
 The project chip and a tag keep a message while one of its tasks passes them, and Find keeps it when its words match the message, or the key or title of a task that passes.
+The phones' Tasks tab draws the same view from the same read (`docs/ios.md`, "Your asks").
 
 ### Find and the earlier matches
 

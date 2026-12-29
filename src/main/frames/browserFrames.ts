@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { BrowserFrameServer } from "@core/browsers/homeBrowserDoor";
 import { BROWSER_FRAME_PATH, browserFrameBase, inBrowserFrames } from "@shared/browserFrames";
+import { admitSwipes, withSwipes } from "@shared/browserSwipes";
 import { APP_FRAME_SCHEME } from "@shared/csp";
 import {
   CARD_MOUNT_HOST_PREFIX,
@@ -197,12 +198,12 @@ async function inBrowser(answer: Response, base: string): Promise<Response> {
   const type = headers.get("content-type") ?? "";
   if (!type.startsWith("text/html"))
     return new Response(answer.body, { status: answer.status, headers });
-  const { html, hashes } = documentInBrowser(await answer.text(), base);
+  const { html, hashes } = documentInBrowser(withSwipes(await answer.text()), base);
   const policy = headers.get("content-security-policy");
   if (policy)
     headers.set(
       "content-security-policy",
-      `${withHashes(inBrowserFrames(policy, base), hashes)}; sandbox allow-scripts`,
+      `${withHashes(inBrowserFrames(admitSwipes(policy), base), hashes)}; sandbox allow-scripts`,
     );
   headers.delete("content-length");
   return new Response(html, { status: answer.status, headers });

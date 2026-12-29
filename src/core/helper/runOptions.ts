@@ -33,9 +33,11 @@ import type { BackgroundContext } from "./background";
 import type { CleanUpResult } from "./cleanUp";
 import type { ComputerBrowserParts, Conversations } from "./conversations";
 import type { PlacedTasks } from "./placedTasks";
+import type { ProjectAccounts } from "./projectAccounts";
 import type { HeldSignIns } from "./signIns";
 import type { SourceBuilt } from "./sourceBuild";
 import type { UpdatedHere } from "./update";
+import type { WorkingCopiesOptions } from "./workingCopies";
 
 /**
  * How a run ended: `removed` when the home took it off its list, `updated`
@@ -88,6 +90,8 @@ export type StartHelperOptions = {
    * protected run may never name (docs/secrets.md, "The crew's pre-check").
    */
   commandFolders?: string[];
+  /** The folder the app's own shipped scripts are in; absent, no task here runs in a container. */
+  resourcesDir?: string;
   /**
    * This Mac's saved passwords, where Claude Code keeps its login: a Claude
    * sign-in looks there for the login already here, and its allowance is
@@ -220,6 +224,8 @@ export type StartHelperOptions = {
     /** This computer's own session factories, each failed turn heard (`OrgTelemetry.factories`). */
     watchFactories?: (factories: Partial<SessionFactories>) => Partial<SessionFactories>;
     load?: LoadLine;
+    /** Takes a resource reading here, for a task container waiting in that line. */
+    sample?: () => Promise<unknown>;
     leftBehind?: LeftBehindHere;
     /** Where the crew's shells here are kept, which the yes door refuses (`ShellGroups`). */
     shellGroups?: ShellGroups;
@@ -228,6 +234,10 @@ export type StartHelperOptions = {
     browser?: ComputerBrowserParts;
     policy?: import("../policy/managedPolicy").ManagedPolicyOwner;
     accounts: () => Promise<ComputerAccounts>;
+    /** The work mode's record of the account each project uses. */
+    projectAccounts?: ProjectAccounts;
+    /** What a project's host names as stopping this computer's own sign-in from it. */
+    projectBlock?: WorkingCopiesOptions["projectBlock"];
     /** This computer's own sign-ins when it keeps or is making any, never loaded for nothing. */
     signedIn: () => Promise<ComputerAccounts> | undefined;
     mediaProbe?: MediaProbe;

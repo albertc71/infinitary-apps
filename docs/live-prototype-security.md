@@ -409,8 +409,20 @@ Electron's default autoplay policy lets every frame start all three as it loads.
 - The window's own page is given a press before its first script runs (`webFrame.executeJavaScript` with a user gesture, `src/preload/index.ts`), so its own sound starts with no press: the ambient music, a call's audio and a demo the captain asked for.
   The press is spent at once with empty share data, as `guardFrameActivation` spends the captain's own, so `windowGesture` and a demo's start at once never take it for the captain's; both app windows, the main window and the card overlay, turn on `WebShare` for it.
   A reload gives the page its press again.
+  Chromium tells a frame's process of that press only when the process is running as the press is given,
+  or starts while the press is still unspent,
+  so a process that starts after the page's own press was spent counts none.
 - The file viewer's frame, which runs only the app's own code, carries `FRAME_ALLOW_WITH_SOUND`: `FRAME_ALLOW`'s focus rule, with `autoplay` handed down, since the captain presses Play in the window's chrome and the viewer plays only on the window's word ("The file viewer's frame", below).
 - A panel the captain has pressed in carries `FRAME_ALLOW_WITH_SOUND` too, from its next page on, so its pages count the window's own press.
+  Each of its pages runs in a process of its own that starts after the page's first press was spent,
+  so the window presses its page again (`plugins.pressForSound`,
+  `pressPageForSound`) as each such page says it was born,
+  before it sends that page anything.
+  The press and the window's messages reach the page's process in the order the window sent them,
+  and the page loads the panel's code only once the window's first view state is there (`sound` in its config,
+  `bootPanel`),
+  so the code's first line may already start sound,
+  however busy the window was.
   A frame the panel's script makes still counts only presses inside itself: it has an origin of its own, which the policy's default allowlist does not name.
   The window counts a press in a panel's page as it counts every gesture of a frame's:
   the frame's bridge says a press began,
@@ -430,8 +442,12 @@ Electron's default autoplay policy lets every frame start all three as it loads.
 
 A card's scripts try each sound as it arrives, in the card's frame and in a `srcdoc` frame they make, and every one is held; a press on the card's own button then starts a context (`tests/e2e/card-containment.spec.ts`, `tests/e2e/scenarios/cardSound.ts`, with the attempts in `tests/e2e/frameSound.ts`).
 `tests/e2e/installed-panel-containment.spec.ts` asks the same of an added panel's module as it loads and of that module run again in a `srcdoc` frame, reading the outcome from the panel's own store slice before anything reads its frame, since Playwright reads a frame with a user gesture.
+It reads that slice through the main process, since Playwright's read of the window's page is a press there too, which a panel handed sound would count.
 The card journey also reads the app's own page after a reload, with no press from the test: it has had its press, holds none now, and its context runs.
 The panel journey then has the panel's script claim a press while the window's focus rests on the main message, which the core does not keep; the test's key in the panel is kept, and after a reload, and again after the app restarts on the same home, each of the panel's own sound attempts runs.
+`tests/browser/panel-sound-press-order.test.ts` boots a pressed panel's page at every point of the window's first messages to it,
+over the app's own bridge,
+and its code runs only once the window's press has arrived.
 On the phones, the panels part reads the fixture panel's own play as its page mounts (`tests/fixtures/phone-panels/phone-tally/sound.ts`): before any tap the panel's page is refused, the tap on its button reaches the computer as the panel's press, and after a relaunch the panel's new page is let through with no tap while its note on Home is still refused (`PhoneJourney+Panels.swift`, `PanelsTabJourney.kt`).
 `src/core/personal/personalExtensions.presses.test.ts` starts the panels' service again over the same record, which still serves the press, and removes the panel, after which a new panel under its name is not pressed; `src/core/plugins/pluginInstaller.test.ts` removes an added runbook whose panel was pressed and adds it again, and its panel is not pressed.
 

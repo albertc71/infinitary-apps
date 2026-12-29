@@ -36,21 +36,13 @@ Para empezar: instala Infinitary en tu computadora Mac, Windows o Linux desde ge
 
 ## What's New
 
-- Llama a tu primer oficial con el botón junto al cuadro de mensaje y háblalo en voz alta. Durante la llamada, pídele que recorra tus tarjetas o que responda la que tienes delante. Requiere un modelo de voz en directo elegido en tu computadora.
-- Las tarjetas ocupan la pantalla mientras las lees en el iPhone y en ventanas estrechas del iPad.
-- Comparte una tarjeta como enlace web que otras personas pueden leer, votar y anotar.
-- Copia de una tarjeta un borrador de correo, una respuesta o un comando con un solo toque.
-- Mira una foto pendiente a pantalla completa antes de enviarla.
-- Configuración tiene ahora dos lados, «Primer oficial» y «Este teléfono», y ahí puedes buscar actualizaciones para tu computadora.
-- Denuncia algo ofensivo o dañino que haya escrito un modelo.
-- La app ahora habla polaco y checo.
-- Menos calor y gasto de batería: los paneles que no ves descansan hasta que los abres, y la animación de la tripulación trabaja mucho menos.
-- El desplazamiento y los gestos van más fluidos mientras tu equipo trabaja.
-- Anotar ya abre una nota sobre cualquier palabra que selecciones en una tarjeta.
-- La pestaña Tareas ya no se bloquea cuando tienes muchas tareas.
-- El vídeo de una tarjeta ahora suena aunque el teléfono esté en silencio.
+- Corregimos un bloqueo que podía ocurrir aproximadamente una vez por minuto mientras la app estaba inactiva.
+- Encuentra y añade guías de trabajo y paneles compartidos en Comunidad, dentro de Ajustes.
+- Encuentra tareas anteriores buscando palabras en sus mensajes, tarjetas e informes.
+- Al deslizar para responder a una tarjeta de fusión, tu elección se conserva si solo cambia el estado de las comprobaciones.
+- Al cancelar una nota, se borra la selección de texto en la tarjeta.
 
-Algunos de estos cambios necesitan la versión más reciente de Infinitary en tu computadora.
+Algunos de estos cambios requieren la última versión de Infinitary en tu ordenador.
 
 ## URLs
 

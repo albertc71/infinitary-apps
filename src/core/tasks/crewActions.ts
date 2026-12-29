@@ -2,11 +2,11 @@ import { statSync } from "node:fs";
 import { basename } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import type { TaskActionLine } from "@shared/tasks";
-import { cutText } from "@shared/textCut";
 import { ROUTED_SEARCH, WEB_SEARCH_SOURCE_NAMES } from "@shared/webSearch";
 import { APP_COMMAND_TOOL_NAME, runsTaskCommand } from "../axi/names";
 import { CLAUDE_WEB_SEARCH_TOOL, WEB_SEARCH_OFF_REFUSAL } from "../claude/claudeClientTools";
-import { redactObserveText } from "../observe/redact";
+import { clipHidden, type HiddenText } from "../observe/hiddenText";
+import { hideObserveText } from "../observe/redact";
 import { QUIET_LOOK_OPENING } from "../orchestrator/quietLook";
 import { GENERATE_IMAGE_TOOL_NAME } from "../pi/generateImageTool";
 import { GENERATE_VIDEO_TOOL_NAME } from "../pi/generateVideoTool";
@@ -278,7 +278,7 @@ function nameSearchSources(text: string, held: Followed): void {
       const at = held.searches.findIndex((search) => search.query === query);
       const search = at < 0 ? undefined : held.searches.splice(at, 1)[0];
       const action = search ? held.actions[search.index] : undefined;
-      if (action) action.text = oneLine(searchedTheWeb(query, found[2]));
+      if (action) action.text = oneLine(searchedTheWeb(query, found[2])).text;
     }
   }
 }
@@ -296,7 +296,7 @@ function nameClientSearches(text: string, held: Followed): void {
       const search = held.clientSearches.splice(at, 1)[0];
       const action = search ? held.actions[search.index] : undefined;
       if (action && search && !answer.text.includes(WEB_SEARCH_OFF_REFUSAL))
-        action.text = oneLine(searchedTheWeb(search.query, WEB_SEARCH_SOURCE_NAMES.claude));
+        action.text = oneLine(searchedTheWeb(search.query, WEB_SEARCH_SOURCE_NAMES.claude)).text;
     }
   }
 }
@@ -385,16 +385,18 @@ function isAppCommand(call: SessionToolCall): boolean {
  * Redacted as a crewmate's update is.
  */
 export function actionText(call: SessionToolCall, worktree: string): string {
+  return actionRead(call, worktree).text;
+}
+
+/** `actionText` with the secrets hidden in it, for the Crewmate tab. */
+export function actionRead(call: SessionToolCall, worktree: string): HiddenText {
   const described = firstLine(call.arguments.description);
   return oneLine(described || readingOf(call, worktree));
 }
 
 /** Redacted as a crewmate's update is, and cut to `ACTION_TEXT_MAX`. */
-function oneLine(text: string): string {
-  const redacted = redactObserveText(text);
-  return redacted.length > ACTION_TEXT_MAX
-    ? `${cutText(redacted, ACTION_TEXT_MAX - 1).trimEnd()}…`
-    : redacted;
+function oneLine(text: string): HiddenText {
+  return clipHidden(hideObserveText(text), ACTION_TEXT_MAX);
 }
 
 /**
@@ -410,7 +412,7 @@ export function lastSentence(texts: readonly string[]): string {
   const last = lines.at(-1)?.replace(/^(?:#+|>|[-*+]|\d+[.)])\s+/, "") ?? "";
   const sentences = last.split(/(?<=[.!?])\s+(?=\S)/).filter(Boolean);
   const sentence = sentences.at(-1)?.trim() ?? "";
-  return sentence ? oneLine(sentence) : "";
+  return sentence ? oneLine(sentence).text : "";
 }
 
 function readingOf(call: SessionToolCall, worktree: string): string {

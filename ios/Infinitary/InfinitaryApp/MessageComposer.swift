@@ -355,7 +355,10 @@ struct MessageComposer: View {
                                 .fixedSize().accessibilityIdentifier("\(id)-reverted")
                         }
                         bubble(shown, id: id, open: open)
-                    }.opacity(strength)
+                    }
+                    // The revert icon's 32 points stand taller than a one-line bubble, so the newest row keeps that height
+                    // when the icon leaves at the minute's end: a box at the top, under a Pencil, never moves for it.
+                    .frame(minHeight: newest ? 32 : nil).opacity(strength)
                 }.modifier(Dissolve(gone: leaving))
             }
             if let press = shown.press, let card = press.card {

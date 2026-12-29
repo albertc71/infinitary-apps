@@ -54,6 +54,39 @@
   "uiCardStackShowNew": "Show the next new card",
   "uiCardTaskRecord": "Task record",
   "uiCardViews": "Views",
+  "uiChecksCancelledHeading": "Cancelled before they finished",
+  "uiChecksCountCancelled": "{count} cancelled",
+  "uiChecksCountFailed": "{count} failed",
+  "uiChecksCountNotPassed": "{count} did not pass",
+  "uiChecksCountPassed": "{count} passed",
+  "uiChecksCountRunning": "{count} running",
+  "uiChecksFailed": "{check} failed",
+  "uiChecksFailedCount": {
+    "plural": "count",
+    "one": "{count} check failed",
+    "other": "{count} checks failed"
+  },
+  "uiChecksFailedFirst": "{check} failed first",
+  "uiChecksFailedFirstMore": {
+    "plural": "count",
+    "one": "{check} failed first, and {count} more after it",
+    "other": "{check} failed first, and {count} more after it"
+  },
+  "uiChecksFailedList": "Failed checks",
+  "uiChecksFailedRunning": "{check} failed. The other checks are still running.",
+  "uiChecksFold": "Checks",
+  "uiChecksNoneFailed": {
+    "plural": "count",
+    "one": "No check failed. {count} was cancelled before it finished.",
+    "other": "No check failed. {count} were cancelled before they finished."
+  },
+  "uiChecksNotPassed": {
+    "plural": "count",
+    "one": "{count} check did not pass",
+    "other": "{count} checks did not pass"
+  },
+  "uiChecksNotPassedList": "Checks that did not pass",
+  "uiChecksPassedOnRerun": "Passed on a rerun",
   "uiConsentNotNow": "Not now",
   "uiFileViewerNextPage": "Next page",
   "uiFileViewerNotViewable": "This file is not a PDF, recording, picture or sound the viewer can show. Save it to open it.",
@@ -63,6 +96,12 @@
   "uiFileViewerUnreadable": "This file could not be shown. Save it to open it.",
   "uiFileViewerZoomIn": "Zoom in",
   "uiFileViewerZoomOut": "Zoom out",
+  "uiListShowFewer": "Show fewer",
+  "uiListShowMore": {
+    "plural": "count",
+    "one": "Show {count} more",
+    "other": "Show {count} more"
+  },
   "uiLogReaderClose": "Close the log",
   "uiLogReaderDone": "Done",
   "uiLogReaderFrom": "Log from {title}",

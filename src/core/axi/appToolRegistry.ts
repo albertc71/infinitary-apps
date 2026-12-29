@@ -54,6 +54,13 @@ export type AppToolVerbDef = {
    */
   readonly describedWhole?: true;
   /**
+   * The prompt's own sentences name its whole command line, each beside the moment it is for, so
+   * it has no call template there; its help is served as every verb's is.
+   */
+  readonly namedInPrompt?: true;
+  /** Its answer is prose with quoted markup, printed as written: an encoded string would escape it. */
+  readonly answersProse?: true;
+  /**
    * Its tool's own rules that sit under its call template. Each keeps its one home in the tool;
    * this names it, and one the tool's version lacks is left out.
    */
@@ -119,6 +126,13 @@ export const APP_TOOL_COMMANDS = [
         verb: "sql",
         tool: "sql",
         does: "count with SQL",
+      },
+      {
+        verb: "guide",
+        tool: "guide",
+        does: "open a guide",
+        namedInPrompt: true,
+        answersProse: true,
       },
     ],
   },
@@ -283,6 +297,8 @@ export type AppToolTable = {
   readonly byTool: ReadonlyMap<string, { command: string; verb: string }>;
   /** Whether a flag may name a file: a seat with no file access is offered no such form. */
   readonly files: boolean;
+  /** Its help calls may name one option and get that option's words alone: the first mate's only. */
+  readonly optionHelp?: true;
 };
 
 export function appToolTable(commands: readonly AppToolCommandDef[], files: boolean): AppToolTable {
@@ -311,8 +327,10 @@ const BY_COMMAND_VERB = new Map<string, string>(
  * command refuses as unknown.
  */
 export function appCommandDescription(def: AppToolCommandDef, verbs: readonly string[]): string {
-  const held = def.verbs.filter((entry) => verbs.includes(entry.verb));
-  if (held.length === def.verbs.length) return def.description;
+  const entries: readonly AppToolVerbDef[] = def.verbs;
+  const described = entries.filter((entry) => !entry.namedInPrompt);
+  const held = described.filter((entry) => verbs.includes(entry.verb));
+  if (held.length === described.length) return def.description;
   const clauses = held.map((entry) => entry.does);
   // i18n-exempt: served to the crew in English
   const list =

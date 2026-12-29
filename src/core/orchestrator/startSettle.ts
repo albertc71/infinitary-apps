@@ -5,10 +5,11 @@ import { noNewWorkStartRefusal } from "@shared/deviceUpdateNudge";
 import { accountWaitTarget } from "@shared/forgeAccounts";
 import { forgeSignInCardId } from "@shared/forges";
 import * as m from "@shared/i18n/messages.generated";
+import type { ProjectBlock } from "@shared/projectBlocks";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import { liveGate } from "../tasks/taskHolds";
-import { ForgeAuthRequiredError } from "../workspace/forgeAuth";
+import { ForgeAuthRequiredError, OrganizationBlocksError } from "../workspace/forgeAuth";
 import type { CrewCore } from "./crewCore";
 import { lostStepWords, type StartStep } from "./lostStarts";
 import { namedModelOf, namedModelWords } from "./namedModel";
@@ -111,6 +112,10 @@ export class StartSettle {
       this.holdForSignIn(taskId, machine, caught.host, caught.place);
       return;
     }
+    if (caught instanceof OrganizationBlocksError) {
+      this.holdForOrganization(taskId, machine, caught.block);
+      return;
+    }
     const room = startRoomOf(caught);
     this.core.options.tasks.starts.returnStart(taskId, {
       kind: "failed",
@@ -165,6 +170,17 @@ export class StartSettle {
         user ? { reauth: false, here: true } : { reauth: false },
       );
     }
+    this.core.cards.scheduleBroadcast();
+    this.core.facts.broadcastCrewCounts();
+  }
+
+  /**
+   * A task waits behind the organization that stops the sign-in on
+   * `machine` from its project, and one card says how it ends
+   * (`OrganizationWaits`), as a missing sign-in holds one.
+   */
+  holdForOrganization(taskId: string, machine: string, block: ProjectBlock): void {
+    this.core.organizationWaits.hold(taskId, machine === LOCAL_MACHINE_ID ? null : machine, block);
     this.core.cards.scheduleBroadcast();
     this.core.facts.broadcastCrewCounts();
   }

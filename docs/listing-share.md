@@ -10,6 +10,7 @@ The app says share, listing and take back to people, never registry, plugin or e
 
 - Share in the ⋯ menu of a row of the person's own in Settings → Panels, or S on the focused row, and Share on a runbook under Yours in Settings → Runbooks (`src/renderer/src/settings/ShareItem.tsx`).
   A panel added from elsewhere, a runbook's panel, a built-in and the app's own panels have none.
+  The row goes by where the panel's files are, never by a missing maker: a panel added from a folder that names no maker has no Share either.
 - Share, Share new version and Take back in Settings → Community → Mine ("Mine").
 - Asking the first mate, whose Share runbook guide starts the same task.
 
@@ -62,6 +63,7 @@ Without a github.com sign-in, `draft`, `withdraw` and a `status` that asks GitHu
 
 - whatever the registry refuses, by the registry's own code (`checkListing`, `src/core/plugins/listingCheck.ts`): keys, home-folder paths, a missing license and what the installer would refuse;
 - more files than a review can read, by the registry's own limits (`scripts/registry/rules.mjs`);
+- a panel's `preview-dark.png` or `preview-light.png` the registry would refuse, by the registry's own check (`scripts/registry/inside.mjs`);
 - a picture the card cannot draw, or one that carries hidden details such as where it was taken (`src/core/listings/pictureDetails.ts`);
 - the personal details the app holds,
   by the feedback guard's own list (`docs/feedback.md`,

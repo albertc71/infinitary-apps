@@ -21,6 +21,7 @@ export const BROWSER_NEVER_SAYS = {
   runsWork: "A browser runs no work.",
   workSetup: "A browser runs no work.",
   carriedOn: "A browser runs no work.",
+  takesWork: "A browser runs no work.",
   takeOver: "A browser keeps no copy of the record.",
   steppedDown: "A browser was never the first mate's home.",
   twoHomes: "A browser knows its home by the door's address, not by a home number.",

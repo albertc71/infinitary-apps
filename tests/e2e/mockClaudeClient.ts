@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { CLAUDE_FOLDER_FILE, ownFolderFor } from "../../src/core/claude/claudeAuth";
 import { OWN_FOLDER_PREFIX } from "../../src/core/claude/claudeTranscript";
 import { CLAUDE_PROVIDER_ID } from "../../src/shared/providers";
@@ -52,9 +52,12 @@ export type MockClaudeClientOptions = {
   email?: string;
   plan?: string;
   /**
-   * What `--version` prints. The default is far above any floor the SDK
-   * could name, so a stub never reads as an outdated client; a spec that
-   * wants the outdated path names an old one.
+   * What `--version` prints. A turn on the SDK's own client says that
+   * client's version, since the app hands some settings only to clients that
+   * keep them (`claudeFreesTurn`); a spec that names another client names its
+   * version where that matters. Otherwise the default is far above any floor
+   * the SDK could name, so a stub never reads as an outdated client; a spec
+   * that wants the outdated path names an old one.
    */
   version?: string;
   /**
@@ -129,6 +132,15 @@ export function sdkBundledClaudeClient(): string {
   );
 }
 
+/** The version of the SDK's own client, off the manifest the app reads its floor from. */
+function sdkBundledClaudeVersion(): string {
+  const sdk = createRequire(import.meta.url).resolve("@anthropic-ai/claude-agent-sdk");
+  const manifest = JSON.parse(readFileSync(join(dirname(sdk), "manifest.json"), "utf8")) as {
+    version: string;
+  };
+  return manifest.version;
+}
+
 const STATE_DIR = ".infinitary-claude-stub";
 
 function keychainLog(home: string): string {
@@ -186,7 +198,9 @@ export function writeMockClaudeClient(dir: string, options: MockClaudeClientOpti
   const settings = {
     email: options.email ?? "kun@example.com",
     plan: options.plan ?? "max",
-    version: options.version ?? "99.0.0",
+    version:
+      options.version ??
+      (options.turns && options.turns.client === undefined ? sdkBundledClaudeVersion() : "99.0.0"),
     listing: options.listModelsFile ?? null,
     hangMs: options.listModelsHangMs ?? 0,
     readsLog: options.listModelsLog ?? null,

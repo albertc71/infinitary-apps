@@ -103,6 +103,7 @@
   "shellKeyReminderHint": "press it once and this stops",
   "shellKeyReminderNotTyping": "when not typing",
   "shellLastTurnFromCommand": "From {command}",
+  "shellLastTurnInterrupted": "Interrupted",
   "shellLastTurnPictureOnly": "A picture",
   "shellLastTurnRevert": "Revert your last message",
   "shellLastTurnReverted": "Reverted",

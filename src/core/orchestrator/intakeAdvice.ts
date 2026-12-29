@@ -8,7 +8,6 @@ import {
 } from "@shared/reviewAdvice";
 import { renderFinding } from "@shared/rigor";
 import { shortTaskTitle } from "@shared/taskTitle";
-import { keepAppToolMentions, renderKeptAppToolMentions } from "../axi/appToolWords";
 import type { MessageFile } from "../overflow";
 import { NOTHING_SPAWNED } from "../pi/crewTools";
 import { tierFor } from "../routing/policy";
@@ -112,8 +111,7 @@ export class IntakeAdvice {
     const at = { ownerId: builder.id, cardId };
     const taskId = randomUUID().slice(0, 8);
     const { facts, files } = await this.facts(builder, reviewer, card, input.words);
-    const brief = keepAppToolMentions(() => renderReviewAdviceBrief(facts));
-    const told = renderKeptAppToolMentions(brief, "tools");
+    const brief = renderReviewAdviceBrief(facts);
     // i18n-exempt: a task title the advisor and the record read, like a review's
     const title = shortTaskTitle(`Advice: ${builder.title}`);
     const asked = withBasisVerdict(tasks, {
@@ -133,7 +131,7 @@ export class IntakeAdvice {
       : await reviewPick(this.options, this.host.placement, {
           builder,
           reviewId: taskId,
-          brief: told,
+          brief: brief,
           shape: leveled,
           route,
           started: "advice",
@@ -150,7 +148,7 @@ export class IntakeAdvice {
       reviewAdviceOf(tasks.get(builder.id), cardId)?.run?.at === run.at;
     expectTaskProject(tasks, taskId, builder.projectId ?? null);
     const routed = await this.host.placement
-      .routeTask(taskId, told, shape, machine, route, (routed) => {
+      .routeTask(taskId, brief, shape, machine, route, (routed) => {
         refuseUnservedName(this.options, this.host, builder, input.named, routed);
         if (unserved(routed) || !stillAsked()) return;
         tasks.create({

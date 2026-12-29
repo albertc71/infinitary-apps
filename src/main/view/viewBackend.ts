@@ -110,9 +110,10 @@ import { FollowedLook, ViewLook } from "./viewLook";
 import type { ViewNetworkOptions } from "./viewNetworkOptions";
 import { ViewNotices } from "./viewNotices";
 import { type TakeOverOutcome, ViewTakeOver, viewTakeOverWords } from "./viewTakeOver";
+import { ViewWorkHere } from "./viewWorkHere";
 import { OWN_LOOK, settingsNowWithLook } from "./windowLook";
 
-const COMMUNITY_LISTS = contractChange("community-lists");
+const COMMUNITY_FIND = contractChange("community-find");
 const COMMUNITY_TABS = contractChange("community-tabs");
 const MOVE_FROM_A_VIEW = contractChange("move-from-a-view");
 /** Settings -> Secrets from a view (`secrets-from-a-view.md`). */
@@ -262,11 +263,12 @@ export type ViewBackendOptions = ViewNetworkOptions & {
    */
   workDir?: string;
   /**
-   * Each time the link to the other Mac is caught up, at the start too: a
-   * Mac that runs work checks its work half then (docs/view.md, "A Mac that
-   * runs work").
+   * Each time the other Mac answers this one as a computer on its list, at
+   * the start too: the link is caught up, or only its window was refused for
+   * Can control being off. A Mac that runs work checks its work half then
+   * (docs/view.md, "Setting its work up again").
    */
-  onConnected?: () => void;
+  onListed?: () => void;
   /** The other Mac's Fix it on this Mac's row: check the work half again. */
   onSetUpWork?: () => void;
   chooseBrowserFiles?: import("@core/host").HostTaskBrowser["chooseFiles"];
@@ -383,6 +385,12 @@ export class ViewBackend {
   private readonly taking: ViewTakeOver | null;
   /** What this Mac's own check last found of its work half (`workSetupFound`). */
   private workFound: WorkSetupReport | null = null;
+  /** The work beside a window refused for Can control being off, which hears no list. */
+  private readonly workHere: ViewWorkHere | null;
+  /** The other Mac answered this launch as to a computer on its list (`listed`). */
+  private heardListed = false;
+  /** The link's last word was that Can control is off, so only a new refusal is heard. */
+  private controlRefused = false;
   /** What the other Mac's list says of this Mac's work: whether it is in reach, and why not. */
   private workThere: { inReach: boolean; workSetup?: DeviceWorkSetup } | null = null;
   /** This app catching up with the other Mac's version (docs/view.md, "Following the home's version"). */
@@ -478,6 +486,16 @@ export class ViewBackend {
           })
         : null;
     this.taking?.watchReach();
+    this.workHere =
+      options.workDir && options.record.grant.kind === "mac"
+        ? new ViewWorkHere({
+            workDir: options.workDir,
+            deviceId: options.record.grant.deviceId,
+            host: () => this.homeAddress(),
+            platform: options.platform ?? hostPlatform(),
+            changed: () => this.changed(),
+          })
+        : null;
     this.follows = new AppFollowsHome({
       updates: options.updates,
       homeVersion: () => this.homeAppVersion(),
@@ -564,6 +582,7 @@ export class ViewBackend {
       onMoved: (moved) => {
         if (moved.to === options.record.grant.deviceId) options.onMovedHere?.();
       },
+      onSaveUnconfirmed: () => options.broadcast("inf:save:unconfirmed", {}),
       onPush: (channel, pushed, replayed) => {
         // The first mate's own cards name its computer where they say this computer.
         const payload =
@@ -677,7 +696,7 @@ export class ViewBackend {
         void this.approver.refresh();
         // A new connection: the other Mac forgot every watch with the last one.
         this.browsers.again();
-        options.onConnected?.();
+        this.heardAsListed();
         // A home on a newer version has this app follow it, while the window shows it.
         if (!this.background) this.follows.connected();
         if (options.localTailscale) this.sayTailscale(options.localTailscale.status());
@@ -798,17 +817,14 @@ export class ViewBackend {
       ...(this.options.carriedOn !== undefined
         ? { carriedOn: { at: this.options.carriedOn } }
         : {}),
-      ...(() => {
-        const workSetup = this.workSetup();
-        return workSetup ? { workSetup } : {};
-      })(),
+      ...(state.controlOff ? this.workHere?.reading() : this.workSetup()),
       ...(this.homeLacks(EVERY_VIEW_ASKS) ? { needsUpdateThere: true as const } : {}),
       ...(this.homeLacks(BROWSER_FROM_ANY_VIEW) ? { browserNeedsUpdateThere: true as const } : {}),
       ...(this.homeLacks(DEVICES_FROM_A_VIEW) ? { devicesNeedUpdateThere: true as const } : {}),
       ...(state.homeChanges !== null && !listsChange(state.homeChanges, SECRETS_FROM_A_VIEW)
         ? { secretsNeedUpdateThere: true as const }
         : {}),
-      ...(state.homeChanges !== null && !listsChange(state.homeChanges, COMMUNITY_LISTS)
+      ...(state.homeChanges !== null && !listsChange(state.homeChanges, COMMUNITY_FIND)
         ? { communityNeedsUpdateThere: true as const }
         : {}),
       ...(state.homeChanges !== null && !listsChange(state.homeChanges, COMMUNITY_TABS)
@@ -1071,6 +1087,7 @@ export class ViewBackend {
     this.unsubLocalTailscale?.();
     this.unfollowNetwork?.();
     this.taking?.dispose();
+    this.workHere?.rest();
     // Only the shown link's follow is the updater's; one in the background stepped aside already.
     this.follows.dispose(!this.background);
     this.notices.stop();
@@ -1193,6 +1210,7 @@ export class ViewBackend {
    */
   workSetupFound(report: WorkSetupReport | null): void {
     this.workFound = report;
+    this.workHere?.checked(report);
     this.changed();
     const changes = this.link.state().homeChanges;
     if (!report || !listsChange(changes, WORK_SETUP)) return;
@@ -1208,12 +1226,26 @@ export class ViewBackend {
    * Mac has it in reach; otherwise why this Mac's own check could not set it
    * up, or why the other Mac finds it has not reached it.
    */
-  private workSetup(): DeviceWorkSetup | undefined {
-    if (this.record.grant.kind !== "mac" || this.workThere?.inReach) return undefined;
+  private workSetup(): { workSetup?: DeviceWorkSetup } {
+    if (this.record.grant.kind !== "mac" || this.workThere?.inReach) return {};
     if (this.workFound?.state === "blocked")
-      return { state: "blocked", reason: this.workFound.reason ?? "not-reached" };
-    if (this.workThere?.workSetup) return this.workThere.workSetup;
-    return this.workFound?.state === "starting" ? { state: "starting" } : undefined;
+      return { workSetup: { state: "blocked", reason: this.workFound.reason ?? "not-reached" } };
+    if (this.workThere?.workSetup) return { workSetup: this.workThere.workSetup };
+    return this.workFound?.state === "starting" ? { workSetup: { state: "starting" } } : {};
+  }
+
+  /**
+   * Whether the other Mac has this one on its list, as it said this launch:
+   * it welcomed the window, or refused it for Can control alone, which it
+   * does only to a computer it admitted.
+   */
+  listed(): boolean {
+    return this.heardListed && !this.link.state().removed;
+  }
+
+  private heardAsListed(): void {
+    this.heardListed = true;
+    this.options.onListed?.();
   }
 
   private heardDevices(payload: unknown): void {
@@ -1254,7 +1286,12 @@ export class ViewBackend {
     if (state.contact === "in-reach") this.foldOnce(state);
     // A replay cut short ends with the connection; the next welcome says again.
     if (state.contact === "lost" || state.contact === "closed") this.replaying = false;
+    const refused = state.controlOff === true && !this.controlRefused;
+    this.controlRefused = state.controlOff === true;
+    if (this.controlRefused) this.workHere?.watch();
+    else this.workHere?.rest();
     this.changed();
+    if (refused) this.heardAsListed();
   }
 
   /** Asks the fold once per view, of a home that lists it; a refusal leaves both entries as they are. */

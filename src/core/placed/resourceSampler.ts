@@ -158,6 +158,11 @@ export class ResourceSampler {
     return pending;
   }
 
+  /** A reading for a reader here, which leaves the home's choice about the file change service as it was. */
+  readAgain(): Promise<ResourceObservation> {
+    return this.read(undefined, this.daemonWatched ? undefined : { fseventsd: false });
+  }
+
   async readDisk(receipt?: DiskReceipt): Promise<DiskObservation | null> {
     if (receipt?.epoch === this.epoch) this.disk?.acknowledge(receipt);
     if (!this.disk || this.pending || this.diskPending) return null;
@@ -205,8 +210,7 @@ export class ResourceSampler {
         ? this.owned.owners
         : undefined;
     };
-    if (!recent())
-      await this.read(undefined, this.daemonWatched ? undefined : { fseventsd: false });
+    if (!recent()) await this.readAgain();
     const keys = new Map(this.diskTasks().map(({ taskId, key }) => [taskId, key ?? taskId]));
     return new Map([...(recent() ?? [])].map(([pid, taskId]) => [pid, keys.get(taskId) ?? taskId]));
   }

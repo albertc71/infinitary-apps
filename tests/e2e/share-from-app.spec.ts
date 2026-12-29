@@ -326,6 +326,22 @@ test("Community's Mine shows how each item stands, shares one and takes a shared
       await expect(stands("panel-tokyo-clock")).toHaveText(m.communityMineTakingBack());
       await page.keyboard.press("Escape");
       const title = cardTitles.takeBack("Tokyo");
+      // INF-21072: its crewmate starts and runs three commands before the window may draw the card,
+      // the last its close-out (docs/card-threads.md, "When a card reaches the stage"), so that work
+      // has its own wait here, and showCard's shorter one holds the window to drawing it.
+      await expect
+        .poll(
+          () =>
+            page.evaluate(
+              async (title) =>
+                (await window.infinitary.cards.list()).some(
+                  (card) => card.title === title && !card.awaiting,
+                ),
+              title,
+            ),
+          { timeout: 60_000 },
+        )
+        .toBe(true);
       await showCard(page, title);
       expect(hub.asked).toBe(0);
       if (evidence)

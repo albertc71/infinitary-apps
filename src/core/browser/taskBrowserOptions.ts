@@ -17,7 +17,7 @@ import type {
   BrowserNavigateInput,
 } from "./crewmateCommands";
 import type { KeptPages } from "./keptPages";
-import type { AnswerProbe } from "./pageAnswers";
+import type { AnswerProbe, InsideLoopback } from "./pageAnswers";
 import type { PagePicture } from "./pagePictures";
 import type { PageStarts } from "./pageStarts";
 import type { ProjectServer } from "./projectServer";
@@ -121,6 +121,11 @@ export type TaskBrowsersOptions = {
   kept?: KeptPages;
   /** Tries a loopback port, as this computer; the real connection attempt when absent. */
   probe?: AnswerProbe;
+  /**
+   * The loopback of a task's container, which its pages reach in place of
+   * this computer's; none for a task in a working copy.
+   */
+  inside?: (taskId: string) => Promise<InsideLoopback | undefined>;
   /**
    * Nothing answers at the loopback address the captain opened a task's
    * page on, and he waits there (docs/task-browser.md, "When nothing

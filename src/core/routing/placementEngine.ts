@@ -19,12 +19,14 @@ import {
   type WorkSystem,
   waitRejections,
 } from "@shared/placement";
+import type { ProjectBlock } from "@shared/projectBlocks";
 import {
   RESOURCE_MAX_AGE_MS,
   resourceObservationSchema,
   validMemoryUsedBytes,
   validResourceMemory,
 } from "@shared/resources";
+import { type RunsIn, runtimeTool } from "@shared/runsIn";
 import type { ComputerResourceReading } from "../placed/computerResources";
 import { resourceCapacity } from "../placed/resourceCapacity";
 import type { RoutePreview, RouteResult } from "./router";
@@ -50,6 +52,8 @@ export function resolvePlacementRequirements(input: {
   home: { system?: DeviceSystem; chip?: DeviceChip };
   /** Git is a substrate requirement for a project working copy. */
   workingCopy: boolean;
+  /** The runtime the task's commands run in, which its computer must have ready. */
+  runsIn?: RunsIn;
 }): ResolvedPlacementRequirements {
   const { project, task, home } = input;
   const intersect = <T>(base: T[] | undefined, refinement: T[] | undefined, fallback: T[]): T[] =>
@@ -80,6 +84,7 @@ export function resolvePlacementRequirements(input: {
     tools: [
       ...new Set([
         ...(input.workingCopy ? ["git"] : []),
+        ...(input.runsIn ? [runtimeTool(input.runsIn)] : []),
         ...(project?.tools ?? []),
         ...(task?.tools ?? []),
       ]),
@@ -112,6 +117,8 @@ export type PlacementCandidate = {
   projectAccess: PlacementFact;
   /** The host whose sign-in this computer lacks for that project (`PlacementFacts.projectSignIn`). */
   projectSignIn?: string;
+  /** What the host names as stopping this computer's sign-in from that project (`PlacementFacts.projectBlock`). */
+  projectBlock?: ProjectBlock;
   /** Its project read ran out of time before the host answered (`PlacementFacts.projectUnanswered`). */
   projectUnanswered?: boolean;
   /** Known physical sharing group. No name/address/OS heuristic may supply this. */
@@ -122,7 +129,8 @@ export type PlacementCandidate = {
   /**
    * This computer starts a task its routing names no model for on its own
    * runtime default, as a This computer project's task starts. The caller
-   * declares it; absent, a computer needs a model its own sign-ins serve.
+   * declares it; absent, a computer needs a model its own sign-ins serve,
+   * and so does one where Use on alone leaves none (`keptByUseOn`).
    */
   runtimeDefault?: boolean;
 };
@@ -268,7 +276,7 @@ export function evaluatePlacement(input: {
     else if (
       candidate.model.result.choice
         ? !Number.isFinite(candidate.model.preferenceRank)
-        : !candidate.runtimeDefault
+        : !candidate.runtimeDefault || keptByUseOn(candidate.model)
     )
       rejections.push("model-unavailable");
     else if (candidate.model.requiresReasoningWait) rejections.push("model-floor");
@@ -626,22 +634,45 @@ export function floorHold(candidates: readonly PlacementEvaluation[]): RouteResu
   return held[0]?.result;
 }
 
+/** Whether Use on alone leaves a computer no model the task may take (`RouteResult.useOnOnly`). */
+export function keptByUseOn({ result, named }: Pick<RoutePreview, "result" | "named">): boolean {
+  return result.useOnOnly === true && (named ? !named.served : !result.choice);
+}
+
+/**
+ * Whether a task no computer took waits for an account's Use on: some
+ * computer was refused for its model alone, and Use on is why. The caller
+ * asks only once neither a level's reset (`floorHold`) nor a sign-in
+ * (`signInHold`) would start the task, since either ends the wait first.
+ */
+export function leftOutHold(candidates: readonly PlacementEvaluation[]): boolean {
+  return candidates.some(
+    (row) =>
+      row.model !== null &&
+      keptByUseOn(row.model) &&
+      row.rejections.every((reason) => reason === "model-unavailable"),
+  );
+}
+
 /**
  * The computer a task no computer took waits on for its own sign-in where
- * the project lives (INF-9012): one refused for that sign-in, and otherwise
- * only for room, this computer first, then the first other in order.
- * Undefined while a computer that needs no sign-in waits only for room,
+ * the project lives (INF-9012), or for the organization that stops that
+ * sign-in (`block`): one refused for it, and otherwise only for room, this
+ * computer first, then the first other in order.
+ * Undefined while a computer with neither in its way waits only for room,
  * since that one takes the task with nothing from the captain.
  */
 export function signInHold(
   candidates: readonly PlacementCandidate[],
   evaluations: readonly PlacementEvaluation[],
-): { computerId: string | null; host: string } | undefined {
+): { computerId: string | null; host: string; block?: ProjectBlock } | undefined {
   const room = (reasons: readonly PlacementRejection[]) =>
     waitRejections(reasons).every((reason) => ROOM_REJECTIONS.includes(reason));
   const rows = evaluations.flatMap((row) => {
-    const host = candidates.find((each) => each.computerId === row.computerId)?.projectSignIn;
-    return row.rejections.length > 0 ? [{ row, host }] : [];
+    const candidate = candidates.find((each) => each.computerId === row.computerId);
+    const block = candidate?.projectBlock;
+    const host = candidate?.projectSignIn ?? block?.host;
+    return row.rejections.length > 0 ? [{ row, host, block }] : [];
   });
   if (rows.some(({ row, host }) => !host && room(row.rejections))) return undefined;
   const held = rows
@@ -652,7 +683,13 @@ export function signInHold(
         room(row.rejections.filter((reason) => reason !== "project-unavailable")),
     )
     .sort((a, b) => Number(a.row.computerId !== null) - Number(b.row.computerId !== null))[0];
-  return held?.host ? { computerId: held.row.computerId, host: held.host } : undefined;
+  return held?.host
+    ? {
+        computerId: held.row.computerId,
+        host: held.host,
+        ...(held.block ? { block: held.block } : {}),
+      }
+    : undefined;
 }
 
 function resourceRejection(reading: ComputerResourceReading): PlacementRejection | null {

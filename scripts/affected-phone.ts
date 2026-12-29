@@ -5,7 +5,9 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { PHONE_MESSAGES_PATH } from "./generate-messages.ts";
 import { catalogHosts, HOST_MODULES, hostCodeReach, PHONE_CARD_CATALOG } from "./phone-card-modules.ts";
+import { holdsPhoneFiles, phoneVersion, writtenPhoneFiles } from "./phone-files.ts";
 import { PACKAGE_TEST_FIXTURES, PART_OWNERS, phoneFileOwners, SHARED_FILE_OWNERS } from "./phone-part-owners.ts";
+import { bridgeValues, workedOutHosts } from "./phone-worked-out.ts";
 import { commentOnly } from "./source-comments.ts";
 import { before, catalogFileLines, changedMessages, changedSides, diffHunks, hostCalls, hostLines, quietLine } from "./words-diff.ts";
 import {
@@ -25,6 +27,9 @@ const INPUTS = [
   "scripts/phone-checks.ts", "scripts/phone-failure-logs.ts", "scripts/phone-activity.ts", "scripts/phone-simulator.ts",
   // INF-1645: the one Xcode and iOS simulator every Mac's phone check uses.
   "scripts/phone-pin.json",
+  // Writes the phone's generated files, which the chooser compares between two versions.
+  "scripts/phone-files.ts",
+  ".github/actions/phone-files/action.yml",
   // INF-1596: the sweep of earlier runs' simulators and scratch folders at the gate's start.
   "scripts/phone-leftovers.ts",
   // INF-5387 piece 1: the deadline of every command the gate runs.
@@ -67,6 +72,8 @@ const INPUTS = [
   "scripts/generate-phone-settings.ts", "tests/helpers/phoneSettings.ts",
   // INF-3830 piece 2: the test home's fixture panel and the controls the Panels part asks of it.
   "tests/helpers/phonePanels.ts", "tests/fixtures/phone-panels/phone-tally/", "tests/fixtures/phone-panels/phone-shy/",
+  // The panels-folded part's stand-in panels, whose headers the phone shows collapsed (INF-19387).
+  "tests/fixtures/phone-panels/phone-survey/", "tests/fixtures/phone-panels/phone-runners/",
   // The panels-files part's fixture panel, which keeps a file for the phone to show.
   "tests/fixtures/panel-files/reports/",
   // INF-4207 piece 9: the test home's computer that keeps a copy, which the take-over part asks to take over.
@@ -86,14 +93,18 @@ const INPUTS = [
   "tests/helpers/phoneProjectFilter.ts",
   // INF-7399: the new cards "N new" walks and the switch that refuses their sightings.
   "tests/helpers/phoneNewCards.ts",
+  // The typeface the test home holds to keep a body undrawn, in the swipe part's late cards and the new cards walk.
+  "tests/helpers/phoneLateFontCards.ts",
   // INF-6865: the cards-revised-scroll part's long card, revised in place.
   "tests/helpers/phoneRevisedCard.ts",
+  // INF-18817: the same part's approval card, which a waiting call joins while it is read.
+  "tests/helpers/phoneApprovalCard.ts",
   "tests/helpers/phoneSwipeFixture.ts",
   // INF-7472: the scene-drift part's crew and cards.
   "tests/helpers/phoneSceneDrift.ts",
   // INF-6476: the test home's removal, which many parts start from and the weak-link part's removal check reads.
   "tests/helpers/phoneRemove.ts",
-  // What the test home's core reads from its process, the switch that serves its scripted crewmates tools among them.
+  // What the test home's core reads from its process.
   "tests/helpers/phoneHomeEnv.ts",
 ] as const;
 // INF-827 (the captain's "skip changes to unused setup"): the device gates never run this
@@ -1511,6 +1522,9 @@ function main(): void {
     head: { type: "string", default: "HEAD" },
     // INF-4071: the version whose affected request last passed; the change's own edits since it choose the parts.
     since: { type: "string" },
+    // The run each earlier version passed or failed in; without one, no file worked out from merged code keeps its pass.
+    "since-run": { type: "string" },
+    "failed-run": { type: "string" },
     // Fix 2 of the phone queue review: the version of the branch's newest request, which failed, the folder holding
     // its pass records, and the file this request keeps the passes it leaves out in, for the request after it.
     failed: { type: "string" },
@@ -1541,39 +1555,53 @@ function main(): void {
   const onBatch = batchBase(merged.base, values.head, git, earlier, [], deleted);
   const base = { base: onBatch.base, ignored: merged.ignored };
   if (onBatch.batch) console.error(`This branch is built on the batch or practice version ${onBatch.batch}; comparing with it.`);
+  // The phone's generated files are not committed, so a version is compared as scripts/phone-files.ts builds it.
+  const sincePass = Boolean(values.since || values.failed);
+  const version = (from: string, head: string) => phoneVersion(root, from, head, { sincePass });
   // Chooses the parts the change reaches, comparing only the change's own edits since `sinceCommit` when it names one;
   // `wholeEdited` names the parts whose test code the whole change edits (requestedParts).
-  const choose = (sinceCommit: string | undefined, wholeEdited: readonly string[] = []) => {
-    const range = `${base.base}...${values.head}`;
+  const choose = (sinceCommit: string | undefined, passRun: string | undefined, wholeEdited: readonly string[] = []) => {
     let paths: string[] | undefined;
+    let now: ReturnType<typeof version> | undefined;
     try {
-      paths = git(["diff", "--name-only", "-z", range, "--"]).split("\0").filter(Boolean);
-    } catch { /* An unreadable comparison must not silently omit the gate. */ }
+      now = version(base.base, values.head);
+      paths = git(["diff", "--name-only", "-z", now.point, now.head, "--"]).split("\0").filter(Boolean);
+    } catch (error) {
+      // An unreadable comparison must not silently omit the gate.
+      console.error(`The change could not be read: ${(error as Error).message}`);
+    }
     // INF-4071: after a pass, only the files the change's own edits since that version reach count; the others keep
     // the earlier pass as their proof. A last pass that cannot be read leaves the whole change counted.
-    let since: { commit: string; batch?: string } & ReturnType<typeof editsSince> | undefined;
-    if (sinceCommit && paths) {
+    let since: { commit: string; batch?: string; workedOut?: { run: string; files: string[] } } & ReturnType<typeof editsSince> | undefined;
+    if (sinceCommit && now) {
       try {
         const last = batchBase(requestBase(readable.base, sinceCommit, git).base, sinceCommit, git, earlier, [], deleted);
         if (last.batch) console.error(`The earlier version ${sinceCommit} was built on the batch version ${last.batch}; reading its edit from it.`);
-        const version = (from: string, head: string) => ({ point: git(["merge-base", from, head]).trim(), head });
-        since = { commit: sinceCommit, ...(last.batch ? { batch: last.batch } : {}),
-          ...editsSince(git, version(last.base, sinceCommit), version(base.base, values.head)) };
+        const pass = version(last.base, sinceCommit);
+        since = { commit: sinceCommit, ...(last.batch ? { batch: last.batch } : {}), ...editsSince(git, pass, now) };
+        // A pass over a committed host is no proof of the one its sources build.
+        if (passRun && ![sinceCommit, values.head].some((commit) => holdsPhoneFiles(root, commit))) {
+          try {
+            const files = workedOutHosts(git, pass, now, since, since.files.filter((path) => PHONE_HOSTS.test(path)), bridgeValues(root));
+            if (files.length) since = { ...since, files: since.files.filter((path) => !files.includes(path)), workedOut: { run: passRun, files } };
+          } catch (error) {
+            console.error(`The card and panel hosts count as edited since ${sinceCommit}: ${(error as Error).message}`);
+          }
+        }
         paths = since.files;
       } catch {
         console.error(`Phone version ${sinceCommit} could not be read; comparing the whole change with ${base.base}.`);
       }
     }
     // INF-17036: a Swift or Kotlin file whose whole change since the merge point touches only comments builds the same
-    // app and tests, so it is no phone input; an unreadable side keeps it.
+    // app and tests, so it is no phone input; an unreadable side keeps it. Both sides are read from the compared trees,
+    // which alone hold the generated files.
     let quiet: string[] = [];
-    if (paths) {
-      try {
-        const point = git(["merge-base", base.base, values.head]).trim();
-        const show = (commit: string, path: string) => { try { return git(["show", `${commit}:${path}`]); } catch { return undefined; } };
-        quiet = paths.filter((path) => commentOnly(path, show(point, path), show(values.head, path)));
-        paths = paths.filter((path) => !quiet.includes(path));
-      } catch { /* With no merge point read, every changed file counts. */ }
+    if (paths && now) {
+      const { point, head } = now;
+      const show = (tree: string, path: string) => { try { return git(["show", `${tree}:${path}`]); } catch { return undefined; } };
+      quiet = paths.filter((path) => commentOnly(path, show(point, path), show(head, path)));
+      paths = paths.filter((path) => !quiet.includes(path));
     }
     // The test files the comparison counts, so a narrowed comparison reads no other test file's edits.
     const macTests = PHONE_PARTS.flatMap((part) => "mac" in part && part.mac ? [suiteFile(part)!] : []);
@@ -1582,7 +1610,7 @@ function main(): void {
     // pass, the words, generated-file and test readers read only the change's own edits since it (editsSince), so an
     // edit the pass already proved reaches no part again.
     const changeDiff = (files: string[]) =>
-      since ? since.diff(files) : git(["diff", "-U0", "--no-renames", range, "--", ...files]);
+      since ? since.diff(files) : git(["diff", "-U0", "--no-renames", now!.point, now!.head, "--", ...files]);
     let generatedDiff: string | undefined;
     if (paths?.includes(GENERATED_CONTRACT)) {
       try {
@@ -1611,7 +1639,8 @@ function main(): void {
         } catch { /* With no record read, a host's own code keeps every owner. */ }
         const sources = new Map<string, string>();
         try {
-          for (const path of git(["ls-files", "-z", "--", "ios/"]).split("\0").filter((each) => each.endsWith(".swift"))) {
+          const held = git(["ls-files", "-z", "--", "ios/"]).split("\0");
+          for (const path of new Set([...held, ...writtenPhoneFiles(root)].filter((each) => each.startsWith("ios/") && each.endsWith(".swift")))) {
             const text = readFile(join(root, path));
             if (text !== undefined) sources.set(path, text);
           }
@@ -1650,18 +1679,19 @@ function main(): void {
     return { paths, quiet, since, decision, placement, reached, edited, alone, packageTests };
   };
   const { paths, quiet, since, decision, placement, reached, alone, packageTests } =
-    choose(values.since, values.since && values.request ? choose(undefined).edited : []);
+    choose(values.since, values["since-run"], values.since && values.request ? choose(undefined, undefined).edited : []);
   // Fix 2 of the phone queue review (the captain's "a request after a failed one keeps the parts that passed, when
   // edits since reach none of them"): an affected request after the branch's newest request failed leaves out each pass
   // that request passed or kept whose part the change's own edits since its version reach none of. A record or
   // comparison that cannot be read keeps nothing, so every pass of the selection runs.
-  let failed: { commit: string; passed: string[]; reached: string[]; kept: PhoneJob[] } | undefined;
+  type WorkedOut = NonNullable<typeof since>["workedOut"];
+  let failed: { commit: string; passed: string[]; reached: string[]; kept: PhoneJob[]; workedOut?: WorkedOut } | undefined;
   if (values.failed && values["failed-passes"] && values.request && values.coverage === undefined) {
     try {
       const passed = failedRequestPasses(values["failed-passes"]);
-      const later = passed.length ? choose(values.failed) : undefined;
+      const later = passed.length ? choose(values.failed, values["failed-run"]) : undefined;
       if (later && !later.since) throw new Error(`the change since ${values.failed} could not be read`);
-      failed = { commit: values.failed, passed, reached: later?.reached ?? [], kept: [] };
+      failed = { commit: values.failed, passed, reached: later?.reached ?? [], kept: [], workedOut: later?.since?.workedOut };
     } catch (error) {
       console.error(`The failed request's passes at ${values.failed} are not kept: ${(error as Error).message}.`);
     }
@@ -1705,15 +1735,18 @@ function main(): void {
   // A request that stops at its first failed pass stops its other jobs too.
   console.log(`stop_early=${requestStopsEarly(selection)}`);
   console.log(`small=${smallPhoneCheck(jobs)}`);
-  if (values.placement) writeFileSync(values.placement, `${JSON.stringify({ run, base: base.base, ...(base.ignored ? { ignoredBase: base.ignored } : {}), ...(onBatch.batch ? { batch: onBatch.batch } : {}), ...(since ? { since: since.commit, ...(since.batch ? { sinceBatch: since.batch } : {}), ownEdits: since.files } : {}), ...(failed ? { failed: { commit: failed.commit, reachedSince: failed.reached, kept: failed.kept.map(phonePassName) } } : {}), inputs: decision.reasons, ...(quiet.length ? { commentOnly: quiet } : {}), ...(packageOnly ? { packageTests } : {}), parts: placement, coverage: kept, iphoneOnly, screens, repeats, ...(waiting.length ? { waiting } : {}), jobs }, null, 2)}\n`);
+  if (values.placement) writeFileSync(values.placement, `${JSON.stringify({ run, base: base.base, ...(base.ignored ? { ignoredBase: base.ignored } : {}), ...(onBatch.batch ? { batch: onBatch.batch } : {}), ...(since ? { since: since.commit, ...(since.batch ? { sinceBatch: since.batch } : {}), ownEdits: since.files, ...(since.workedOut ? { workedOut: since.workedOut } : {}) } : {}), ...(failed ? { failed: { commit: failed.commit, reachedSince: failed.reached, kept: failed.kept.map(phonePassName), ...(failed.workedOut ? { workedOut: failed.workedOut } : {}) } } : {}), inputs: decision.reasons, ...(quiet.length ? { commentOnly: quiet } : {}), ...(packageOnly ? { packageTests } : {}), parts: placement, coverage: kept, iphoneOnly, screens, repeats, ...(waiting.length ? { waiting } : {}), jobs }, null, 2)}\n`);
+  const workedOutLine = (commit: string, workedOut: WorkedOut) => workedOut
+    ? [`Kept from run ${workedOut.run} at ${commit}: ${workedOut.files.join(", ")}. They differ since then only by what merged code made of them. That run passed the parts they reached then, or kept them from the run its own summary names; a break only two changes' card code makes together, or one in a part main gave these files since that this request does not start, shows at the daily run on main.`, ""]
+    : [];
   const row = (each: Placement) =>
     `- ${each.kept ? "Runs" : "Left"}: ${each.part}, distance ${each.distance}, ${each.minutes === undefined ? "no time" : `${each.minutes.toFixed(1)} minutes`}: ${each.reason}; ${each.why}`;
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,
     ["### Native phone gate", "",
       ...(base.ignored ? [`The requested base ${base.ignored} is behind this branch's merge point with main, so the change is read from ${merged.base}.`, ""] : []),
       ...(onBatch.batch ? [`This branch is built on the batch version ${onBatch.batch}, so the change is read from it; each of the batch's other changes ran its own phone check.`, ""] : []),
-      ...(since ? [`Only the change's own edits since its last pass at ${since.commit}${since.batch ? `, read from the batch version ${since.batch} it was built on,` : ""} count; the earlier pass stays the proof for every other part. Edited since: ${since.files.join(", ") || "nothing"}.`, ""] : []),
-      ...(failed ? [`The branch's newest request failed at ${failed.commit}. The change's own edits since then reach ${failed.reached.join(", ") || "no part"}; its passes of the other parts stay their proof and run again only when their part is reached. Kept: ${failed.kept.map(phonePassName).join(", ") || "none"}.`, ""] : []),
+      ...(since ? [`Only the change's own edits since its last pass at ${since.commit}${since.batch ? `, read from the batch version ${since.batch} it was built on,` : ""} count; the earlier pass stays the proof for every other part. Edited since: ${since.files.join(", ") || "nothing"}.`, "", ...workedOutLine(since.commit, since.workedOut)] : []),
+      ...(failed ? [`The branch's newest request failed at ${failed.commit}. The change's own edits since then reach ${failed.reached.join(", ") || "no part"}; its passes of the other parts stay their proof and run again only when their part is reached. Kept: ${failed.kept.map(phonePassName).join(", ") || "none"}.`, "", ...workedOutLine(failed.commit, failed.workedOut)] : []),
       ...(quiet.length ? [`These files change only comments, so they reach no part: ${quiet.join(", ")}.`, ""] : []),
       ...(decision.run ? decision.reasons.map((reason) => `- ${reason}`) : ["No phone input the gate uses changed beyond the contract version number and comments."]),
       ...(packageOnly ? ["", `The change's phone inputs are package test fixtures and generated files that reach no part, so one job runs ${packageTests.join(", ")} alone on a phone Mac, with no app build or simulator.`] : []),

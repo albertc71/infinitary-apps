@@ -9,12 +9,21 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ADDS_PATH } from "../scripts/registry/adds.mjs";
+import { DETAILS_PATH, detailsText, type ItemDetails } from "../scripts/registry/details.mjs";
 import { CHECKED_PATH, markGone } from "../scripts/registry/gone.mjs";
-import { blobId, commentBody, INDEX_NOTICE_BYTES, indexText } from "../scripts/registry/rules.mjs";
+import {
+  blobId,
+  commentBody,
+  INDEX_NOTICE_BYTES,
+  indexText,
+  listingPath,
+  listingText,
+} from "../scripts/registry/rules.mjs";
 import { listingsAt, settlePull, settleReport } from "../scripts/registry/settle.mjs";
-import { sweep } from "../scripts/registry/upkeep.mjs";
+import { startDetails, sweep } from "../scripts/registry/upkeep.mjs";
 import { type Listing, readListingIndex } from "../src/shared/listings";
-import { manyListings, newestOf, publish, repositoryOf } from "./helpers/manyListings";
+import { manyDetails, manyListings, newestOf, publish, repositoryOf } from "./helpers/manyListings";
 import { FakeRegistry } from "./helpers/registryGitHub";
 
 /** What the captain approved: most of GitHub's standard 1,000 requests an hour stay for other workflows. */
@@ -89,6 +98,62 @@ describe("the nightly check of 5,000 listings", () => {
     expect(hub.requests.length).toBeLessThan(MOST_OF_THE_HOUR);
     expect(commitsOn(hub)).toBeGreaterThan(1);
     expect(hub.files()[CHECKED_PATH]).toBeUndefined();
+  });
+
+  // The approved discovery plan's part "list-facts" (INF-19767): "Keep INF-19743's request limits".
+  it("keeps the adds, and merges and starts an hour, beside 5,000 entries for a few requests more", async () => {
+    const hub = new FakeRegistry();
+    const listings = manyListings(5_000);
+    const entries = manyDetails(listings);
+    publish(hub, listings, indexText(listings), { [DETAILS_PATH]: detailsText(entries) });
+    const counted = new Map(listings.map(({ id }, i) => [id, { total: 10 + i, month: 10 }]));
+    const answer = { through: "2026-12-25", flagged: 0, adds: counted };
+    const night = await markGone({
+      gh: hub.client(),
+      served,
+      adds: async () => answer,
+      now: () => NOW,
+    });
+    expect(night).toMatchObject({ looked: 5_000, left: 0 });
+    expect(night.requests).toBeLessThan(400);
+    const lines = (path: string) => (hub.files()[path] as string).trimEnd().split("\n");
+    expect(lines(ADDS_PATH)).toHaveLength(5_002);
+    expect(lines(DETAILS_PATH)).toHaveLength(5_002);
+
+    const asked = async (job: () => Promise<unknown>) => {
+      const before = hub.requests.length;
+      expect(await job()).toEqual(expect.anything());
+      return hub.requests.length - before;
+    };
+    // The branch, the index and the details; the one listing with no entry is started besides.
+    hub.refs.registry = hub.commit([hub.refs.registry as string], {
+      ...Object.fromEntries(
+        Object.entries(hub.files()).map(([path, content]) => [path, { content, mode: "100644" }]),
+      ),
+      [DETAILS_PATH]: { content: detailsText(entries.slice(1)), mode: "100644" },
+    });
+    expect(await asked(() => startDetails({ gh: hub.client(), now: NOW }))).toBe(4);
+    expect(hub.dispatches).toEqual([{ details: entries[0]?.id }]);
+
+    const [shape] = manyListings(1) as [Listing];
+    const added = { ...shape, id: "tokyo-clock", author: "octocat" };
+    const octocat = { id: 583231, login: "octocat" };
+    const merge = async (number: number, listing: Listing, item?: ItemDetails) => {
+      const pull = hub.open(number, octocat, {
+        [listingPath(listing.id)]: listingText(listing),
+      });
+      const checked = { action: "review", head: pull.head.sha, author: octocat.id, listing, item };
+      return settlePull({
+        gh: hub.client(),
+        number,
+        checked,
+        review: { result: "pass", reason: "" },
+      });
+    };
+    const without = await asked(() => merge(1, added));
+    const item = { ...(entries[0] as ItemDetails), id: "tokyo-time", commit: newestOf(added) };
+    expect(await asked(() => merge(2, { ...added, id: "tokyo-time" }, item))).toBe(without + 1);
+    expect(lines(DETAILS_PATH)).toHaveLength(5_002);
   });
 
   it("keeps what it found when GitHub stops answering part way", async () => {

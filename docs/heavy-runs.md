@@ -7,6 +7,15 @@ For heavy or possibly heavy work, the caller judges and declares the entire run'
 `LoadLine` (`src/core/placed/loadLine.ts`) is the one writer of declarations, admission and saved group ownership on each computer.
 It answers each run's claims through `LoadClaims` (`src/core/placed/loadClaims.ts`), which changes the line only through it.
 The home owns its local line and each work computer owns its own line.
+A task whose commands run in a container declares nothing:
+the app counts the container's processors and memory once,
+as it starts (`src/core/environments/containerRoom.ts`;
+[worker-environments.md](worker-environments.md),
+"In the app").
+The container keeps its place for as long as it is open,
+and the entry says it is a container (`LoadRun.container`).
+Once admitted it is no command of the task (`runsNoCommand`),
+so it never keeps the task from moving, resting or closing.
 
 ## Asking and running
 
@@ -99,9 +108,13 @@ a `CLAIM_UNSTARTED` answer still asks again there.
 The outer wrapper's own starts, before the run asks for its place, are not covered: refused there, the command ends at once with nothing in the line.
 
 The wrapper waits inside the caller's shell command, so a shell that stops a command after a time limit counts the wait against it.
-The served words tell a crewmate to give a heavy run the longest limit its shell allows.
+The served words tell a Claude or Pi crewmate to start a heavy run as a background command with the longest limit its shell allows (`CREWMATE_LOAD_LINE`).
+Messages then reach it while the run waits and runs, and the run's end wakes it.
+The words come before the start because a Claude crewmate reads nothing a run prints while that command holds its turn.
+An Antigravity crewmate is told only to give the run the longest limit (`ANTIGRAVITY_LOAD_LINE`): the captain wants no harness change there, since one can get a person's account banned.
 A Pi crewmate's background commands have no time limit.
 A Claude crewmate's client counts a command's own limit from its start and stops the whole process tree when it passes, so every Claude coding session raises the longest limit a command may ask for to 3 days ([Claude client](claude-client.md), "The crewmate on Claude").
+A run started in the foreground leaves the turn free after two minutes there and keeps the rest of that limit, on a client from 2.1.354.
 A lost claim reply may finish on the host later, but neither that reply nor a remembered admission starts the program: the wrapper still requires its own fresh successful admission answer.
 Admission recovery applies only before payload creation, never to a payload launch or another command's effects; invalid requests, revoked keys and owner refusals still end the waiting wrapper at once, a key whose file is gone among them, so a task's close, the app's quit and its next open after a crash each end it.
 An app quit ends every waiting wrapper this way: the quit stops the crewmate's command, and each open gives the task channel new keys and a new port, so a run that waited keeps only its place ("A whole group's lifetime").
@@ -225,7 +238,12 @@ Turning it off while runs wait there asks first, naming how many ([Devices](devi
 The first mate's card for it says the same count, and its press answers the question (`device-scheduler`).
 Turning it on is immediate: the runs already going count against the room, and the next claim waits its turn as before.
 Neither ever stops, pauses or re-queues a running run.
-A crewmate is served the line's instruction (`CREWMATE_LOAD_LINE`) and the load wrapper's words in the secrets line only where the switch is on, read when its conversation starts; the load command stays in every shell, so a background job keeps its cancel line, and its bare help says when that computer's scheduler is off.
+A crewmate is served the line's instruction (`CREWMATE_LOAD_LINE`,
+or `ANTIGRAVITY_LOAD_LINE` on Antigravity) and the load wrapper's words in the secrets line only where the switch is on,
+read when its conversation starts;
+the load command stays in every shell,
+so a background job keeps its cancel line,
+and its bare help says when that computer's scheduler is off.
 A work computer whose Infinitary does not read the switch (`load-scheduler.md`) keeps its line on, so while its switch reads off the home grants its tasks no load command.
 
 The update that brought the switch turned it off on every computer whose line held nothing then, and kept it on, recorded as set, on one that held a run (the captain's pick, "Off at the update, except a computer whose line holds runs then").
@@ -236,6 +254,7 @@ A computer added later starts off.
 ## Capacity and pressure
 
 Admission consumes the existing completed resource sample, not another CPU sampling loop.
+A task's container asks for a reading while it waits and the line has none recent enough (`src/core/environments/containerRoom.ts`), since its task is not yet the crew work that keeps readings coming.
 The observation's age starts before sampling and must remain within the existing freshness allowance.
 Missing or stale readings admit nothing.
 The shared `resourceCapacity` owner retains the existing placement margins: 80 percent of observed idle processor capacity, and available memory minus the greater of 512 MiB or 10 percent of installed memory.
@@ -586,10 +605,13 @@ On a Mac it names `taskpolicy -m`, which ends a program that passes a memory lim
 The app only informs: it never stops, pauses, limits or re-queues the run (INF-1621).
 Memory outside the run's own process group, such as a simulator's, a container's or a separate model server's, is not counted.
 
-A Claude crewmate that waits on a command in its shell reads nothing until the command ends,
-so for this wake and the graphics one below the app first moves each shell command its turn waits on to the client's background,
-where it goes on and is announced when it ends (`backgroundCommands`,
-[Claude client](claude-client.md)).
+A Claude crewmate that waits on a command in its shell reads nothing until the command ends or moves to the client's background.
+A client from 2.1.354 moves it by itself after two minutes and keeps the run's time limit ([Claude client](claude-client.md),
+"The crewmate on Claude"),
+so this wake and the graphics one below wait for that move, at most two minutes.
+On an older client the app first moves each shell command the turn waits on itself,
+where it goes on and is announced when it ends (`backgroundCommands`);
+one from 2.1.285 stops a run moved that way 30 minutes later.
 It never moves a subagent, and a subagent's own command stays with it.
 The client has three seconds to answer (`MOVE_ANSWER_MS`),
 so on a computer that runs work a silent one never holds the task's later orders,
@@ -720,16 +742,29 @@ The join time is that computer's own wall clock in milliseconds, so a run's wait
 It is additive: a hold saved without one takes the time the line first reads it after an update, saved once, and older code ignores the field.
 Only that join-time save is best-effort: when it fails, the restored holds still show and the time is saved with the line's next change, while a failure to save any change to the holds themselves still stops the line as before.
 It writes before answering admission and refuses admissions when its saved state cannot be read or written.
+After the line opens,
+the holds,
+the restart places and the ended runs ("A run that ended") are written off the main thread,
+so a busy disk holds up only the claims,
+cancels and end lines that wait for the save,
+never the app (`LoadSaves`,
+`src/core/placed/loadSaves.ts`,
+INF-20326).
+The line changes in memory at once, one round of writes runs at a time and takes each file's newest text, and a claim is told its run may start only once the saved holds list it as running.
+Each round writes the restart places before the holds and the ended runs after them, so an end of the app between two writes loses no place.
+A quit waits for the writes already given (`LoadLine.written`).
 
 ### When the holds cannot be kept
 
 Only a background pass's failed save of the holds stops the line; a claim whose own save fails is refused alone, naming the cause.
 Any other error in a pass, such as the home's task record failing after a save, is logged and the next pass goes on admitting (#1536).
 While a save fails, every claim is refused with words naming the cause: no space left on the disk, the load folder cannot be written, or saving them failed.
-Each background pass then saves the holds again, and the first save that lands ends the stop, so runs start with no restart once the disk has space or the folder is writable again.
+Each background pass then saves the holds again,
+and the first save that lands ends the stop and starts what fits,
+so runs start with no restart once the disk has space or the folder is writable again.
 A saved file that cannot be read at startup stops the line until a restart that reads it, with the cause "the saved holds file cannot be read"; the line never rewrites that file.
 The journal writes one `stopped` line with the cause and the system's error, and one `resumed` line when a save lands.
-A stopped line still answers its home with its runs and `stopped`, its cause and since when (`load-line-stopped.md`), and the home reads that line as unknown.
+A stopped line still answers its home with its runs as the disk last kept them and `stopped`, its cause and since when (`load-line-stopped.md`), and the home reads that line as unknown.
 The home writes one Activity line for each stop, naming the computer and the cause, once across restarts of the home (`LineStoppedNotice`).
 A failed declaration store leaves independent measured Use available and marks last-known declarations unavailable, never ended.
 It stores no command, arguments, environment or credentials.
@@ -1069,6 +1104,10 @@ over a missing,
 a short and a full journal,
 and checks that every other entry is kept whole and in order,
 and that a claim is answered while the disk holds the journal's write.
+`src/core/placed/loadSaves.bounded.test.ts` holds and refuses the line's saves on the real line:
+the app goes on and a claim hears nothing while the disk holds one,
+a start is told only once it is saved in every order of 4 events,
+and a restart's kept place is on the disk before the holds stop listing its run.
 `src/core/placed/loadLineOrder.test.ts` covers the line's order: a run too big for its computer refused and released, the warning a waiting run asking over half of an empty computer gets and its words, the 5-minute passing window and its journal entry, its bound under a stream of small runs, runs starting by priority with a less urgent run never passing and a put-back first in line keeping its window time, a seeded property check of the ordering rules with generated priorities and priority changes, the run whose task holds the least starting first and passing the first in line only for a task holding no more, with a seeded property check of that order over generated arrivals of several runs per task, ends, readings, measured memory above declarations and clocks, what "ahead" counts, and a dropped wait's place.
 `src/core/placed/loadLineRebuild.bounded.test.ts` checks an owed rebuild's rank on the real line:
 every mix of priorities and owed rebuilds over three waiting tasks,

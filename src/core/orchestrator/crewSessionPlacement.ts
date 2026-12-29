@@ -1,5 +1,4 @@
-import type { AppToolWordsMode } from "../axi/appToolWords";
-import { crewmateToolsFor } from "../pi/crewmateTaskTools";
+import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import type { PlacedHost } from "../placed/crewMachines";
 import { onConversationTurn } from "../session/conversationTurns";
 import { bindTools } from "../session/tools";
@@ -153,15 +152,6 @@ export class CrewSessionPlacement {
     }
   }
 
-  /**
-   * How the task's open conversation's served text names the app's tools
-   * (`TaskRuntime.appToolWords`), which its computer's answers to its tool
-   * calls speak in too; tools while none is open.
-   */
-  appToolWordsOf(taskId: string): AppToolWordsMode {
-    return this.core.tasks.get(taskId)?.appToolWords ?? "tools";
-  }
-
   /** The review verdict the task's crewmate knew at its newest report (`PlacedHost.reportHeard`). */
   reportHeard(taskId: string): number | undefined {
     return this.core.tasks.get(taskId)?.explicitHeard;
@@ -184,7 +174,7 @@ export class CrewSessionPlacement {
     const personal = this.core.facts.isPersonalTask(taskId)
       ? this.core.options.personal
       : undefined;
-    return bindTools(crewmateToolsFor(), this.core.toolHooks.crewmateHooks(task, personal)).map(
+    return bindTools(CREWMATE_TOOLS, this.core.toolHooks.crewmateHooks(task, personal)).map(
       (tool) => tool.name,
     );
   }
@@ -201,9 +191,10 @@ export class CrewSessionPlacement {
   /**
    * These tasks' computer is in reach again and caught up: what waited on
    * their lanes goes now, one lane per turn of the main thread, and a start
-   * that waited for it may start.
+   * that waited for it may start. With `ahead`, only the lanes go on
+   * (`PlacedHost.caughtUp`).
    */
-  placedCaughtUp(taskIds: readonly string[]): void {
+  placedCaughtUp(taskIds: readonly string[], ahead = false): void {
     // An open settling after the home quit: the task record may be closed already.
     if (this.core.disposed()) return;
     for (const taskId of taskIds) {
@@ -220,6 +211,7 @@ export class CrewSessionPlacement {
       this.core.options.inbox.reparkUndelivered(stranded);
       void onConversationTurn(taskId, async () => this.placedSettled(taskId));
     }
+    if (ahead) return;
     void this.core.watch.sweepGates(this.core.now());
     this.core.facts.broadcastCrewCounts();
   }

@@ -107,6 +107,7 @@
   "shellKeyReminderHint": "اضغطه مرة واحدة ولن يظهر هذا بعدها",
   "shellKeyReminderNotTyping": "في غير أثناء الكتابة",
   "shellLastTurnFromCommand": "من {command}",
+  "shellLastTurnInterrupted": "تمت المقاطعة",
   "shellLastTurnPictureOnly": "صورة",
   "shellLastTurnRevert": "التراجع عن آخر رسالة لك",
   "shellLastTurnReverted": "تم التراجع",

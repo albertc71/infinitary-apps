@@ -1,6 +1,6 @@
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { recordScratchFolder } from "./runScratchFolders.ts";
 
 /**
@@ -72,6 +72,28 @@ export function socketScratchDir(prefix: string): string {
   refuseWhileLoading("socketScratchDir", prefix);
   const dir = mkdtempSync(join("/tmp", prefix));
   return removeLater(dir);
+}
+
+const PLAIN = /^[A-Za-z0-9_./-]+$/;
+
+/**
+ * `path` by a name that is one word to a POSIX shell however deeply quoted:
+ * a stand-in a test writes into a command in place of a real program's path
+ * can land inside text the command quotes again, such as a `sh -c` script,
+ * where a quoted path closes the outer quote and a bare one splits at a space
+ * the run's TMPDIR may hold. The name goes through a link under `/tmp` to
+ * `path`'s folder, so a stand-in that finds its neighbors from `$0`, as an
+ * app bundle's program does, still finds them.
+ */
+export function plainPath(path: string): string {
+  if (PLAIN.test(path)) return path;
+  const name = basename(path);
+  if (!PLAIN.test(name))
+    throw new Error(`plainPath: ${JSON.stringify(name)} is not one shell word`);
+  refuseWhileLoading("plainPath", name);
+  const folder = join(removeLater(mkdtempSync(join("/tmp", "infinitary-plain-"))), "at");
+  symlinkSync(dirname(path), folder);
+  return join(folder, name);
 }
 
 const CHECKOUT_SCRATCH = join(

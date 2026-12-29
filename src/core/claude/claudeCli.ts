@@ -338,14 +338,23 @@ export const readClaudeClientVersion: ReadClientVersion = (executable) =>
  * cache key is the file's identity, so the client's own updater (which
  * replaces the file behind the symlink) invalidates it. A failed read is
  * not remembered.
+ *
+ * A version manager's shim (Volta, an nvm or asdf script) keeps its own
+ * file when the client behind it is updated, so its identity cannot see
+ * the update. A remembered version below `floor` is therefore read again:
+ * otherwise a client the person updated stays refused as too old until
+ * the app restarts.
  */
 export async function claudeClientVersion(
   executable: string,
   read: ReadClientVersion = readClaudeClientVersion,
+  floor?: string,
 ): Promise<string | undefined> {
   const key = fileIdentity(executable);
   const cached = versionCache.get(executable);
-  if (cached && cached.key === key) return cached.version;
+  const tooOld =
+    cached !== undefined && floor !== undefined && compareVersions(cached.version, floor) < 0;
+  if (cached && cached.key === key && !tooOld) return cached.version;
   const version = await read(executable);
   if (version !== undefined) versionCache.set(executable, { key, version });
   return version;
@@ -387,8 +396,8 @@ export async function checkClaudeClient(
       ? await primeClaudeExecutable(env)
       : resolveClaudeExecutable(env, { homes: options.homes });
   if (executable === undefined) return { state: "missing" };
-  const version = await claudeClientVersion(executable, options.read);
   const floor = options.floor ?? claudeClientFloor();
+  const version = await claudeClientVersion(executable, options.read, floor);
   if (version !== undefined && floor !== undefined && compareVersions(version, floor) < 0) {
     return { state: "outdated", executable, version, floor };
   }

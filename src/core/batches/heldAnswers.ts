@@ -29,6 +29,7 @@ import {
   hold,
   type LinePlace,
   placeOf,
+  refusedOf,
   repaired,
   restoresHeldVersion,
   sendBack,
@@ -457,9 +458,9 @@ export async function answerHeldBatch(
  * Stop rule (INF-5323): a combine of a batch that is or was held that cannot
  * carry a declared fix, or a combine of a held batch (`includeMembers`) that
  * cannot carry a held member, pushes nothing, keeps the batch held at its
- * version, records the refusal in `repairSet` and wakes each affected change's
- * crewmate and the repair once. Returns the saved record when the combine
- * stopped, or `undefined` to push.
+ * version, records the refusal of the changes at fault (`refusedOf`) in
+ * `repairSet` and wakes each one's crewmate and the repair once. Returns the
+ * saved record when the combine stopped, or `undefined` to push.
  */
 export function recordHeldRefusals(
   owner: HeldAnswersOwner,
@@ -470,11 +471,10 @@ export function recordHeldRefusals(
   at: number,
   includeMembers = true,
 ): BatchRecord | undefined {
-  const refusedLeft = result.leftOut.filter(
-    (left) =>
-      fixTasks.has(left.change.taskId) ||
-      (includeMembers && open.members.some((m) => m.taskId === left.change.taskId)),
-  );
+  // A released batch goes on without a held change it cannot carry, but never without its fix.
+  if (!includeMembers && !result.leftOut.some(({ change }) => fixTasks.has(change.taskId)))
+    return undefined;
+  const refusedLeft = refusedOf(result.leftOut, open.members, fixTasks);
   if (refusedLeft.length === 0) return undefined;
   let stopped = withBases(owner.record(repo.id), result);
   // If the stop fires after a previous combine released the hold (e.g. a moved default

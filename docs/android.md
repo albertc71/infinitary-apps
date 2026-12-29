@@ -57,8 +57,9 @@ The app is native Kotlin with Jetpack Compose screens and Material 3 components 
   `generate-phone-conversation.ts`,
   `generate-phone-call-turns.ts`,
   `generate-phone-cards.ts`,
-  `generate-phone-settings.ts` and the phone's message files from `generate-messages.ts`) writes an Android output beside its iPhone one,
-  and `pnpm check` holds both fresh.
+  `generate-phone-settings.ts` and the phone's message files from `generate-messages.ts`) writes an Android output beside its iPhone one;
+  git holds neither,
+  and `pnpm install` and every phone build write both.
   Words go to `strings.xml` with plurals in every catalog language, Arabic right to left.
 - **Cards and panels.**
   Card and panel bodies run the generated card runtime in a sandboxed Android System WebView, with a page for the card shown and its neighbours, capped by the phone's memory class.
@@ -227,7 +228,11 @@ Card starts with an arrow pointing toward the face it turns back to: left, and r
 The back's foot keeps the answers count and its stepper, and a step from the back turns the card to its face, where the question is; Ctrl+J and Ctrl+Shift+J step only while the face shows, as on the iPhone.
 Each line of the thread names who wrote it in their color and the time it came, or Sending… while the computer has not carried a reply yet, then its words, the app's own in the quiet color, as the iPhone's `PhoneThreadMessage` draws it.
 A web address in its words is a link, a line another crewmate wrote names it under the words, and the settings a reply carried fold into one line, ending in its arrow as on the iPhone, that opens to each key and value (the kit's `PhoneLinkedWords` and `PhoneThreadSettings`).
-A card its author ended carries the computer's own line saying so among its thread's lines by when it ended (`PhoneCard.messages`), so a line written after it reads under it; the line reads in the app's language from the fact saved beside it (`PhoneCard.endedLine`).
+A card its author ended,
+or its task's close took down unanswered,
+carries the computer's own line saying so among its thread's lines by when it ended (`PhoneCard.messages`),
+so a line written after it reads under it;
+the line reads in the app's language from the fact saved beside it (`PhoneCard.endedLine`).
 A live ask to keep a secret has a back from the start: its face holds no plain field beside the masked ones, and Chat leads its choices and turns it to its back with the caret in the back's field, as Chat opens the Mac's thread.
 A caret in the reply field of the side turning away goes on to the other side's field, and so does a hardware keyboard's focus anywhere on that side; a touch turn with nothing focused leaves the keyboard down.
 When the room between the back's head and foot is shorter than a floor of a few lines, as on a small phone under its last turn, the head goes above the card's top edge as on the iPhone, the thread takes its place, and the back scrolls as a whole to bring the head down.
@@ -316,7 +321,7 @@ the next throw,
 a button's tap or turning the switch off sends it at once,
 and a changed or closed card or losing reach drops it unsent,
 the card coming back with a line saying why.
-The host's Discard beside Merge is an exception: picking its menu row opens the same inline question as tapping its button instead of holding a choice for Undo.
+A button that discards the task is an exception: picking its menu row opens the same inline question as tapping its button instead of holding a choice for Undo.
 Cancel takes focus; Enter never confirms, and only a separate Discard press sends the choice.
 The card follows the finger in a right-to-left language: it moves by its physical offset, a throw to the right is toward the main choice only where the main choice sits on the right, and the bookmark and menu are placed by the screen's left and right, unlike the iPhone, whose card moves the other way there (INF-10796).
 A drag that starts inside Android's edge Back gesture strip on either side stays the system's (`WindowInsets.systemGestures`), so a throw never takes Back.
@@ -336,7 +341,17 @@ each such row saying where they matched,
 and the tag row;
 Backlog and Done fold.
 An urgent, high or low open or active task adds the Mac's priority mark between the status mark and the key (`TaskPriorityMark`, read by `PhoneTaskList.priority` as the Mac's `taskPriorityMarkOf` reads it), and its word ends the row's spoken label.
-The board follows the computer's deltas (`PhoneBoard.applying`) and reads it whole again past a gap; a delta that arrives while a board read is out folds onto that read's answer, and only a gap it leaves there reads the board again, as on the iPhone (INF-14706); a catch-up whose replayed delta has such a gap keeps the board it showed, which the board's `StateFlow` passes over as unchanged, and changes it once when the read answers (INF-14775, `docs/ios.md`); closed rows are read only when Done is opened, a search runs or a closed task's key is pressed.
+The board follows the computer's deltas (`PhoneBoard.applying`) and reads it whole again past a gap;
+a delta that arrives while a board read is out folds onto that read's answer,
+and only a gap it leaves there reads the board again,
+as on the iPhone (INF-14706);
+a catch-up whose replayed delta has such a gap keeps the board it showed,
+which the board's `StateFlow` passes over as unchanged,
+and changes it once when the read answers (INF-14775,
+`docs/ios.md`);
+closed rows are read only when Done is opened,
+Your asks shows,
+a search runs or a closed task's key is pressed.
 A list resting at its top stays there when rows arrive above what it shows, as the iPhone's list does, so new work lands in view; a list scrolled away from its top keeps the rows it showed (`TasksListTopTest`).
 Pressing a row follows `PhoneBoard.opening`: a card waiting on the captain comes forward on Home, otherwise the task's record opens.
 A row's Start sits on it as on the Mac (`PhoneRowMoves.rowStart`), and a long press, or the keyboard's context-menu key, offers the Mac's row moves (`PhoneRowMoves.longPress`), asking first where the Mac asks.
@@ -344,7 +359,12 @@ Start and Continue show at the tap and go back if the computer refuses them; eve
 The record draws `PhoneRecord`'s bar, status, attention, facts and tabs: Info, Timeline, Cards, Files, Activity and Crewmate.
 The open record reads itself again each second while the computer is in reach, and at once each time contact comes back (`PhoneSession.follow`), as the iPhone's record does: the words stay In reach through a quick reconnect, so a line saying the computer is out of reach goes as soon as it is back rather than at the next second.
 Its top row is the Mac's status pill, then the pill's reason, the priority mark of an urgent, high or low open or active task named by its word, and the key.
-Timeline draws the detail read's `time` (`PhoneTaskTime`) as the iPhone's does: one row per lane on one shared track with its total, and a press on a lane lists its stretches; a home that sends no `time` shows no Timeline tab.
+Timeline draws the detail read's `splitTime`,
+or `time` from a home that sends no split (`PhoneTaskTime`),
+as the iPhone's does:
+one row per lane on one shared track with its total,
+and a press on a lane lists its stretches;
+a home that sends neither shows no Timeline tab.
 Info folds the captain's words, why the task was filed and why it has no plan under the goal, shows its tags, and closes the crewmate, branch and policies in a More row.
 Above More, under a rule, Info sets the iPhone's row of facts (`FactStrip`): the model with its level, the reasoning level, the change and its checks with their counts and time, a review's verdict, how the work lands and where it runs, then why that reasoning level was picked; the change opens its page, and the crew summary leaves the reasoning and the counts to this row.
 Its bar offers Drop, Dismiss and the next step (Start, Try again, Continue, Start again, Show the card or Done), and the Crewmate tab shows the transcript, Stop and the Steer box with photos; a steer's sent pictures and files show under its words.
@@ -437,7 +457,18 @@ It stays open on its photo when Android makes the window again for a turn, since
 There is no larger look on the way, since touch has no hover; from a hardware keyboard the photo and its cross are each a Tab stop, the focused photo is ringed, Enter or Space opens it, and Escape closes the viewer with the focus back on the photo that opened it, or on the one shown when that one was removed.
 A message is shown at the tap and comes back into the box when the computer refuses it.
 The newest message may be taken back for its first minute by the Mac's rules, as on the iPhone (`docs/ios.md`, "Talk and tasks"; `docs/task-capture.md`, "Taking back a message"), once the computer lists `take-back-message` and while changes are on (`PhoneSession.canTakeBack`, `PhoneTakeBack` in the kit).
-While it may, a revert icon with no words of its own stands just left of its bubble in a 44 by 32 dp touch area, labeled Revert your last message, and a long press on the bubble, or the context-menu key or Shift+F10 on its round, offers Revert your last message and Edit your last message; both leave when the minute ends, and never stand on the older round, a card round or a message still sending.
+While it may,
+a revert icon with no words of its own stands just left of its bubble in a 44 by 32 dp touch area,
+labeled Revert your last message,
+and a long press on the bubble,
+or the context-menu key or Shift+F10 on its round,
+offers Revert your last message and Edit your last message;
+both leave when the minute ends,
+and never stand on the older round,
+a card round or a message still sending;
+the newest message's row keeps the icon's 32 dp whether or not it shows,
+so the icon leaving moves nothing at any text size,
+the box at the top for a stylus included.
 Revert sends `inf:conversation:take-back` and the round reads Reverted at the tap (`PhoneIntent.Kind.TakeBack`, folded over the last turn by `PhoneIntentFold.lastTurn`), settling on the last turn the phone then reads again, since no push follows; a refusal takes it back and says why.
 Edit puts the message's words in the box, in front of anything typed and with the cursor after them, marked Replaces your last message with a cross that drops the mark and keeps the words, so the next send goes as a new message; an emptied box drops the mark too, and a mark already shown stays past the minute until that message is no longer the newest or is taken back (`PhoneTakeBack.replaces`).
 The send carries `replaces` (`PhoneSession.replace`), so the computer takes the old message back as it keeps the new one, and the strip shows the old one Reverted under the new one at the tap.
@@ -468,7 +499,19 @@ The sample shows Report too, and its Send sends nothing and says so.
 The phone shares a card as the Mac's Share panel does (`docs/card-links.md`, "Sharing from the app"), and every step is one request to the computer, which seals and sends the copy; the phone never holds the share service's keys.
 The card menu (`CardShareControls`, `card-menu`) sits on the bar of every card, open or past, before its size and Report, while the computer's welcome lists `card-links` and its sharing is not turned off.
 Opening it asks the computer how the card stands (`PhoneSession.cardShareState`): while it reads it says so, then it offers Share… (`card-share`) and, while the card has a link, Copy link (`card-copy-link`), or one line saying the card cannot be shared or sharing is closed.
-The Share sheet (`ShareSheet`, `share-sheet`) draws the finished page in a card host page of its own (`SharePreview`, `share-preview`), with the words to hide, the private details found, pictures to leave out, the name, what never leaves, the link's days, with the lengths past the allowance held off and naming the day they open, and the allowance, in the panel's order.
+The Share sheet (`ShareSheet`,
+`share-sheet`) draws the finished page in a card host page of its own (`SharePreview`,
+`share-preview`),
+with the words to hide,
+the private details found,
+pictures to leave out,
+the name,
+what posts and chats show (`docs/android/link-preview.md`),
+what never leaves,
+the link's days,
+with the lengths past the allowance held off and naming the day they open,
+and the allowance,
+in the panel's order.
 The page stands at half the screen's height until it reports the height it drew, then takes that height, at most half the screen, and moves what lies below it; only once its current preview revision answers does the sheet carry `frame-drawn`, which `CardsShareJourney` waits for before it taps Hide words.
 A Share sheet open when night mode changes stays open in the activity made again and reads the card from the start, so `CardsShareJourney` waits until one window alone holds the sheet, a window that came after the change, with `frame-drawn` and standing still, since the old activity's sheet can stay among the windows for a moment after the new activity is resumed.
 The sheet made again gets its keyboard slowly, so `CardsShareJourney` types into Hide words only once the field's keyboard is up and no look at it is still to come (`keyboardLooksToCome`): an Enter pressed while that keyboard comes back can be lost, and a keyboard that came only after the word was hidden has stayed up once the focus left the field.
@@ -509,6 +552,8 @@ an app panel's in the app's language (`PhonePanel.shownTitle`) with its header b
 owner word (a project's panel's project),
 status mark with Allow for a project's panel asking for more,
 header buttons and fold kept per computer,
+what a folded panel's page gives its header, never more than 45 seconds old (`PanelHeader`;
+the kit's `PhonePanelSaid`),
 a self-deciding panel counted once it says it shows,
 the tab leaving with its last panel,
 and a panel's own cards on Home after the computer's (`PanelsModel`,
@@ -573,7 +618,7 @@ Once the device has seen a stylus, Appearance ends with Move the message box for
 
 Projects, Intelligence, Runbooks, Usage and Automation are the computer's own pages, as on the iPhone (`docs/ios.md`, "Settings pages in the computer's words"): each row's line is the page's state, and each page draws what the computer's own script, `SettingsWords.generated.js`, builds from the computer's raw answers (`PhoneSettings`, `SettingsPages.kt`).
 The phone asks what the computer's own Settings asks, over the channels a paired view may ask, and hands the answers to the script as they came; no rule, verdict or sentence of these pages is written in Kotlin.
-`SettingsScript` runs the script in Android's JavaScriptSandbox (`androidx.javascriptengine`), a process of its own with no page, network or timer, where the system's WebView offers it and can run a script past the binder's transaction limit, which the 1.1 MB script is; both are checked when the script first runs.
+`SettingsScript` runs it in Android's JavaScriptSandbox, a process with no page, network or timer, where WebView offers one that takes a 1.5 MB script, checked when the script first runs.
 Where either is missing it runs the same script in a web view of its own that loads nothing, reaches no network and reads no file.
 A sandbox or renderer that dies is started again for the next page, and the page that met its death is built once more there.
 The script speaks the app's language (`catalog_language`), set before the first page and again after the person picks another.

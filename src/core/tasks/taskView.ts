@@ -598,7 +598,7 @@ export function waitChainIn(
   });
 }
 
-export function reviewBuilderOf(record: TaskRecord): string | null {
+export function reviewBuilderOf(record: Pick<TaskRecord, "shape" | "parentId">): string | null {
   return record.shape?.kind === "review" && record.shape.kind_source === "host:review"
     ? record.parentId
     : null;

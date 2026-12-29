@@ -612,7 +612,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
             if let probe = PhoneMenuTapProbe.shared { PhoneMenuTapProbeReading(probe: probe).id(probe.redraws) }
         }
         .task { PhoneMenuTapProbe.shared?.install(session) }
-        .task(id: session.servesPanels) { await panels.run() }
+        .task(id: PhonePanelsRun(session: ObjectIdentifier(session), serves: session.servesPanels)) { await panels.run(on: session) }
         // A panel that decides for itself whether it shows runs out of sight until it says so.
         .background { PhonePanelsOutOfSight(model: panels) }
         // A folded or hidden panel keeps running; one on the screen is told so, and the tab leaves once none is left.
@@ -649,6 +649,11 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
                                      panelsReadable: shown == .panels && !wideBar && (horizontalSize == .compact || phoneOnItsSide(verticalSize)),
                                      viewport: viewport))
         .onChange(of: messageContext.restoring) { _, id in if id != nil { selection = .home } }
+        .onChange(of: session.raisedCardID) { _, id in
+            guard let id else { return }
+            session.raisedCardID = nil
+            messageContext.restoring = id
+        }
         .onChange(of: messageContext.showOnHome) { _, id in if id != nil { selection = .home } }
         // A panel's draft starts the message on Home, whose message box takes the words once it shows.
         .onChange(of: messageContext.draft) { _, draft in if draft != nil { selection = .home } }

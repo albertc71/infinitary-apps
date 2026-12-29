@@ -306,6 +306,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | the checks passed | die Überprüfungen waren erfolgreich | GitHub's German wording. |
 | the project's host | der Host des Projekts | |
 | the record (a task's record) | das Protokoll, Aufgabenprotokoll | A record of every task. |
+| Theme look: corners, lines, glow, quiet text, scroll bar | Ecken, Linien, Leuchten, leiser Text, Scrollleiste | What a person's own theme sets beside its colors. |
 | Theme: Device / Dark / Light | Darstellung: Gerät / Dunkel / Hell | Kept apart from "Erscheinungsbild" (Appearance). |
 | this computer | dieser Computer | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). A blank it fills mid-sentence holds the dative "diesem Computer", so it follows a preposition that takes the dative ("auf {computer}", "von {here}", "zu {place}"), never "für", "über" or a goal after "an" or "auf"; a blank that leads a sentence as its subject holds "Dieser Computer" ("{here} behält keine Kopie"), since a computer's name fills the same blank. |
 | This phone, This iPad (the phone's Settings side) | Dieses Telefon; Dieses iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |

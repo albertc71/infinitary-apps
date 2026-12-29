@@ -44,7 +44,7 @@ import "./crewmate.css";
 import { AnnotationPopover, NO_NOTES, QueuedNotes } from "./AnnotationControls";
 import { collapseIcon, openIcon } from "./CardThread";
 import { CrewmateLines, forgetCrewReads } from "./CrewmateLines";
-import { type CrewState, crewStateOf, liveWords, runningCalls } from "./crewmateState";
+import { type CrewState, crewStateOf, liveHidden, liveWords, runningCalls } from "./crewmateState";
 import { forgetMarked, markedPictureCount, markedPictures, pageQueue } from "./markedPictures";
 import { privateSitesNow } from "./privateSitesView";
 import { RecordPaneChrome } from "./RecordPaneChrome";
@@ -740,7 +740,7 @@ export function CrewmateView({
           lines={lines}
           earlier={transcript.earlier}
           running={running}
-          live={words}
+          live={{ text: words, hidden: liveHidden(live) }}
           opened={opened}
           onStage={onStage}
           onToggle={toggle}

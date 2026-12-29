@@ -147,6 +147,7 @@ describe("an approved change's rebuild in the heavy-run line", () => {
             w.levels.set(name, mix[at] as Level);
           });
           line.dispose();
+          await line.written();
           const again = w.open();
           expect(waiting(again), `${said} restarted`).toEqual(expected(mix));
           expect(running(again), `${said} restarted`).toEqual(["A"]);

@@ -66,6 +66,7 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
 Wenn du im Teilen-Fenster einer Karte auf **Link erstellen** oder **Link aktualisieren** drückst, geht diese Karte an unseren Teilen-Dienst, auf deinem Computer mit einem Schlüssel versiegelt, der Teil des Links ist, sodass wir sie nicht lesen können.
 Sie trägt nur, was dir das Fenster gezeigt hat: Was du ausgeblendet hast, bleibt ausgeblendet, und der Verlauf, die Aufgabe und angehängte Dateien bleiben auf deinem Computer.
 Stimmen und Notizen auf der Seite werden genauso versiegelt, und dein Computer liest sie zurück, um sie auf der Karte zu zeigen.
+Die Ausnahme sind das Bild und der Titel, die das Fenster unter **Vorschau in Beiträgen und Chats** zeigt: Wer den Link sieht, sieht sie, und unser Teilen-Dienst kann sie lesen, während er eine Anfrage nach dem Link beantwortet.
 **Link beenden** löscht das alles.
 Siehe [Eine Karte als Link teilen](/de/share-a-card/).
 
@@ -140,13 +141,15 @@ Diese Suche sendet keinen Inhalt von dir und keine ID.
 Die erste Suche jedes Tages und die erste jedes Monats sagt außerdem, dass sie die erste ist, damit Infinitary Labs zählen kann, wie viele Computer Infinitary nutzen.
 Das geschieht, was auch immer der Schalter **Diagnose** sagt, und eine mit Homebrew installierte Kopie sendet es nicht.
 Eine neue Version lädt es nur herunter, wenn du dich zum Aktualisieren entscheidest.
+Ist dieser Download langsam oder bricht er ab, holt Infinitary dieselbe Datei möglicherweise von GitHub, das dann wie jede Website die Internetadresse sieht, von der die Anfrage kommt.
 Du kannst auch selbst **Nach Updates suchen** drücken.
 Siehe [Infinitary aktualisieren und entfernen](/de/update-and-remove/).
 
 ## Geteilte Panels und Leitfäden {#shared-panels-and-runbooks}
 
 Infinitary liest einmal am Tag die öffentliche Liste der Panels und Leitfäden, die andere teilen, eine einzige Datei auf GitHub, und noch einmal, wenn du **Community** in den Einstellungen öffnest oder etwas daraus hinzufügen möchtest.
-Die Anfrage ist von jedem Computer gleich: Sie enthält kein Konto, keine ID und keine Zählung und nichts über dich oder deine Arbeit.
+Die Anfrage nennt die Fassung der Liste, die schon da ist, damit eine unveränderte Liste nicht noch einmal gesendet wird.
+Sie enthält kein Konto, keine ID und keine Zählung und nichts über dich, deine Arbeit oder das, wonach du suchst.
 GitHub sieht die Internetadresse, von der sie kommt, wie jede Website.
 Wenn du etwas in der Liste öffnest oder hinzufügen lässt, kommen die Dateien aus dem öffentlichen Repository des Autors auf GitHub.
 

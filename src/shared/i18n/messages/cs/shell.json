@@ -105,6 +105,7 @@
   "shellKeyReminderHint": "stiskněte ji jednou a tento tip zmizí",
   "shellKeyReminderNotTyping": "když nepíšete",
   "shellLastTurnFromCommand": "Z příkazu {command}",
+  "shellLastTurnInterrupted": "Přerušeno",
   "shellLastTurnPictureOnly": "Obrázek",
   "shellLastTurnRevert": "Vzít zpět poslední zprávu",
   "shellLastTurnReverted": "Vzato zpět",

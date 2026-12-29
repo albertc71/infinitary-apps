@@ -66,6 +66,7 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 Quand vous appuyez sur **Créer le lien** ou **Mettre à jour le lien** dans le panneau de partage d’une carte, cette carte part vers notre service de partage, scellée sur votre ordinateur avec une clé qui fait partie du lien, si bien que nous ne pouvons pas la lire.
 Elle ne contient que ce que le panneau vous a montré : ce que vous avez masqué reste masqué, et le fil, la tâche et les fichiers joints restent sur votre ordinateur.
 Les votes et les notes laissés sur la page sont scellés de la même façon, et votre ordinateur les relit pour les afficher sur la carte.
+L’exception est l’image et le titre que le panneau montre sous **Aperçu dans les publications et les discussions** : toute personne qui voit le lien les voit, et notre service de partage peut les lire pendant qu’il répond à une demande du lien.
 **Mettre fin au lien** supprime le tout.
 Voir [Partager une carte sous forme de lien](/fr/share-a-card/).
 
@@ -140,13 +141,15 @@ Cette recherche n’envoie aucun de vos contenus et aucun identifiant.
 La première recherche de chaque jour, et la première de chaque mois, indique aussi qu’elle est la première, pour qu’Infinitary Labs puisse compter combien d’ordinateurs utilisent Infinitary.
 Cela se produit quel que soit l’interrupteur **Diagnostics**, et une copie installée avec Homebrew ne l’envoie pas.
 Une nouvelle version n’est téléchargée que lorsque vous choisissez de mettre à jour.
+Si ce téléchargement est lent ou s’interrompt, Infinitary peut récupérer le même fichier sur GitHub, qui voit alors l’adresse internet d’où vient la demande, comme n’importe quel site web.
 Vous pouvez aussi appuyer vous-même sur **Rechercher les mises à jour**.
 Voir [Mettre à jour et supprimer Infinitary](/fr/update-and-remove/).
 
 ## Les panneaux et procédures partagés {#shared-panels-and-runbooks}
 
 Infinitary lit une fois par jour la liste publique des panneaux et procédures que les gens partagent, un seul fichier sur GitHub, et la relit quand vous ouvrez **Communauté** dans les Réglages ou demandez d’en ajouter un.
-La requête est la même depuis chaque ordinateur : elle ne contient ni compte, ni identifiant, ni décompte, et rien sur vous ou votre travail.
+La requête indique la version de la liste déjà reçue, pour qu’une liste inchangée ne soit pas renvoyée.
+Elle ne contient ni compte, ni identifiant, ni décompte, et rien sur vous, votre travail ou ce que vous cherchez.
 GitHub voit l’adresse internet d’où elle vient, comme n’importe quel site web.
 Quand vous ouvrez un élément de la liste ou demandez de l’ajouter, ses fichiers viennent du dépôt public de son auteur sur GitHub.
 

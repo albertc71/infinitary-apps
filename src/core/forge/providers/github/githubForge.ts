@@ -15,6 +15,7 @@ import {
   nextPagePath,
   parseApiRequest,
 } from "../../api";
+import { FirstReads } from "../../firstReads";
 import {
   type Forge,
   ForgeAllowanceSpent,
@@ -37,6 +38,7 @@ import {
   isFullCommitId,
   isSignInForgeFailure,
   type MergeAnswer,
+  type ProjectReading,
   SEND_DRAFT_OPERATION,
   type TeamQueueLeftovers,
   unconfirmedMerge,
@@ -44,14 +46,16 @@ import {
   whichOf,
 } from "../../forge";
 import { waysUnderRules } from "../../mergeWays";
+import { answerOfResponse } from "./answers";
 import { GitHubAttachments, githubStoryDestination } from "./attachments";
 import { GitHubChecks } from "./checkReads";
 import { CODEOWNERS_PATHS, codeOwnersFor, parseCodeOwners } from "./codeOwners";
 import { readCommitFiles, readOwnComments, readPullComments } from "./comments";
 import { GitHubContributions } from "./contributions";
 import { GitHubDownloads } from "./downloads";
-import { answerFailureOf, failureOf, graphqlDataOf, retryAfterSecondsOf } from "./failures";
+import { answerFailureOf, failureOf, graphqlDataOf } from "./failures";
 import { EXPLAINED_OPEN_REFUSALS, readOpenRefusalFacts } from "./openRefusal";
+import { readProjectAccess } from "./projectAccess";
 import { checksReadRecord } from "./recordChecks";
 import { GitHubReleaseUploads, githubUploadOrigin } from "./releaseUploads";
 import { REVIEW_QUERY, reviewOfAnswer } from "./reviews";
@@ -142,6 +146,8 @@ export type GitHubForgeOptions = {
   sleep?: (ms: number) => Promise<void>;
   /** What the batched watch reads keep of each run's attempt; absent, this client keeps its own. */
   watchFacts?: GitHubWatchFacts;
+  /** When the app first read each pull request version; absent, this client keeps its own. */
+  firstReads?: FirstReads;
 };
 
 const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
@@ -214,6 +220,7 @@ export class GitHubForge implements Forge {
   private readonly downloads: GitHubDownloads;
   private readonly uploads: GitHubReleaseUploads;
   private readonly watchFacts: GitHubWatchFacts;
+  private readonly firstReads: FirstReads;
 
   constructor(
     readonly location: ForgeLocation,
@@ -230,10 +237,12 @@ export class GitHubForge implements Forge {
       call: (method, path, body) => this.apiCall(method, path, body),
       releaseUpload: (raw, filename) => this.uploads.releaseUploadRoute(raw, filename),
       upload: (route, file) => this.uploads.uploadRelease(route, file),
+      repositoryById: (id) => this.repositoryById(id),
     };
     this.base = (options.apiBaseUrl ?? GITHUB_API_URL).replace(/\/+$/, "");
     this.fetcher = options.fetch ?? fetch;
     this.watchFacts = options.watchFacts ?? new GitHubWatchFacts();
+    this.firstReads = options.firstReads ?? new FirstReads();
     const wire = {
       base: this.base,
       place: this.place,
@@ -282,6 +291,7 @@ export class GitHubForge implements Forge {
       (path) => this.request("GET", path),
       (path, maxBytes) => this.downloads.downloadBytes(path, maxBytes),
       (path, size) => this.downloads.archiveRanges(path, size),
+      () => this.defaultBranch(),
     );
   }
 
@@ -404,10 +414,33 @@ export class GitHubForge implements Forge {
     }
   }
 
+  /** What GitHub says of this sign-in and the project, naming an organization that stops it. */
+  projectAccess(): Promise<ProjectReading> {
+    const { owner, name } = this.location;
+    if (!owner || !name) return Promise.resolve({ reads: "unknown" });
+    return readProjectAccess({
+      host: this.host ?? GITHUB_COM,
+      owner,
+      name,
+      get: (path) => this.apiCall("GET", path),
+    });
+  }
+
   async defaultBranch(): Promise<string> {
     const repo = (await this.request("GET", this.repoPath())) as { default_branch?: string };
     if (!repo.default_branch) throw new ForgeError("not-found", "GitHub named no default branch");
     return repo.default_branch;
+  }
+
+  private async repositoryById(id: string) {
+    const repo = (await this.request("GET", `/repositories/${encodeURIComponent(id)}`)) as {
+      full_name?: string;
+      default_branch?: string;
+    };
+    const [owner, name] = repo.full_name?.split("/") ?? [];
+    if (!owner || !name || !repo.default_branch)
+      throw new ForgeError("not-found", "GitHub named no repository or no default branch");
+    return { owner, name, defaultBranch: repo.default_branch };
   }
 
   async openChange(input: {
@@ -470,6 +503,8 @@ export class GitHubForge implements Forge {
         `${this.owner()}/${this.location.name}`,
       read: (path) => this.request("GET", path),
       pages: (path, itemsOf) => this.pages(path, itemsOf),
+      firstRead: (version, now) =>
+        this.firstReads.of(`${this.host ?? GITHUB_COM}${this.repoPath()}#${version}`, now),
     });
   }
 
@@ -1607,27 +1642,7 @@ export class GitHubForge implements Forge {
         "GitHub answered with a redirect, which the gateway does not follow.",
       );
     }
-    const remaining = response.headers.get("x-ratelimit-remaining");
-    const reset = Number(response.headers.get("x-ratelimit-reset"));
-    const limit = Number(response.headers.get("x-ratelimit-limit"));
-    const poll = Number(response.headers.get("x-poll-interval"));
-    const answerOf = (body: string): ForgeApiResponse => ({
-      status: response.status,
-      requestId: response.headers.get("x-github-request-id"),
-      rateLimit:
-        remaining === null
-          ? null
-          : {
-              remaining: Number(remaining),
-              resetAt:
-                Number.isFinite(reset) && reset > 0 ? new Date(reset * 1000).toISOString() : null,
-              ...(Number.isFinite(limit) && limit > 0 ? { limit } : {}),
-            },
-      retryAfterSeconds: retryAfterSecondsOf(response.headers.get("retry-after"), Date.now()),
-      ...(Number.isFinite(poll) && poll > 0 ? { pollIntervalSeconds: poll } : {}),
-      link: response.headers.get("link"),
-      body,
-    });
+    const answerOf = answerOfResponse(response);
     return answerOf(new TextDecoder().decode(await gatewayAnswerBytes(response, answerOf)));
   }
 

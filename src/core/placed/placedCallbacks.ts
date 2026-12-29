@@ -2,7 +2,6 @@ import { mkdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path";
 import { HERE } from "@shared/deviceNames";
 import type { InvokeRequest, WorkInvokeChannel } from "@shared/ipc";
-import { withAppToolWords } from "../axi/appToolWords";
 import { type FilePiece, writePiece } from "../files/pieces";
 import { isIntegrationAnswer } from "../integrations";
 import { cardMutationText } from "../orchestrator/cardMutationText";
@@ -46,18 +45,7 @@ export type CallingTask = {
   live(): Promise<PlacedSession>;
 };
 
-/** Its refusals speak in the words the task's conversation names the app's tools in. */
-export function answerCall(
-  reach: CallbackReach,
-  placed: CallingTask,
-  channel: WorkInvokeChannel,
-  request: Record<string, unknown>,
-): Promise<unknown> {
-  const words = reach.host()?.appToolWordsOf?.(placed.task) ?? "tools";
-  return withAppToolWords(words, () => answerInWords(reach, placed, channel, request));
-}
-
-async function answerInWords(
+export async function answerCall(
   reach: CallbackReach,
   placed: CallingTask,
   channel: WorkInvokeChannel,
@@ -231,6 +219,7 @@ async function answerInWords(
         input.input,
         undefined,
         input.reason,
+        input.replaces,
       );
     }
     case "inf:work:ask-integrations-ahead": {

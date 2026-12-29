@@ -302,6 +302,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Text size; Text Size, Control Center (iOS's own names) | 텍스트 크기; 텍스트 크기, 제어 센터 | iOS's own Korean names for the control. |
 | the checks (passed / failed / running) | 검사 (통과 / 실패 / 실행 중) | GitHub's Korean docs call checks 검사; "batch check" is 일괄 검사 |
 | the record (a task's record) | 기록, 작업 기록 | |
+| Theme look: corners, lines, glow, quiet text, scroll bar | 모서리, 선, 빛, 보조 텍스트, 스크롤 막대 | What a person's own theme sets beside its colors. |
 | Theme: Device / Dark / Light | 테마: 기기 설정 / 다크 / 라이트 |  |
 | this computer | 이 컴퓨터 | Also replaces "this machine". Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | 이 휴대폰; 이 iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |

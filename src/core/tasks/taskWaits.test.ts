@@ -431,6 +431,57 @@ describe("a job wait with no check-back", () => {
   });
 });
 
+// The approved plan for outside request #1840: a step only the person can do
+// has no Start, so its record never says it waits for one.
+it("never says a step only the person can do waits for Start", () => {
+  const db = openInMemoryDatabase();
+  try {
+    const tasks = new TaskService({ db, strict: true, now: () => 1_000_000 });
+    seedTask(tasks, { id: "office", title: "Plan the chart", status: "completed" });
+    seedTask(tasks, { id: "pier", title: "Survey the pier", status: "queued" });
+    seedTask(tasks, {
+      id: "chart",
+      title: "Chart the pier",
+      status: "queued",
+      startPolicy: "on-request",
+    });
+    tasks.delivery.declareRequiredActions(
+      "office",
+      {
+        cardId: "card-sign",
+        offerId: "offer-sign",
+        actions: [
+          {
+            id: "sign",
+            target: "the harbour office",
+            title: "Sign the pier's chart",
+            consequence: "Until then the chart stays unpublished.",
+            instructions: ["Sign it at the harbour office."],
+            criterion: "The office has the signed chart.",
+            prerequisites: ["pier"],
+            completion: { kind: "manual", label: "I signed it" },
+          },
+        ],
+      },
+      true,
+    );
+    const step = tasks.listOpen().find((task) => task.delivery?.captainAction);
+    if (!step) throw new Error("the step was not filed");
+    const kinds = (id: string) =>
+      taskWaitsOf({
+        record: mustTask(tasks, id),
+        holding: tasks.graph.waitingOn(id),
+        since: {},
+        decision: false,
+      }).map((wait) => wait.kind);
+    expect(step.startPolicy).toBe("on-request");
+    expect(kinds(step.id)).toEqual(["dependency"]);
+    expect(kinds("chart")).toEqual(["backlog"]);
+  } finally {
+    db.close();
+  }
+});
+
 function mustTask(tasks: TaskService, id: string) {
   const record = tasks.get(id);
   if (!record) throw new Error(`Missing task ${id}`);

@@ -2,8 +2,9 @@ import { SETTLED_BY_REPLY_ACTION_ID } from "@shared/endedCard";
 import type { Parts } from "../turnParts";
 import type { AppDatabase } from "./db";
 import { feedGroups } from "./feedProjection";
-import { indexedBy, indexedByBuilt } from "./indexReadiness";
+import { hasQueryIndex, indexedBy, indexedByBuilt } from "./indexReadiness";
 import { type KeptKeyOf, type KeptNoteKey, type LastingKind, NEWEST_LINE } from "./keptLines";
+import { outsideMarkIn, type RowScrub } from "./outsideDataScrub";
 import { presentationRead } from "./presentationReads";
 import { RUN_EVENT, runTaskIds } from "./runTasks";
 import { prepared } from "./statements";
@@ -163,15 +164,16 @@ function attributionOf(row: AttributionRow): AskAttribution {
  */
 const EVENTS_PAGE = 32;
 
-function fromRow(row: Row): TaskEvent {
-  let data: Record<string, unknown> | null = null;
-  if (row.data_json) {
-    try {
-      data = JSON.parse(row.data_json) as Record<string, unknown>;
-    } catch {
-      data = null;
-    }
+function dataOf(row: Pick<Row, "data_json">): Record<string, unknown> | null {
+  if (!row.data_json) return null;
+  try {
+    return JSON.parse(row.data_json) as Record<string, unknown>;
+  } catch {
+    return null;
   }
+}
+
+function fromRow(row: Row): TaskEvent {
   return {
     id: row.id,
     identity: row.identity ?? `task-event:${encodeURIComponent(row.task_id)}:${row.id}`,
@@ -180,7 +182,7 @@ function fromRow(row: Row): TaskEvent {
     actor: row.actor,
     kind: row.kind,
     text: row.text,
-    data,
+    data: dataOf(row),
     ref: row.ref,
     feed: row.feed === 1,
   };
@@ -218,6 +220,13 @@ export const START_GO_REF = "start-go";
  */
 // i18n-exempt: SQL, never shown to a person
 export const START_GO_LINE = `kind IN ('note', 'status') AND ref = '${START_GO_REF}'`;
+
+/**
+ * An event that may hold words from outside (`rewriteOutside`), such as an
+ * older steer or a call that sent nothing. The `task_events_outside` index
+ * repeats this text as its filter.
+ */
+export const OUTSIDE_EVENT = `(${outsideMarkIn("text")} OR ${outsideMarkIn("data_json")})`;
 
 /**
  * How many inputs its session read have carried a steer's rows (`notePromptRows`): its
@@ -689,6 +698,36 @@ export class TaskEventStore {
   }
 
   /**
+   * Every event holding words from outside, its line and its data written
+   * again through `scrub`, which answers each with what is due replaced
+   * (docs/task-retention.md, "Words from outside"). Answers the tasks whose
+   * events changed, or undefined while the index of such events is still
+   * being built: without it this reads the whole record.
+   */
+  rewriteOutside(scrub: RowScrub): Set<string> | undefined {
+    if (!hasQueryIndex(this.db, "task_events_outside")) return undefined;
+    const rows = this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown to a person
+        `SELECT id, task_id, at, text, data_json
+         FROM task_events ${indexedBy(this.db, "task_events_outside")} WHERE ${OUTSIDE_EVENT}`,
+      )
+      .all() as Pick<Row, "id" | "task_id" | "at" | "text" | "data_json">[];
+    // i18n-exempt: SQL, never shown to a person
+    const update = this.db.prepare("UPDATE task_events SET text = ?, data_json = ? WHERE id = ?");
+    const changed = new Set<string>();
+    for (const row of rows) {
+      const text = scrub(row.text, row.at);
+      const data = scrub(dataOf(row), row.at);
+      if (text.replaced + data.replaced === 0) continue;
+      const kept = data.replaced > 0 ? JSON.stringify(data.value) : row.data_json;
+      update.run(text.value, kept, row.id);
+      changed.add(row.task_id);
+    }
+    return changed;
+  }
+
+  /**
    * Marks one close report resolved once the computer's list shows its task
    * keeps nothing there any more; it leaves the leftovers index.
    */
@@ -893,9 +932,10 @@ export class TaskEventStore {
    * A task's typed moves after `after`, oldest first, from its stop lines
    * (`latestStopLine`): a started task's move into or out of the backlog,
    * and a start policy set by a board move, an edit that changed it
-   * (`startPolicyChanged`) or a start (`when-ready`
-   * starts it by itself, `on-request` waits for a Start). The record keeps
-   * only the newest of these, or none, so this is where each is read.
+   * (`startPolicyChanged`), a start or a merge that sets a named task to
+   * start (`when-ready` starts it by itself, `on-request` waits for a
+   * Start). The record keeps only the newest of these, or none, so this is
+   * where each is read.
    */
   startMoves(taskId: string, after: number): StartMove[] {
     const rows = prepared(
@@ -943,6 +983,17 @@ export class TaskEventStore {
        FROM json_each(?) AS asked`,
     ).all(JSON.stringify(taskIds)) as { task_id: string; at: number | null }[];
     return new Map(rows.flatMap((row) => (row.at == null ? [] : [[row.task_id, row.at] as const])));
+  }
+
+  /** When the task's first start go line after `after` was written (`START_GO_LINE`), if one was. */
+  firstStartGoAfter(taskId: string, after: number): number | undefined {
+    const row = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT MIN(at) AS at FROM task_events ${indexedBy(this.db, "task_events_start_go")}
+       WHERE task_id = ? AND ${START_GO_LINE} AND at > ?`,
+    ).get(taskId, after) as { at: number | null } | undefined;
+    return row?.at ?? undefined;
   }
 
   latestAtForRef(taskId: string, kind: TaskEventKind, ref: string): number | undefined {

@@ -18,6 +18,7 @@ import {
   batchDescription,
   batchOfOneDescription,
 } from "./description";
+import { turnRead } from "./turns";
 import { BATCH_WORDS } from "./words";
 
 /**
@@ -276,8 +277,10 @@ export class BatchStories {
     forge: Forge,
     trial = false,
   ): Promise<{ body: string; comments: string[]; uncarried: Uncarried }> {
-    const stories = await Promise.all(
-      open.members.map((member) => this.host.options.story(member, forge).catch(() => undefined)),
+    const stories = await turnRead(() =>
+      Promise.all(
+        open.members.map((member) => this.host.options.story(member, forge).catch(() => undefined)),
+      ),
     );
     // Named by number, so the host links the batch from each outside pull request it carries.
     const outside = open.members.flatMap((member) =>

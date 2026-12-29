@@ -6,6 +6,7 @@ import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
 import { focusWithRing } from "../design/focus";
 import { changesOff, changesOffWords, isView } from "../devices/viewWords";
+import type { OpenedItem } from "./CommunityItem";
 import { CommunityNotice, LINE } from "./CommunityLists";
 import { ShareSaid, useShare } from "./ShareItem";
 import { ROW_GAP, SECTION_GAP, SectionLabel, SettingRow } from "./settingRows";
@@ -49,7 +50,21 @@ function standsLine({ open, stands, version = "" }: MineItem): string {
   }
 }
 
-export function CommunityMine({ community }: { community: Community }) {
+/** What the list still holds of the item, taken back or not. */
+const LISTED: ReadonlySet<MineItem["stands"]> = new Set([
+  "shared",
+  "taken-back",
+  "harmful",
+  "gone",
+]);
+
+export function CommunityMine({
+  community,
+  onOpen,
+}: {
+  community: Community;
+  onOpen: (item: OpenedItem) => void;
+}) {
   const { mine, mineFailed, readMine, tabsOlder } = community;
   const sharing = useShare();
   const thisMac = useShellStore((s) => s.thisMac);
@@ -116,6 +131,11 @@ export function CommunityMine({ community }: { community: Community }) {
         key={itemKey(item)}
         id={`community-mine-${itemKey(item)}`}
         title={item.name}
+        onTitle={
+          LISTED.has(item.stands)
+            ? () => onOpen({ id: item.id, kind: item.kind, name: item.name })
+            : undefined
+        }
         description={
           <span
             data-mine-stands={item.stands}

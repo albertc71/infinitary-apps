@@ -8,6 +8,7 @@ import {
   emptyTranscript,
 } from "@shared/crewTranscript";
 import type { FmEvent } from "@shared/events";
+import type { SecretAsk, ShownSecret } from "@shared/hiddenSecrets";
 import { onLanguageChange } from "@shared/i18n/current";
 import { foldForSearch } from "@shared/searchText";
 import type { TaskMatchView } from "@shared/taskMatch";
@@ -24,6 +25,7 @@ import {
   type TaskView,
 } from "@shared/tasks";
 import type { WorkPosture } from "@shared/workPosture";
+import type { HiddenText } from "../observe/hiddenText";
 import type { TaskEvent } from "../storage/taskEventStore";
 import { oldestFirst, type TaskRecord } from "../storage/taskRecords";
 import type { TaskMatch } from "../storage/taskSearch";
@@ -685,6 +687,24 @@ export class TaskProtocol {
     const record = this.options.tasks.get(id);
     if (!record) throw new Error(`Unknown task "${id}".`);
     return this.options.transcript?.picture(record, ref) ?? null;
+  }
+
+  /** The one hidden value a window's press asks for; null when the task's sessions do not say for sure. */
+  secret(id: string, ask: SecretAsk, writing: HiddenText): ShownSecret | null {
+    const { tasks } = this.options;
+    const record = tasks.get(id);
+    if (!record) throw new Error(`Unknown task "${id}".`);
+    const served = (receipt: TaskEvent) => tasks.servedBrief(receipt);
+    return (
+      this.options.transcript?.secret(
+        record,
+        tasks.timeline(id),
+        TaskService.isClosed(record),
+        served,
+        ask,
+        writing,
+      ) ?? null
+    );
   }
 
   /** `projects` for a window, which may ask while the start's first board is built: it waits as `boardRead` does. */

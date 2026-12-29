@@ -329,7 +329,9 @@ export class JobManager {
       }),
       input.shell,
     );
-    const bash = gitBash ? "/usr/bin/bash" : (this.options.posixBash ?? posixBash)(env.PATH);
+    const bash =
+      input.shell?.enter ??
+      (gitBash ? "/usr/bin/bash" : (this.options.posixBash ?? posixBash)(env.PATH));
     if (!bash) return Promise.resolve({ kind: "done", exitCode: 127, output: NO_BASH });
     const sh = gitBash ?? "/bin/sh";
     const shell = ["-c", 'exec "$@" 2>&1', "sh", bash, "-c", input.command];

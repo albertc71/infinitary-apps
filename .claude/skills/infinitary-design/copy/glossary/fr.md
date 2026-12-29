@@ -304,6 +304,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | the project's host | l’hébergeur du projet | |
 | the record (a task's record) | la fiche (de la tâche) | "Fiche de la tâche" as a label; "dossier" would collide with a folder. |
 | the task's lane (where its guidance waits) | file de messages de la tâche |  |
+| Theme look: corners, lines, glow, quiet text, scroll bar | coins, lignes, lueur, texte discret, barre de défilement | What a person's own theme sets beside its colors. |
 | Theme: Device / Dark / Light | Thème : Appareil / Sombre / Clair |  |
 | this computer | cet ordinateur | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | Ce téléphone; Cet iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |

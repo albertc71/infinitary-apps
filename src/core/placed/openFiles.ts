@@ -1,4 +1,5 @@
-import { readdir, readlink } from "node:fs/promises";
+import { constants } from "node:fs";
+import { readdir, readFile, readlink, stat } from "node:fs/promises";
 import { hostEnv } from "../hostEnv";
 import { programEnd, programFailure } from "../programThread";
 import { execFailure } from "./execFailure";
@@ -60,4 +61,30 @@ export async function procOpenFiles(pid: number): Promise<string[]> {
     fds.map((fd) => readlink(`/proc/${pid}/fd/${fd}`).catch(() => "")),
   );
   return targets.filter((target) => target !== "");
+}
+
+/**
+ * The files and disks a program on Linux has open for writing. One with no
+ * name left, such as the shared memory of a virtual machine, is left out: it
+ * is no file anyone keeps.
+ */
+export async function procWrittenFiles(pid: number): Promise<string[]> {
+  const fds = await readdir(`/proc/${pid}/fd`).catch(() => [] as string[]);
+  const written = await Promise.all(
+    fds.map(async (fd) => {
+      try {
+        const info = await readFile(`/proc/${pid}/fdinfo/${fd}`, "utf8");
+        const flags = Number.parseInt(/^flags:\s*([0-7]+)/m.exec(info)?.[1] ?? "0", 8);
+        if ((flags & (constants.O_WRONLY | constants.O_RDWR)) === 0) return "";
+        const file = await readlink(`/proc/${pid}/fd/${fd}`);
+        if (!file.startsWith("/") || file.startsWith("/memfd:") || file.endsWith(" (deleted)"))
+          return "";
+        const kind = await stat(`/proc/${pid}/fd/${fd}`);
+        return kind.isFile() || kind.isBlockDevice() ? file : "";
+      } catch {
+        return "";
+      }
+    }),
+  );
+  return written.filter((file) => file !== "");
 }

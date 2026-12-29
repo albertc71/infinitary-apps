@@ -166,6 +166,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "destructive",
     "Ends a shared card's link; the service deletes its copy and the link stops opening",
   ],
+  "inf:card-links:post-switch": [
+    "consent",
+    "The person's choice to let apps and our server read a shared card's preview picture and title",
+  ],
   "inf:card-link-input:remove": [
     "destructive",
     "Removes a viewer's note and its replies from a shared card's page and from the app",

@@ -133,7 +133,7 @@ try {
 
   const lines = (values: readonly unknown[]) => `[\n${values.map((value) => JSON.stringify(value)).join(",\n")}\n]`;
   const text = `{"turns": ${lines(turns.values)},\n"records": ${lines(records.values)},\n"drawings": ${lines(drawings.values)},\n"orders": ${lines(orders)},\n"heard": ${lines(heard)}}\n`;
-  keepGenerated(OUT, text, "node scripts/generate-phone-call-turns.ts");
+  keepGenerated(OUT, text);
 } finally {
   await runner.close();
 }

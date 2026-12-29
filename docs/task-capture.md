@@ -140,7 +140,11 @@ Every row from before migration 62 is `legacy` and never checked; every row from
 
 The check runs at the turn's end, after reply capture and the first mate's close-out, so the normal output is saved first:
 
-1. A failed or paused turn judges nothing: its messages are `held`, the failure keeps its card and its honest retry, and the turn that serves the words again judges them (parked rows carry the message id in their `captain-turn` facts).
+1. A failed,
+   paused or interrupted turn judges nothing:
+   its messages are `held`,
+   a failure keeps its card and its honest retry,
+   and the turn that serves the words again judges them (parked rows carry the message id in their `captain-turn` facts).
 2. A followed message is `covered` while its own work runs, while a request asked for it waits for its answer ("Waiting for an answer" above), while a card that can answer it is up, or once its answer is accepted; a message with none of these is missing its answer.
 3. A missing answer gets one retry: the typed `answer-missing` wake (`docs/inbox.md`), once-name `answer-repair:<askId>`, served alone at the captain thinking level.
    For a reply under the first mate's own card whose card was not refused, the wake names one place, that card's thread, with the card's id and the captain's message number, and says to change the card only when the answer changes what it says (INF-5202): a wake naming two places had one answer written in both.
@@ -329,6 +333,11 @@ A card speaks only for its own task: the close line or merge line is written onl
   A crewmate is then not asked for an answering card, and a notice raised before the merge comes down.
   Other work of the message, and a drop of the same task later, still tell their own outcome, on a note not marked as the answer.
   A message sent after that merge is not answered by it: the closing note answers it as with the notes on (`AskEnding.leavesNoNote`).
+- A question the close took down in front of the captain stands in for the closing note,
+  its own or the answer,
+  marked ended with the same sentence (`docs/card-authoring.md`,
+  "A question its task's close took down").
+  In the answer's place it is the message's waiting card, and its Close answers the message.
 - Otherwise the app's one closing note goes up, marked as the answer.
 - Work no message of the captain's covers, such as work the fleet started, puts up a note only when it merged or released and nothing of the task is on the stack.
 

@@ -1,7 +1,7 @@
 import { type Card, keepsTaskOpen, mergeEffectOf } from "@shared/cards";
 import { softHoldWords } from "@shared/holds";
 import type { WriteAsk } from "@shared/writeAsk";
-import { seatWords } from "../axi/appToolWords";
+import { inSeatCommands } from "../axi/appToolWords";
 import type { TaskRecord } from "../storage/taskRecords";
 import { taskHolds } from "../tasks/taskHolds";
 import type { TaskService } from "../tasks/taskService";
@@ -109,5 +109,5 @@ export function dropHeldByCard(
   );
   if (!asking) return undefined;
   // i18n-exempt: served to the first mate, never shown to a person
-  return `Cannot drop task ${record.key || record.id} "${record.title}": its card "${asking.title}" (${asking.id}) still asks the captain, and a drop takes it away unanswered. Pass confirm true after the captain chose to drop it. ${seatWords(softHoldWords("decisions", "firstmate"))}`;
+  return `Cannot drop task ${record.key || record.id} "${record.title}": its card "${asking.title}" (${asking.id}) still asks the captain, and a drop takes it away unanswered. Pass confirm true after the captain chose to drop it. ${inSeatCommands(softHoldWords("decisions", "firstmate"))}`;
 }

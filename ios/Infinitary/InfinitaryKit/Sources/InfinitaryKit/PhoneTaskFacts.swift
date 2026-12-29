@@ -136,8 +136,11 @@ public struct PhoneTaskFacts: Sendable {
     /// The Mac's `formatDurationShort` (src/shared/quotaSignals.ts): whole minutes as 2d 3h, 1h 35m or 4m.
     static func durationShort(_ ms: Double) -> String { PhoneFormats.durationShort(ms) }
 
-    /// `followParts` false reads a parent's own status, as its record's bar does (`recordBarOf`).
-    public static func status(_ task: PhoneTask, now: Double = Date().timeIntervalSince1970 * 1000, followParts: Bool = true) -> Status {
+    /// `followParts` false reads a parent's own status, as its record's bar does (`recordBarOf`). `namesWaitEnd` names
+    /// where a started task's wait on other work stops, as the Mac's reading does (`waitChainWords`): Your asks' rows
+    /// draw it, and the Tasks list, the summary and the record name only the task waited on.
+    public static func status(_ task: PhoneTask, now: Double = Date().timeIntervalSince1970 * 1000, followParts: Bool = true,
+                              namesWaitEnd: Bool = false) -> Status {
         func reading(_ mark: String, _ reason: String, outOfReach: Bool = false, wait: String? = nil,
                      since: Double? = nil, waitsOn: [String]? = nil) -> Status {
             let word = statusWords[mark] ?? mark
@@ -197,7 +200,10 @@ public struct PhoneTaskFacts: Sendable {
         let waits = task.blockedBy
         let dependency = task.workPosture?.reason == "dependency" && !waits.isEmpty
         let running = task.activity == "running" || task.activity == "starting"
-        let reason = dependency ? dependencyWaitWords(waits)
+        let chain = namesWaitEnd && (dependency ? waits.count == 1 && waits[0] == task.waitChain?.on
+            : task.workPosture?.reason == "inactive" && task.workPosture?.atProvider == nil && task.workPosture?.crashHeld != true)
+            ? task.waitChain : nil
+        let reason = chain.map { waitChainWords($0, now: now) } ?? (dependency ? dependencyWaitWords(waits)
             : task.workPosture.map { posture in
                 restWords(posture) ?? (posture.reason == "checks" && posture.batch != nil ? PhoneMessages.phoneTaskFactsWaitingBatchCheck()
                     : posture.atProvider.flatMap { atProviderWords[$0] }
@@ -205,7 +211,7 @@ public struct PhoneTaskFacts: Sendable {
                     ?? postureWords[posture.reason] ?? "")
             }
             ?? (running ? PhoneMessages.phoneTaskFactsStatusWorking() : task.activity == "interrupted" ? PhoneMessages.phoneTaskFactsWorkInterrupted()
-                : PhoneMessages.phoneTaskFactsPostureInactive())
+                : PhoneMessages.phoneTaskFactsPostureInactive()))
         if task.workPosture?.state == "active" || (task.workPosture == nil && running) {
             if away != nil { return awayReading("working", nil) }
             let wait = task.workPosture?.state == "active" ? task.workPosture?.reason : nil
@@ -217,6 +223,21 @@ public struct PhoneTaskFacts: Sendable {
         if !dependency { return reading("idle", reason) }
         let since = waits.count == 1 ? task.blockedSince?[waits[0]] : nil
         return reading("idle", reason, since: since, waitsOn: waits)
+    }
+
+    /// Where a started task's wait stops: the task it waits on, the last task in that line when it is another, and that
+    /// task's hold.
+    static func waitChainWords(_ chain: PhoneTask.WaitChain, now: Double) -> String {
+        let on = chain.on
+        if chain.update == true {
+            return chain.end.map { PhoneMessages.taskWaitChainUpdate(end: $0, on: on) } ?? PhoneMessages.taskWaitOnUpdate(on: on)
+        }
+        if let until = chain.until {
+            let time = PhoneFormats.since(Date(timeIntervalSince1970: until / 1000), now: Date(timeIntervalSince1970: now / 1000))
+            return chain.end.map { PhoneMessages.taskWaitChainUntil(end: $0, on: on, time: time) }
+                ?? PhoneMessages.taskWaitOnUntil(on: on, time: time)
+        }
+        return chain.end.map { PhoneMessages.taskWaitChainVia(end: $0, on: on) } ?? PhoneMessages.taskWaitOn(on: on)
     }
 
     public static func dependencyWaitWords(_ blockedBy: [String]) -> String {

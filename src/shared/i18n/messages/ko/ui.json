@@ -51,6 +51,35 @@
   "uiCardStackShowNew": "다음 새 카드 보기",
   "uiCardTaskRecord": "작업 기록",
   "uiCardViews": "보기",
+  "uiChecksCancelledHeading": "끝나기 전에 취소된 검사",
+  "uiChecksCountCancelled": "{count}개 취소됨",
+  "uiChecksCountFailed": "실패 {count}",
+  "uiChecksCountNotPassed": "{count}개 통과하지 못함",
+  "uiChecksCountPassed": "통과 {count}",
+  "uiChecksCountRunning": "실행 중 {count}",
+  "uiChecksFailed": "{check} 검사가 실패했어요",
+  "uiChecksFailedCount": {
+    "plural": "count",
+    "other": "검사 {count}개가 실패했어요"
+  },
+  "uiChecksFailedFirst": "{check} 검사가 가장 먼저 실패했어요",
+  "uiChecksFailedFirstMore": {
+    "plural": "count",
+    "other": "{check} 검사가 가장 먼저 실패했고, 그 뒤로 {count}개가 더 실패했어요"
+  },
+  "uiChecksFailedList": "실패한 검사",
+  "uiChecksFailedRunning": "{check} 검사가 실패했어요. 다른 검사는 아직 실행 중이에요.",
+  "uiChecksFold": "검사",
+  "uiChecksNoneFailed": {
+    "plural": "count",
+    "other": "실패한 검사는 없어요. {count}개는 끝나기 전에 취소됐어요."
+  },
+  "uiChecksNotPassed": {
+    "plural": "count",
+    "other": "검사 {count}개가 통과하지 못했어요"
+  },
+  "uiChecksNotPassedList": "통과하지 못한 검사",
+  "uiChecksPassedOnRerun": "다시 실행해서 통과",
   "uiConsentNotNow": "나중에",
   "uiFileViewerNextPage": "다음 페이지",
   "uiFileViewerNotViewable": "이 파일은 보기에서 보여 줄 수 있는 PDF, 녹화본, 사진, 소리가 아니에요. 저장해서 여세요.",
@@ -60,6 +89,11 @@
   "uiFileViewerUnreadable": "이 파일을 보여 줄 수 없어요. 저장해서 여세요.",
   "uiFileViewerZoomIn": "확대",
   "uiFileViewerZoomOut": "축소",
+  "uiListShowFewer": "적게 보기",
+  "uiListShowMore": {
+    "plural": "count",
+    "other": "{count}개 더 보기"
+  },
   "uiLogReaderClose": "로그 닫기",
   "uiLogReaderDone": "완료",
   "uiLogReaderFrom": "{title}의 로그",

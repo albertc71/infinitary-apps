@@ -12,6 +12,7 @@ import {
   loadOrders,
   loadPriority,
   NORMAL_PRIORITY,
+  runsNoCommand,
 } from "@shared/load";
 import {
   memoryHeld,
@@ -73,6 +74,7 @@ import {
   type RunPeak,
   shownTheTasks,
 } from "./loadRunCalls";
+import { LoadSaves } from "./loadSaves";
 import { LoadStoreFailure, messageOf, refusalOf, STOP_WORDS, stopCauseOf } from "./loadStopped";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses } from "./processResources";
@@ -191,6 +193,12 @@ const NORMAL_LEVEL = lineLevel(NORMAL_PRIORITY, false);
  */
 export class LoadLine {
   private held: Held[];
+  private readonly saves: LoadSaves;
+  /** False while the constructor weighs what it read, when a save is written at once. */
+  private open = false;
+  private recovering = false;
+  /** Settles once the line has weighed how its last background save went (`settle`, `recover`). */
+  private weighed: Promise<void> = Promise.resolve();
   private readonly roots = new Map<string, () => void>();
   private timer: ReturnType<typeof setInterval> | undefined;
   private latest: { observation: ResourceObservation; at: number } | undefined;
@@ -401,10 +409,18 @@ export class LoadLine {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT")
         this.fail(new LoadStoreFailure("unreadable", { cause: error }), true);
     }
-    this.unkept = new EndedRuns(options.endedFile ?? join(dirname(options.stateFile), ENDED_FILE));
-    const saved = join(dirname(options.stateFile), RESTART_PLACES_FILE);
+    const ended = options.endedFile ?? join(folder, ENDED_FILE);
+    const saved = join(folder, RESTART_PLACES_FILE);
+    this.saves = new LoadSaves({ places: saved, holds: options.stateFile, ended });
+    this.saves.opened(this.held);
+    this.unkept = new EndedRuns(ended, (text) => this.saves.beside("ended", text));
     this.places = new LoadPlaces({
-      away: new RestartPlaces(saved, this.wallNow(), options.closed),
+      away: new RestartPlaces(
+        saved,
+        this.wallNow(),
+        (text) => this.saves.beside("places", text),
+        options.closed,
+      ),
       now: () => this.now(),
       wallNow: () => this.wallNow(),
       granted: this.granted,
@@ -426,6 +442,7 @@ export class LoadLine {
       now: () => this.now(),
       held: () => this.held,
       commit: (next, why, keep, ending) => this.commit(next, why, keep, ending),
+      landed: () => this.saves.landed(),
       processes: () => (options.processes ?? readProcesses)(),
       rowsFor: (pid) => this.rowsFor(pid),
       groupLives: (held) => this.groupLives(held),
@@ -457,6 +474,9 @@ export class LoadLine {
       keptPlace: (taskId, demand) => this.keptPlace(taskId, demand),
       levelOf: (taskId) => this.levelOf(taskId),
       aheadOf: (run) => this.aheadOf(run),
+      landed: () => this.saves.landed(),
+      savedRunning: (id) => this.saves.savedRunning(id),
+      forget: (id) => this.forget(id),
       listeners: this.listeners,
       left: this.left,
       used: this.used,
@@ -497,6 +517,7 @@ export class LoadLine {
         this.held = dated;
       }
     }
+    this.open = true;
     this.front.restore();
     this.watch();
   }
@@ -504,6 +525,11 @@ export class LoadLine {
   /** The levels this line reads are now its home's (`LoadFront.levelsArrived`). */
   levelsArrived(): void {
     this.front.levelsArrived();
+  }
+
+  /** Whether the line has no reading recent enough to admit anything by. */
+  get unread(): boolean {
+    return this.observation() === undefined;
   }
 
   get active(): boolean {
@@ -661,6 +687,7 @@ export class LoadLine {
         });
       }
       this.admit();
+      this.settle();
     } catch (error) {
       // A failed declaration store must not turn the independent Use reading unknown.
       this.fail(error);
@@ -717,6 +744,7 @@ export class LoadLine {
     if (this.stopped || !this.recover()) return;
     try {
       this.admit();
+      this.settle();
     } catch (error) {
       this.fail(error);
     }
@@ -729,9 +757,14 @@ export class LoadLine {
     if (this.held.length) this.reconsider();
   }
 
-  /** Live declared command groups, including ones awaiting admission; no resource sampling. */
+  /**
+   * Tasks with a declared command group, including ones awaiting admission; no resource
+   * sampling. An admitted container is no command (`runsNoCommand`).
+   */
   taskIds(): string[] {
-    return [...new Set(this.held.map((held) => held.taskId))];
+    return [
+      ...new Set(this.held.filter((held) => !runsNoCommand(held)).map((held) => held.taskId)),
+    ];
   }
 
   snapshot(): LoadSnapshot {
@@ -761,18 +794,22 @@ export class LoadLine {
     const order = this.ordered(levels, holdings);
     const place = new Map(order.map((held, index) => [held.id, index]));
     const level = (held: Held) => levelFacts(levels.get(held.taskId) ?? NORMAL_LEVEL);
+    const container = (held: Held) => (held.container ? { container: true as const } : {});
     const diskOf = (held: Held) => {
       const free = this.diskHeld.get(held.id);
       return free === undefined ? {} : { diskFreeBytes: free };
     };
+    // A line stopped by a failed save lists what the disk kept: nothing after it was told to anyone.
+    const listed = this.failure ? this.saves.onDisk : this.held;
     return {
-      runs: this.held.map((held): LoadRun => {
+      runs: listed.map((held): LoadRun => {
         if (held.state === "running") {
           const left = this.exited.get(held.id);
           return {
             id: held.id,
             taskId: held.taskId,
             demand: held.demand,
+            ...container(held),
             state: held.state,
             ahead: 0,
             ...level(held),
@@ -788,6 +825,7 @@ export class LoadLine {
             id: held.id,
             taskId: held.taskId,
             demand: held.demand,
+            ...container(held),
             state: held.state,
             ahead: this.aheadOf(held, levels, holdings),
             ...level(held),
@@ -807,6 +845,7 @@ export class LoadLine {
           id: held.id,
           taskId: held.taskId,
           demand: held.demand,
+          ...container(held),
           state: held.state,
           ahead,
           ...level(held),
@@ -897,6 +936,7 @@ export class LoadLine {
       try {
         this.commit(next);
         this.admit();
+        this.settle();
       } catch (error) {
         this.fail(error);
       }
@@ -1333,7 +1373,7 @@ export class LoadLine {
     );
     // Saved before the holds, so a quit between the writes loses no place (`RestartPlaces.add`).
     if (restarted.length) next = this.places.keepRestartPlaces(next, restarted);
-    // Persist before a caller can receive a grant. A failed write grants nothing.
+    // Whoever tells a caller of this change waits for it to be on the disk first (`landed`).
     this.save(next);
     const ended: LineEnded[] = [];
     for (const held of this.held) {
@@ -1403,7 +1443,7 @@ export class LoadLine {
     try {
       this.options.changed?.();
     } catch (error) {
-      // The holds are saved: a listener's failure, such as the home's task record, is not the line's (#1536).
+      // A listener's failure, such as the home's task record, is not the line's (#1536).
       console.warn(`[load-line] a listener failed after a save: ${messageOf(error)}`);
     }
     this.notify();
@@ -1461,6 +1501,7 @@ export class LoadLine {
       try {
         this.commit(this.held.filter((held) => this.groupLives(held)));
         this.admit();
+        this.settle();
         if (!this.active && this.timer) {
           clearInterval(this.timer);
           this.timer = undefined;
@@ -1504,31 +1545,77 @@ export class LoadLine {
 
   /**
    * While a save failed, saves the holds again: the first save that lands ends
-   * the stop, so the store working again starts runs with no restart (#1536).
-   * Answers whether the line keeps its holds.
+   * the stop and admits, so the store working again starts runs with no restart
+   * (#1536). Answers whether the line keeps its holds now.
    */
   private recover(): boolean {
     if (!this.failure) return true;
     if (this.failure.read) return false;
-    try {
-      this.save(this.held);
-    } catch {
-      return false;
+    if (!this.recovering) {
+      this.recovering = true;
+      const cause = this.failure.cause;
+      this.saves.retry(this.held);
+      this.weighed = this.saves
+        .landed()
+        .then(
+          () => {
+            this.failure = undefined;
+            console.warn("[load-line] resumed: its holds saved again");
+            // i18n-exempt: a journal line for reading later, never shown in the window
+            this.journal({ event: "resumed", why: `saved again after ${STOP_WORDS[cause]}` });
+          },
+          () => {},
+        )
+        .finally(() => {
+          this.recovering = false;
+          if (!this.failure) this.reconsider();
+        });
     }
-    const cause = this.failure.cause;
-    this.failure = undefined;
-    console.warn("[load-line] resumed: its holds saved again");
-    // i18n-exempt: a journal line for reading later, never shown in the window
-    this.journal({ event: "resumed", why: `saved again after ${STOP_WORDS[cause]}` });
-    return true;
+    return false;
+  }
+
+  /** After a background pass: a save of its changes that fails stops the line. */
+  private settle(): void {
+    if (this.saves.behind) this.weighed = this.saves.landed().catch((error) => this.fail(error));
+  }
+
+  /** Resolves once everything the line saves and journals so far is written: a quit waits for it. */
+  async written(): Promise<void> {
+    await this.saves.written();
+    await this.weighed;
+    // A line that resumed just now admits, which saves again.
+    await this.saves.written();
+    await this.journalLog.written();
+  }
+
+  /**
+   * Takes out a hold whose claim was refused because it could not be saved, as
+   * though it never joined: it ran nothing, so it leaves no place and no record.
+   */
+  private forget(id: string): void {
+    this.roots.get(id)?.();
+    this.roots.delete(id);
+    this.asked.delete(id);
+    this.admittedAt.delete(id);
+    this.baselines.delete(id);
+    this.used.delete(id);
+    this.held = this.held.filter((held) => held.id !== id);
+    this.save(this.held);
+    this.notify();
   }
 
   private save(next: readonly Held[]): void {
+    if (this.open) {
+      this.saves.holds(next);
+      return;
+    }
+    // While the line opens, before anything else is written: a failed save here is the opener's to weigh.
     try {
       mkdirSync(dirname(this.options.stateFile), { recursive: true, mode: 0o700 });
       const temporary = `${this.options.stateFile}.new`;
       writeFileSync(temporary, JSON.stringify(next), { mode: 0o600 });
       renameSync(temporary, this.options.stateFile);
+      this.saves.opened(next);
     } catch (error) {
       throw new LoadStoreFailure(stopCauseOf(error), { cause: error });
     }

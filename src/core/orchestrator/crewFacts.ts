@@ -424,6 +424,20 @@ export class CrewFacts {
     ];
   }
 
+  /** The task's last turn was stopped, before its model took it or while it ran, and no model request came since. */
+  stopped(taskId: string): boolean {
+    if (this.core.tasks.get(taskId)?.turn.stage === "stopped") return true;
+    // A turn stopped while it ran rests as idle, so only its timeline tells the stop from an
+    // ordinary end.
+    const { cacheReadings, tasks } = this.core.options;
+    const last = cacheReadings?.(taskId, 1)[0];
+    // A row saved before the app kept request starts, or whose start it did not hear, holds none.
+    const since = last ? (last.requestStartedAt ?? last.at) : 0;
+    return tasks
+      .eventsOfKindBetween(taskId, "interrupted", since, this.core.now())
+      .some((event) => event.data?.effect === "aborted-turn");
+  }
+
   /**
    * A send recorded its row on the task's lane: the task's next turns take it and every row before
    * it, in the backlog or stopped too, and no row after it, until a stop or a move to the backlog

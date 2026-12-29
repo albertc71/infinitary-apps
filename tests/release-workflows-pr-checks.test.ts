@@ -692,7 +692,14 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
   it("runs only the base step and the code checks' job order step, release notes check and pnpm check on a batch's version", () => {
     const held = "c".repeat(40);
     const checked = ["pnpm install --frozen-lockfile", "pnpm check"];
-    const setup = ["pnpm", "setup-node", "Release notes", "node-headers", "electron-download"];
+    const setup = [
+      "pnpm",
+      "setup-node",
+      "Find job order changes",
+      "Release notes",
+      "node-headers",
+      "electron-download",
+    ];
     for (const id of [...BRANCH_CHECK, PARTS, WIDE, "journeys-list"]) {
       const steps = loadCi().jobs[id]?.steps ?? [];
       const ran = steps.filter(
@@ -715,7 +722,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
         id,
       ).toEqual(
         id === "code-checks"
-          ? [...base, "Find job order changes", ...setup, ...checked]
+          ? [...base, ...setup, ...checked]
           : // A batch's run builds no Linux package and starts none of the
             // path-listed checks, so a held batch's fix still asks for both.
             id === "journeys-list"
@@ -735,11 +742,6 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     const checkout = loadCi().jobs["code-checks"]?.steps[1];
     expect(checkout?.name).toBe(BRANCH_CHECKOUT);
     const fetched = interpolated(checkout ?? {}, { github: { event_name: "push" } });
-    const jobOrderStep = loadCi().jobs["code-checks"]?.steps.find(
-      (step) => step.id === "job-order",
-    );
-    const jobOrder = interpolated(jobOrderStep ?? {}, { github: { event_name: "push" } });
-    expect(jobOrder).toContain('git diff --name-only --no-renames "$CHANGE_BASE" HEAD');
     expect(
       ciJobs("push", false, undefined, held, REACH_PARTS_AT_ONCE + 2).map(({ id, runs }) => [
         id,
@@ -755,7 +757,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
           id === "code-checks"
             ? [
                 fetched,
-                jobOrder,
+                'node scripts/job-order-status.ts --base "$CHANGE_BASE"',
                 'bash scripts/release-notes-change.sh origin/main "$CHANGE_BASE"',
                 ...checked,
               ]

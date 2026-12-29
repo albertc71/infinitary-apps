@@ -1,6 +1,7 @@
 /**
  * The registry's nightly pass, with no model (docs/public-ci.md, "The registry"): marks the listings
- * whose repository or commit is gone, and makes the index again from the listing files. A wrong mark
+ * whose repository or commit is gone, makes the index again from the listing files, and keeps the
+ * day's adds (./adds.mjs). A wrong mark
  * withdraws a listing with no person, so only GitHub's or git's own word that something is missing
  * marks one: a question that got no answer marks nothing.
  */
@@ -12,6 +13,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { REGISTRY_LISTING } from "../intake-labels.mjs";
 import { dayOf } from "../intake/shadow/day.mjs";
+import { ADDS_PATH, nextAdds } from "./adds.mjs";
 import {
   blobId,
   INDEX_NOTICE_BYTES,
@@ -23,14 +25,14 @@ import {
   NEEDS_MAINTAINER,
   REGISTRY_BRANCH,
 } from "./rules.mjs";
-import { commitRegistry, registryAt } from "./settle.mjs";
+import { blobText, commitRegistry, registryAt } from "./settle.mjs";
 
 /**
  * The most one night sends. A repository's workflows share an hourly allowance, and even GitHub's
  * standard one, 1,000 REST requests and 1,000 GraphQL points, leaves the others most of each.
  */
 export const NIGHT_REQUESTS = 400;
-/** What the last commit and the size notice may still need of it. */
+/** What the read of `adds.json`, the last commit, and the size and flagged-days notices may still need of it. */
 const KEPT_REQUESTS = 30;
 /** The job has 30 minutes; the rest of them hold the clones still running and the last commit. */
 const NIGHT_MS = 20 * 60_000;
@@ -191,28 +193,43 @@ function looker({ gh, served, room, inTime }) {
   };
 }
 
-/** Opens one issue for a maintainer when the index passes INDEX_NOTICE_BYTES, and never a second. */
-async function tellIndexSize(gh, bytes) {
+/** Opens an issue for a maintainer, unless the registry already opened one with this title that is still in `state`. */
+async function tellMaintainer(gh, { title, state, body }) {
   // Listing pull requests carry this label too, but their authors open those.
   const mine = `creator=${encodeURIComponent("github-actions[bot]")}&labels=${encodeURIComponent(REGISTRY_LISTING)}`;
-  if ((await gh.get(`/{repo}/issues?state=all&${mine}&per_page=1`)).length > 0) return;
-  const mb = (count) => (count / 1024 / 1024).toFixed(1);
-  await gh.send("POST", "/{repo}/issues", {
-    title: `The registry's index.json passed ${mb(INDEX_NOTICE_BYTES)} MB`,
-    body: [
-      `\`index.json\` on the \`${REGISTRY_BRANCH}\` branch is ${mb(bytes)} MB. The app refuses one over 16 MB, and then nobody can add a shared panel or runbook.`,
-      'Plan a smaller or split index before it gets there (`docs/public-ci.md`, "The registry"). This is said once.',
-    ].join("\n\n"),
-    labels: [REGISTRY_LISTING, NEEDS_MAINTAINER],
-  });
+  if ((await gh.get(`/{repo}/issues?state=${state}&${mine}&per_page=100`)).some((issue) => issue.title === title)) return;
+  await gh.send("POST", "/{repo}/issues", { title, body: body.join("\n\n"), labels: [REGISTRY_LISTING, NEEDS_MAINTAINER] });
 }
+
+const mb = (count) => (count / 1024 / 1024).toFixed(1);
+
+/** Said once: the index only grows. */
+const indexSize = (bytes) => ({
+  title: `The registry's index.json passed ${mb(INDEX_NOTICE_BYTES)} MB`,
+  state: "all",
+  body: [
+    `\`index.json\` on the \`${REGISTRY_BRANCH}\` branch is ${mb(bytes)} MB. The app refuses one over 16 MB, and then nobody can add a shared panel or runbook.`,
+    'Plan a smaller or split index before it gets there (`docs/public-ci.md`, "The registry"). This is said once.',
+  ],
+});
+
+/** Said again while a flagged day still waits and no such issue is open. */
+const addsFlagged = (days) => ({
+  title: "The add counter flagged days for a maintainer",
+  state: "open",
+  body: [
+    `The counter behind \`${ADDS_PATH}\` holds ${days} flagged ${days === 1 ? "day" : "days"}: an item's adds jumped far above its usual. The totals on the list count them.`,
+    "The share service's operator command `adds` lists the flagged days, and `correct-adds` sets a day right, to the same number where it was right, which clears its flag. Then close this issue; while a flagged day still waits, the next night opens another.",
+  ],
+});
 
 /**
  * One night: looks at the listings unchecked longest until every one is looked at, the requests or the
  * time run out, or GitHub stops answering; commits what it found as it goes. `left` counts the
- * listings another night looks at, and `stopped` says why GitHub ended this one.
+ * listings another night looks at, and `stopped` says why GitHub ended this one. `adds` asks the
+ * counter, and `addsKept` says why its answer changed nothing.
  */
-export async function markGone({ gh, served = commitServed, now = Date.now, requests = NIGHT_REQUESTS }) {
+export async function markGone({ gh, served = commitServed, adds = null, now = Date.now, requests = NIGHT_REQUESTS }) {
   const start = now();
   const before = gh.calls;
   const inTime = () => now() - start < NIGHT_MS;
@@ -221,7 +238,7 @@ export async function markGone({ gh, served = commitServed, now = Date.now, requ
   const { listings, files } = await registryAt(gh, REGISTRY_BRANCH, known);
   const checkedBlob = files.get(CHECKED_PATH);
   const checked = checkedBlob
-    ? JSON.parse(Buffer.from((await gh.get(`/{repo}/git/blobs/${checkedBlob}`)).content, "base64").toString("utf8"))
+    ? JSON.parse(await blobText(gh, checkedBlob))
     : {};
   const order = ({ id }) => `${checked[id] ?? ""} ${id}`;
   const waiting = listings.filter((listing) => !listing.withdrawn).sort((a, b) => (order(a) < order(b) ? -1 : 1));
@@ -231,10 +248,10 @@ export async function markGone({ gh, served = commitServed, now = Date.now, requ
   const found = new Map();
   let unsaved = [];
   let indexBytes = 0;
-  const save = async (record) => {
+  const save = async (written = {}) => {
     const names = unsaved.length > 10 ? `${unsaved.length} listings` : unsaved.join(", ");
     await commitRegistry(gh, {
-      message: names ? `Mark ${names} as gone` : "Make the index from the listings again",
+      message: names ? `Mark ${names} as gone` : "Make the index and the adds again",
       change: async (at) => {
         const branch = await registryAt(gh, at, known);
         const changes = [];
@@ -247,7 +264,7 @@ export async function markGone({ gh, served = commitServed, now = Date.now, requ
         });
         const index = indexText(marked);
         indexBytes = Buffer.byteLength(index);
-        for (const [path, content] of [[INDEX_PATH, index], ...(record ? [[CHECKED_PATH, record]] : [])])
+        for (const [path, content] of [[INDEX_PATH, index], ...Object.entries(written)])
           if (branch.files.get(path) !== blobId(content)) changes.push({ path, content });
         return changes.length > 0 ? changes : null;
       },
@@ -277,7 +294,24 @@ export async function markGone({ gh, served = commitServed, now = Date.now, requ
   const left = waiting.filter(({ id }) => !looked.has(id)).length;
   const today = dayOf(now());
   const days = waiting.map(({ id }) => [id, looked.has(id) ? today : checked[id]]).filter(([, day]) => day);
-  await save(left > 0 ? `${JSON.stringify(Object.fromEntries(days), null, 1)}\n` : null);
-  if (indexBytes >= INDEX_NOTICE_BYTES) await tellIndexSize(gh, indexBytes);
-  return { gone: [...found.keys()], looked: looked.size, left, requests: gh.calls - before, ...(stopped ? { stopped } : {}) };
+  const written = left > 0 ? { [CHECKED_PATH]: `${JSON.stringify(Object.fromEntries(days), null, 1)}\n` } : {};
+  let addsKept;
+  let flagged = 0;
+  if (adds) {
+    const blob = files.get(ADDS_PATH);
+    try {
+      const answer = await adds();
+      flagged = answer.flagged ?? 0;
+      const { text, why } = nextAdds({ before: blob && (await blobText(gh, blob)), answer, listings });
+      if (text) written[ADDS_PATH] = text;
+      addsKept = why;
+    } catch (error) {
+      // What the night found is still to be saved.
+      addsKept = error.message;
+    }
+  }
+  await save(written);
+  if (indexBytes >= INDEX_NOTICE_BYTES) await tellMaintainer(gh, indexSize(indexBytes));
+  if (flagged > 0) await tellMaintainer(gh, addsFlagged(flagged));
+  return { gone: [...found.keys()], looked: looked.size, left, requests: gh.calls - before, ...(stopped ? { stopped } : {}), ...(addsKept ? { addsKept } : {}) };
 }

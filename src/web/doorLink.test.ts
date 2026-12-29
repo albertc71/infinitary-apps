@@ -235,6 +235,27 @@ describe("a request past half a frame, from a paired browser", () => {
   });
 });
 
+// INF-19703's ask: "Once the app answers a write as saved ... that write is on disk and survives a power cut".
+describe("a change a paired browser made, whose save the disk did not confirm", () => {
+  it("is answered as made, and the window is told", async () => {
+    const heard: [string, unknown][] = [];
+    const { link, socket } = await connected([], (channel, payload) =>
+      heard.push([channel, payload]),
+    );
+    const change = async (answer: object) => {
+      const asked = link.invoke("inf:converse", [{ text: "Move the launch to Friday." }]);
+      socket.tell({ t: "result", id: JSON.parse(socket.sent.at(-1) ?? "{}").id, ...answer });
+      return asked;
+    };
+    expect(await change({ ok: true, value: { ok: true } })).toEqual({ ok: true });
+    expect(heard).toEqual([]);
+    expect(await change({ ok: true, value: { ok: true }, unconfirmed: true })).toEqual({
+      ok: true,
+    });
+    expect(heard).toEqual([["inf:save:unconfirmed", {}]]);
+  });
+});
+
 // From the same review (its call-frame-breaks-a-long-list finding): the page tells the first mate it reads such a frame.
 describe("a call's voice while a long list is on its way to a paired browser", () => {
   it("is heard at once, and the list comes whole", async () => {

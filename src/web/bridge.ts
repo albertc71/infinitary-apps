@@ -303,8 +303,12 @@ async function start(): Promise<void> {
       },
       off: (channel, handler) => handlers.get(channel)?.delete(handler),
     },
-    // A browser's file has no path on any disk: the window reads its bytes instead.
-    { pathForFile: () => "" },
+    {
+      // A browser's file has no path on any disk: the window reads its bytes instead.
+      pathForFile: () => "",
+      // Only the captain's own press counts in a browser: no page can give itself one.
+      pressForSound: () => {},
+    },
   );
   const frozen = Object.freeze(api);
   Object.assign(window, { infinitary: frozen, firstmate: frozen });

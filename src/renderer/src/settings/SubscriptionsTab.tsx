@@ -51,6 +51,7 @@ import { WebSearchSection } from "./WebSearchSection";
 import "./subscriptions.css";
 import { AccountSpendContext } from "../accounts/AccountSpend";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
+import { useDeviceSignIns } from "./useDeviceSignIns";
 
 /** The row rules live in `accountRows.ts`, which the phone runs too; this tab draws what they answer. */
 export { rowView };
@@ -723,6 +724,9 @@ export function SubscriptionsTab() {
   };
 
   const recheckKeys = useCommandKeys("allowance.recheck");
+  const computers = useDeviceSignIns();
+  const readHere = snapshot !== null && snapshot.providers.length > 0;
+  const readThere = computers.some((device) => device.signIns?.quota?.providers.length);
   const modelChecks = useModelChecks((state) => state.lines);
   const refreshQuota = () => {
     if (refreshInFlight.current) return;
@@ -772,7 +776,7 @@ export function SubscriptionsTab() {
           }}
         >
           <div style={LABEL_STYLE}>{m.settingsSubscriptionsHeading()}</div>
-          {snapshot && snapshot.providers.length > 0 && (
+          {(readHere || readThere) && (
             <div
               style={{
                 display: "flex",
@@ -785,7 +789,11 @@ export function SubscriptionsTab() {
                 whiteSpace: "nowrap",
               }}
             >
-              <span>{m.settingsSubscriptionsAsOfTime({ time: clockOf(snapshot.fetchedAt) })}</span>
+              {readHere && (
+                <span>
+                  {m.settingsSubscriptionsAsOfTime({ time: clockOf(snapshot.fetchedAt) })}
+                </span>
+              )}
               <Button
                 variant="ghost"
                 size="sm"

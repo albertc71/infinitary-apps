@@ -1422,7 +1422,7 @@ export function TaskBrowserView({
                 alignItems: "center",
                 gap: "var(--space-2)",
                 padding: "0 var(--space-2) 0 var(--space-1)",
-                border: "1px solid var(--line-1)",
+                border: "1px solid var(--field-line, var(--line-1))",
                 borderRadius: "var(--radius-m)",
                 background: "var(--bg-1)",
                 fontSize: "var(--text-sm)",

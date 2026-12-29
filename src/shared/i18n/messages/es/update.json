@@ -36,6 +36,7 @@
   "updateLinuxInstallerStopped": "El instalador del sistema se detuvo, así que nada cambió. Dijo: {said}",
   "updateLinuxInstallerStoppedSilent": "El instalador del sistema se detuvo, así que nada cambió.",
   "updateLinuxNoPrompt": "Esta computadora no tiene forma de pedir tu contraseña, así que no se instaló nada.",
+  "updateMacNoAnswer": "macOS no respondió a tiempo, así que la actualización no se instaló. En la computadora que se estaba actualizando, cierra Infinitary y vuelve a abrirlo para que la actualización pueda completarse.",
   "updateMacNotInApplications": "Copia Infinitary en Aplicaciones y abre esa copia antes de actualizar.",
   "updateMacNotInstalled": "No se pudo instalar la actualización. Inténtalo de nuevo o descarga la imagen de disco desde la página de versiones.",
   "updateMacNotStaged": "La actualización se descargó, pero no se pudo preparar para reemplazar esta copia, así que no cambió nada. Inténtalo de nuevo o descarga la imagen de disco desde la página de versiones.",

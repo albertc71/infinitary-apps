@@ -63,6 +63,9 @@ const Ico = {
   ),
 };
 
+/** The Settings mark, for the phone layout's bar too. */
+export const GEAR_ICON = Ico.gear;
+
 export type TopBarProps = {
   view: ShellView;
   onSettings: () => void;

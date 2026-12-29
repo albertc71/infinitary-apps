@@ -365,6 +365,28 @@ describe("a call", () => {
     calls.end(callId);
   });
 
+  // INF-19806: the captain chose that an interrupted message "waits, marked Interrupted".
+  it("tells the voice an interrupted request did not finish, and records no answer for it", async () => {
+    const callId = await startCall();
+    const request = standIn.askForWork("What waits for me?");
+    await until(() => asked[0], "the request reaching the first mate");
+    broadcast({ type: "user_turn", text: "What waits for me?", spoken: true, askId: "ask-1" });
+    broadcast({ type: "firstmate_reply", text: "Interrupted", interrupted: true, askId: "ask-1" });
+
+    const output = await until(
+      () =>
+        standIn.received.find(
+          (message) =>
+            message.type === "conversation.item.create" &&
+            (message.item as { call_id?: string }).call_id === request,
+        ),
+      "a result for the interrupted request",
+    );
+    expect((output.item as { output: string }).output).toBe(WORK_FAILED_RESULT);
+    expect(spokenAnswers).toEqual([]);
+    calls.end(callId);
+  });
+
   it("says nothing for words the first mate said with no call on", () => {
     expect(calls.say("ask-1", "Two cards wait for you.")).toBe(false);
   });

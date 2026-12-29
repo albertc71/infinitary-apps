@@ -645,3 +645,23 @@ export function scoreReplay(records: readonly RequestRecord[], judged: Judged) {
     },
   };
 }
+
+/**
+ * The requests a call ended before it spoke, and the problem that names them.
+ * A provider that closes a call early leaves those requests out of `requests`,
+ * so a voice would otherwise pass on fewer requests than another run asked.
+ */
+export function cutShort(
+  call: string,
+  requests: readonly { say: string }[],
+  spoken: number,
+  ended: string | undefined,
+): { unspoken: string[]; problem: string } | undefined {
+  const unspoken = requests.slice(spoken).map((request) => request.say);
+  if (unspoken.length === 0) return undefined;
+  const words = unspoken.map((say) => JSON.stringify(say)).join(", ");
+  return {
+    unspoken,
+    problem: `${call}: ended (${ended ?? "unknown"}) before ${unspoken.length} of its ${requests.length} requests were spoken: ${words}`,
+  };
+}

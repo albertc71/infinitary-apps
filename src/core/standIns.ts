@@ -149,6 +149,12 @@ export type StandIns = {
    * task channel").
    */
   taskChannelRefused?: true;
+  /**
+   * A task's working copy stays inside its container wherever its session can
+   * work there, though the runtime could share a folder
+   * (docs/worker-environments.md, "The copy inside").
+   */
+  copyInside?: true;
 };
 
 const PACKAGED: StandIns = { joinsFromAnotherMac: false };
@@ -226,6 +232,7 @@ export function readStandIns(
     publishedTap: text(env, "PUBLISHED_TAP"),
     terminalOpener: text(env, "TERMINAL_OPENER"),
     ...(settingFrom(env, "TASK_CHANNEL_REFUSED") === "1" ? { taskChannelRefused: true } : {}),
+    ...(settingFrom(env, "WORKSPACE_INSIDE") === "1" ? { copyInside: true } : {}),
     ssh: text(env, "SSH"),
     dnsSd: text(env, "DNS_SD"),
     privacyLog: text(env, "PRIVACY_LOG"),

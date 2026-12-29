@@ -36,7 +36,7 @@ with the catalog,
 the card runtime,
 the fonts and the frame styles.
 A file its bundler reads and then drops whole, which that record leaves out, does not run it.
-A generator that starts reading a new folder needs that folder added, or the branch check is the first to see its files out of date.
+A generator that starts reading a new folder needs that folder added, or the branch check is the first to see it fail.
 
 ## Which changes run the two slower checks
 

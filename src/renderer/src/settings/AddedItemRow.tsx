@@ -1,5 +1,5 @@
 import type { AddedItem } from "@shared/addedItems";
-import { addedStateLine } from "@shared/addedItemWords";
+import { addedFromLine, addedStateLine } from "@shared/addedItemWords";
 import * as m from "@shared/i18n/messages.generated";
 import type React from "react";
 import { useShellStore } from "../app/store";
@@ -28,14 +28,12 @@ export function AddedLines({
   page?: string | undefined;
 }) {
   const line = addedStateLine(added);
-  const [before, after = ""] = m
-    .settingsAddedFrom({ ...added, source: SOURCE_MARK })
-    .split(SOURCE_MARK);
+  const [before, after = ""] = addedFromLine({ ...added, source: SOURCE_MARK }).split(SOURCE_MARK);
   return (
     <>
       <div data-added-from="" style={{ ...QUIET, overflowWrap: "anywhere" }}>
         {page === undefined ? (
-          m.settingsAddedFrom(added)
+          addedFromLine(added)
         ) : (
           <>
             {before}

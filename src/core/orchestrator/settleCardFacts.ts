@@ -20,6 +20,8 @@ import {
   withMergeClosesLine,
 } from "@shared/cards";
 import type { ChangeReceipt, ChangeRecord } from "@shared/change";
+import { checksLead } from "@shared/checkListWords";
+import { CHECK_ROWS, checkKinds, shortCheckNames } from "@shared/checkNames";
 import {
   CHECKS_ABSENT_WORDS,
   CHECKS_UNREADABLE_WORDS,
@@ -1538,10 +1540,14 @@ function batchCheck(delivery: TaskDelivery):
   const run = kept?.link && /^https:\/\//.test(kept.link) ? escapeCardText(kept.link) : undefined;
   if (kept?.words && (kind === "paused" || kind === "failed")) {
     const link = run ? ` <a href="${run}">${saidMark(BATCH_CHECK_SAID.run)}</a>` : "";
+    // The served words name every check for the crew; a person reads the one that failed.
+    const named = kept.checks;
+    const words = named ? saidMark(checksLead(named)) : escapeCardText(kept.words);
     return {
       dot,
       value: word,
-      why: `${escapeCardText(kept.words)}${link}`,
+      ...(named && "whole" in named && named.whole !== named.check ? { rest: named.whole } : {}),
+      why: `${words}${link}`,
       ...(history ? { history } : {}),
     };
   }
@@ -1569,14 +1575,37 @@ function sentBackHistory(entries: readonly BatchSendBackFact[]): string {
         ? `<a href="${link}">${escapeCardText(entry.change)}</a>: `
         : `${escapeCardText(entry.change)}: `
       : "";
-    const never = !entry.notRun
+    const cut = entry.notRun?.filter((name) => !entry.skipped?.includes(name));
+    const never = !cut
       ? ` ${saidMark(BATCH_CHECK_SAID.neverRanUnknown)}`
-      : entry.notRun.length
-        ? ` ${saidMark(BATCH_CHECK_SAID.neverRan(entry.notRun))}`
-        : "";
+      : neverRanThere(cut, `never-ran-${entry.at}`);
     return `<li>${change}${escapeCardText(entry.reason)}${never}</li>`;
   });
-  return `<details class="inf-foot-why" data-history="batch">${saidMark(BATCH_CHECK_SAID.sentBackSummary(entries.length), "summary")}<ul>${items.join("")}</ul></details>`;
+  // The same identity in every reading, unlike a failed check's row: another
+  // send-back joins the reasons a person has open and replaces none of them.
+  return `<details class="inf-foot-why" data-history="batch" data-inf-disclosure="batch-history">${saidMark(BATCH_CHECK_SAID.sentBackSummary(entries.length), "summary")}<ul>${items.join("")}</ul></details>`;
+}
+
+/**
+ * The batch's checks that never ran on a sent-back version: a few on the line itself where their
+ * short names are whole, and otherwise a count that opens to their kinds, and a kind to its whole
+ * names, so no reader meets a wall of names and the keyboard reaches each whole one. `identity`
+ * is this send-back's in every reading: a refresh of the strip keeps an opened fold open by it.
+ */
+function neverRanThere(names: readonly string[], identity: string): string {
+  if (names.length === 0) return "";
+  const short = shortCheckNames(names);
+  if (names.length <= CHECK_ROWS && names.every((name) => short.get(name) === name))
+    return ` ${saidMark(BATCH_CHECK_SAID.neverRan(names))}`;
+  const kinds = checkKinds(names, short).map(({ kind, members }) => {
+    const many = members.length > 1 ? ` · ${members.length}` : "";
+    const row = `${escapeCardText(kind)}${many}`;
+    if (members.every(({ name }) => name === kind)) return `<li>${row}</li>`;
+    const whole = members.map(({ name }) => `<li>${escapeCardText(name)}</li>`).join("");
+    const own = escapeCardText(`${identity}-${kind}`);
+    return `<li><details data-inf-disclosure="${own}"><summary>${row}</summary><ul>${whole}</ul></details></li>`;
+  });
+  return `<details data-never-ran data-inf-disclosure="${identity}">${saidMark(BATCH_CHECK_SAID.neverRanCount(names.length), "summary")}<ul>${kinds.join("")}</ul></details>`;
 }
 
 /** A line under the status line saying why a state needs the captain, in the open. */

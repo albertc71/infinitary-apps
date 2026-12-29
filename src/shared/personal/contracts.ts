@@ -1543,6 +1543,28 @@ export type PanelCommandDeclaration = {
   words?: string[];
 };
 
+/** One action of a panel's `server.ts` that the crew may call (`PersonalManifest.offers`). */
+export type PanelOffer = {
+  /**
+   * The name `server.ts` exports it under in `actions`: lowercase words
+   * joined by underscores, such as `add_meal`, at most 48 characters.
+   */
+  id: string;
+  /** One line of what it does and when to use it; the caller reads it. */
+  description: string;
+  /** `reads` changes nothing; `changes` writes the panel's store or anything else. */
+  effect: "reads" | "changes";
+  /**
+   * The JSON Schema of its input, checked before the action runs. Its root is
+   * `"type": "object"`, and it takes `type`, `properties`, `required`,
+   * `additionalProperties`, `items`, `enum`, `const`, `minimum`, `maximum`,
+   * `exclusiveMinimum`, `exclusiveMaximum`, `minLength`, `maxLength`,
+   * `minItems`, `maxItems`, `format` (date, date-time, email or uri), `title`
+   * and `description`; anything else is refused.
+   */
+  input: Record<string, StoreValue>;
+};
+
 /**
  * `manifest.json`, every field optional: the ONE plugin manifest, whether
  * the panel is the captain's own (their personal workspace) or one they added
@@ -1562,10 +1584,11 @@ export type PersonalManifest = {
   api?: 1 | 2;
   /**
    * Who a plugin is by, at most 40 characters: the name on the header of a
-   * panel the captain added (their own always read "yours"). Required to add one.
+   * panel the captain added. Required to add one, except from a folder of
+   * their own: without it the header shows nothing after the title.
    */
   name?: string;
-  /** Semver (`1.2.0`). Required to add a plugin; an update is a new version. */
+  /** Semver (`1.2.0`). Required to add a plugin, except from a folder; an update is a new version. */
   version?: string;
   /** Host-rendered panel title, sentence case, at most 40 characters; defaults to the id. */
   title?: string;
@@ -1615,6 +1638,15 @@ export type PersonalManifest = {
    * your projects is reached only through an integration.
    */
   integrations?: PanelIntegrationUse[];
+  /**
+   * The actions of its own `server.ts` it offers the first mate, the crew and
+   * the automation rules. They see the panel in the integrations list with
+   * these actions and no other, each asking the captain until
+   * Settings -> Integrations says otherwise. Only the captain's own panel may
+   * offer; a panel added from elsewhere, in a runbook or in a project's
+   * folder is refused with one.
+   */
+  offers?: PanelOffer[];
   /**
    * How much of its own store it may keep, in bytes of JSON, at most
    * 1,048,576 (the default and the cap).

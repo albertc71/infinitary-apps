@@ -43,8 +43,8 @@ class PhoneCard private constructor(val value: JsonObject, internal val worded: 
         }
 
     /**
-     * The computer's line on a card its author ended (INF-3071), in the app's language from the fact saved beside it, as
-     * the Mac's `endedLineWords` and the iPhone's `endedLine`; the English as saved on a card ended before that fact.
+     * The computer's line on a card its author or its task's close ended, in the app's language from the fact saved
+     * beside it, as the Mac's `endedLineWords` and the iPhone's `endedLine`; the English as saved on a card ended before that fact.
      * Null on a card not ended.
      */
     val endedLine: String?
@@ -82,6 +82,12 @@ class PhoneCard private constructor(val value: JsonObject, internal val worded: 
         return board?.tasks?.any { it.awayCardId == id } == true
     }
     val offerId: String? get() = value["offerId"].text
+    /**
+     * The card's face, as the iPhone's `PhoneCard.faceID`: its offer, or its body when it has none, and the author's own
+     * story the computer folds into someone else's merge card, which can join or change under the same offer. The fact
+     * strip's own changes are not one.
+     */
+    val faceId: String get() = (offerId ?: body).let { offer -> value["theirs"]["story"].text?.let { "$offer:$it" } ?: offer }
     val lifecycleId: String? get() = value["lifecycleId"].text
     val currentUpdateId: String? get() = value["currentUpdateId"].text
     val currentUpdateSeen: Boolean get() = value["currentUpdateSeen"].flag
@@ -234,7 +240,7 @@ class PhoneCard private constructor(val value: JsonObject, internal val worded: 
 
     /**
      * The lines the card's back shows, as the iPhone's `messages`: a past card's own, or else the computer's [thread]. A card
-     * its author ended carries the computer's app line among them by when it ended (INF-3071), so a line written after it,
+     * its author or its task's close ended carries the computer's app line among them by when it ended, so a line written after it,
      * naming the work a reply started, reads under it.
      */
     fun messages(thread: JsonElement?): List<JsonElement> {

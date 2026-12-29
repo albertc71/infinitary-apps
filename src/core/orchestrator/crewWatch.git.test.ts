@@ -26,6 +26,7 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
+import { heldTools } from "../../../tests/helpers/fakeSession";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { removeOnceGitEnds } from "../../../tests/helpers/trackedGit";
 import {
@@ -80,7 +81,7 @@ describe("CrewSupervisor", () => {
       repoId: repo.id,
     });
     await tick();
-    const read = sessionSpecs[0]?.tools.find((tool) => tool.name === "github_read");
+    const read = heldTools(sessionSpecs[0]).find((tool) => tool.name === "github_read");
     if (!read) throw new Error("the crewmate holds no github_read");
     const start = Date.now();
     crewmate.emit({ type: "tool_start", taskId, callId: "call-1", toolName: "github_read" });
@@ -870,7 +871,9 @@ describe('the host\'s check watch (docs/forge.md, "The check watch")', () => {
     };
     await at(minutes(120));
     expect(crewmate.promptCalls).toHaveLength(prompts + 1);
-    expect(crewmate.promptCalls.at(-1)).toContain("say so with report needs_firstmate");
+    expect(crewmate.promptCalls.at(-1)).toContain(
+      "say so with infinitary-task-axi report needs_firstmate",
+    );
     expect(await specs[0]?.onCheckChange?.()).toContain("past the app's two-hour watch");
     await endTurn();
     expect(sorts.at(-1)).toEqual({ taskId, verdict: "routine", rule: "still-moving" });

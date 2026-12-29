@@ -21,6 +21,7 @@ import {
   reducedMotion,
   tabRing,
   useViewerFade,
+  useViewerKeys,
   VIEWER_ICON,
   ViewerShell,
 } from "./ViewerShell";
@@ -515,12 +516,8 @@ export function PictureViewer({
 
   // The keys, while it is open. Captured at the window so they reach the
   // viewer wherever focus stands and never the stack's paging or the
-  // shell's own Escape underneath. The listener stays put while the viewer
-  // is open and reads the newest handler: a listener swapped while a key is
-  // being dispatched, as an earlier window listener's state change can make
-  // React do, never hears that key.
-  const keyHandler = useRef<(event: KeyboardEvent) => void>(() => {});
-  keyHandler.current = (event: KeyboardEvent) => {
+  // shell's own Escape underneath.
+  useViewerKeys(leaving, (event: KeyboardEvent) => {
     // The picture's menu takes the keys while it is open: its Esc closes it alone.
     if (menuAt) return;
     // A dialog of its own over the viewer, the note popover, keeps its keys.
@@ -616,13 +613,7 @@ export function PictureViewer({
     if (!handled) return;
     event.preventDefault();
     event.stopPropagation();
-  };
-  useEffect(() => {
-    if (leaving) return;
-    const onKey = (event: KeyboardEvent) => keyHandler.current(event);
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [leaving]);
+  });
 
   // A queued mark opened from its note is written again where it is drawn, once it is drawn.
   const again = point?.again;

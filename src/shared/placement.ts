@@ -19,6 +19,7 @@ import {
   saidSchema,
 } from "./i18n/said";
 import { loadDemandSchema } from "./load";
+import { projectBlockSchema } from "./projectBlocks";
 import { computerResourceReadingSchema, RESOURCE_READ_TIMEOUT_MS } from "./resources";
 import { computerSignInsSchema } from "./signIns";
 
@@ -133,6 +134,8 @@ export const placementFactsRequestSchema = z.strictObject({
   tools: z.array(placementRequirementsSchema.shape.tools.unwrap().element).max(RESOLVED_TOOL_LIMIT),
   /** The exact project's origin, stripped of embedded sign-in material. */
   origin: z.string().min(1).max(4096).optional(),
+  /** The host's number for the account the project uses, asked only of a computer that lists `project-organization-block`. */
+  account: z.string().min(1).max(100).optional(),
 });
 export type PlacementFactsRequest = z.infer<typeof placementFactsRequestSchema>;
 export const placementFactsSchema = z.object({
@@ -154,6 +157,12 @@ export const placementFactsSchema = z.object({
    * unavailable. A home that predates it drops it and reads unavailable alone.
    */
   projectSignIn: z.string().min(1).max(255).optional(),
+  /**
+   * What the project's host names as stopping this computer's own sign-in,
+   * with `projectAccess` unavailable and no `projectSignIn`. A home that
+   * predates it drops it and reads unavailable alone.
+   */
+  projectBlock: projectBlockSchema.optional(),
   /**
    * The read ended before the project's host answered, with `projectAccess`
    * unknown for want of time alone, never for a failure of its own. A home

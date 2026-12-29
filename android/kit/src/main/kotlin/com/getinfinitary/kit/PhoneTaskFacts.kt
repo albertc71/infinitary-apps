@@ -149,8 +149,14 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
         /** The Mac's `formatDurationShort` (src/shared/quotaSignals.ts): whole minutes as 2d 3h, 1h 35m or 4m. */
         internal fun durationShort(ms: Double): String = PhoneFormats.durationShort(ms)
 
-        /** `followParts` false reads a parent's own status, as its record's bar does (`recordBarOf`). */
-        fun status(task: PhoneTask, now: Double = System.currentTimeMillis().toDouble(), followParts: Boolean = true): Status {
+        /**
+         * `followParts` false reads a parent's own status, as its record's bar does (`recordBarOf`). `namesWaitEnd` names
+         * where a started task's wait on other work stops, as the Mac's reading does (`waitChainWords`): Your asks' rows
+         * draw it, and the Tasks list, the summary and the record name only the task waited on.
+         */
+        fun status(
+            task: PhoneTask, now: Double = System.currentTimeMillis().toDouble(), followParts: Boolean = true, namesWaitEnd: Boolean = false,
+        ): Status {
             fun reading(mark: String, reason: String, outOfReach: Boolean = false, wait: String? = null,
                         since: Double? = null, waitsOn: List<String>? = null): Status {
                 val word = statusWords[mark] ?: mark
@@ -223,7 +229,11 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             val waits = task.blockedBy
             val dependency = task.workPosture?.reason == "dependency" && waits.isNotEmpty()
             val running = task.activity == "running" || task.activity == "starting"
-            val reason = if (dependency) dependencyWaitWords(waits) else task.workPosture?.let { posture ->
+            val posture = task.workPosture
+            val chained = if (dependency) waits.size == 1 && waits[0] == task.waitChain?.on
+                else posture?.reason == "inactive" && posture.atProvider == null && posture.crashHeld != true
+            val chain = if (namesWaitEnd && chained) task.waitChain else null
+            val reason = if (chain != null) waitChainWords(chain, now) else if (dependency) dependencyWaitWords(waits) else task.workPosture?.let { posture ->
                 restWords(posture) ?: if (posture.reason == "checks" && posture.batch != null) PhoneMessages.phoneTaskFactsWaitingBatchCheck()
                 else posture.atProvider?.let { atProviderWords[it] }
                     ?: (if (posture.crashHeld == true) PhoneMessages.taskPostureCrashHeld() else null)
@@ -244,6 +254,20 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             if (!dependency) return reading("idle", reason)
             val since = if (waits.size == 1) task.blockedSince?.get(waits[0]) else null
             return reading("idle", reason, since = since, waitsOn = waits)
+        }
+
+        /**
+         * Where a started task's wait stops: the task it waits on, the last task in that line when it is another, and that
+         * task's hold.
+         */
+        internal fun waitChainWords(chain: PhoneTask.WaitChain, now: Double): String {
+            val (on, end, until, update) = chain
+            if (update == true) return end?.let { PhoneMessages.taskWaitChainUpdate(end = it, on = on) } ?: PhoneMessages.taskWaitOnUpdate(on = on)
+            if (until != null) {
+                val time = PhoneFormats.since(until, now)
+                return end?.let { PhoneMessages.taskWaitChainUntil(end = it, on = on, time = time) } ?: PhoneMessages.taskWaitOnUntil(on = on, time = time)
+            }
+            return end?.let { PhoneMessages.taskWaitChainVia(end = it, on = on) } ?: PhoneMessages.taskWaitOn(on = on)
         }
 
         fun dependencyWaitWords(blockedBy: List<String>): String =

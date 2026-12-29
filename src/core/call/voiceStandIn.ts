@@ -42,6 +42,9 @@ export type StandInMessage = Record<string, unknown> & { type: string };
 
 export class VoiceStandIn {
   readonly received: StandInMessage[] = [];
+  /** The setup each session opened with, in order: a session's later `session.update` is only in `received`. */
+  readonly setups: Record<string, unknown>[] = [];
+  private readonly setUp = new WeakSet<WebSocket>();
   readonly headers: Record<string, string | string[] | undefined>[] = [];
   readonly urls: string[] = [];
   private server: WebSocketServer | undefined;
@@ -352,6 +355,10 @@ export class VoiceStandIn {
     this.received.push(message);
     this.live = message.type.startsWith("session.") && message.type !== "session.update";
     if (message.type === "session.update" || message.type === "session.start") {
+      if (!this.setUp.has(socket)) {
+        this.setUp.add(socket);
+        this.setups.push(message.session as Record<string, unknown>);
+      }
       if (this.closeAtSetup) {
         socket.close(this.closeAtSetup);
         return;

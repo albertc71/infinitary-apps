@@ -559,19 +559,34 @@ struct PhoneSlotBadge: View {
     let slot: String
 
     var body: some View {
-        let (label, color, bars): (String, Color, Int) = switch slot {
-        case "premium": (PhoneMessages.uiSlotPremium(), PhoneTheme.slotPremium, 4)
-        case "high": (PhoneMessages.uiSlotHigh(), PhoneTheme.slotHigh, 3)
-        case "low": (PhoneMessages.uiSlotLow(), PhoneTheme.slotLow, 1)
-        default: (PhoneMessages.uiSlotMedium(), PhoneTheme.slotMedium, 2)
+        let (label, color): (String, Color) = switch slot {
+        case "premium": (PhoneMessages.uiSlotPremium(), PhoneTheme.slotPremium)
+        case "high": (PhoneMessages.uiSlotHigh(), PhoneTheme.slotHigh)
+        case "low": (PhoneMessages.uiSlotLow(), PhoneTheme.slotLow)
+        default: (PhoneMessages.uiSlotMedium(), PhoneTheme.slotMedium)
         }
         HStack(spacing: 6) {
-            HStack(alignment: .bottom, spacing: 2) {
-                ForEach(0..<4, id: \.self) { i in
-                    RoundedRectangle(cornerRadius: 1).fill(i < bars ? color : PhoneTheme.raised).frame(width: 3, height: CGFloat(4 + i * 2))
-                }
-            }
+            PhoneSlotBars(slot: slot)
             Text(label).textCase(.uppercase).font(PhoneFont.micro).fontWeight(.medium).tracking(PhoneFont.labelTracking).foregroundStyle(color)
+        }
+    }
+}
+
+/// The badge's bars alone, in the level's color: a menu row names the level beside them.
+struct PhoneSlotBars: View {
+    let slot: String
+
+    var body: some View {
+        let (color, bars): (Color, Int) = switch slot {
+        case "premium": (PhoneTheme.slotPremium, 4)
+        case "high": (PhoneTheme.slotHigh, 3)
+        case "low": (PhoneTheme.slotLow, 1)
+        default: (PhoneTheme.slotMedium, 2)
+        }
+        HStack(alignment: .bottom, spacing: 2) {
+            ForEach(0..<4, id: \.self) { i in
+                RoundedRectangle(cornerRadius: 1).fill(i < bars ? color : PhoneTheme.raised).frame(width: 3, height: CGFloat(4 + i * 2))
+            }
         }
     }
 }

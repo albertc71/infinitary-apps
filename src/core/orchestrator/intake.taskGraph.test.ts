@@ -41,6 +41,7 @@ import {
 import { deferred } from "../../../tests/helpers/deferred";
 import { tableRowsRead } from "../../../tests/helpers/tableRowsRead";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { inSeatCommands } from "../axi/appToolWords";
 import type { CrewMachines } from "../placed/crewMachines";
 import type { KindInput } from "../routing/kindClassifier";
 import { tierFor } from "../routing/policy";
@@ -301,7 +302,7 @@ describe("the task graph (task-system P2)", () => {
     const running = await supervisor.intake.commission({ title: "Live", intent: intentOf("live") });
     await tick();
     expect(supervisor.intake.dropTask(running.taskId, { reason: "nah" })).toMatch(
-      /a crewmate holds it\. When another task does SCR-3's work itself, close SCR-3 with settle_task done, why carried_on, carried_by that task\. Discard it with settle_task only when its work is not wanted\./,
+      /a crewmate holds it\. When another task does SCR-3's work itself, close SCR-3 with infinitary-task-axi settle done, why carried_on, carried_by that task\. Discard it with infinitary-task-axi settle only when its work is not wanted\./,
     );
     const container = supervisor.intake.plan({ title: "Holder", intent: intentOf("hold") });
     tasks.setParent(running.taskId, container.id, "firstmate");
@@ -468,7 +469,7 @@ describe("the task graph (task-system P2)", () => {
     crewmate.finishPrompt();
     await tick();
     expect(await supervisor.settling.settle.settleTask(taskId, "land", undefined, "captain")).toBe(
-      `Cannot merge: Cannot close SCR-1 while it waits on: ${waiter.key} "Wait for the fixture". Leaving it waiting needs no one: the link already holds SCR-1 until that task closes. When that task does SCR-1's work itself, close SCR-1 with settle_task done, why carried_on, carried_by ${waiter.key}. The wait also ends when that task closes: merge it, close it with settle_task done, why answered, when it is a step whose report was all SCR-1 needed, or drop it if the work is not wanted; remove the wait with link_tasks remove only when it names the wrong task. ${softHoldWords("waits", "firstmate")}`,
+      `Cannot merge: Cannot close SCR-1 while it waits on: ${waiter.key} "Wait for the fixture". Leaving it waiting needs no one: the link already holds SCR-1 until that task closes. When that task does SCR-1's work itself, close SCR-1 with infinitary-task-axi settle done, why carried_on, carried_by ${waiter.key}. The wait also ends when that task closes: merge it, close it with infinitary-task-axi settle done, why answered, when it is a step whose report was all SCR-1 needed, or drop it if the work is not wanted; remove the wait with infinitary-task-axi link remove only when it names the wrong task. ${inSeatCommands(softHoldWords("waits", "firstmate"))}`,
     );
     expect(tasks.get(taskId)).toMatchObject({ status: "active" });
     expect(supervisor.intake.dropTask(waiter.key ?? waiter.id, { reason: "not needed" })).toMatch(
@@ -496,7 +497,7 @@ describe("the task graph (task-system P2)", () => {
     crewmate.finishPrompt();
     await tick();
     expect(await supervisor.settling.settle.settleTask(taskId, "land", undefined, "captain")).toBe(
-      `Cannot merge: Cannot close SCR-1 while it waits on: SCR-2 "Rotate the signing key". Leaving it waiting needs no one: the link already holds SCR-1 until that task closes. When that task does SCR-1's work itself, close SCR-1 with settle_task done, why carried_on, carried_by SCR-2. The wait also ends when that task closes: merge it, close it with settle_task done, why answered, when it is a step whose report was all SCR-1 needed, or drop it if the work is not wanted; remove the wait with link_tasks remove only when it names the wrong task. ${softHoldWords("waits", "firstmate")}`,
+      `Cannot merge: Cannot close SCR-1 while it waits on: SCR-2 "Rotate the signing key". Leaving it waiting needs no one: the link already holds SCR-1 until that task closes. When that task does SCR-1's work itself, close SCR-1 with infinitary-task-axi settle done, why carried_on, carried_by SCR-2. The wait also ends when that task closes: merge it, close it with infinitary-task-axi settle done, why answered, when it is a step whose report was all SCR-1 needed, or drop it if the work is not wanted; remove the wait with infinitary-task-axi link remove only when it names the wrong task. ${inSeatCommands(softHoldWords("waits", "firstmate"))}`,
     );
     expect(tasks.get(taskId)?.status).toBe("active");
     // Dropping the blocker is one of the ways out the refusal names: work
@@ -1729,7 +1730,7 @@ describe("update_task drop of work a crewmate holds names the ways that need no 
     tasks.graph.link(sender.id, review.taskId, "blocks", "firstmate");
     const key = tasks.get(review.taskId)?.key;
     expect(supervisor.intake.dropTask(review.taskId, { reason: "it waits on the reply" })).toBe(
-      `Cannot drop ${key} "Review outside pull request #519" here: a crewmate holds it. It waits on ${sender.key}. Leaving it waiting needs no one: the link already holds ${key} until that task closes. When ${sender.key} does ${key}'s work itself, close ${key} with settle_task done, why carried_on, carried_by ${sender.key}. Discard it with settle_task only when its work is not wanted.`,
+      `Cannot drop ${key} "Review outside pull request #519" here: a crewmate holds it. It waits on ${sender.key}. Leaving it waiting needs no one: the link already holds ${key} until that task closes. When ${sender.key} does ${key}'s work itself, close ${key} with infinitary-task-axi settle done, why carried_on, carried_by ${sender.key}. Discard it with infinitary-task-axi settle only when its work is not wanted.`,
     );
     expect(tasks.get(review.taskId)?.status).toBe("active");
   });
@@ -1755,7 +1756,7 @@ describe("update_task drop of work a crewmate holds names the ways that need no 
     expect(record?.backlogSince).not.toBeNull();
     const key = record?.key;
     expect(supervisor.intake.dropTask(review.taskId, { reason: "nothing to review yet" })).toBe(
-      `Cannot drop ${key} "Review outside pull request #519" here: a crewmate holds it. Its crewmate stopped it to wait until Pull request #519 carries the accepted label, posted by INF-15699 or another send task. When another task's close ends that wait, link it with link_tasks type blocks, from that task to ${key}, and leave ${key} waiting. When another task does ${key}'s work itself, close ${key} with settle_task done, why carried_on, carried_by that task. Discard it with settle_task only when its work is not wanted.`,
+      `Cannot drop ${key} "Review outside pull request #519" here: a crewmate holds it. Its crewmate stopped it to wait until Pull request #519 carries the accepted label, posted by INF-15699 or another send task. When another task's close ends that wait, link it with infinitary-task-axi link type blocks, from that task to ${key}, and leave ${key} waiting. When another task does ${key}'s work itself, close ${key} with infinitary-task-axi settle done, why carried_on, carried_by that task. Discard it with infinitary-task-axi settle only when its work is not wanted.`,
     );
   });
 });

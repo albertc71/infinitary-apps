@@ -62,6 +62,7 @@ const REPORT_FACT: Record<keyof FactsOf<"report">, "now" | "waits" | "beside"> =
   programBranches: "beside",
   ci: "beside",
   earlierPass: "beside",
+  heldPart: "beside",
 };
 
 function reportMayWait(facts: FactsOf<"report">): boolean {

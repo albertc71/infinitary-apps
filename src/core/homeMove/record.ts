@@ -14,6 +14,7 @@ import {
   rmSync,
 } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
+import { CREW_SIGN_IN } from "../antigravity/antigravityHomes";
 import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { TASK_SEARCH_FILE } from "../paths";
 import { STOPS_FILE_NAME } from "../tasks/taskStops";
@@ -153,6 +154,26 @@ export const CLAUDE_PREFIX = "claude";
 /** A task's own folders that are this computer's only: its temporary files and a move's packs. */
 export const SKIPPED_IN_TASK = new Set(["temp", "move"]);
 
+/**
+ * The Antigravity sign-in's places in the record, by a file's path there: in
+ * a task's sessions, and in the folder of a first mate that an earlier
+ * version ran. One expression, since the record's thread reads it too
+ * (`RecordPlaces`).
+ */
+export const SIGN_IN_PLACES = new RegExp(
+  `^(?:firstmate|crewmates/[^/]+/sessions)/${CREW_SIGN_IN.source.slice(1)}`,
+  "i",
+);
+
+/**
+ * Whether the record's file at `path` is a sign-in, which belongs to this
+ * computer (docs/devices.md, "What stays"): no move or copy carries it,
+ * whatever kind of file stands there.
+ */
+export function signInStays(path: string): boolean {
+  return SIGN_IN_PLACES.test(path);
+}
+
 /** What SQLite keeps beside a database, which a database's own backup already holds. */
 export const DATABASE_SIDECARS = ["-wal", "-shm", "-journal"] as const;
 
@@ -189,9 +210,10 @@ function toRecordPath(path: string): string {
 /**
  * Every file of the record in `userData`, and of the first mate's Claude
  * conversations in `claudeDir`, as it stands now. Links and anything that is
- * not a plain file are left out, and so is what SQLite keeps beside a
- * database. With `kinds` false it reads only each file's size, opening none,
- * for the Ready list, and calls every file a plain one.
+ * not a plain file are left out, and so are what SQLite keeps beside a
+ * database and a sign-in (`signInStays`). With `kinds` false it reads only
+ * each file's size, opening none, for the Ready list, and calls every file a
+ * plain one.
  */
 export function listRecord(
   userData: string,
@@ -266,7 +288,7 @@ function* recordEntries(
       yield* walk(abs, path);
       return;
     }
-    if (!facts.isFile()) return;
+    if (!facts.isFile() || signInStays(path)) return;
     if (DATABASE_SIDECARS.some((suffix) => path.endsWith(suffix))) {
       const base = path.slice(0, path.lastIndexOf("-"));
       if (existsSync(join(dirname(abs), base.slice(base.lastIndexOf("/") + 1)))) return;

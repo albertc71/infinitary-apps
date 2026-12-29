@@ -5,7 +5,7 @@ Keep principles, rules no check enforces, and pointers here; feature behavior li
 ## What this project is
 
 Infinitary is an Electron desktop app with iPhone, iPad and Android companions: a first mate and crew run on the person’s own computer and model subscriptions.
-No Infinitary account is needed, and the person’s work never passes through us readable (`docs/phone-push.md`, `docs/sharing.md`).
+No Infinitary account is needed, and the person’s work never passes through us readable, except a shared link’s preview they saw before sending it (`docs/phone-push.md`, `docs/sharing.md`, `docs/card-links.md`).
 Vision and interaction: `.claude/skills/infinitary-design/readme.md`.
 
 ## Principles (captain; the record is `docs/principles.md`)
@@ -54,7 +54,7 @@ Vision and interaction: `.claude/skills/infinitary-design/readme.md`.
 7. This project merges in batches: a change is a task's pushed branch with no pull request of its own (`docs/testing.md`, "The swept batch").
 8. Commit subjects are `type(scope): summary` (`CONTRIBUTING.md`). Final reports carry Intent, What changed, Verified, Risk, Not done (`docs/delivery-rigor.md`).
 9. Label each piece on plans, merge cards and reports: repo rule (our repositories only) or app change (all users).
-   Lead reports, plans and merge cards for outside issues or pull requests with the outside request (`docs/outside-intake.md`, "The outside request first").
+   For outside issues or pull requests, lead those with the outside request; a fix's squash message carries `Outside-issue: #N` (`docs/outside-intake.md`, "The outside request first").
 
 ## Where the ground truth lives
 

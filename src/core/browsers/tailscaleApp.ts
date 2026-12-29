@@ -118,6 +118,26 @@ export async function readTailscaleApp(command: string | null): Promise<Tailscal
   return { state: "ready", name, addresses };
 }
 
+const prefsSchema = z.object({ NetfilterMode: z.number() });
+
+/**
+ * Whether this Linux computer's person turned the Tailscale app's own packet
+ * rules off (`tailscale set --netfilter-mode=off`), which decides whether ufw
+ * is asked about Tailscale's traffic (docs/devices.md, "A home's firewall").
+ * `tailscale debug prefs` answers any user, with the mode by the number
+ * Tailscale saves it under, which it never renumbers: 0 is off. A setting that
+ * cannot be read is not known to be off.
+ */
+export async function tailscaleRulesOff(command: string | null): Promise<boolean> {
+  if (!command) return false;
+  try {
+    const prefs = await run(command, ["debug", "prefs"], STATUS_TIMEOUT_MS);
+    return prefsSchema.parse(JSON.parse(prefs)).NetfilterMode === 0;
+  } catch {
+    return false;
+  }
+}
+
 /** A certificate is fetched again once fewer than this many days are left: Let's Encrypt's last 30 of 90. */
 const RENEW_BEFORE_MS = 30 * 24 * 60 * 60_000;
 

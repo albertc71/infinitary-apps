@@ -1,4 +1,6 @@
 import { BATCH_BRANCH_PREFIX } from "@shared/batches";
+import { checkSnapshotSummary, noCheckRan } from "@shared/checkSnapshot";
+import { awaitingWorkflows, type HostWorkflow, mayStillRegister } from "../../awaitedWorkflows";
 import {
   allowanceResetOf,
   checkTimes,
@@ -137,6 +139,8 @@ type CheckReads = {
     path: string,
     itemsOf: (page: unknown) => T[],
   ) => Promise<{ items: T[]; complete: boolean }>;
+  /** When the app first read a pull request at a version, this reading included; absent, no run is waited for. */
+  firstRead?: (version: string, now: number) => Promise<number>;
 };
 
 export class GitHubChecks {
@@ -146,6 +150,11 @@ export class GitHubChecks {
   async read(change: ForgeChange, movedPast?: string, known?: VersionFacts) {
     const head = movedPast ?? change.headSha;
     const sha = encodeURIComponent(head);
+    // A batch's own pull request waits by its batch's record instead (`Batches.follow`).
+    const firstRead =
+      change.number !== undefined && !change.branch.startsWith(BATCH_BRANCH_PREFIX)
+        ? await this.options.firstRead?.(`${change.number} ${head}`, Date.now())
+        : undefined;
     const runs = known
       ? { items: known.checkRuns, complete: true }
       : await this.options.pages<CheckRunJson>(
@@ -234,10 +243,13 @@ export class GitHubChecks {
     read.push(...jobless(scoped, runs.items));
     if (change.number !== undefined && change.base)
       read.push(
-        ...(await this.unreported(change.number, change.base, await rulesOf(change.base), [
-          ...runs.items.map((run) => run.name),
-          ...statuses.items.map((status) => status.context),
-        ])),
+        ...(await this.unreported(
+          change.number,
+          change.base,
+          await requiredNames(),
+          await rulesOf(change.base),
+          [...runs.items.map((run) => run.name), ...statuses.items.map((status) => status.context)],
+        )),
       );
     for (const run of scoped) {
       // A later run that passed decides an unfinished one, as it sets aside a
@@ -260,37 +272,88 @@ export class GitHubChecks {
         });
       }
     }
+    const complete =
+      !problem &&
+      runs.complete &&
+      statuses.complete &&
+      workflowRuns !== null &&
+      (workflowRuns.total_count ?? workflows.length) <= workflows.length;
     return {
-      items: read,
+      items:
+        firstRead !== undefined && complete
+          ? await this.withAwaitedRuns(read, scoped, head, firstRead)
+          : read,
       ...(problem ? { problem } : {}),
-      complete:
-        !problem &&
-        runs.complete &&
-        statuses.complete &&
-        workflowRuns !== null &&
-        (workflowRuns.total_count ?? workflows.length) <= workflows.length,
+      complete,
     };
+  }
+
+  /**
+   * The reading of a pull request version nothing holds but runs GitHub may
+   * not have created yet (docs/forge.md, "A test run not created yet"): while
+   * the version is young, each workflow the newest other `pull_request`
+   * version ran and this one has no run of reads as pending. The other
+   * version is asked for only then, so a reading already waiting or failed
+   * costs no read more. An empty reading is left empty, since it is pending
+   * by itself and only a declaration ends it. One where a required check has
+   * not reported gets the rows too: that check alone arms no watch, and the
+   * rows keep one standing until the run is there.
+   */
+  private async withAwaitedRuns(
+    items: ForgeCheck[],
+    scoped: SuiteRunJson[],
+    head: string,
+    firstRead: number,
+  ): Promise<ForgeCheck[]> {
+    if (!mayStillRegister(firstRead, Date.now())) return items;
+    const reported = items.filter((item) => item.expected !== true);
+    const passes =
+      checkSnapshotSummary({ headSha: head, items: reported, absenceDeclared: false }).overall ===
+      "green";
+    if (!passes && !(reported.length < items.length && noCheckRan(reported))) return items;
+    const recent = await this.known<{ workflow_runs?: (SuiteRunJson & { head_sha?: string })[] }>(
+      "actions/runs?event=pull_request&per_page=30",
+    );
+    const others = (recent?.workflow_runs ?? []).filter((run) => run.head_sha !== head);
+    const usual = others
+      .filter((run) => run.head_sha === others[0]?.head_sha)
+      // A run that ended before any job leaves no row, yet it was created.
+      .filter(
+        (run) =>
+          !scoped.some((own) => own.workflow_id === run.workflow_id && own.event === run.event),
+      )
+      .map(
+        (run): HostWorkflow => ({
+          workflow: run.workflow_id,
+          event: run.event,
+          name: run.name ?? "workflow",
+        }),
+      );
+    return awaitingWorkflows(items, usual, firstRead, Date.now());
   }
 
   /**
    * What the base branch's rules wait for that has not reported at this
    * version (#1939), each held without a watch (`ForgeCheck.expected`): a
-   * check a `required_status_checks` rule names with no check run or status
-   * of that name, and a tool a `code_scanning` rule waits on with no check
-   * run of its name while GitHub reads the pull request blocked, since a
-   * passing scan leaves its check and a scan's merge protection shows only in
-   * that state. GitHub's page shows the first as expected and waiting for
-   * its status, as when Actions is off and its workflow never runs.
+   * check a `required_status_checks` rule or the branch's own protection
+   * names (`required`, or the rule sets alone where GitHub does not say what
+   * the branch protects) with no check run or status of that name, and a tool
+   * a `code_scanning` rule waits on with no check run of its name while GitHub
+   * reads the pull request blocked, since a passing scan leaves its check and a
+   * scan's merge protection shows only in that state. GitHub's page shows the
+   * first as expected and waiting for its status, as when Actions is off and
+   * its workflow never runs.
    */
   private async unreported(
     number: number,
     base: string,
+    required: string[] | undefined,
     rules: BranchCheckRules,
     reported: string[],
   ) {
     const seen = new Set(reported);
     const held: ForgeCheck[] = [];
-    for (const context of rules.required)
+    for (const context of required ?? rules.required)
       if (!seen.has(context)) {
         seen.add(context);
         held.push({

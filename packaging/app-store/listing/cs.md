@@ -36,19 +36,11 @@ Ještě nemáte počítač? Klepněte na „Prohlédnout si ukázku“ a vyzkou�
 
 ## What's New
 
-- Zavolejte svému prvnímu důstojníkovi tlačítkem vedle pole zprávy a proberte vše hlasem. Během hovoru ho můžete požádat, aby procházel vaše karty nebo odpověděl na tu před vámi. Vyžaduje model pro živý hlas vybraný na počítači.
-- Karty při čtení vyplní obrazovku na iPhonu a v úzkých oknech na iPadu.
-- Sdílejte kartu jako webový odkaz, na kterém ji ostatní mohou číst, hlasovat a nechávat poznámky.
-- Zkopírujte z karty koncept e-mailu, odpověď nebo příkaz jedním stiskem.
-- Čekající fotku si před odesláním prohlédněte na celou obrazovku.
-- Nastavení má nově dvě strany, „První důstojník“ a „Tento telefon“, a můžete v něm vyhledat aktualizace počítače.
-- Nahlaste urážlivý nebo škodlivý obsah, který napsal model.
-- Aplikace teď mluví polsky a česky.
-- Méně zahřívání a menší spotřeba baterie: panely, které nevidíte, odpočívají, dokud je neotevřete, a animace posádky má mnohem méně práce.
-- Posouvání i přejíždění prstem je plynulejší, i když vaše posádka pracuje.
-- Připomínkovat teď otevře poznámku k libovolným slovům, která na kartě vyberete.
-- Záložka Úkoly už nezamrzá, když máte hodně úkolů.
-- Video na kartě teď přehrává zvuk i v tichém režimu.
+- Opravili jsme zamrzání, ke kterému při nečinnosti aplikace mohlo docházet přibližně jednou za minutu.
+- V Nastavení v sekci Komunita můžete najít a přidat sdílené příručky a panely.
+- Dřívější úkoly najdete podle slov v jejich zprávách, kartách a hlášeních.
+- Když potáhnutím odpovíte na kartu sloučení, vaše volba zůstane zachována, pokud se změní jen stav kontrol.
+- Zrušením poznámky se teď zruší i výběr textu na kartě.
 
 Některé z těchto změn vyžadují nejnovější verzi Infinitary na vašem počítači.
 

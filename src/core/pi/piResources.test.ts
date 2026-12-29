@@ -13,6 +13,7 @@ import {
   CREWMATE_CARD_AUTHORING,
   CREWMATE_EMIT_CARD_DESCRIPTION,
   CREWMATE_HANDOFF,
+  CREWMATE_WRITING,
   cardAuthoringSentences,
   cardMechanicsSentences,
   cardReplySentences,
@@ -116,7 +117,7 @@ describe("selective filing reaches every agent that acts on it", () => {
     for (const backend of [undefined, "pi", "claude"] as const) {
       const prompt = buildCrewmateSystemPrompt(backend);
       expect(prompt).toContain("Do no unrelated work on the side");
-      expect(prompt).toContain("Use file_followup for discoveries by its rules");
+      expect(prompt).toContain("Use infinitary-task-axi followup for discoveries by its rules");
       expect(filing?.description).toContain(
         "a bug you can show on the current main line, or a credible risk to the person's data, accounts, signing material or merges",
       );
@@ -395,7 +396,7 @@ describe("the plan-to-build handoff reaches every agent that acts on it", () => 
     // INF-416 piece H: reading the saved plan by key stays in the core, not a second time in HANDOFF.
     const [, firstmate] = firstmateAgent;
     expect(firstmate).toContain(
-      "Read saved plans with tasks by key and create accepted work yourself",
+      "Read saved plans with infinitary-task-axi tasks by key and create accepted work yourself",
     );
     expect(firstmate).not.toContain("On approval, read original user words");
     expect(firstmate).not.toContain("Successful basis edit precedes separate start_now");
@@ -473,6 +474,7 @@ describe("the card contract is re-homed by kind (contract v3.6, captain lock 1)"
     for (const [name, prompt] of personas) {
       const text = name === "firstmate" ? FIRSTMATE_CARD_AUTHORING : CREWMATE_CARD_AUTHORING;
       expect(prompt.split(text).length - 1, name).toBe(1);
+      if (name !== "firstmate") expect(prompt.split(CREWMATE_WRITING).length - 1, name).toBe(1);
       expect(prompt.split(decisionFirst).length - 1, name).toBe(1);
       // A preview's rules are an answer's (INF-6570's budget card, the
       // captain's choice): no prompt carries them.
@@ -715,7 +717,7 @@ describe("the card contract is re-homed by kind (contract v3.6, captain lock 1)"
     );
     expect(prompt).toContain("completion is a note showing what you built, then your report");
     // The descriptor assertions above hold each outcome shape; the persona points there.
-    expect(prompt).toContain("Follow emit_card's contract for the outcome card");
+    expect(prompt).toContain("Follow infinitary-card-axi emit's contract for the outcome card");
   });
 
   it("keeps the crewmate's completion trigger and drops the buttons the host attaches (lock 3)", () => {

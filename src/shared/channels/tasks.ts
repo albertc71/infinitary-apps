@@ -7,6 +7,7 @@ import {
 } from "../crewTranscript";
 import { crewCountsSchema } from "../events";
 import { feedLineSchema } from "../feed";
+import { secretAskSchema, shownSecretSchema } from "../hiddenSecrets";
 import { panelReadSchema } from "../panelSignIns";
 import {
   privateSiteChangeSchema,
@@ -123,6 +124,16 @@ export const taskChannels = {
     reach: "views",
     request: z.tuple([z.string().min(1).max(64), z.string().min(1).max(512)]),
     response: crewPictureSchema.nullable(),
+  },
+  // The one hidden value a person's press asks for (docs/private-details.md,
+  // "Hidden secrets"), in the Crewmate tab or a saved report; null when it is
+  // no longer kept. The only read that answers with a secret's value.
+  "inf:tasks:secret": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64), secretAskSchema]),
+    response: shownSecretSchema.nullable(),
   },
   // Closed work the board no longer lists, found by words anywhere in its
   // record (FI3-579 piece 3, INF-8383 part 2), each row with where they

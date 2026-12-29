@@ -433,6 +433,17 @@ export function crewmateCardBodiesDir(paths: AppPaths, taskId: string): string {
   return join(paths.crewmatesDir, taskId, "card-bodies");
 }
 
+/** The task's folders its container shares beside its clone; nothing else of the task crosses. */
+export function containedFolders(paths: AppPaths, taskId: string): string[] {
+  return [
+    crewmateEvidenceDir(paths, taskId),
+    crewmateTempDir(paths, taskId),
+    crewmateCardBodiesDir(paths, taskId),
+    crewmateHandoverDir(paths, taskId),
+    crewmateSourceCardsDir(paths, taskId),
+  ];
+}
+
 /**
  * The cards a crewmate's brief hands it from the tasks its work is grounded
  * in or was discovered from (FI3-700): `crewmates/<taskId>/source-cards/`,

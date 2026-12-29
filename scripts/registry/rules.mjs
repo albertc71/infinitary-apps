@@ -35,6 +35,9 @@ export const quoted = (words) =>
 
 const LISTING_PATH = /^listings\/([a-z0-9]+(?:-[a-z0-9]+)*)\.json$/;
 
+/** Whether `id` can name a listing file. */
+export const isListingId = (id) => LISTING_PATH.test(listingPath(id));
+
 export const listingPath = (id) => `listings/${id}.json`;
 
 /** The one listing file a pull request changes, or why it may not merge. */
@@ -208,7 +211,11 @@ function reportAnswer(body, label) {
 
 export function reportedId(body) {
   const answer = reportAnswer(body, "Listing");
-  return answer && LISTING_PATH.test(listingPath(answer)) ? answer : null;
+  return answer && isListingId(answer) ? answer : null;
 }
 
 export const reportedVersion = (body) => reportAnswer(body, "Version");
+
+/** The report form's own words for a report about a picture (.github/ISSUE_TEMPLATE/listing-report.yml). */
+export const PICTURE_REASON = "Its picture is wrong or should not be shown";
+export const reportsPicture = (body) => reportAnswer(body, "Reason") === PICTURE_REASON;

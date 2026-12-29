@@ -143,6 +143,7 @@ describe("a reasoned question on a Pi-served model", () => {
       availableModels: () => [{ provider: "xai", id: "grok-cheap", slot: "low" }],
       quotaModels: () => undefined,
       selectAccount: () => "acct_a",
+      managed: () => true,
       flagshipAccountId: () => null,
       runtimeFor: async () => ({}) as never,
       sessions: {
@@ -653,6 +654,7 @@ it("does not move an unavailable named custom decision connection to another acc
     availableModels: () => [{ provider: "xai", id: "grok-4.7", slot: "low" }],
     quotaModels: () => undefined,
     selectAccount,
+    managed: () => true,
     flagshipAccountId: () => null,
     runtimeFor,
     offering: () => "fm-custom-0123456789abcdef/operator-model",
@@ -710,6 +712,7 @@ describe("an adapted question's requests in the usage ledger", () => {
       availableModels: () => [{ provider: "xai", id: "grok-cheap", slot: "low" }],
       quotaModels: () => undefined,
       selectAccount: () => "acct_a",
+      managed: () => true,
       flagshipAccountId: () => null,
       runtimeFor: async () => ({}) as never,
       sessions: {
@@ -848,6 +851,7 @@ describe("what a pinned offering comes to", () => {
       namedModels: () => named,
       quotaModels: () => undefined,
       selectAccount: () => "acct_a",
+      managed: () => true,
       flagshipAccountId: () => null,
       runtimeFor: async () => {
         throw new Error("Must not bind an account to read a state");

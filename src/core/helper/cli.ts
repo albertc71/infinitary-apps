@@ -806,7 +806,14 @@ async function runCommand(
         background: inBackground ? { context: inBackground, env: context.backgroundEnv } : null,
         ...(context.gitHelper ? { gitHelper: context.gitHelper } : {}),
         ...(context.fseventsdHelper ? { fseventsdHelper: context.fseventsdHelper } : {}),
-        ...(context.appGit ? { commandFolders: appCommandFolders(context.appGit) } : {}),
+        ...(context.appGit
+          ? {
+              commandFolders: appCommandFolders(context.appGit),
+              resourcesDir: context.appGit.packaged
+                ? context.appGit.resourcesDir
+                : context.appGit.appDir,
+            }
+          : {}),
         ...(context.keychain ? { keychain: context.keychain } : {}),
         ...(context.standbyLock ? { standbyLock: context.standbyLock } : {}),
         ...(context.awake ? { awake: context.awake } : {}),

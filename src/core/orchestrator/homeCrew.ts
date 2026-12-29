@@ -8,7 +8,6 @@ import { isFolderRepair } from "@shared/routingPolicy";
 import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import { activateOneActiveAndMoveTasks } from "../accounts/oneActiveSwitch";
-import { appToolCommandsOn } from "../axi/appToolSwitch";
 import { withoutBrowserAttachment } from "../browser/browserPolicy";
 import type { openTaskChannel, startTaskBrowsers } from "../browser/homeTaskBrowsers";
 import { selectorsAttachment } from "../computers/accountChoice";
@@ -83,6 +82,7 @@ import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { GithubGatewayService } from "./githubGateway";
 import { unreadableDirectionLine } from "./mergeDirections";
 import { runBatchFacts } from "./ownBatches";
+import { withPlaceQuestion } from "./placeQuestion";
 import { PurgedFolderHolds, removeLeftPurgedFolders } from "./purgedFolders";
 import { ReaderWebService } from "./readerWeb";
 import { reviewerChooser } from "./reviewerChoice";
@@ -159,6 +159,7 @@ export function startHomeCrew({
   step,
   homePersonal,
   readBrowsers,
+  onDisk,
   browserDisabled,
   crewApproval,
   actionGate,
@@ -168,6 +169,7 @@ export function startHomeCrew({
   leftBehind,
   loadLine,
   loadScheduler,
+  environments,
   files,
   availableModels,
   quota,
@@ -253,6 +255,7 @@ export function startHomeCrew({
   homePersonal: Pick<HomePersonal, "live">;
   readBrowsers: () => ReturnType<typeof startTaskBrowsers>;
   browserDisabled: (taskId: string) => boolean;
+  onDisk: () => Promise<void>;
   /** The crew's approval mode on a computer (`crewApprovals`, docs/managed-policy.md). */
   crewApproval: (machineId: string) => import("@shared/approvalMode").CrewApproval;
   /** The home's action gate (`ActionGate`, docs/action-gate.md). */
@@ -265,6 +268,8 @@ export function startHomeCrew({
   leftBehind: ReturnType<LeftoverPrograms["leftBehind"]>;
   loadLine: HomeDevices["loadLine"];
   loadScheduler: HomeDevices["scheduler"];
+  /** This computer's task containers (docs/worker-environments.md, "In the app"). */
+  environments: import("../environments/taskEnvironments").TaskEnvironments;
   files: ReturnType<typeof startHomeFiles>;
   availableModels: HomeRouting["availableModels"];
   quota: QuotaService;
@@ -334,6 +339,8 @@ export function startHomeCrew({
     ...(later.projectPanels ? { projectPanels: later.projectPanels } : {}),
     forgeAccounts: (host) => forgeSignIns.accounts(host),
     theirStories,
+    projectReading: (computerId, origin, account) =>
+      automaticPlacement.projectReading(computerId, origin, account),
     forgeAccountOf: (host, user) => {
       const key = forgeSignIns.keyOfUser(host, user);
       const login = forgeSignIns.loginOfUser(host, user);
@@ -370,6 +377,12 @@ export function startHomeCrew({
       ...(host.recordProcess ? { rowsAhead: (input) => recordReader.mergeQuestion(input) } : {}),
       wordsAhead: (record) => crewRecords.crewTranscripts.readAhead(record.id),
       directions: (repo) => knowledge.directions.applying(repo),
+      mergingLogin: (project) => {
+        const key =
+          project.host?.name &&
+          forgeSignIns.keyServing({ host: project.host.name, account: project.forgeAccount });
+        return key ? (forgeSignIns.signInOn(key)?.login ?? undefined) : undefined;
+      },
       onUnreadable: (direction) =>
         broadcastEvent({
           type: "firstmate_note",
@@ -382,6 +395,7 @@ export function startHomeCrew({
         knowledge.held()
           ? knowledge.directions.standing({ kind: "firstmate", origin: "agent", canCreate: false })
           : [],
+      onUsesChanged: (listener) => settings.onDecisionsChanged(listener),
     },
     readerCheck: cardReader(decisions),
     reviewerChooser: reviewerChooser(decisions, knowledge.directions),
@@ -419,9 +433,6 @@ export function startHomeCrew({
     personalVersion: async (plugins) => (await homePersonalSet.current(plugins)).version,
     runbooks,
     build: host.app.version,
-    // Each runtime's switch, read at each crewmate's open (docs/axi-commands.md, "The switch").
-    appToolCommands: (backend) =>
-      appToolCommandsOn("crewmate", backend, { version: host.app.version, env: process.env }),
     source: () => readSelfSourceAsync(sourceLocation),
     sessions: sessionFactories,
     machines: placed,
@@ -530,11 +541,13 @@ export function startHomeCrew({
       void credentialHealth.tick(now);
       // The sign-ins where projects live, on the same tick (PR 1.2).
       void forgeSignIns.checkHealth();
+      supervisor.organizationWaits.tick();
     },
     jobEnds,
     hasRunningJobs: (taskId) =>
       jobs.hasRunningJobs(taskId) ||
       computerLoads.hasTask(taskId, tasks.get(taskId)?.deviceId ?? null),
+    runningJobCount: (taskId) => jobs.runningJobCount(taskId),
     lineRun: (taskId) => computerLoads.waitingRun(taskId, tasks.get(taskId)?.deviceId ?? null),
     moveChangedLine: (computerId) =>
       computerLoads.confirm(computerId === RUNS_ON_THIS_MAC ? null : computerId),
@@ -561,6 +574,7 @@ export function startHomeCrew({
         effect?.();
       });
     },
+    heldPartSince: (taskId, since) => ledger.heldPartSince(taskId, since),
     ...changeDelivery.settleHooks,
     sendDraftOnly: changeDelivery.sendDraftOnly,
     // An integration's ask runs through its binding, a reader's web page
@@ -625,13 +639,21 @@ export function startHomeCrew({
       return readBrowsers();
     },
     browserDisabled,
+    onDisk,
+    environments,
     ...(taskCommands
       ? {
           taskCommands,
           // Every crewmate here registers how to stop what it leaves running.
           stops: {
             forTask: (taskId: string) =>
-              taskStopsCommand(join(paths.crewmatesDir, taskId), ticker.now, leftBehind),
+              taskStopsCommand(
+                join(paths.crewmatesDir, taskId),
+                ticker.now,
+                leftBehind,
+                undefined,
+                Boolean(tasks.get(taskId)?.runsIn),
+              ),
           },
           ...(feedback
             ? { feedback: { forTask: (taskId: string) => taskFeedback(feedback, taskId) } }
@@ -696,7 +718,10 @@ export function startHomeCrew({
       emit(
         "inf:cards",
         cards.map((card) =>
-          card.taskId && browserDisabled(card.taskId) ? withoutBrowserAttachment(card) : card,
+          withPlaceQuestion(
+            card.taskId && browserDisabled(card.taskId) ? withoutBrowserAttachment(card) : card,
+            tasks,
+          ),
         ),
       );
       onCardsChanged();

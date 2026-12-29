@@ -69,6 +69,20 @@ Votre connexion reste sur l’ordinateur où vit votre second.
 Si une connexion cesse de fonctionner, une carte vous demande de vous reconnecter.
 Le travail qui en a besoin attend que vous le fassiez.
 
+### Une organisation qui bloque Infinitary {#an-organization-that-blocks-infinitary}
+
+Une organisation GitHub peut limiter les apps qui ouvrent ses projets privés, et GitHub les cache à Infinitary jusqu’à ce que l’organisation l’approuve.
+Quand GitHub nomme l’organisation, **Ajouter un projet** et votre second la nomment aussi, et une tâche qui ne peut pas démarrer attend sur une carte qui la nomme.
+Il y a deux façons de continuer :
+
+- L’un des propriétaires de l’organisation approuve Infinitary sur sa page GitHub, vers laquelle la carte renvoie.
+  Un membre peut le leur demander sur la même page.
+- Vous choisissez **Utiliser GitHub CLI** dans **Réglages → Intégrations**, sur l’ordinateur où la tâche s’exécute.
+  Infinitary ne demande sa connexion à GitHub CLI qu’une fois que vous l’avez choisi.
+
+Si l’organisation exige plutôt son authentification unique, la carte renvoie vers cette page sur GitHub.
+La tâche démarre d’elle-même dès que GitHub ouvre le projet.
+
 ### Plusieurs comptes sur un même hébergeur de code {#several-accounts-on-one-host}
 
 Vous pouvez vous connecter à GitHub, GitLab, GitHub Enterprise ou Bitbucket avec plus d’un compte, et chaque projet utilise exactement l’un d’eux pour tout : cloner, pousser, ses demandes de tirage et le nom que portent ses commits.
@@ -152,6 +166,12 @@ Votre équipage ne travaille jamais directement dans le dossier de votre projet.
 Chaque équipier travaille dans sa propre copie de travail de votre projet, sur sa propre branche.
 Vos fichiers restent tels quels jusqu’à ce que vous fusionniez un changement.
 
+Sur la page du projet, dans **Réglages → Projets**, **S’exécute dans** choisit où votre équipage exécute ses commandes : **Copie de travail**, le choix par défaut, ou un conteneur local avec **Docker**, **Podman** ou **Apple container**.
+Dans un conteneur, les commandes atteignent le réseau ainsi que la copie et les dossiers de la tâche, pas les autres fichiers de votre ordinateur.
+Installez vous-même l’app de conteneurs et gardez-la lancée sur chaque ordinateur qui exécute les tâches du projet, sinon ces tâches ne démarrent pas.
+Antigravity exécute ses commandes sur l’ordinateur lui-même, il ne prend donc aucune tâche dans un tel projet.
+Une tâche déjà commencée reste où elle est quand vous changez ce réglage.
+
 ## Se concentrer sur un projet {#focus-on-one-project}
 
 À partir de deux projets, la barre du haut affiche une pastille de projet.
@@ -229,7 +249,8 @@ Cette ligne dit aussi combien sont en conflit avec une autre modification ou ave
 Le résultat de chaque modification s’affiche dès que son propre essai se termine, et reste jusqu’à la fin de son essai suivant.
 Les nombres restent après un redémarrage et après la fusion d’un lot : la ligne se termine alors par l’ancienneté de la vérification, comme **vérifié il y a 8 min**, jusqu’à ce qu’une nouvelle la remplace.
 Pendant que les vérifications d’un lot retenu tournent à nouveau avec son correctif, cette ligne compte les modifications en attente sur la version de cette exécution, marquée **sur exécution anticipée**, et ne demande à aucune modification de se reconstruire avant que cette exécution devienne la version du lot ; sans une telle exécution, elle dit combien attendent la réparation du lot.
-Sa carte de détails, depuis le bouton d’en-tête du panneau ou la ligne d’un lot, qui l’ouvre sur ce lot, liste chaque vérification échouée, le correctif et les modifications du lot, et comment chaque modification en attente s’accorde avec le prochain lot, y compris lorsqu’elle est vérifiée sur l’instantané d’un lot retenu sans mêler le travail en attente à sa réparation.
+Sa carte de détails, depuis le bouton d’en-tête du panneau ou la ligne d’un lot, qui l’ouvre sur ce lot, dit quelle vérification a échoué en premier et combien d’autres ensuite, qui s’en occupe et avec quel correctif, et comment chaque modification en attente s’accorde avec le prochain lot, y compris lorsqu’elle est vérifiée sur l’instantané d’un lot retenu sans mêler le travail en attente à sa réparation.
+**Vérifications** et **Modifications** sont repliées dessous avec leur nombre, et les listes plus longues montrent cinq lignes jusqu’à ce que vous demandiez le reste.
 
 Quand les vérifications de votre projet réécrivent ses fichiers générés sur un lot (les fichiers que son `.gitattributes` marque `linguist-generated`), un changement qui n'entre en conflit avec le lot que dans de tels fichiers y entre quand même.
 Ces fichiers gardent la copie du lot, le lot les réécrit, et la description de la demande de tirage groupée les nomme.
@@ -238,11 +259,13 @@ Ces fichiers gardent la copie du lot, le lot les réécrit, et la description de
 Cette option est activée pour tout nouveau projet.
 Lors d’une proposition de fusion, le modèle compare la carte et la liste des fichiers modifiés à vos directives permanentes, sans lire le diff.
 Il lit aussi le dessin du risque de la carte, si bien qu’une directive peut citer ses notes, par exemple « fusionne sans demander un changement noté faible partout » ou « demande-moi d’abord pour tout changement noté élevé en Annulation » ; une note que l’équipier a omise ne compte jamais comme faible.
-Si une directive autorise ce changement, l’application fusionne la version proposée et indique la directive suivie.
-Si vous avez demandé à décider, la carte attend votre clic.
+Il lit d’abord ce que chaque directive dit elle-même de la fusion : une directive sur la façon de travailler, comme l’ordre de vos captures d’écran, n’autorise donc aucune fusion.
+Si une directive qui laisse fusionner des changements sans vous couvre ce changement, l’application fusionne la version proposée et indique la directive suivie.
+Si vos directives disent de vous demander, ou interdisent à l’application de fusionner ce changement, la fusion attend votre clic.
+Une directive qui interdit certaines fusions, comme « ne fusionne jamais toi-même les changements de facturation », les retient aussi dans un projet qui fusionne de lui-même, et un changement vous y attend également quand le modèle de décision ne peut pas dire si cette directive le couvre.
 Quand une réparation modifie un travail que vous avez déjà approuvé, comme le correctif d’un lot bloqué reconstruit sur un travail plus récent, sa nouvelle carte de fusion est comparée à vos directives de la même façon, si bien qu’un correctif qu’elles couvrent fusionne sans votre clic.
 Si aucune directive ne tranche, le réglage du projet s’applique.
-Votre second peut aussi régler une tâche pour qu’elle fusionne d’elle-même dès son démarrage, quand une de vos directives cite ce type de travail, comme le correctif d’un lot bloqué ; sa carte de fusion attend quand même votre clic quand cette directive dit de demander pour ce changement, que ses notes de risque ne respectent pas cette directive, ou que le modèle de décision n’a pas de lecture claire de cette directive ; une fois la carte affichée, un changement ultérieur de cette directive n’arrête pas la fusion.
+Votre second peut aussi régler une tâche pour qu’elle fusionne d’elle-même dès son démarrage, quand une de vos directives cite ce type de travail, comme le correctif d’un lot bloqué ; sa carte de fusion attend quand même votre clic quand cette directive ne dit pas que des changements peuvent être fusionnés sans vous ou dit de demander pour ce changement, que ses notes de risque ne respectent pas cette directive, que le modèle de décision n’a pas de lecture claire de cette directive, ou qu’une autre directive interdit la fusion ; une fois la carte affichée, un changement ultérieur de cette directive n’arrête pas la fusion, mais une nouvelle directive qui l’interdit l’arrête.
 Si vous ajoutez ou modifiez une directive pendant qu’une fusion approuvée par l’une d’elles attend encore, le modèle relit cette même version : la fusion continue si une directive l’autorise toujours, sinon elle vous attend, et la tâche indique quelle directive a changé.
 Désactivez-le, et le travail qui réussit les vérifications peut fusionner sans vous demander.
 

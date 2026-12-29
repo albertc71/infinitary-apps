@@ -69,8 +69,8 @@ export function practiceStands(
 }
 
 /**
- * The record after a change waiting in line had its crewmate told to
- * rebuild it on a practice version of the next batch, or to bring it up to
+ * The record after a change waiting in line, or tried while its own checks
+ * still run, had its crewmate told to rebuild it on a practice version of the next batch, or to bring it up to
  * date with the default branch (`BatchRebuild.practice`).
  */
 export function toldPractice(

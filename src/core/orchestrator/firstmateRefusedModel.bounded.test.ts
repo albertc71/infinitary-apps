@@ -109,6 +109,8 @@ it("asks the refused model again only for the captain, and moves only on their p
       expect(t.last().modelRef(), told.join(" -> ")).toEqual(TERRA);
       expect(t.last().prompts.join("\n"), told.join(" -> ")).toContain("which tasks are open?");
     }
+    // Left open, each run's database and the statements prepared on it stay in memory until the test ends.
+    t.db.close();
     t.agent.dispose();
     checked += 1;
   }

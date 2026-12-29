@@ -17,7 +17,13 @@ export function takeAppReport(
   sorting: ReportSorting,
   task: TaskRuntime,
   report: string,
-  turn: { result: unknown; review: TaskRuntime["turnReview"]; filed: TurnActs["filed"] },
+  turn: {
+    result: unknown;
+    review: TaskRuntime["turnReview"];
+    filed: TurnActs["filed"];
+    /** The turn read a quiet look and no row that moves its task, and asked the first mate for nothing. */
+    answersLook: boolean;
+  },
 ): boolean {
   const shape = core.options.tasks.get(task.id)?.shape;
   const wakeForFilings = () => sorting.wakeForFilings(task, report, turn.filed);
@@ -38,6 +44,12 @@ export function takeAppReport(
     return true;
   }
   if (shape?.kind !== "review") return false;
+  if (turn.answersLook && !turn.review) {
+    // A look gave its reviewer nothing to judge, so its plain answer to one is no missing
+    // verdict: it stays on the record and settles nothing.
+    wakeForFilings();
+    return true;
+  }
   // A reviewer's report settles its review (INF-1875): the typed review
   // record the turn reported is the verdict, recorded on the builder,
   // and a pass closes the review.

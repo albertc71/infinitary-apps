@@ -4,6 +4,8 @@
  */
 
 import { createHash } from "node:crypto";
+import type { ItemDetails } from "../../scripts/registry/details.mjs";
+import { PREVIEWS } from "../../scripts/registry/inside.mjs";
 import { indexText, listingPath, listingText } from "../../scripts/registry/rules.mjs";
 import type { Listing } from "../../src/shared/listings";
 import type { FakeRegistry } from "./registryGitHub";
@@ -47,14 +49,38 @@ export function manyListings(count: number): Listing[] {
   });
 }
 
+/** What each listing's files hold, in the shapes ../../scripts/registry/inside.mjs reads. */
+export function manyDetails(listings: Listing[]): ItemDetails[] {
+  return listings.map((each, i) => {
+    const entry = { id: each.id, commit: newestOf(each) };
+    if (each.kind === "runbook")
+      return { ...entry, skills: 1 + (i % 4), cardParts: i % 3, panels: i % 2 };
+    const pictures = PREVIEWS.map((path) => ({
+      path,
+      sha256: createHash("sha256").update(`${each.id} ${path}`).digest("hex"),
+      bytes: 20_000 + i * 7,
+      width: 640,
+      height: 300 + (i % 500),
+    }));
+    // Every fifth panel has no picture.
+    return { ...entry, skills: 0, cardParts: 0, panels: 1, pictures: i % 5 ? pictures : [] };
+  });
+}
+
 export const newestOf = (listing: Listing) => listing.versions.at(-1)?.commit as string;
 
 /** Puts `listings` on the registry branch, and each one's repository on GitHub with its listed commits. */
-export function publish(hub: FakeRegistry, listings: Listing[], index = indexText(listings)) {
+export function publish(
+  hub: FakeRegistry,
+  listings: Listing[],
+  index = indexText(listings),
+  beside: Record<string, string> = {},
+) {
   const text = (content: string) => ({ content, mode: "100644" });
   hub.refs.registry = hub.commit([hub.refs.registry as string], {
     "README.md": text("# Registry\n"),
     "index.json": text(index),
+    ...Object.fromEntries(Object.entries(beside).map(([path, held]) => [path, text(held)])),
     ...Object.fromEntries(
       listings.map((each) => [listingPath(each.id), text(listingText(each))] as const),
     ),

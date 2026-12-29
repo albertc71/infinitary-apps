@@ -351,13 +351,15 @@ public enum PhoneSwipeDecision {
     }
 }
 
-/// Identifies a card's exact version so a held choice is dropped if the card changes or closes before it is sent.
+/// What counts as a changed card: a held choice, an open swipe menu, the second question before Discard or Review carefully
+/// and a card still flying off all end when this differs. It holds the card's face, never its body: the computer rewrites
+/// the body's fact strip under the same offer about once a minute, and comparing it dropped choices unsent.
 public struct PhoneSwipeCardVersion: Equatable, Sendable {
     public let cardID: String
     public let offerID: String?
     public let lifecycleID: String?
     public let currentUpdateID: String?
-    public let body: String
+    public let face: String
     public let actions: [PhoneJSON]
 
     public init(_ card: PhoneCard) {
@@ -365,7 +367,7 @@ public struct PhoneSwipeCardVersion: Equatable, Sendable {
         self.offerID = card.offerID
         self.lifecycleID = card.lifecycleID
         self.currentUpdateID = card.currentUpdateID
-        self.body = card.body
+        self.face = card.faceID
         self.actions = card.actions
     }
 
@@ -374,14 +376,14 @@ public struct PhoneSwipeCardVersion: Equatable, Sendable {
         offerID: String? = nil,
         lifecycleID: String? = nil,
         currentUpdateID: String? = nil,
-        body: String = "",
+        face: String = "",
         actions: [PhoneJSON] = []
     ) {
         self.cardID = cardID
         self.offerID = offerID
         self.lifecycleID = lifecycleID
         self.currentUpdateID = currentUpdateID
-        self.body = body
+        self.face = face
         self.actions = actions
     }
 }

@@ -101,7 +101,7 @@
     {
       "name": "worker environments",
       "path": "worker-environments",
-      "about": "The draft standard for the places workers run, its container driver and its check kit; nothing in the app calls it yet"
+      "about": "The draft standard for the places workers run, its container driver and its check kit"
     }
   ],
   "outside": [
@@ -179,7 +179,7 @@
     },
     {
       "name": "share service",
-      "about": "The service that keeps sealed shared cards and relays their votes and notes"
+      "about": "The service that keeps sealed shared cards, shows a link's preview and relays votes and notes"
     },
     {
       "name": "container runtimes",
@@ -255,7 +255,7 @@
     {
       "from": "core",
       "to": "the system",
-      "why": "reads the Mac file change service, requests its authorized restart and installs its opt-in automatic restart, watches for the questions macOS asks about a crewmate's program and ends that program on request"
+      "why": "reads the Mac file change service, requests its authorized restart and installs its opt-in automatic restart, watches for the questions macOS asks about a crewmate's program and ends that program on request or when nobody is there to answer"
     },
     {
       "from": "core",
@@ -295,7 +295,7 @@
     {
       "from": "core",
       "to": "GitHub, GitLab and Bitbucket",
-      "why": "opens changes, reads checks, merges, passes git with the sign-in added, files /feedback reports and publishes what a person shares"
+      "why": "opens changes, reads checks, merges, passes git with the sign-in added, files /feedback reports, publishes what a person shares and finishes an update when the download host crawls or fails"
     },
     {
       "from": "core",
@@ -440,7 +440,7 @@
     {
       "from": "core",
       "to": "share service",
-      "why": "sends a card the person shares as a link, sealed, reads its votes and notes as the owner, and ends its link"
+      "why": "sends a card the person shares as a link, sealed, with the preview they saw, reads its votes and notes as the owner, and ends its link"
     },
     {
       "from": "browser page",

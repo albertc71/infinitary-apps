@@ -49,7 +49,7 @@ import type { WorkspaceService } from "../../src/core/workspace/workspaceService
 import { AdmissionClock } from "./admissionClock";
 import { readContexts } from "./contextReader";
 import { freshDatabase as openInMemoryDatabase } from "./database";
-import { FAKE_CONTROL_PROFILE, fakeBinding, fakeSessionFactory } from "./fakeSession";
+import { FAKE_CONTROL_PROFILE, fakeBinding, fakeSessionFactory, heldTools } from "./fakeSession";
 import { scratchDir } from "./scratchDirs";
 
 /**
@@ -329,6 +329,8 @@ export function setup(
     sayOnCall?: ConstructorParameters<typeof FirstmateAgent>[0]["sayOnCall"];
     /** The turn the answer check waits for, as the app wires it; absent, it runs from its wait's own timer. */
     ownTurn?: ConstructorParameters<typeof FirstmateAgent>[0]["ownTurn"];
+    /** What a tool's answer waits for once its change is saved; absent, none waits. */
+    onDisk?: ConstructorParameters<typeof FirstmateAgent>[0]["onDisk"];
     onTurnSettled?: ConstructorParameters<typeof FirstmateAgent>[0]["onTurnSettled"];
     availableModels?: () => { provider: string; id: string }[];
     quotaModels?: () => ModelsCatalogView | undefined;
@@ -364,8 +366,6 @@ export function setup(
     /** A Claude seat factory's open beside the Pi one (the seat seam); absent = none. */
     claudeSeat?: (spec: SessionSpec) => Promise<ModelSession>;
     piSeat?: (spec: SessionSpec) => Promise<ModelSession>;
-    /** Which backends serve commands in place of tools; absent, none does. */
-    appToolCommands?: ConstructorParameters<typeof FirstmateAgent>[0]["appToolCommands"];
     /** The home's captain-turn level, as its settings file names it; absent = medium. */
     captainThinking?: ConstructorParameters<typeof FirstmateAgent>[0]["captainThinking"];
     /** Where the seat records a typed cut-off on its account. */
@@ -488,7 +488,6 @@ export function setup(
       ...(options.computerVersions ? { computerVersions: options.computerVersions } : {}),
       inbox: new InboxStore(db),
       settings,
-      ...(options.appToolCommands ? { appToolCommands: options.appToolCommands } : {}),
       ...(options.captainThinking ? { captainThinking: options.captainThinking } : {}),
       onTurnSettled: (outcome) => {
         turns.push(outcome);
@@ -545,6 +544,7 @@ export function setup(
       ...(options.noteCutOff ? { noteCutOff: options.noteCutOff } : {}),
       ...(options.sayOnCall ? { sayOnCall: options.sayOnCall } : {}),
       ...(options.ownTurn ? { ownTurn: options.ownTurn } : {}),
+      ...(options.onDisk ? { onDisk: options.onDisk } : {}),
       coalesceMs: options.coalesceMs ?? 0,
       reportHold: options.reportHold ?? null,
       ...(options.now ? { now: options.now } : {}),
@@ -854,7 +854,7 @@ type ToolHandle = {
 };
 
 export function toolsOf(specs: SessionSpec[]): Map<string, ToolHandle> {
-  const tools = piToolsOf(specs[0]?.tools ?? []) as unknown as ToolHandle[];
+  const tools = piToolsOf(heldTools(specs[0])) as unknown as ToolHandle[];
   return new Map(tools.map((tool) => [tool.name, tool]));
 }
 

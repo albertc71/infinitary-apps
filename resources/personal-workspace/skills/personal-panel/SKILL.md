@@ -41,8 +41,8 @@ An extension is one directory `<id>/` (kebab-case: `open-prs`, `tokyo-clock`) ho
   `manifest.json` says `"api": 2`. A service outside the captain's projects (GitHub, a
   calendar) is reached through its integrations, never fetched (below).
 - `manifest.json` (optional) - `api`, `title`, `placement`, `order`, `size`, `presence`,
-  `cards`, `header`, `commands`, `reads`, `integrations`, `moves`, `actions`, `origin`; see `PersonalManifest`. A panel
-  with a `server.ts` sets `"api": 2`.
+  `cards`, `header`, `commands`, `reads`, `integrations`, `offers`, `moves`, `actions`,
+  `origin`; see `PersonalManifest`. A panel with a `server.ts` sets `"api": 2`.
 - a `.css` file (optional) - a stylesheet of its own, imported as text (below).
 - local helper files, used only by this extension.
 
@@ -151,6 +151,52 @@ same items wait in the store under `integrations:<name>/<event>`. Words from a k
 keeps only for a while leave the panel's store with that kind's days, so rewrite what you keep;
 its kept files leave with them, so keep again a file the panel still shows, and draw calmly
 when `files.show` answers `false`.
+
+## Offer an action to the crew
+
+When the captain wants the first mate, a crewmate or an automation to read or change what the
+panel holds ("add it to my meals"), offer the actions of `server.ts` that do it, in
+`manifest.json` `offers`:
+
+```json
+"offers": [
+  {
+    "id": "add_meal",
+    "description": "Add one meal to a day of this week's plan.",
+    "effect": "changes",
+    "input": {
+      "type": "object",
+      "properties": {
+        "day": { "enum": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] },
+        "meal": { "type": "string", "minLength": 1 }
+      },
+      "required": ["day", "meal"],
+      "additionalProperties": false
+    }
+  }
+]
+```
+
+- `id` is a name `server.ts` exports in `actions`, in lowercase letters, digits and `_`:
+  `export const actions = { add_meal: addMeal }`. The app and the lint refuse an offer that
+  names none.
+- `description` is one line. The captain reads it on the approval card and in Settings, and
+  the caller chooses by it, so say what the action does to the panel's data.
+- `effect` is `reads` for an action that changes nothing, `changes` for any other. Never mark
+  a write as a read: the captain may let every read run without asking.
+- `input` is a JSON Schema whose type is `object`; the app checks each call against it before
+  the action runs. It takes `type`, `properties`, `required`, `additionalProperties`, `items`,
+  `minItems`, `maxItems`, `minLength`, `maxLength`, `format` (`date`, `date-time`, `email`,
+  `uri`), `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `enum`, `const`,
+  `title` and `description`, and refuses any other. An action that takes nothing has
+  `{ "type": "object", "properties": {}, "additionalProperties": false }`.
+
+Offer only what the captain asked the crew to do, and usually one read beside the changes, so
+a caller can see what is there first. Return what the caller needs to know, as text or JSON:
+the action's answer is what it reads. Write the store as any action does, and the panel redraws
+from its subscription. The crew then finds the panel in its integrations, named by its title;
+each action asks the captain until they choose Always allow, and your note says so. An action
+nobody offered stays the panel's own.
 
 ## The app's own data, tasks and cards
 

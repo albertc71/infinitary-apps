@@ -36,6 +36,7 @@
   "updateLinuxInstallerStopped": "시스템 설치 프로그램이 멈춰서 아무것도 바뀌지 않았어요. 메시지: {said}",
   "updateLinuxInstallerStoppedSilent": "시스템 설치 프로그램이 멈춰서 아무것도 바뀌지 않았어요.",
   "updateLinuxNoPrompt": "이 컴퓨터에는 암호를 물어볼 방법이 없어서 아무것도 설치하지 않았어요.",
+  "updateMacNoAnswer": "macOS가 제때 응답하지 않아 업데이트를 설치하지 못했어요. 업데이트하던 컴퓨터에서 Infinitary를 종료한 뒤 다시 열면 업데이트를 마칠 수 있어요.",
   "updateMacNotInApplications": "업데이트하기 전에 Infinitary를 응용 프로그램 폴더로 복사하고 그 사본을 여세요.",
   "updateMacNotInstalled": "업데이트를 설치하지 못했어요. 다시 시도하거나 릴리스 페이지에서 디스크 이미지를 다운로드하세요.",
   "updateMacNotStaged": "업데이트를 다운로드했지만 이 사본을 대체할 준비를 하지 못해 아무것도 바뀌지 않았어요. 다시 시도하거나 릴리스 페이지에서 디스크 이미지를 다운로드하세요.",

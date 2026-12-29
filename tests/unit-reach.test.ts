@@ -1163,6 +1163,23 @@ describe("local direct unit reach", () => {
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
+  // docs/testing.md, "What a task branch requests": the release handoff and fetch-back tests run
+  // the fetch-back and patience scripts from copies they place, never naming them in their text.
+  it("selects the release handoff and fetch-back tests for the release scripts they run", () => {
+    const fetchBack = "tests/release-workflows-fetch-back.test.ts";
+    const handoff = "tests/release-workflows-handoff.test.ts";
+    const readers = [fetchBack, handoff];
+    const selections: Array<[string, string[]]> = [
+      ["scripts/fetch-back-copies.sh", [fetchBack, handoff]],
+      ["scripts/fetch-without-credential.sh", [fetchBack, handoff]],
+      ["scripts/gh-patience.sh", [handoff]],
+    ];
+    for (const [owner, selected] of selections) {
+      expect(directUnitReach([owner], readers, root)).toEqual(selected);
+      expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(selected));
+    }
+  });
+
   // docs/testing.md, "What a task branch requests": the owners the protected Secrets owner keeps
   // behind its own methods select the tests that drive them, which reach them only through that hub.
   it("keeps the protected Secrets owner's readers selected for the owners behind its methods", () => {
@@ -1369,7 +1386,11 @@ describe("local direct unit reach", () => {
   // INF-16309 turned commands on for one more first mate and INF-17177 added a Settings section:
   // each passed its branch check, and merge batch #2794 failed a test that pins the changed words.
   it.each([
-    { folder: "src/core/axi", name: "appToolSwitch.ts", broke: "src/core/core.lineWait.test.ts" },
+    {
+      folder: "src/core/axi",
+      name: "servedAppCommands.ts",
+      broke: "src/core/core.lineWait.test.ts",
+    },
     { folder: "src/shared", name: "showActions.ts", broke: "src/core/pi/cardTool.test.ts" },
     { folder: "src/shared", name: "settingsPlaces.ts", broke: "src/core/pi/cardTool.test.ts" },
   ])("routes $name to $broke, which failed in the merge batch", ({ folder, name, broke }) => {
@@ -1617,6 +1638,82 @@ describe("the read ledger", () => {
     expect(
       directUnitReach(["src/core/orchestrator/computerMoves.ts"], readers, root, "", empty),
     ).not.toContain("src/core/storage/cardStore.test.ts");
+  });
+});
+
+// A browser test reaches a browser command's helper by the command's name, never by an import:
+// INF-20641's change to tests/helpers/pageGuardMedia.ts alone passed a branch check that ran
+// neither page guard test calling it.
+describe("browser command reach", () => {
+  it("selects the browser tests that call a command when only its helper changes", () => {
+    const browserTests = [
+      "tests/browser/crew-idle-helper.test.ts",
+      "tests/browser/layout-invariants.test.ts",
+      "tests/browser/page-guard-captures.test.ts",
+      "tests/browser/page-guard-copy.test.ts",
+      "tests/browser/page-guard-media.test.ts",
+    ];
+    const noReads = ledgerFromReports([], undefined, () => true, unitFiles(root));
+    const reach = (changed: string) => directUnitReach([changed], browserTests, root, "", noReads);
+    expect(reach("tests/helpers/pageGuardMedia.ts")).toEqual([
+      "tests/browser/page-guard-captures.test.ts",
+      "tests/browser/page-guard-media.test.ts",
+    ]);
+    expect(reach("tests/helpers/pageGuardCopies.ts")).toEqual([
+      "tests/browser/page-guard-copy.test.ts",
+    ]);
+    expect(reach("tests/helpers/journeyHelperPages.ts")).toEqual([
+      "tests/browser/crew-idle-helper.test.ts",
+      "tests/browser/layout-invariants.test.ts",
+    ]);
+  });
+
+  it("follows a command written in the table's file and a module that calls a command", () => {
+    const fixture = mkdtempSync(join(tmpdir(), "browser-command-reach-"));
+    const write = (file: string, text: string) => {
+      mkdirSync(join(fixture, file, ".."), { recursive: true });
+      writeFileSync(join(fixture, file), text);
+    };
+    try {
+      write("tsconfig.node.json", "{}");
+      write("tsconfig.web.json", "{}");
+      write("src/index.ts", "export {};\n");
+      write("tests/helpers/mediaHelper.ts", "export const media = () => 1;\n");
+      write("tests/helpers/shots.ts", "export const shotOf = () => 2;\n");
+      write("tests/helpers/unused.ts", "export const unused = () => 3;\n");
+      write(
+        "tests/helpers/browserCommands.ts",
+        [
+          'import { media } from "./mediaHelper";',
+          'import { shotOf } from "./shots";',
+          'import type { unused } from "./unused";',
+          "const read = () => shotOf();",
+          "function tick() { return read(); }",
+          "const plain = (value: typeof unused) => value;",
+          "export const browserCommands = { media, tick, plain };",
+        ].join("\n"),
+      );
+      const calls = (name: string) =>
+        `import { commands } from "vitest/browser";\nawait commands.${name}();\n`;
+      write("tests/browser/media.test.ts", calls("media"));
+      write("tests/browser/tick.test.ts", calls("tick"));
+      write("tests/browser/plain.test.ts", calls("plain"));
+      write("tests/browser/clock.ts", calls("tick"));
+      write("tests/browser/beat.test.ts", 'import "./clock";\n');
+      // A `commands` of its own is no browser command.
+      write("tests/browser/own.test.ts", "const commands = { media() {} };\ncommands.media();\n");
+      const files = unitFiles(fixture);
+      const noReads = ledgerFromReports([], undefined, () => true, files);
+      const reach = (changed: string) => directUnitReach([changed], files, fixture, "", noReads);
+      expect(reach("tests/helpers/mediaHelper.ts")).toEqual(["tests/browser/media.test.ts"]);
+      expect(reach("tests/helpers/shots.ts")).toEqual([
+        "tests/browser/beat.test.ts",
+        "tests/browser/tick.test.ts",
+      ]);
+      expect(reach("tests/helpers/unused.ts")).toEqual([]);
+    } finally {
+      rmSync(fixture, { recursive: true, force: true });
+    }
   });
 });
 

@@ -36,6 +36,7 @@
   "updateLinuxInstallerStopped": "Le programme d’installation du système s’est arrêté ; rien n’a donc changé. Il a indiqué : {said}",
   "updateLinuxInstallerStoppedSilent": "Le programme d’installation du système s’est arrêté ; rien n’a donc changé.",
   "updateLinuxNoPrompt": "Cet ordinateur n’a aucun moyen de demander votre mot de passe ; rien n’a donc été installé.",
+  "updateMacNoAnswer": "macOS n’a pas répondu à temps : la mise à jour n’a pas été installée. Sur l’ordinateur à mettre à jour, quittez Infinitary et rouvrez-le pour que la mise à jour puisse aboutir.",
   "updateMacNotInApplications": "Copiez Infinitary dans Applications et ouvrez cette copie avant de mettre à jour.",
   "updateMacNotInstalled": "La mise à jour n’a pas pu être installée. Réessayez, ou téléchargez l’image disque depuis la page des versions.",
   "updateMacNotStaged": "La mise à jour a été téléchargée, mais elle n’a pas pu être préparée pour remplacer cette copie : rien n’a changé. Réessayez, ou téléchargez l’image disque depuis la page des versions.",

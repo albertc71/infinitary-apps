@@ -14,6 +14,7 @@ export const MARK: string;
 export type Review = { day: string; author: number; head: string };
 export type Verdict = { head: string; result: string };
 export type CommentRecord = { reviews: Review[]; verdicts: Verdict[] };
+export function isListingId(id: string): boolean;
 export function listingPath(id: string): string;
 export function quoted(words: unknown): string;
 export function changedListing(
@@ -41,3 +42,5 @@ export function recordVerdict(record: CommentRecord, head: string, result: strin
 export function commentBody(record: CommentRecord, words: string): string;
 export function reportedId(body: string | null | undefined): string | null;
 export function reportedVersion(body: string | null | undefined): string | null;
+export const PICTURE_REASON: string;
+export function reportsPicture(body: string | null | undefined): boolean;

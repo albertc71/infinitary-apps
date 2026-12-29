@@ -102,6 +102,7 @@
   "shellKeyReminderHint": "按一次後就不再顯示",
   "shellKeyReminderNotTyping": "沒在打字時",
   "shellLastTurnFromCommand": "來自 {command}",
+  "shellLastTurnInterrupted": "已中斷",
   "shellLastTurnPictureOnly": "一張圖片",
   "shellLastTurnRevert": "撤回你的上一則訊息",
   "shellLastTurnReverted": "已撤回",

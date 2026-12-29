@@ -8,10 +8,12 @@ import {
   type OpenBatch,
   repairNow,
 } from "@shared/batches";
+import { currentCheckStatus } from "@shared/checkSnapshot";
 import { type Said, saidPart } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
 import { Batches, type BatchesOptions } from "../batches/batches";
 import { headHere } from "../batches/combine";
+import { unread } from "../batches/stackReplay";
 import { StalledBatches } from "../batches/stalled";
 import type { WorkflowRun } from "../forge";
 import { currentRequest } from "../session/requestLimit";
@@ -35,7 +37,7 @@ import {
   standingApprovals,
   standingAuthorization,
 } from "./mergeAuthorization";
-import { approvalOwner, NEW_MERGE_OFFER, offerHead } from "./mergeIssuerWords";
+import { approvalOwner, askedHead, NEW_MERGE_OFFER, offerHead } from "./mergeIssuerWords";
 import type { PullComments } from "./pullComments";
 import { approvedWhere, stackReplayFor } from "./stackApproval";
 import { TICK_PERIOD_MS, type Ticker } from "./ticker";
@@ -83,6 +85,7 @@ export function createOwnBatches(owners: {
     };
   };
   mergeDecision?: import("./mergeDirections").MergeDirections["current"];
+  mergeOutdated?: import("./mergeDirections").MergeDirections["outdated"];
   approvalsRead?: import("./mergeDirections").MergeDirections["approvalsRead"];
   firstmate: () => Pick<FirstmateAgent, "notifyOp"> | undefined;
   /** A line for the Activity feed, as a fact so it follows the language. */
@@ -129,21 +132,11 @@ export function createOwnBatches(owners: {
       ...(entry.notRun ? { notRun: entry.notRun } : {}),
     };
   };
-  // The approvals whose run was started to ask their question again, by approval and answer row.
+  // The approvals whose run was started to ask their question again, by approval and the answer row or version asked about.
   const rechecking = new Set<string>();
-  const covers = (record: TaskRecord | undefined, kept: MergeAuthorization, head: string) => {
-    const pinned = offerHead(kept);
-    if (!pinned) return true;
-    if (!record || pinned !== head) return false;
-    const reading = owners.mergeDecision?.(record, kept.review?.id, head);
-    if (reading === "checking") return reading;
-    if (kept.issuer !== "direction") return !(reading && answerAsks(reading));
-    if (!kept.direction || kept.direction.head !== head) return false;
-    if (kept.direction.row === reading?.row) return true;
-    // The answer no longer matches, as when the directions changed: the kept
-    // merge's run asks again at this version and keeps or ends the approval,
-    // and the batch waits for that rather than leaving the change out.
-    const asked = `${kept.id}:${kept.direction.row}`;
+  // The kept merge's run asks again at this version and keeps or ends the approval. The change keeps
+  // its place meanwhile: in line, or in an open batch, which waits for it.
+  const recheck = (record: TaskRecord, asked: string) => {
     if (!rechecking.has(asked)) {
       rechecking.add(asked);
       void owners
@@ -154,6 +147,24 @@ export function createOwnBatches(owners: {
         });
     }
     return "checking" as const;
+  };
+  const covers = (record: TaskRecord | undefined, kept: MergeAuthorization, head: string) => {
+    if (!askedHead(kept)) return true;
+    const pinned = offerHead(kept);
+    if (!record || (pinned && pinned !== head)) return false;
+    const reading = owners.mergeDecision?.(record, kept.review?.id, head);
+    if (reading === "checking") return reading;
+    if (kept.issuer !== "direction") {
+      if (!reading || !answerAsks(reading)) return true;
+      // An update that changed the question holds it on what its answer never weighed.
+      return owners.mergeOutdated?.(record, kept.review?.id, head)
+        ? recheck(record, `${kept.id}:${head}`)
+        : false;
+    }
+    if (!kept.direction || kept.direction.head !== head) return false;
+    if (kept.direction.row === reading?.row) return true;
+    // The answer no longer matches, as when the directions changed.
+    return recheck(record, `${kept.id}:${kept.direction.row}`);
   };
   /**
    * Every version the task under a change pushed: the change may have been built on any of them.
@@ -264,7 +275,9 @@ export function createOwnBatches(owners: {
       const { branch, head } = change;
       if (!(await headHere({ repoDir, branch, head, ...(origin ? { remote: origin } : {}) })))
         return null;
-      return unnamedBase(tasks, record, repoDir, head, owners.repos);
+      // The version is here by now, so git failing in this folder is no dropped connection: the
+      // same failure would come back each pass and end every batch.
+      return unnamedBase(tasks, record, repoDir, head, owners.repos).catch(unread);
     },
     unmergedBase: (change) => {
       const recorded = tasks.graph.unmergedBuiltOn(tasks.get(change.taskId));
@@ -343,7 +356,11 @@ export function createOwnBatches(owners: {
       });
     },
     practice: true,
-    rebuild: ({ change, reason, told, open, carries, merged, cancelled }) => {
+    checksRunning: (taskId, head) => {
+      const delivery = tasks.get(taskId)?.delivery;
+      return delivery?.headSha === head && currentCheckStatus(delivery) === "pending";
+    },
+    rebuild: ({ change, reason, told, open, carries, merged, cancelled, early }) => {
       // The approval stays kept when the instruction is issued, replaced or cancelled.
       const kept = approval(change.taskId, change.head);
       const front = kept ? standingAuthorization(tasks.get(change.taskId)?.delivery) : undefined;
@@ -372,6 +389,7 @@ export function createOwnBatches(owners: {
           ...(label ? { change: label } : {}),
           ...(batch?.url ? { url: batch.url } : {}),
           ...(told.practice ? { waiting: told.members.length ? "line" : "main" } : {}),
+          ...(early ? { early: true as const } : {}),
           branch: told.branch,
           on: told.on,
           members: told.members.map((member) => ({

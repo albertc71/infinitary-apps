@@ -27,6 +27,7 @@ import { type RunbookRule, runbookRuleId } from "@shared/runbookRules";
 import { runbookName } from "@shared/runbookWords";
 import {
   crewSectionsOf,
+  guideMoment,
   projectRunbookOf,
   type RunbookFacts,
   type RunbookManifest,
@@ -45,10 +46,11 @@ import { type FolderWatcher, watchFolder } from "../folderWatch";
 import type { ProjectRunbooks } from "../projectFiles/projectRunbooks";
 import { skillFolders } from "../session/projectResources";
 import type { SettingsStore } from "../storage/settingsStore";
+import { watchTree } from "../treeWatch";
 import { readRunbookPiece, runbookFiles } from "./browse";
 import { type CardSectionDefinition, readCardSections } from "./cardSections";
 import { type ReaderOfferDefinition, readReaderOffers } from "./readerOffers";
-import { checkRunbookFiles, runbookRulesOf } from "./runbookFiles";
+import { checkRunbookFiles, panelTitle, runbookRulesOf } from "./runbookFiles";
 
 /**
  * How the runbook guide index opens. It names the read the first mate's
@@ -380,10 +382,11 @@ export class Runbooks {
     const installed = this.installed();
     const key = installed.join("\0");
     if (kept && this.scanned?.installed === key) return this.scanned.scan;
-    const watched = this.watchPersonal();
-    const scan = this.scanFolders(installed);
     const root = this.personalRoot;
-    if (root && this.personalWatch && existsSync(root) !== (this.personalWatch.on === "folder")) {
+    const present = root !== undefined && existsSync(root);
+    const watched = this.watchPersonal(present);
+    const scan = this.scanFolders(installed);
+    if (root && this.personalWatch && present !== (this.personalWatch.on === "folder")) {
       // The folder was made or removed since its watch began: the next read watches it the other way.
       this.personalWatch.watcher.close();
       this.personalWatch = undefined;
@@ -393,8 +396,8 @@ export class Runbooks {
     if (watched) this.scanned = { installed: key, scan };
     return scan;
   }
-  /** Whether a change to the personal folder will drop the kept scan. */
-  private watchPersonal(): boolean {
+  /** Whether a change to the personal folder will drop the kept scan; `present` is whether that folder is there. */
+  private watchPersonal(present: boolean): boolean {
     const root = this.personalRoot;
     if (!root) return true;
     if (this.personalWatch) return true;
@@ -405,17 +408,19 @@ export class Runbooks {
     };
     // A watch starts listening a moment after it returns; an edit in that moment
     // is missed until the next fresh read, such as Settings' list or a crew session's sections.
-    try {
-      const watcher = watchFolder(root, { recursive: true }, () => {
-        this.scanned = undefined;
-      });
-      watcher.on("error", dropped);
-      watcher.unref();
-      this.personalWatch = { watcher, on: "folder" };
-      return true;
-    } catch {
-      // No personal folder yet: its parent hears it made, and the folder's own watch follows at the next read.
-    }
+    // Asked before the watch, since a watch on its own thread says a missing folder only later.
+    if (present)
+      try {
+        const watcher = watchTree(root, () => {
+          this.scanned = undefined;
+        });
+        watcher.on("error", dropped);
+        watcher.unref();
+        this.personalWatch = { watcher, on: "folder" };
+        return true;
+      } catch {
+        // Gone since it was asked: its parent hears it made again, and the folder's own watch follows at the next read.
+      }
     try {
       // Any event: macOS can report a child's making under the watched folder's own name.
       const watcher = watchFolder(dirname(root), {}, () => {
@@ -633,7 +638,7 @@ export class Runbooks {
           ? {
               panels: manifest.panels.map((folder) => ({
                 id: runbookPanelId(manifest, folder),
-                title: panelTitle(dir, folder),
+                title: panelTitle(contained(dir, folder)),
               })),
             }
           : {}),
@@ -866,12 +871,12 @@ export class Runbooks {
       const { manifest } = entry;
       if (entry.source === "project")
         // i18n-exempt: served to the first mate, a model, never shown
-        return `${runbookIndexEntry(manifest)}for project ${entry.project.name}${manifest.replaces && this.projectMayReplace(manifest.replaces) ? `, in place of ${manifest.replaces} there` : ""}; ${manifest.firstmateWhen ?? manifest.description}`;
+        return `${runbookIndexEntry(manifest)}for project ${entry.project.name}${manifest.replaces && this.projectMayReplace(manifest.replaces) ? `, in place of ${manifest.replaces} there` : ""}; ${guideMoment(manifest)}`;
       // A read of the replaced id answers the copy only while the replaced runbook is off; with both on it answers the built-in.
       const stands =
         manifest.replaces && !on.has(manifest.replaces) ? manifest.replaces : undefined;
       // i18n-exempt: served to the first mate, a model, never shown
-      return `${runbookIndexEntry(manifest)}${stands ? `in place of ${stands}, so a read of ${stands} answers it; ` : ""}${manifest.firstmateWhen ?? manifest.description}`;
+      return `${runbookIndexEntry(manifest)}${stands ? `in place of ${stands}, so a read of ${stands} answers it; ` : ""}${guideMoment(manifest)}`;
     });
     const text = lines.length > 0 ? [RUNBOOK_GUIDES_LEAD, ...lines].join("\n") : "";
     return { text, sha: createHash("sha256").update(text).digest("hex") };
@@ -1255,19 +1260,6 @@ export function offerInUse(offer: RunbookOffer, projects: string[]): string {
 /** The zone of the computer that reads a rule file, which a daily or weekly rule naming none takes. */
 function zone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
-}
-
-/** A runbook panel's title as its manifest names it, or its folder's name. */
-function panelTitle(dir: string, folder: string): string {
-  try {
-    const raw = JSON.parse(readFileSync(join(contained(dir, folder), "manifest.json"), "utf8")) as {
-      title?: unknown;
-    };
-    if (typeof raw.title === "string" && raw.title) return raw.title;
-  } catch {
-    // An unreadable manifest is named by its folder; the panel says why it does not show.
-  }
-  return basename(folder);
 }
 
 function contained(root: string, file: string): string {

@@ -123,8 +123,20 @@ export const loadRunSchema = z.object({
    * or whether someone is there, and from an older computer (`graphics-use.md`).
    */
   fillsGraphics: loadFillsGraphicsSchema.optional(),
+  /**
+   * It holds room for its task's container, for as long as the container is open.
+   * Absent for a command, and from an older computer (`load-container.md`).
+   */
+  container: z.literal(true).optional(),
 });
 export type LoadRun = z.infer<typeof loadRunSchema>;
+/**
+ * An admitted container stays in the line while its task is open, so it says nothing about
+ * whether the task has a command running. One still waiting does: the command that opens it waits.
+ */
+export function runsNoCommand(run: Pick<LoadRun, "container" | "state">): boolean {
+  return run.container === true && run.state === "running";
+}
 const crewBytesSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 /**
  * The kernel held a task's programs at the crew's memory ceiling, or stopped

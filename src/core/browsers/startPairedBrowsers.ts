@@ -18,6 +18,8 @@ export function startPairedBrowsers(
     standIns: StandIns;
     policy: Pick<ManagedPolicyOwner, "current" | "subscribe" | "remoteAccessSignal">;
     emit: CoreEventSink;
+    /** Looks at a Linux home's firewall at the door's port too (docs/devices.md, "A home's firewall"). */
+    pairing: { offerBrowserDoor(door: HomeBrowserDoor): void };
   },
   /** Who may be notified, and how the paired phones' record names this computer. */
   notify: { localYes: { holds(id: string): boolean }; computer: string | null },
@@ -34,6 +36,7 @@ export function startPairedBrowsers(
     emit: (view) => emit("inf:browsers", view),
     onProblem: (text) => console.warn(`[browsers] ${text}`),
   });
+  input.pairing.offerBrowserDoor(pairedBrowsers);
   const browserPushes = new BrowserPushes({
     records: pairedBrowsers.pushes,
     // A browser that lost the yes at this computer reads no card on its page, so none is sent to it.

@@ -126,7 +126,7 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
       await threeHours(h);
       expect(h.crewmate.promptCalls).toHaveLength(prompts);
       expect(h.ops).toEqual([
-        `[fm-op] task ${h.taskId} "Job" has waited in the backlog for 3h, and news from the app reached it there; its crewmate hears it only once it starts again. If the news means it can move, start it with update_task start_now; otherwise leave it parked. If it waits on another task's close, link it with link_tasks blocks from that task to ${h.taskId}, so that close reaches you. You are told this once per stay in the backlog. The news: [job] background job j1 finished: "make" exited 0`,
+        `[fm-op] task ${h.taskId} "Job" has waited in the backlog for 3h, and news from the app reached it there; its crewmate hears it only once it starts again. If the news means it can move, start it with infinitary-task-axi update start_now; otherwise leave it parked. If it waits on another task's close, link it with infinitary-task-axi link blocks from that task to ${h.taskId}, so that close reaches you. You are told this once per stay in the backlog. The news: [job] background job j1 finished: "make" exited 0`,
       ]);
 
       expect(h.supervisor.hostOps.runTaskOp(h.taskId, "start-task")).toBeUndefined();
@@ -1087,7 +1087,7 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
       // INF-990 friction 4: the reminders name the card the captain wrote
       // under, so its crewmate answers that card and not another of its own.
       expect(crewmate.promptCalls.at(-1)).toBe(
-        `The captain wrote under your card "Pick a course" (${card.id}) and you have not answered: answer in that card's thread with reply, naming its card_id, or pass your answer as the reply of that card's emit_card revision under the same id, naming their message in answers_message.`,
+        `The captain wrote under your card "Pick a course" (${card.id}) and you have not answered: answer in that card's thread with infinitary-card-axi reply, naming its card_id, or pass your answer as the reply of that card's infinitary-card-axi emit revision under the same id, naming their message in answers_message.`,
       );
       await endTurn(crewmate, taskId);
       await at(minutes(21));

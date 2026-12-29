@@ -102,6 +102,7 @@
   "shellKeyReminderHint": "한 번 누르면 더 이상 보이지 않아요",
   "shellKeyReminderNotTyping": "입력 중이 아닐 때",
   "shellLastTurnFromCommand": "{command}에서",
+  "shellLastTurnInterrupted": "중간에 멈춤",
   "shellLastTurnPictureOnly": "사진",
   "shellLastTurnRevert": "마지막 메시지 되돌리기",
   "shellLastTurnReverted": "되돌림",

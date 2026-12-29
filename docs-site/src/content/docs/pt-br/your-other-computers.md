@@ -127,10 +127,14 @@ Depois pressione **Obter o certificado**.
 O certificado do Tailscale coloca o nome desse computador em registros públicos de certificados, que qualquer pessoa pode ler.
 Enquanto o Tailscale integrado está ativado, o segundo link usa o nome próprio dele, que começa com `infinitary-`.
 
+Em um celular, ou em qualquer janela de navegador com menos de 960 pixels de largura, você vê as telas do Infinitary no iPhone: **Início**, **Tarefas**, **Atividade** e **Painéis**, com Ajustes no topo.
+Deslize um cartão para ver o próximo.
+
 Um navegador não tem ditado, tecla que mostra cartões sobre outros apps nem atualizações próprias.
 
 Um navegador pode avisar você de cartões novos e de respostas às suas mensagens, mesmo com a página dele fechada.
 Nesse navegador, abra Ajustes → **Dispositivos**, pressione **Ativar notificações** e permita quando o navegador perguntar.
+No celular, esse botão fica em Ajustes → **Este celular** → **Notificações**.
 A linha de cada navegador diz se as notificações dele estão ativadas e quando a última foi exibida.
 Nada é enviado enquanto você está em um computador ou página que mostra seu imediato.
 Em um iPhone ou iPad, primeiro adicione a página à Tela de Início pelo menu **Compartilhar** do Safari e depois pareie-a ali com um link novo de **Controlar por um navegador web**.

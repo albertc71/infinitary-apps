@@ -63,6 +63,11 @@ export const NOT_FRAME_ADDRESSES: ReadonlyArray<{ file: string; loads: string; w
     loads: "src",
     why: "decodes a data: copy the core read, since a drawing surface refuses the scheme's copy",
   },
+  {
+    file: `${WINDOW}/cards/share/SharePosts.tsx`,
+    loads: "`data:image/jpeg;base64,${shown.picture}`",
+    why: "a data: copy of the preview the core drew for a shared link",
+  },
 ];
 
 export type Skip = { file: string; line: number; site: string };

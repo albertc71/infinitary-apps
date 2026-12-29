@@ -105,6 +105,7 @@
   "shellKeyReminderHint": "naciśnij go raz, a to zniknie",
   "shellKeyReminderNotTyping": "gdy nie piszesz",
   "shellLastTurnFromCommand": "Z polecenia {command}",
+  "shellLastTurnInterrupted": "Przerwano",
   "shellLastTurnPictureOnly": "Obraz",
   "shellLastTurnRevert": "Cofnij swoją ostatnią wiadomość",
   "shellLastTurnReverted": "Cofnięto",

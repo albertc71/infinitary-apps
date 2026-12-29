@@ -31,6 +31,9 @@ struct PhoneTasks: View {
     @State private var selected: PhoneTask?
     /// The folding groups, Backlog and Done, the captain opened; the Mac's other groups always show their rows.
     @State private var expanded: Set<PhoneTaskList.Section> = []
+    /// Your asks: whether the switch is on it, and the asks whose done work is open.
+    @State private var asksPicked = false
+    @State private var asksOpen: Set<String> = []
     /// INF-2928 piece 3: a move from a row's long press that asks once before it runs, as the Mac's board asks.
     @State private var asking: RowAsk?
     /// The Backlog row a swipe holds open on its Start, and how far a swipe under way has moved a row.
@@ -52,16 +55,26 @@ struct PhoneTasks: View {
     private var placed: PhoneTask? { inPlace ? selected : nil }
     @State private var kept = PhoneTasksKept()
 
+    /// A computer without the read shows Tasks, whatever the switch was on.
+    private var asksShown: Bool { asksPicked && session.asks.offered }
+
     /// The list as it reads now, built once per drawing while it shows, and the last one kept while it is hidden.
     private func reading() -> PhoneTasksKept.Reading {
         if !shown, let last = kept.last { return last }
-        let reading = PhoneTasksKept.Reading(
-            list: PhoneTaskList(board: session.board, cards: session.cards, query: query, tag: tag, earlier: earlier,
-                                project: session.projectFocus),
-            asideLine: asideLine)
+        let list = PhoneTaskList(board: session.board, cards: session.cards, query: query, tag: tag, earlier: earlier,
+                                 project: session.projectFocus)
+        let reading = PhoneTasksKept.Reading(list: list, asks: asksShown ? askList(list) : nil, asideLine: asideLine)
         kept.last = reading
         PhoneTasksKept.built(shown: shown, seq: reading.list.board?.seq)
         return reading
+    }
+
+    /// Your asks under the same words, tag and project as the list. A board read again after a reconnect leaves its closed
+    /// rows out at first, so the last whole reading stays until they are in, rather than asks short of their done work.
+    private func askList(_ list: PhoneTaskList) -> PhoneAskList? {
+        guard let read = session.asks.answer, let board = list.board else { return nil }
+        if board.closedLeftOut != nil { return kept.last?.asks }
+        return PhoneAskList(read: read, board: board, query: query, tag: list.tag, project: session.projectFocus, open: asksOpen)
     }
 
     // INF-589 item 9: search waits above the list until it is pulled down, as the Mac's sits behind its icon.
@@ -126,29 +139,34 @@ struct PhoneTasks: View {
                     if !list.tagChips.isEmpty { tagRow(list) }
                 }
                 if let problem = problem ?? reading.asideLine ?? sideNotice { Text(problem).foregroundStyle(PhoneTheme.warning).accessibilityIdentifier("tasks-problem") }
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    // INF-3750: In reach comes before the board's first read, so an empty list says nothing until it is read.
-                    if list.isEmpty, !query.isEmpty || list.board != nil {
-                        Text(query.isEmpty && list.tag == nil ? PhoneMessages.phoneTasksEmpty() : PhoneMessages.phoneTasksNoMatch()).foregroundStyle(PhoneTheme.secondary)
-                    }
-                    // INF-2928 piece 1: only the groups with rows show, as on the Mac, and a search opens every one.
-                    ForEach(listItems(list)) { item in
-                        switch item {
-                        case .header(let part):
-                            groupHeader(part, open: !part.section.folds || searching || expanded.contains(part.section))
-                                .padding(.top, part.id == list.parts.first?.id ? 0 : PhoneTheme.space2)
-                        case .task(let row, let part):
-                            // A rest sub-line rides in the item of the row that starts its run, so the item list needs no case for it.
-                            VStack(alignment: .leading, spacing: 0) {
-                                if let rest = part.restStart(of: row) { restSubline(rest) }
-                                taskRow(row, in: part, list: list, last: part.aside.isEmpty && row.id == part.rows.last?.id)
-                            }
-                        case .aside(let card, let last):
-                            // A card put aside with no task is a row of its own under Waiting on you.
-                            asideRow(card, last: last)
+                if asksShown {
+                    PhoneAskRows(list: reading.asks, narrowed: searching, titleLines: titleLines,
+                                 toggle: { asksOpen.formSymmetricDifference([$0]) }, open: openRecord)
+                } else {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        // INF-3750: In reach comes before the board's first read, so an empty list says nothing until it is read.
+                        if list.isEmpty, !query.isEmpty || list.board != nil {
+                            Text(query.isEmpty && list.tag == nil ? PhoneMessages.phoneTasksEmpty() : PhoneMessages.phoneTasksNoMatch()).foregroundStyle(PhoneTheme.secondary)
                         }
-                    }
-                }.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { columnWidth = $0 }
+                        // INF-2928 piece 1: only the groups with rows show, as on the Mac, and a search opens every one.
+                        ForEach(listItems(list)) { item in
+                            switch item {
+                            case .header(let part):
+                                groupHeader(part, open: !part.section.folds || searching || expanded.contains(part.section))
+                                    .padding(.top, part.id == list.parts.first?.id ? 0 : PhoneTheme.space2)
+                            case .task(let row, let part):
+                                // A rest sub-line rides in the item of the row that starts its run, so the item list needs no case for it.
+                                VStack(alignment: .leading, spacing: 0) {
+                                    if let rest = part.restStart(of: row) { restSubline(rest) }
+                                    taskRow(row, in: part, list: list, last: part.aside.isEmpty && row.id == part.rows.last?.id)
+                                }
+                            case .aside(let card, let last):
+                                // A card put aside with no task is a row of its own under Waiting on you.
+                                asideRow(card, last: last)
+                            }
+                        }
+                    }.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { columnWidth = $0 }
+                }
             }.frame(maxWidth: .infinity, alignment: .leading)
                 // The reading column the list sits in, for the journeys to find Tasks by when no group has rows.
                 .accessibilityElement(children: .contain).accessibilityIdentifier("tasks-column")
@@ -173,6 +191,9 @@ struct PhoneTasks: View {
         // While a record covers the list in the panel's place, the key finds nothing it can show, so it rests.
         .background { Button(PhoneMessages.phoneTasksFind()) { openSearch() }.keyboardShortcut("f", modifiers: [.command, .shift]).disabled(placed != nil).hidden() }
         .accessibilityIdentifier("tasks-list")
+        .onChange(of: asksShown) { position.scrollTo(edge: .top) }
+        .modifier(PhoneTasksSwitch(offered: session.asks.offered, asks: $asksPicked))
+        .task(id: shown && asksShown) { if shown && asksShown { await session.asks.follow(session) } }
         .onChange(of: searchFocused) { _, focused in if !focused && query.isEmpty && tag == nil { closeSearch() } }
         .onDisappear { if query.isEmpty && tag == nil { searchOpen = false } }
         // Once a read board's row no longer offers the pressed tag (removed on the Mac, or a second project has tags), the
@@ -193,9 +214,9 @@ struct PhoneTasks: View {
                 } catch { if !Task.isCancelled { problem = error.localizedDescription } }
             }
         }
-        // INF-3764: Done opened or a search reads the closed rows the first board read left out. Only a list on screen
-        // asks, and only it reads the board for it (INF-2764).
-        .onChange(of: shown && (searching || expanded.contains(.group(.landed))) && session.board?.closedLeftOut != nil,
+        // INF-3764: Done opened, a search or Your asks reads the closed rows the first board read left out. Only a list
+        // on screen asks, and only it reads the board for it (INF-2764).
+        .onChange(of: shown && (searching || asksShown || expanded.contains(.group(.landed))) && session.board?.closedLeftOut != nil,
                   initial: true) { _, wants in if wants { session.readClosedRows() } }
         // INF-1524: a task key pressed on a card opens that task's record here. A key the board read without its closed
         // rows does not list may be work closed this week: those are read, and the key opens once they arrive.
@@ -732,6 +753,7 @@ private struct PhoneRowSwipe: UIGestureRecognizerRepresentable {
 @MainActor final class PhoneTasksKept {
     struct Reading {
         let list: PhoneTaskList
+        let asks: PhoneAskList?
         let asideLine: String?
     }
     var last: Reading?

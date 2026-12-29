@@ -723,9 +723,14 @@ export class SessionHost {
    * anything else of the task: an order, an event or a flush for the home
    * writes it at once, and a stop here after the follower's last pass, so
    * nothing overtakes it.
+   *
+   * Once this computer is stopping, a turn that settles was cut by its save
+   * (`saveForHandOver`): Pi reads that cut as a failure and Claude as a plain
+   * end, so it is left to `close`, which ends it as interrupted and its home
+   * runs it again.
    */
   private endAfterCompletions(held: Held, end: () => void): Promise<void> {
-    if (held.interrupting) return Promise.resolve();
+    if (held.interrupting || this.stopped) return Promise.resolve();
     const following = held.following;
     if (!following) {
       end();

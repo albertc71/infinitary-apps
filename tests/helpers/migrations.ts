@@ -144,9 +144,10 @@ export const MIGRATION_71_TABLE =
 export const TASK_REFERENCES_TABLE =
   "CREATE TABLE task_references (task_id TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT NOT NULL, target_id TEXT, actor TEXT, recorded_at INTEGER, PRIMARY KEY (task_id, kind));";
 /** A rule's notes (docs/automation.md, "A rule's notes"), undone: its one table. */
-/** What came in from shared cards' links (docs/saved-data-compatibility.md, "Card links"; the newest tables), undone: its three tables, with their indexes. */
-const REVERSE_CARD_LINK_INPUT =
-  "DROP TABLE IF EXISTS card_link_notes;\nDROP TABLE IF EXISTS card_link_votes;\nDROP TABLE IF EXISTS card_link_shared;\n";
+/** The switch Preview in posts and chats (docs/saved-data/card-link-preview.md; the newest table), undone: its one table. */
+const REVERSE_CARD_LINK_PREVIEW = "DROP TABLE IF EXISTS card_link_preview_switch;\n";
+/** What came in from shared cards' links (docs/saved-data-compatibility.md, "Card links"), undone with the newer table: its three tables, with their indexes. */
+const REVERSE_CARD_LINK_INPUT = `${REVERSE_CARD_LINK_PREVIEW}DROP TABLE IF EXISTS card_link_notes;\nDROP TABLE IF EXISTS card_link_votes;\nDROP TABLE IF EXISTS card_link_shared;\n`;
 /** Cards shared as links (docs/saved-data-compatibility.md, "Card links"), undone with the newer tables: both tables, with the index. */
 const REVERSE_CARD_LINKS = `${REVERSE_CARD_LINK_INPUT}DROP TABLE IF EXISTS card_link_fingerprint;\nDROP TABLE IF EXISTS card_links;\n`;
 /** A finished task's time, kept (docs/saved-data-compatibility.md, "A finished task's time, kept"), undone with the newer tables: its one table, with its index. */
@@ -238,8 +239,10 @@ export const REVERSE_MIGRATION_66 = `${REVERSE_USAGE_REQUEST_FACTS}
 `;
 /** Migration 65's live attachment, undone: the `cards` column. */
 export const REVERSE_MIGRATION_65 = "ALTER TABLE cards DROP COLUMN attachment_json;\n";
-/** Whether a repository leaves merge notes (docs/card-authoring.md, "Merge notes turned off"), the newest project column, undone first. */
-export const REVERSE_PROJECT_MERGE_NOTES = "ALTER TABLE repos DROP COLUMN merge_notes;\n";
+/** What a project's crew commands run in (docs/saved-data/project-runs-in.md), the newest project column, undone first. */
+export const REVERSE_PROJECT_RUNS_IN = "ALTER TABLE repos DROP COLUMN runs_in;\n";
+/** Whether a repository leaves merge notes (docs/card-authoring.md, "Merge notes turned off"), undone after the later Runs in. */
+export const REVERSE_PROJECT_MERGE_NOTES = `${REVERSE_PROJECT_RUNS_IN}ALTER TABLE repos DROP COLUMN merge_notes;\n`;
 /** A project's saved batch controls (docs/forge.md, "Batch controls"), undone after the later merge notes. */
 export const REVERSE_PROJECT_BATCH_ASKS = `${REVERSE_PROJECT_MERGE_NOTES}ALTER TABLE repos DROP COLUMN batch_asks_json;\n`;
 /** The code-host account a project uses (docs/forge.md, "Several accounts on one host"), undone after the later batch controls. */

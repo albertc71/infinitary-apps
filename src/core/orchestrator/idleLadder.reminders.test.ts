@@ -14,6 +14,7 @@ import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
+  reopensRecorded,
 } from "../../../tests/helpers/crewHarness";
 import {
   failTurn,
@@ -505,8 +506,8 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
   });
 
   it("after a restart it reads an idle record that never reported, and nudges it on its saved clock", async () => {
-    const crewmate = fakeCrewmate();
-    const { supervisor, tasks, ops, sorts } = clockedSetup(crewmate);
+    const { open, prompts } = reopensRecorded();
+    const { supervisor, tasks, ops, sorts } = clockedSetup(fakeCrewmate(), { open });
     const quiet = seedTask(tasks, {
       id: "never-reported",
       title: "Never reported",
@@ -527,9 +528,9 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
     clock.now = boot + STALL_WAKE_MS;
     supervisor.watch.reconcileIdle(clock.now);
     // Two conversations open again at once, each on turns of its own (`onConversationTurn`).
-    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(2));
+    await vi.waitFor(() => expect(prompts()).toHaveLength(2));
     await settle();
-    expect(crewmate.promptCalls).toEqual([IDLE_NUDGE_TEXT, IDLE_NUDGE_TEXT]);
+    expect(prompts()).toEqual([IDLE_NUDGE_TEXT, IDLE_NUDGE_TEXT]);
     expect(sorts.map((sort) => [sort.taskId, sort.rule])).toEqual([
       [quiet.id, "idle-nudge"],
       [reported.id, "idle-nudge"],

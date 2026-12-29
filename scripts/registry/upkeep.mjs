@@ -6,10 +6,14 @@
 import { fileURLToPath } from "node:url";
 import { LISTING_REPORT } from "../intake-labels.mjs";
 import { dayOf } from "../intake/shadow/day.mjs";
+import { counterAdds } from "./adds.mjs";
+import { withoutDetails } from "./details.mjs";
 import { gitHub } from "./github.mjs";
 import { markGone } from "./gone.mjs";
 import {
   AGREEMENT_STATUS,
+  blobId,
+  INDEX_PATH,
   isRegistryComment,
   latestVerdict,
   NEEDS_MAINTAINER,
@@ -17,7 +21,7 @@ import {
   REGISTRY_BRANCH,
   reviewRoom,
 } from "./rules.mjs";
-import { reviewsOn } from "./settle.mjs";
+import { blobText, detailsAt, folderAt, reviewsOn } from "./settle.mjs";
 
 const WORKFLOW = "registry.yml";
 /** A listing that has waited this long for its review comes to a maintainer. */
@@ -125,6 +129,26 @@ export async function sweep({ gh, day, agreed = false, now = Date.now() }) {
   return started;
 }
 
+/** Each reads one item's files, in a run of its own. */
+const DETAILS_AN_HOUR = 5;
+
+/**
+ * Starts the registry's workflow for listings whose newest version details.json does not hold, such
+ * as one a maintainer merged by hand. The order is another each hour, so one whose files cannot be
+ * read holds up no other.
+ */
+export async function startDetails({ gh, now = Date.now() }) {
+  const files = await folderAt(gh, REGISTRY_BRANCH);
+  if (!files.has(INDEX_PATH)) return [];
+  const { listings } = JSON.parse(await blobText(gh, files.get(INDEX_PATH)));
+  const hour = new Date(now).toISOString().slice(0, 13);
+  const turn = new Map(withoutDetails(listings, await detailsAt(gh, files)).map((id) => [id, blobId(`${hour} ${id}`)]));
+  const ids = [...turn.keys()].sort((a, b) => (turn.get(a) < turn.get(b) ? -1 : 1)).slice(0, DETAILS_AN_HOUR);
+  for (const details of ids)
+    await gh.send("POST", `/{repo}/actions/workflows/${WORKFLOW}/dispatches`, { ref: "main", inputs: { details } });
+  return ids;
+}
+
 /** An author's "/appeal" on their own listing pull request brings it to a maintainer. */
 export async function appeal({ gh, number, commenter, body }) {
   if (body.trim() !== "/appeal") return false;
@@ -137,10 +161,12 @@ export async function appeal({ gh, number, commenter, body }) {
 async function main() {
   const gh = gitHub({ repository: process.env.GITHUB_REPOSITORY, token: process.env.GITHUB_TOKEN });
   const [step] = process.argv.slice(2);
-  if (step === "sweep" || step === "agreed")
+  if (step === "sweep" || step === "agreed") {
     console.log(JSON.stringify(await sweep({ gh, day: dayOf(Date.now()), agreed: step === "agreed" })));
+    if (step === "sweep") console.log(JSON.stringify({ details: await startDetails({ gh }) }));
+  }
   else if (step === "gone") {
-    const night = await markGone({ gh });
+    const night = await markGone({ gh, adds: counterAdds });
     console.log(JSON.stringify(night));
     // What was found is already committed; the run still fails, so someone sees GitHub ended it.
     if (night.stopped) process.exitCode = 1;

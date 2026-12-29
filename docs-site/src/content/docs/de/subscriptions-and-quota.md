@@ -55,6 +55,7 @@ Drück auf dem Tab dieses Computers in **Einstellungen → Intelligenz** unter *
 Jedes Konto bewahrt seine Anmeldung dort in einem eigenen Ordner auf, sodass die Claude-Anmeldung, die ein Terminal dort nutzt, bleibt, wie sie ist.
 Um dort ein weiteres Claude-Abo hinzuzufügen, drück **Weiteres Claude-Konto hinzufügen** und melde dich auf dieselbe Weise an.
 Arbeit, die auf diesem Computer läuft, nutzt dessen eigene Claude-Konten, zuerst das Konto, das auf **Für Crew-Arbeit bevorzugen** gesetzt ist, dann das mit dem meisten verbleibenden Kontingent.
+Auch dort gibt ein bevorzugtes Konto mit 10 % oder weniger den Vortritt an ein Konto mit mehr ab.
 Die Arbeit dort nutzt nur die Konten dort, deren **Verwenden für** ihr Projekt enthält.
 Wenn ein Konto dort mitten in einer Aufgabe sein Kontingent aufbraucht, wechseln die Aufgaben darauf von selbst zwischen zwei Zügen zu einem anderen Claude-Konto dort, das noch Kontingent hat und das ihr Projekt nutzen darf, und die Arbeit bleibt auf diesem Computer.
 **Trennen** meldet den Ordner dieses Kontos dort ab.
@@ -169,6 +170,7 @@ Die Zeile des Kontos sagt dann, über welche Adresse seine Anfragen **gesendet**
 Seine Einstellungen stehen oben, jede mit einem Schalter, der zeigt, ob sie an ist; ein Klick schaltet sie um, und das Menü bleibt offen.
 
 - **Für Crew-Arbeit bevorzugen** lässt deine Crew zuerst dieses Konto nutzen.
+  Hat es noch 10 % oder weniger und ein anderes Crew-Konto bei diesem Anbieter mehr, nutzt neue Crew-Arbeit das andere, und die Aktivität sagt das einmal.
   Ein ✱ markiert es.
 - **Pausiert** hält alle Arbeit auf diesem Konto an, solange sein Schalter an ist.
 - **Verwenden für** legt fest, welche Projekte dieses Konto nutzen dürfen: **Alle Projekte**, die Voreinstellung, oder **Ausgewählte Projekte**, die du in einer Liste unter der Zeile ankreuzt.
@@ -253,9 +255,12 @@ Auf der Karte kannst du **Kontingent erneut prüfen** wählen, deinen ersten Off
 Findet die erneute Prüfung keine Änderung, bietet die Karte auch an, es bei deinem Anbieter noch einmal zu versuchen, etwa mit **Try Claude again**, für den Fall, dass dein erster Offizier ihn über eine andere Anmeldung erreicht; ist das Kontingent noch aufgebraucht, pausiert er wieder.
 
 Manche Anbieter können weiter antworten, und zwar mit Guthaben, das du bei ihnen eingerichtet hast.
-Bei einem Claude- oder Codex-Konto enthält das Menü **Mit Guthaben weitermachen**.
+Bei einem Claude-, Codex- oder OpenCode-Go-Konto enthält das Menü **Mit Guthaben weitermachen**.
 Deine Crew gibt Guthaben dann erst nach jedem enthaltenen Kontingent aus.
 Infinitary kauft nie Guthaben und legt auch nie dessen Limit fest; das erledigt die Website des Anbieters.
+OpenCode Go nutzt dein OpenCode-Guthaben, sobald **Use balance** auf opencode.ai an ist.
+OpenCode teilt nicht mit, ob es an ist, also erfährt Infinitary es aus der Antwort: Ist es aus oder ist dein Guthaben oder Budget aufgebraucht, lehnt OpenCode ab, und deine Crew nutzt dieses Konto nicht mehr, bis sein Kontingent zurückgesetzt wird.
+Sobald du das auf opencode.ai geändert hast, drücke in den Einstellungen → **Intelligenz** auf **Aktualisieren**, um es erneut zu versuchen.
 
 ### Gespeicherte Codex-Resets {#saved-codex-resets}
 

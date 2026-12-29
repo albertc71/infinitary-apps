@@ -110,6 +110,10 @@ on:
       perf:
         type: boolean
         default: false
+    outputs:
+      proved:
+        description: "'true' once mark-the-change-proved posted the change's journeys success; empty when it skipped or did not post"
+        value: ${{ jobs.mark-the-change-proved.outputs.posted }}
 
 permissions:
   contents: read
@@ -273,6 +277,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
         # Scope Node headers to this install, never to Electron rebuilds.
         env:
+          INFINITARY_PHONE_FILES: skip
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
       # The chooser's steps, which the branch check's journeys-list job runs
       # too and hands on as placement.
@@ -357,6 +362,8 @@ jobs:
         with:
           working-directory: Application Support/firstmate
       - run: pnpm install --frozen-lockfile
+        env:
+          INFINITARY_PHONE_FILES: skip
       # No development signing: running on the Mac, or running every named
       # test there (mac_all), never asks for a custom signature. Every journey
       # is an isolated source test on Electron's supplied signature; the
@@ -456,8 +463,11 @@ jobs:
     runs-on: ${{ inputs.hosted && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').light_gate || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     permissions:
       statuses: write
+    outputs:
+      posted: ${{ steps.mark.outputs.posted }}
     steps:
-      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+      - id: mark
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         env:
           JOURNEYS: ${{ inputs.placement && fromJSON(inputs.placement)['journeys'] || needs.choose-journeys.outputs.journeys }}
         with:
@@ -471,3 +481,6 @@ jobs:
               description: `Run ${context.runId} passed the ${process.env.JOURNEYS} journeys the change requests`,
               target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
             });
+            // After the post, so ci.yml's hold-for-journeys skips only for a
+            // status that is there.
+            core.setOutput('posted', 'true');

@@ -36,6 +36,7 @@
   "updateLinuxInstallerStopped": "Trình cài đặt của hệ thống đã dừng, nên không có gì thay đổi. Thông báo: {said}",
   "updateLinuxInstallerStoppedSilent": "Trình cài đặt của hệ thống đã dừng, nên không có gì thay đổi.",
   "updateLinuxNoPrompt": "Máy tính này không có cách nào để hỏi mật khẩu của bạn, nên chưa có gì được cài đặt.",
+  "updateMacNoAnswer": "macOS không trả lời kịp thời nên bản cập nhật chưa được cài đặt. Trên máy tính đang cập nhật, hãy thoát Infinitary rồi mở lại để bản cập nhật có thể hoàn tất.",
   "updateMacNotInApplications": "Hãy sao chép Infinitary vào Ứng dụng (Applications) và mở bản sao đó trước khi cập nhật.",
   "updateMacNotInstalled": "Không cài được bản cập nhật. Hãy thử lại, hoặc tải ảnh đĩa từ trang phát hành.",
   "updateMacNotStaged": "Bản cập nhật đã tải xuống nhưng không thể chuẩn bị để thay thế bản sao này, nên không có gì thay đổi. Hãy thử lại, hoặc tải ảnh đĩa từ trang phát hành.",

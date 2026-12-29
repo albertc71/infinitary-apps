@@ -222,6 +222,30 @@ class PhoneScreensTest : PhoneScreenFixture() {
     }
 
     /**
+     * docs/android.md: pressing a row brings its waiting card forward on Home, otherwise the task's record opens. The
+     * desktop refuses to show a card inside its answer (`show-card` in src/core/orchestrator/hostOps.ts), in these words.
+     */
+    @Test fun aRowWhoseCardTheComputerRefusesToShowOpensItsRecord() {
+        val task = StandInComputer.recorded("PhoneRowMoves.generated.json")["readings"].list
+            .single { it["name"].text == "a required step ready" }["row"]!!
+        val board = reading("several projects")["board"]!!
+        val computer = StandInComputer(mapOf(
+            PhoneRequest.`board`.raw to JsonObject(board.jsonObject + ("tasks" to JsonArray(board["tasks"].list + task))), PhoneRequest.`detail`.raw to task,
+        ))
+        inReach(computer)
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag("task-${task["id"].text}"))
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
+        until { asked(computer, PhoneRequest.`run`).isNotEmpty() }
+        val shown = asked(computer, PhoneRequest.`run`).single()
+        assertEquals(listOf(task["id"].text, "show-card"), shown["args"].list.map { it.text })
+        computer.frame("t" to "result", "id" to shown["id"].whole, "ok" to true,
+            "value" to mapOf("ok" to false, "text" to "This action cannot be shown until its prerequisites finish."))
+        until { computer.answer(only = PhoneRequest.`detail`.raw); showing("task-record") }
+        compose.onNodeWithTag("task-record-title").assertTextEquals(task["title"].text!!)
+    }
+
+    /**
      * INF-15150: Tasks, the way back from a record to the list, starts with an arrow pointing toward the side it goes back
      * to, as an arrow that means back does in a right-to-left language (docs/i18n.md): left in English, and in Arabic right.
      */
@@ -912,6 +936,27 @@ class PhoneScreensTest : PhoneScreenFixture() {
         until { computer.answer(); session.intents.value.none { it.kind is PhoneIntent.Kind.TakeBack } }
         assertTrue(showing("last-turn-reverted"))
         assertEquals(1, asked(computer, PhoneRequest.`takeBack`, before).size)
+    }
+
+    /**
+     * At a small text size the one-line bubble stands shorter than the revert icon's 32 dp, so the newest row keeps that
+     * height once the icon leaves: a message box at the top, under a stylus, never moves for it.
+     */
+    @Test @Config(fontScale = 0.85f) fun theNewestRowKeepsItsHeightWhenTheRevertIconLeaves() {
+        val computer = StandInComputer(mapOf(
+            PhoneRequest.`lastTurn`.raw to freshTurn(),
+            PhoneRequest.`takeBack`.raw to PhoneJson.obj("outcome" to JsonPrimitive("withdrawn")),
+        ))
+        inReach(computer, changes = listOf(PhoneContract.takeBackMessage))
+        focusTheBox()
+        until { showing("last-turn-revert") }
+        val bubble = compose.onNodeWithTag("last-turn-you", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertTrue("The one-line bubble stands shorter than the icon at this text size", with(compose.density) { bubble.height + 12.dp.toPx() < 32.dp.toPx() })
+        val withIcon = compose.onNodeWithTag("last-turn").fetchSemanticsNode().boundsInRoot.height
+        compose.onNodeWithTag("last-turn-revert").performClick()
+        until { showing("last-turn-reverted") }
+        compose.onNodeWithTag("last-turn-revert").assertDoesNotExist()
+        assertEquals(withIcon, compose.onNodeWithTag("last-turn").fetchSemanticsNode().boundsInRoot.height, 0.5f)
     }
 
     /** A computer that refuses the take back leaves the message standing, with the icon, and says why. */

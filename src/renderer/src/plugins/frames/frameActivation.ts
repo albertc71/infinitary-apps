@@ -76,6 +76,16 @@ export function takePress(): boolean {
   return true;
 }
 
+/**
+ * Presses the page for a frame it hands sound down to (`pressForSound`).
+ * That spends a click or key of the captain's the page still holds too, so
+ * `windowGesture` goes on counting it, as after the shell's own spending.
+ */
+export function pressPageForSound(): void {
+  if (pageActive()) spentAt = performance.now();
+  window.infinitary.plugins.pressForSound();
+}
+
 /** Whether the page holds a click or key nothing has spent yet. */
 export const holdsPress = pageActive;
 

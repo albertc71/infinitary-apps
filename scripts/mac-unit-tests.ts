@@ -22,6 +22,8 @@ export const MAC_UNIT_FILES = [
   "src/core/freeze/readyTime.integration.test.ts",
   // The kernel's memory answers beside the vm_stat and sysctl they replace.
   "src/main/host/macMemoryNative.integration.test.ts",
+  // The kernel's answer for which file a program runs once an install moved it away.
+  "src/main/installedCopy.integration.test.ts",
   // The kernel's physical footprint of a real program, and a heavy run's peak read from it.
   "src/core/placed/processResources.integration.test.ts",
   "src/core/placed/loadPeak.integration.test.ts",
@@ -31,7 +33,10 @@ export const MAC_UNIT_FILES = [
   "src/core/folderMove/copy.test.ts",
   "src/core/folderMove/move.test.ts",
   "tests/install-clones.test.ts",
+  "tests/copy-record.integration.test.ts",
   "src/core/tasks/restingTaskFiles.integration.test.ts",
+  // lsof's own fields for whether a stand-in virtual machine writes outside a task's folders.
+  "src/core/tasks/leftoverPrograms.integration.test.ts",
   "src/core/workspace/sharedFiles.integration.test.ts",
   "src/core/workspace/sharedFiles.bounded.test.ts",
   "src/core/standby/keeperClones.integration.test.ts",

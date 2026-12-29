@@ -7,6 +7,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { type FileHandle, open } from "node:fs/promises";
 import { join } from "node:path";
 import { HOME } from "@shared/deviceNames";
 import { type InvokeRequest, invokeContract, type WorkInvokeChannel } from "@shared/ipc";
@@ -26,12 +27,12 @@ import { AwayFile } from "../storage/awayFile";
  * - `begun.jsonl`, each non-repeatable change's call id, synced to disk
  *   before the change, so a cut answer never repeats its effect;
  * - `state.json`, the newest event kept for good and the newest turn's end,
- *   saved at every model turn's end.
+ *   saved at every model turn's end and synced, after what it covers.
  *
  * A line a quit cut short in either log was never answered or begun: it is
- * read as absent (`AppendLog`). All three are written off the main thread, and
- * both logs synced there, so a change waits for its mark, an answer for its
- * line and a turn's end for its place, and the window waits for none of them.
+ * read as absent (`AppendLog`). All three are written and synced off the main
+ * thread, so a change waits for its mark, an answer for its line and what a
+ * computer is told is kept for its place, and the window waits for none of them.
  */
 
 /** One callback answered, as `calls.jsonl` keeps it. */
@@ -56,6 +57,15 @@ const keptStateSchema = z.object({
 });
 type Place = z.infer<typeof keptStateSchema>;
 
+/** The place `read` finds; none kept before the first, or where the file holds no whole one. */
+function placeOf(read: () => string): Place {
+  try {
+    return keptStateSchema.parse(JSON.parse(read()));
+  } catch {
+    return { kept: 0, ended: 0 };
+  }
+}
+
 /** Longer than any place two whole numbers make, and shorter than a disk's sector. */
 const PLACE_BYTES = 64;
 
@@ -65,14 +75,67 @@ const PLACE_BYTES = 64;
  * sector whole. The file grows no longer, so the save seldom waits for a sync
  * under way on that disk; making a new file and renaming it waits for each
  * one, and a crash during that wait finds the older place.
+ *
+ * What a place covers is on the disk before the place is written: one that
+ * outlived a power cut its events did not would have them skipped for good.
  */
 class PlaceFile extends AwayFile {
-  save({ kept, ended }: Place): Promise<void> {
-    const place = `${JSON.stringify({ kept, ended }).padEnd(PLACE_BYTES - 1)}\n`;
+  /** The place asked last, which every save waiting for its turn then writes. */
+  private asked: Place | undefined;
+  /** The `kept` of the newest place on the disk; undefined until this run has synced one. */
+  private kept: number | undefined;
+
+  constructor(
+    file: string,
+    mode: number,
+    /** Resolves once everything taken in before it is asked is on the disk. */
+    private readonly covered: () => Promise<void>,
+  ) {
+    super(file, mode);
+  }
+
+  /** Resolves once this place, or one asked after it, is on the disk. */
+  save(place: Place): Promise<void> {
+    this.asked = place;
     return this.inTurn(async () => {
+      const { asked } = this;
+      // A save whose turn came before this one's wrote it.
+      if (!asked) return;
+      await this.covered();
+      const { kept, ended } = asked;
       const handle = await this.openAway(constants.O_WRONLY | constants.O_CREAT);
       try {
-        await handle.writeFile(place);
+        await handle.writeFile(`${JSON.stringify({ kept, ended }).padEnd(PLACE_BYTES - 1)}\n`);
+        await handle.sync();
+      } finally {
+        await handle.close();
+      }
+      this.kept = kept;
+      if (this.asked === asked) this.asked = undefined;
+    });
+  }
+
+  /**
+   * The `kept` of the newest place on the disk. The one an earlier run left is
+   * synced first, after what it covers: that run may have crashed with either
+   * only written.
+   */
+  keptOnDisk(): Promise<number> {
+    return this.inTurn(async () => {
+      if (this.kept !== undefined) return this.kept;
+      let handle: FileHandle;
+      try {
+        handle = await open(this.file, "r+");
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return 0;
+        throw error;
+      }
+      try {
+        await this.covered();
+        await handle.sync();
+        const place = await handle.readFile("utf8");
+        this.kept = placeOf(() => place).kept;
+        return this.kept;
       } finally {
         await handle.close();
       }
@@ -114,6 +177,14 @@ type KeptCall = LineSpot & {
   report?: CallLine;
 };
 
+/**
+ * What the log thread answers of each kept answer's line (`indexed`): the
+ * answer itself is left out, since only a callback asked again reads it, and
+ * a report's line comes whole, since a load replays it (`reports`).
+ */
+const INDEX_OMITS = ["answer"] as const;
+const INDEX_WHOLE = "report";
+
 /** The files that count one conversation's events (`setAside`). */
 const COUNTED_FILES = ["state.json", "calls.jsonl", "begun.jsonl"] as const;
 
@@ -126,6 +197,10 @@ export class PlacedLedger {
   private readonly calls = new Map<string, KeptCall | undefined>();
   /** The files whose answers `read` reads next: the task's own at first use, and each whose lines moved since. */
   private readonly unread = new Set<AppendLog>();
+  /** The files in `unread` being read on the log thread (`indexed`). */
+  private indexing: Promise<void> | undefined;
+  /** Counts each file whose lines moved, so one the log thread read before that is not taken. */
+  private moves = 0;
   /** The calls whose answers are being kept, in keep order: not synced yet, or not even in the file. */
   private readonly keeping = new Set<string>();
   /** `begun.jsonl`, read once at the first change. */
@@ -137,11 +212,18 @@ export class PlacedLedger {
   /** Every request asked to begin so far, which the next begins after (`begin`). */
   private beginning: Promise<unknown> = Promise.resolve();
 
-  /** `dir` is the task's `crewmates/<task>/placed/` folder. */
-  constructor(private readonly dir: string) {
+  constructor(
+    /** The task's `crewmates/<task>/placed/` folder. */
+    private readonly dir: string,
+    /**
+     * Resolves once everything the home took in before it is asked is on the
+     * disk (`OnDisk`), which a place waits for; absent, nothing is waited for.
+     */
+    private readonly onDisk: () => Promise<void> = async () => {},
+  ) {
     this.callLog = logIn(dir, "calls.jsonl");
     this.begunLog = logIn(dir, "begun.jsonl");
-    this.placeFile = placeIn(dir);
+    this.placeFile = placeIn(dir, onDisk);
     this.unread.add(this.callLog);
   }
 
@@ -155,28 +237,33 @@ export class PlacedLedger {
     const log = this.callLog;
     return log.inTurn(async () => {
       const replaced = await rewrite(log.file);
-      if (replaced > 0) this.unread.add(log);
+      if (replaced > 0) this.linesMoved(log);
       return replaced;
     });
   }
 
   /** The newest event kept for good and the newest turn's end kept; none before the first. */
   place(): Place {
-    try {
-      return keptStateSchema.parse(JSON.parse(readFileSync(join(this.dir, "state.json"), "utf8")));
-    } catch {
-      return { kept: 0, ended: 0 };
-    }
+    return placeOf(() => readFileSync(join(this.dir, "state.json"), "utf8"));
   }
 
   /**
    * Saves the place at a model turn's end, whole or not at all, after every
-   * place asked before it. It resolves once the place is in the file, which
-   * telling that computer its events are kept waits for: it lets go of them
-   * then. Rejects when the place cannot be saved.
+   * place asked before it. It resolves once the place, or a newer one asked
+   * while it waited, is on the disk after everything it covers. Rejects when
+   * the place cannot be saved.
    */
   keepPlace(kept: number, ended: number): Promise<void> {
     return this.placeFile.save({ kept, ended });
+  }
+
+  /**
+   * The newest event whose place is on the disk, once every place asked before
+   * is saved or failed: what that computer can be told is kept, since it lets
+   * go of those events then. Rejects when the disk does not say.
+   */
+  keptOnDisk(): Promise<number> {
+    return this.placeFile.keptOnDisk();
   }
 
   /**
@@ -199,7 +286,7 @@ export class PlacedLedger {
     }
     this.callLog = logIn(this.dir, "calls.jsonl");
     this.begunLog = logIn(this.dir, "begun.jsonl");
-    this.placeFile = placeIn(this.dir);
+    this.placeFile = placeIn(this.dir, this.onDisk);
     // A rewrite of the earlier answers under way may still look at this place,
     // and a quit asks only the files written now (`written`).
     void this.callLog.inTurn(() => callLog.written());
@@ -347,10 +434,57 @@ export class PlacedLedger {
   }
 
   /**
+   * Reads where each answer sits on the log thread (`AppendLog.outlines`),
+   * once, so the reads after it parse nothing on the main thread. A home's
+   * restart loads every task it hears of, and each task's kept answers run
+   * to megabytes: parsed on the main thread, the first message from a
+   * computer that runs work held it for up to a second. A read that cannot
+   * be done rejects, and the next call reads again.
+   *
+   * One asked while a read is under way waits for that read, even once a
+   * caller that could not wait has read the files itself, so callbacks go on
+   * in the order they were asked.
+   */
+  indexed(): Promise<void> {
+    if (this.indexing) return this.indexing;
+    if (this.unread.size === 0) return Promise.resolve();
+    this.indexing = this.index().finally(() => {
+      this.indexing = undefined;
+    });
+    return this.indexing;
+  }
+
+  /** The end of the read under way (`indexed`), if any, whether or not it could be done; starts none. */
+  async indexUnderWay(): Promise<void> {
+    await this.indexing?.catch(() => undefined);
+  }
+
+  private async index(): Promise<void> {
+    for (;;) {
+      const [log] = this.unread;
+      if (!log) return;
+      const { file } = log;
+      const { moves } = this;
+      const lines = await log.outlines(INDEX_OMITS, INDEX_WHOLE);
+      // Read on this thread meanwhile, by a caller that could not wait: that read is newer.
+      if (!this.unread.has(log)) continue;
+      // Written again whole, or its folder moved, while the thread read it: read it again.
+      if (moves !== this.moves || file !== log.file) continue;
+      this.take(log, (visit) => {
+        for (const { value, spot } of lines) {
+          const call = callLineOf(value);
+          if (call) visit(call, spot);
+        }
+      });
+    }
+  }
+
+  /**
    * The answer kept under `callId`, read back from its file off the main
    * thread; undefined at once while none is kept, so its caller knows in the
-   * same step whether to do the callback. A line that can no longer be read
-   * rejects, so nothing is done again over an answer the file held.
+   * same step whether to do the callback. Before `indexed` resolves, this
+   * reads the whole file on the calling thread. A line that can no longer be
+   * read rejects, so nothing is done again over an answer the file held.
    */
   answered(callId: string): Promise<CallLine> | undefined {
     const kept = this.read().get(callId);
@@ -383,7 +517,8 @@ export class PlacedLedger {
     if (line?.callId === callId) return line;
     // Written again whole meanwhile, or set aside while it was read: where
     // its line sits now is read again once.
-    this.unread.add(kept.in);
+    this.linesMoved(kept.in);
+    await this.indexed();
     const again = this.read().get(callId);
     const reread = again && (await callLineAt(again));
     if (reread?.callId === callId) return reread;
@@ -467,16 +602,28 @@ export class PlacedLedger {
   }
 
   private read(): Map<string, KeptCall | undefined> {
-    for (const log of this.unread) {
-      log.scan(callLineOf, (call, spot) => {
-        this.calls.set(call.callId, keptCall(log, spot, call));
-      });
-      // Not before: a file that could not be read is tried again at the next use.
-      this.unread.delete(log);
-      // A line in the file whose sync is not done is not answered yet.
-      for (const callId of this.keeping) this.calls.set(callId, undefined);
-    }
+    for (const log of this.unread) this.take(log, (visit) => log.scan(callLineOf, visit));
     return this.calls;
+  }
+
+  /** Takes in where each of `log`'s answers sits, as `lines` hands them over. */
+  private take(
+    log: AppendLog,
+    lines: (visit: (call: CallLine, spot: LineSpot) => void) => void,
+  ): void {
+    lines((call, spot) => {
+      this.calls.set(call.callId, keptCall(log, spot, call));
+    });
+    // Not before: a file that could not be read is tried again at the next use.
+    this.unread.delete(log);
+    // A line in the file whose sync is not done is not answered yet.
+    for (const callId of this.keeping) this.calls.set(callId, undefined);
+  }
+
+  /** `log`'s lines may sit elsewhere in its file now: it is read again at its next use. */
+  private linesMoved(log: AppendLog): void {
+    this.unread.add(log);
+    this.moves += 1;
   }
 }
 
@@ -489,8 +636,8 @@ function logIn(dir: string, name: "calls.jsonl" | "begun.jsonl"): AppendLog {
   return new AppendLog(join(dir, name), 0o644);
 }
 
-function placeIn(dir: string): PlaceFile {
-  return new PlaceFile(join(dir, "state.json"), 0o644);
+function placeIn(dir: string, onDisk: () => Promise<void>): PlaceFile {
+  return new PlaceFile(join(dir, "state.json"), 0o644, onDisk);
 }
 
 function keptCall(log: AppendLog, spot: LineSpot, line: CallLine): KeptCall {

@@ -16,6 +16,7 @@ import {
 import { hostDesktop, hostPlatform, hostPlatformProfile } from "../../core/platform";
 import { relaunchInstalledCopy } from "../appImageRestart";
 import { electronAwakePort } from "../awakeHold";
+import { createLinkPreviewDrawer } from "../linkPreview/draw";
 import { noteNoticedCard, noteNotifiedCard } from "../notifiedCard";
 import { followProcessesGone } from "../processesGone";
 import { needsLinger } from "../startAtBootContext";
@@ -33,7 +34,7 @@ import { openExternalOnLinux } from "./linuxOpenExternal";
 import { createLinuxSecretClipboard } from "./linuxSecretClipboard";
 import { createLocalDialProcessSpawner } from "./localDialProcess";
 import { macUpdateStandIn } from "./macUpdateStandIn";
-import { createMacUpdateDriver } from "./macUpdates";
+import { createMacUpdateDriver, type UpdateRestart } from "./macUpdates";
 import {
   type NotificationParts,
   notificationCenterStandIn,
@@ -71,7 +72,7 @@ export type ElectronHostOptions = {
   /** The frame realm's library this build made (`HostCapabilities.frameLib`). */
   frameLib?: HostCapabilities["frameLib"];
   /** Settle running work before Squirrel replaces and restarts this app. */
-  prepareUpdateRestart?: () => Promise<void>;
+  updateRestart?: UpdateRestart;
   /**
    * What starts this program again once its own update replaced it, in
    * place of quitting and reopening it: Infinitary started by a command
@@ -272,8 +273,8 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     app.isPackaged &&
     !isolatedUserDataDir &&
     packagedFlavor(readPackageJsonAt(app.getAppPath())) === "release" &&
-    options.prepareUpdateRestart
-      ? { macUpdates: createMacUpdateDriver(options.prepareUpdateRestart) }
+    options.updateRestart
+      ? { macUpdates: createMacUpdateDriver(options.updateRestart) }
       : {}),
     // A development or test run may stand in a direct copy's update (macUpdateStandIn.ts).
     ...(() => {
@@ -379,6 +380,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     keychain: createDesktopKeychain(keychainProcessPath, Boolean(isolatedUserDataDir)),
     capture: { capturePanel: captureDockedPanel },
     ...hostProbes(),
+    linkPreview: createLinkPreviewDrawer(),
     // Electron's private footprint, in kilobytes: macOS's phys_footprint, which
     // counts compressed and swapped memory that resident size leaves out.
     processFootprint: () =>

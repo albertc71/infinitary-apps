@@ -396,6 +396,7 @@ describe("the declared heavy-run line through its native command", () => {
       port = ready.port;
       expect(line.snapshot().runs.map((run) => run.state)).toEqual(["running"]);
       line.dispose();
+      await line.written();
       line = new LoadLine({ stateFile, now: stillClock });
       lines.push(line);
       const processes = await readProcesses();
@@ -574,6 +575,7 @@ describe("the declared heavy-run line through its native command", () => {
       await expect.poll(front.output).toContain("front ready");
       // Each claim's answer once the move is known, so the first one after it is seen.
       const afterMove: string[] = [];
+      let answered = 0;
       const load = line.forTask("moving");
       const watched = {
         ...load,
@@ -581,6 +583,7 @@ describe("the declared heavy-run line through its native command", () => {
           const known = moving.has("moving");
           return load.claim(input).then(
             (answer) => {
+              answered++;
               if (known) afterMove.push(answer.state);
               return answer;
             },
@@ -607,6 +610,8 @@ describe("the declared heavy-run line through its native command", () => {
           ["front", "running"],
           ["moving", "waiting"],
         ]);
+      // The line lists the run before its first claim is answered, which waits for the disk.
+      await expect.poll(() => answered).toBe(1);
       // The recorded reading gives 6.16 processors, room for both: admission saves the run as running at once,
       // and the move arrives before the wrapper's next claim hears that.
       line.observe(reading, null);
@@ -695,6 +700,8 @@ describe("the declared heavy-run line through its native command", () => {
         ["A", "running", 0],
         ["B", "waiting", 0],
       ]);
+      // The line lists B before its first claim is answered, which waits for the disk.
+      await expect.poll(b.errors).toContain("reason: capacity");
       // A busier reading changes the room B waits for: 5.6 processors, 1.6 beside A.
       // Under warning pressure within the 5-minute window, C still waits behind B.
       now = 4 * 60_000;
@@ -1189,10 +1196,13 @@ describe("the declared heavy-run line through its native command", () => {
     ]);
     try {
       await expect.poll(() => line.snapshot().runs.map((run) => run.state)).toEqual(["waiting"]);
+      // The line lists the run before the save that makes its file, which the disk may still be taking.
+      await line.written();
       const before = reader.read(null);
       renameSync(stateFile, join(dir, "before.json"));
       mkdirSync(stateFile); // A real failed atomic replacement, confined to this disposable store.
       expect(() => line.observe(reading, null)).not.toThrow();
+      await line.written();
       // #1536: the unknown reading names why the line stopped; a folder in the file's place is no errno the line names.
       expect(reader.read(null)).toEqual({
         ...before,

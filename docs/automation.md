@@ -152,6 +152,11 @@ The captain's ask was one general way to see a task that is not progressing inst
 - **Begun** means a start was given, or work was assigned to the first mate, and the captain has not stopped it since (`begun`, `standingWork.ts`).
 - **The clock starts at the last real step** (`lastRealStep`):
   the task filed or started,
+  where a start is its first try since a start last began work:
+  a start tried again and again without beginning anything,
+  such as a placement never confirmed,
+  is that one step (`firstTryAt`,
+  `taskStarts.ts`),
   a start that failed,
   a change opened,
   checks started or finished,
@@ -573,7 +578,13 @@ A reader no turned-on rule started shows no tick, and a choice that files nothin
 The Setup shows no answers and a save there keeps them; the first mate changes or clears them on the captain's word through `automation-edit`'s `standingStarts`.
 While the rule is turned on, an offer row a reader its run started proposes is filed on its offer's answer with no row on the card, through the same filing a click makes (`RuleNotes.standingStart`, `BuildRows.keep`; `docs/agents-reach.md`, "A reader's offer rows").
 Only the rule's state gates them: a paused, completed or draft rule's answers wait, and its runs' offers ask again, while a turned-on rule whose runs fail keeps them.
-A round files at most 8 rows this way (`WRITE_ASK_CAP`), a full card's worth, counted across the readers of the run that started them, never the rows the captain's clicks filed, by the filed task's typed mark (`BUILD_ROW_SOURCE.standing`; `RuleNotes.roundOf`, `BuildRows.standingFiled`); later ones ask on the card.
+A round files at most 8 rows this way (`WRITE_ASK_CAP`),
+counted across the readers of the run that started them,
+never the rows the captain's clicks filed,
+by the filed task's typed mark (`BUILD_ROW_SOURCE.standing`;
+`RuleNotes.roundOf`,
+`BuildRows.standingFiled`);
+later ones ask on the card.
 A run's readers are the tasks the turn answering its wake filed or started, by the run their saved origin names (`SavedOrigin.run`), so a delivery handled after a newer run still counts as its own round, and trimming the rule's history never starts a new one.
 Only offers to start work have standing answers: the reader's writes and integration calls still wait for the captain's tick on its card.
 

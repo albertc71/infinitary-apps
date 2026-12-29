@@ -55,6 +55,7 @@ Dans l’onglet de cet ordinateur dans **Réglages → Intelligence**, appuyez s
 Chaque compte garde sa connexion dans un dossier qui lui est propre sur cet ordinateur, si bien que la connexion Claude d’un terminal sur cet ordinateur reste telle quelle.
 Pour y ajouter un autre abonnement Claude, appuyez sur **Ajouter un autre compte Claude** et connectez-vous de la même façon.
 Le travail qui s’exécute sur cet ordinateur utilise ses propres comptes Claude : d’abord le compte réglé sur **Privilégier pour le travail de l’équipage**, puis celui qui a le plus d’allocation à dépenser.
+Là aussi, un compte préféré auquel il reste 10 % ou moins laisse la place à un compte qui a davantage.
 Le travail là-bas n’utilise que les comptes de cet ordinateur dont le réglage **Utiliser pour** inclut son projet.
 Quand un compte là-bas épuise son quota en cours de tâche, ses tâches passent d’elles-mêmes, entre deux tours, à un autre compte Claude de cet ordinateur qui a encore du quota et que leur projet peut utiliser, et le travail reste sur cet ordinateur.
 **Déconnecter** déconnecte le dossier de ce compte sur cet ordinateur.
@@ -169,6 +170,7 @@ Ouvrez le menu d’un compte, les trois points sur sa ligne, pour ces choix.
 Ses réglages viennent en premier, chacun avec un interrupteur qui montre s’il est activé ; en choisir un l’active ou le désactive, et le menu reste ouvert.
 
 - **Privilégier pour le travail de l’équipage** fait utiliser ce compte en premier par votre équipage.
+  Quand il lui reste 10 % ou moins et qu’un autre compte de votre équipage chez ce fournisseur a davantage, le nouveau travail de l’équipage utilise l’autre, et Activité le signale une fois.
   Un ✱ le signale.
 - **En pause** arrête tout travail sur ce compte tant que son interrupteur est activé.
 - **Utiliser pour** fixe les projets qui peuvent utiliser ce compte : **Tous les projets**, par défaut, ou **Projets choisis**, que vous cochez dans une liste qui s’ouvre sous la ligne.
@@ -253,9 +255,12 @@ Sur la carte, vous pouvez choisir **Revérifier l’allocation**, faire passer v
 Si la revérification ne trouve aucun changement, la carte propose aussi de réessayer votre fournisseur, par exemple **Try Claude again**, pour le cas où votre second l’atteint avec une autre connexion ; si l’allocation est toujours épuisée, il se met de nouveau en pause.
 
 Certains fournisseurs peuvent continuer à répondre avec des crédits que vous avez configurés chez eux.
-Pour un compte Claude ou Codex, le menu propose **Continuer avec les crédits**.
+Pour un compte Claude, Codex ou OpenCode Go, le menu propose **Continuer avec les crédits**.
 Votre équipage ne dépense alors des crédits qu’après toutes les allocations incluses.
 Infinitary n’achète jamais de crédits et ne fixe pas leur limite ; c’est le site du fournisseur qui le fait.
+OpenCode Go dépense votre solde OpenCode, dès lors que **Use balance** est activé sur opencode.ai.
+OpenCode n’indique pas s’il est activé, Infinitary l’apprend donc de sa réponse : s’il est désactivé, ou si votre solde ou votre budget est épuisé, OpenCode refuse et votre équipage cesse d’utiliser ce compte jusqu’à la réinitialisation de son allocation.
+Une fois ce réglage modifié sur opencode.ai, appuyez sur **Actualiser** dans Réglages → **Intelligence** pour réessayer.
 
 ### Réinitialisations enregistrées de Codex {#saved-codex-resets}
 

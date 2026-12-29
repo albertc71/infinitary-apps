@@ -29,8 +29,8 @@ export function fixSteps(files: readonly string[]): Step[] {
 
 /**
  * What each phone generator reads, beside its own script. A pattern that is
- * too wide costs seconds; one too narrow leaves the file for the branch check
- * to refuse. The card hosts are the slowest, so their sources are the list
+ * too wide costs seconds; one too narrow leaves a generator's failure for the
+ * branch check to find. The card hosts are the slowest, so their sources are the list
  * their generator records rather than whole folders.
  */
 const PHONE_GENERATORS: Record<string, RegExp> = {
@@ -43,7 +43,7 @@ const PHONE_GENERATORS: Record<string, RegExp> = {
   "generate-phone-settings": /^(?:ios\/Infinitary\/SettingsRuntime\/|src\/(?:renderer|shared)\/)/,
 };
 
-// Read by every generator: what builds them, and their own output, which a hand edit puts out of step.
+// Read by every generator: what builds them, and their own output.
 const EVERY_GENERATOR =
   /^(?:package\.json$|pnpm-lock\.yaml$|patches\/|tsconfig[^/]*\.json$|scripts\/(?:moduleRunner|github-errors|generate-messages|phone-[\w-]+)\.|(?:ios|android)\/.*(?:\.generated\.|\/CardAssets\/|\/assets\/cards\/))/;
 

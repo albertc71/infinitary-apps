@@ -14,7 +14,7 @@ import { type TaskHold, taskHoldWords } from "@shared/taskHold";
 import { planOf } from "@shared/taskPlan";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
 import { isUnstartedWork, type TaskDetail, type TaskEventView } from "@shared/tasks";
-import { renderKeptAppToolMentions } from "../axi/appToolWords";
+import { renderSavedAppToolMentions } from "../axi/appToolWords";
 import { openQuestionsOf } from "../orchestrator/lostQuestions";
 import { withoutReaderMarksIn } from "../orchestrator/readerData";
 import { sameFilesOf } from "../orchestrator/reviewCarry";
@@ -27,6 +27,7 @@ import type { Parts } from "../turnParts";
 import { carriedOnNote, closingNoteOf } from "./closingNote";
 import { deliveryViewOf } from "./deliveryView";
 import { standingDependencyWaits } from "./dependencyWaits";
+import { reportSecretMarks } from "./hiddenSecrets";
 import { openWorkUnderFinished, settlePartsStatus } from "./partsStatus";
 import { type ConcernedEventView, condenseActivity } from "./recordActivity";
 import { gateFacts, liveGate, liveGates } from "./taskHolds";
@@ -168,7 +169,7 @@ export function* taskDetailParts(
     ? yield* options.cards.observationsForTask(id)
     : undefined;
   yield;
-  const time = options.time?.(record, timeline, evidence);
+  const clocks = options.time?.(record, timeline, evidence);
   yield;
   const hold = holdOf(record);
   const cards = options.cards.forTask
@@ -251,6 +252,8 @@ export function* taskDetailParts(
     ? yield* options.timeline.historyParts(id, evidence, { own: timeline, concerning })
     : undefined;
   yield;
+  const hiddenInReports = reportSecretMarks(timeline);
+  yield;
   const activityLog = condenseActivity(events, modelLabel, {
     cardTitle,
     concerned,
@@ -297,8 +300,7 @@ export function* taskDetailParts(
     // The basis as the record names it, its verdict derived now.
     basis: tasks.graph.basisOf(record),
     skippedPlanBecause: record.shape?.skipped_plan_because ?? null,
-    // A brief kept for its reader's words reads here as tools.
-    brief: renderKeptAppToolMentions(record.prompt, "tools"),
+    brief: renderSavedAppToolMentions(record.prompt),
     outcome: readableOutcome(record, timeline),
     modelLabel: record.model ? modelLabel(record.model) : null,
     ...(modelReason ? { modelReason } : {}),
@@ -306,8 +308,9 @@ export function* taskDetailParts(
     ...(reasoning ? { reasoning } : {}),
     cards,
     events,
+    ...(hiddenInReports.length > 0 ? { hiddenInReports } : {}),
     ...(history ? { timeline: history } : {}),
-    ...(time ? { time } : {}),
+    ...clocks,
     activityLog,
     said,
     plan: planOf(timeline),

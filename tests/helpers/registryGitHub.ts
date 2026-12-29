@@ -38,6 +38,7 @@ type Repository = {
 };
 type Issue = {
   number: number;
+  title?: string;
   state: string;
   body: string;
   user: { id: number; login: string };
@@ -475,6 +476,7 @@ export class FakeRegistry {
     if (route === "POST /issues") {
       const opened = 9000 + this.issues.size;
       this.report(opened, { id: 41898282, login: BOT }, body.body, body.labels);
+      Object.assign(this.issues.get(opened) as Issue, { title: body.title });
       return { number: opened };
     }
     if (route === "PATCH /issues/comments/N" && kind) {

@@ -1034,7 +1034,7 @@ describe("spawn_crewmate's groups (contract v4.12, primitives P7)", () => {
     );
     expect(constraints).toContain("Steer the pull request's owning crewmate to its merge card");
     expect(constraints).toContain("or start one without this kind");
-    expect(constraints).toContain("check_change skipRules");
+    expect(constraints).toContain("infinitary-change-axi check skipRules");
   });
 
   const flat = {
