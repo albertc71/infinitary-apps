@@ -994,15 +994,7 @@ export class CrewSupervisor {
     this.postures = new WorkPostures(options, {
       now: this.now,
       witnesses: (taskId, at) => this.ladder.witnesses(taskId, at),
-      replyHeldOnComputer: (record) => {
-        const place = this.placement.taskPlace(record);
-        return record.deviceId &&
-          place?.reach === "out-of-reach" &&
-          !place.noNewWork &&
-          this.facts.laneHold(record.id)?.kind === "out-of-reach"
-          ? this.moves.computerName(record.deviceId)
-          : undefined;
-      },
+      replyHeldOnComputer: (record) => this.facts.replyHeldOnComputer(record),
       heldBy: (record) => this.ladder.heldBy(record),
       runtime: (taskId) => this.tasks.get(taskId),
       putOffWait: (taskId) => this.cards.putOffs.postureOf(taskId),

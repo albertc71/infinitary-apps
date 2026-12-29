@@ -61,6 +61,7 @@ import {
   type GuidanceUnfit,
   guidanceMarkOf,
   guidanceOf,
+  innerFactsOf,
   innerKindOf,
   laneTurnText,
   oneRequestOfRows,
@@ -769,6 +770,26 @@ export class CrewFacts {
         : { kind: "out-of-reach" };
     if (this.core.reviewAwaitsBuilder(record)) return { kind: "out-of-reach" };
     return undefined;
+  }
+
+  replyHeldOnComputer(record: TaskRecord) {
+    const place = this.core.placement.taskPlace(record);
+    if (place?.reach !== "out-of-reach" || place.noNewWork) return undefined;
+    if (this.laneHold(record.id)?.kind !== "out-of-reach") return undefined;
+    const cardIds = new Set<string>();
+    for (const row of this.core.options.inbox.allFor(record.id)) {
+      if (row.escalatedAt !== null) continue;
+      const reply = innerFactsOf(row.facts);
+      if (reply?.kind !== "thread-reply") continue;
+      const card = this.core.cards.get(reply.card.id);
+      if (card && card.lifecycleId === reply.card.lifecycle) cardIds.add(card.id);
+    }
+    return cardIds.size > 0
+      ? {
+          name: this.core.moves.computerName(this.core.moves.computerOf(record)),
+          cardIds: [...cardIds],
+        }
+      : undefined;
   }
 
   /** The cut-off standing on the account the task's lane runs on (`IdleLadder.heldBy`). */

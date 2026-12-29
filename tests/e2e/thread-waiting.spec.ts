@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import type { DeviceGrant } from "../../src/shared/devices";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { connectClient } from "../helpers/connectionClient";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchClaudeCrew, signedInAs } from "./claudeCrew";
@@ -134,8 +135,7 @@ test("a reply kept behind a refused sign-in says so in its thread, across a rest
 
 const awayTitle = "Survey notes";
 const reply = "Please include the north pier.";
-const held =
-  "Saved, not sent yet: Studio Mac 1 is out of reach. Your reply will be sent when it’s back.";
+const held = m.cardThreadWaitComputer({ computer: "Studio Mac 1" });
 
 test("a reply to a crewmate on an out-of-reach computer says what it is waiting for", async () => {
   const peers: DeviceGrant[] = [];

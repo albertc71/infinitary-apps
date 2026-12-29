@@ -114,7 +114,7 @@ public struct PhoneCardTask: Equatable, Sendable {
     public let key: String
     public let activity: String?
 
-    public let replyHeldOnComputer: String?
+    public let replyHeldOnComputer: PhoneTask.WorkPosture.ReplyHeldOnComputer?
 
     public init(_ task: PhoneTask) {
         key = task.key
@@ -233,10 +233,10 @@ public struct PhoneCard: Decodable, Identifiable, Sendable, Equatable {
                 || ((author == "crewmate" || value["answeredBy"] == .string("crewmate"))
                     && value["taskId"].text != nil))
     }
-    public func computerWait(_ computer: String?) -> String? {
+    public func computerWait(_ hold: PhoneTask.WorkPosture.ReplyHeldOnComputer?) -> String? {
         guard !isPast, takesReplies, author != "firstmate", value["answeredBy"] != .string("firstmate"),
-              value["awaiting"] == .string("answer"), let computer else { return nil }
-        return PhoneMessages.cardThreadWaitComputer(computer: computer)
+              value["awaiting"] == .string("answer"), let hold, hold.cardIds.contains(id) else { return nil }
+        return PhoneMessages.cardThreadWaitComputer(computer: hold.name)
     }
     /// Its answerer is at work on it, as the Mac's `entryWorking`: the first mate's turn on a card it wrote or answers,
     /// the Mac's own cards it answers included, otherwise its task's crewmate running.

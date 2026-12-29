@@ -41,8 +41,8 @@ export const workPostureSchema = z.object({
   ]),
   /** Present on `access` while a typed cut-off stands on the task's account. */
   hold: accountHoldSchema.optional(),
-  /** The unreachable work computer holding a card reply, independent of the task's activity mark. */
-  replyHeldOnComputer: z.string().optional(),
+  /** The unreachable work computer holding unsent replies, independent of the task's activity mark. */
+  replyHeldOnComputer: z.object({ name: z.string(), cardIds: z.array(z.string()) }).optional(),
   /**
    * A crewmate failing at its provider (docs/inbox.md): `retrying` on the
    * guidance posture while the app retries on its own, `stuck` once the same

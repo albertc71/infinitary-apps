@@ -37,7 +37,8 @@ export type ThreadWait =
  * answers.
  */
 export function threadWait(
-  card: Pick<Card, "author" | "awaiting" | "taskId" | "sentBackAt" | "replies" | "answeredBy">,
+  card: Pick<Card, "author" | "awaiting" | "taskId" | "sentBackAt" | "replies" | "answeredBy"> &
+    Partial<Pick<Card, "id">>,
   posture: WorkPosture | undefined,
 ): ThreadWait | undefined {
   if (cardAnswerer(card) !== "crewmate" || !card.taskId || !posture) return undefined;
@@ -51,7 +52,8 @@ export function threadWait(
       : undefined;
   }
   if (card.awaiting !== "answer") return undefined;
-  if (posture.replyHeldOnComputer) return { on: "computer", computer: posture.replyHeldOnComputer };
+  const held = posture.replyHeldOnComputer;
+  if (card.id && held?.cardIds.includes(card.id)) return { on: "computer", computer: held.name };
   switch (posture.reason) {
     case "access":
       return posture.hold ? { on: "account", hold: posture.hold } : { on: "account" };

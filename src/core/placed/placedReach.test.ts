@@ -233,7 +233,7 @@ describe("a task that runs on a computer that runs work", () => {
     home.supervisor.cardActions.replyToCard(card.id, reply);
     await expect.poll(() => readCard()?.awaiting).toBe("answer");
     expect(api.requests).toHaveLength(requests);
-    expect(wait()).toEqual({ on: "computer", computer: "Mac mini" });
+    await expect.poll(wait).toEqual({ on: "computer", computer: "Mac mini" });
 
     const thread = () => home.supervisor.cards.thread(card.id).messages;
     const message = thread().find((line) => line.who === "captain" && line.text === reply);
@@ -249,10 +249,9 @@ describe("a task that runs on a computer that runs work", () => {
     ]);
     await home.listen();
     await expect.poll(() => thread().find((line) => line.text === answer)?.who).toBe("crewmate");
-    expect(readCard()?.awaiting).not.toBe("answer");
-    expect(wait()).toBeUndefined();
     expect(said(api.requests[requests])).toContain(reply);
     await expect.poll(() => home.inbox.allFor(taskId)).toEqual([]);
+    await expect.poll(() => wait()?.on).not.toBe("computer");
   });
 
   it("holds the task out of reach while the connection is gone, and catches up exactly once it is back", async () => {

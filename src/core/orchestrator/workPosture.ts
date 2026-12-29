@@ -184,7 +184,7 @@ export function reviewWaitOf(record: TaskRecord, place: string): ReviewWait | un
 export type WorkPostureHost = {
   now(): number;
   witnesses: IdleLadder["witnesses"];
-  replyHeldOnComputer?(record: TaskRecord): string | undefined;
+  replyHeldOnComputer?(record: TaskRecord): WorkPosture["replyHeldOnComputer"];
   /** The account and cut-off a task's lane is held on (`IdleLadder.heldBy`). */
   heldBy: IdleLadder["heldBy"];
   /** A task's crewmate running here, when one runs. */
@@ -216,14 +216,13 @@ export class WorkPostures {
   }
 
   private readWorkPosture(record: TaskRecord) {
-    let computer: string | undefined;
+    let replyHeldOnComputer: WorkPosture["replyHeldOnComputer"];
     const posture = deriveWorkPosture(record, () => {
       const facts = this.workPostureInputs(record);
-      if (facts.threadAwaitingAuthor && facts.outOfReach)
-        computer = this.host.replyHeldOnComputer?.(record);
+      if (facts.threadAwaitingAuthor) replyHeldOnComputer = this.host.replyHeldOnComputer?.(record);
       return facts;
     });
-    return computer ? { ...posture, replyHeldOnComputer: computer } : posture;
+    return replyHeldOnComputer ? { ...posture, replyHeldOnComputer } : posture;
   }
 
   /** The wait view shares the posture snapshot, including facts its precedence hides. */

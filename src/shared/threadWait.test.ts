@@ -25,6 +25,19 @@ describe("what a captain reply under a crewmate's card waits on", () => {
     });
   });
 
+  it("names the unreachable computer only on the card with an unsent crewmate reply", () => {
+    const posture: WorkPosture = {
+      state: "active",
+      reason: "turn",
+      replyHeldOnComputer: { name: "Mac mini", cardIds: ["survey"] },
+    };
+    const card = { ...replied, id: "survey" };
+    expect(threadWait(card, posture)).toEqual({ on: "computer", computer: "Mac mini" });
+    expect(threadWait({ ...card, id: "another" }, posture)).toBeUndefined();
+    expect(threadWait({ ...card, answeredBy: "firstmate" }, posture)).toBeUndefined();
+    expect(threadWait({ ...card, awaiting: undefined }, posture)).toBeUndefined();
+  });
+
   it("has none while a turn runs, on a posture that holds nothing, or when no reply waits", () => {
     const checks: WorkPosture = { state: "active", reason: "checks" };
     expect(threadWait(replied, { state: "active", reason: "turn" })).toBeUndefined();

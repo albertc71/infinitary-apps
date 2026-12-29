@@ -344,11 +344,12 @@ data class PhoneTask(
         val critique: Critique? = null,
         /** Advice on its review's findings runs while the finding card waits off the stack for it (the Mac's `advice`). */
         val advice: Critique? = null,
-        val replyHeldOnComputer: String? = null,
+        val replyHeldOnComputer: ReplyHeldOnComputer? = null,
     ) {
         data class Hold(val `class`: String?)
         data class Review(val state: String, val who: String?)
         data class Critique(val model: String?)
+        data class ReplyHeldOnComputer(val name: String, val cardIds: List<String>)
 
         companion object {
             fun read(value: JsonElement): WorkPosture {
@@ -359,7 +360,10 @@ data class PhoneTask(
                     f.stringOr("outside"), f.objOr("review") { val r = PhoneFields.of(it); Review(r.string("state"), r.stringOr("who")) },
                     f.objOr("critique") { Critique(PhoneFields.of(it).stringOr("model")) },
                     f.objOr("advice") { Critique(PhoneFields.of(it).stringOr("model")) },
-                    f.stringOr("replyHeldOnComputer"),
+                    f.objOr("replyHeldOnComputer") {
+                        val hold = PhoneFields.of(it)
+                        ReplyHeldOnComputer(hold.string("name"), hold.list("cardIds", PhoneFields::readString))
+                    },
                 )
             }
         }

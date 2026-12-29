@@ -104034,7 +104034,22 @@
                       ]
                     },
                     "replyHeldOnComputer": {
-                      "type": "string"
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "cardIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "cardIds"
+                      ]
                     },
                     "atProvider": {
                       "type": "string",
@@ -106846,7 +106861,22 @@
                 ]
               },
               "replyHeldOnComputer": {
-                "type": "string"
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "cardIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "cardIds"
+                ]
               },
               "atProvider": {
                 "type": "string",
@@ -109565,7 +109595,22 @@
                       ]
                     },
                     "replyHeldOnComputer": {
-                      "type": "string"
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "cardIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "cardIds"
+                      ]
                     },
                     "atProvider": {
                       "type": "string",
@@ -112257,7 +112302,22 @@
                       ]
                     },
                     "replyHeldOnComputer": {
-                      "type": "string"
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "cardIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "cardIds"
+                      ]
                     },
                     "atProvider": {
                       "type": "string",
@@ -126139,7 +126199,22 @@
                   ]
                 },
                 "replyHeldOnComputer": {
-                  "type": "string"
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "cardIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "cardIds"
+                  ]
                 },
                 "atProvider": {
                   "type": "string",
@@ -128880,7 +128955,22 @@
                   ]
                 },
                 "replyHeldOnComputer": {
-                  "type": "string"
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "cardIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "cardIds"
+                  ]
                 },
                 "atProvider": {
                   "type": "string",
@@ -131623,7 +131713,22 @@
                       ]
                     },
                     "replyHeldOnComputer": {
-                      "type": "string"
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "cardIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "cardIds"
+                      ]
                     },
                     "atProvider": {
                       "type": "string",
@@ -202521,7 +202626,22 @@
                                       ]
                                     },
                                     "replyHeldOnComputer": {
-                                      "type": "string"
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string"
+                                        },
+                                        "cardIds": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "name",
+                                        "cardIds"
+                                      ]
                                     },
                                     "atProvider": {
                                       "type": "string",
@@ -210320,7 +210440,22 @@
                     ]
                   },
                   "replyHeldOnComputer": {
-                    "type": "string"
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "cardIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "cardIds"
+                    ]
                   },
                   "atProvider": {
                     "type": "string",
@@ -215156,7 +215291,22 @@
                       ]
                     },
                     "replyHeldOnComputer": {
-                      "type": "string"
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "cardIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "cardIds"
+                      ]
                     },
                     "atProvider": {
                       "type": "string",
@@ -217919,7 +218069,22 @@
                       ]
                     },
                     "replyHeldOnComputer": {
-                      "type": "string"
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "cardIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "cardIds"
+                      ]
                     },
                     "atProvider": {
                       "type": "string",
