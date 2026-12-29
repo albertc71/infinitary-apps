@@ -1098,6 +1098,7 @@
   },
   "cardThreadSettingsNote": "Sent to the author as context. A reply never approves building.",
   "cardThreadSettingsSent": "Settings sent with your reply at {time}",
+  "cardThreadWaitComputer": "Saved, not sent yet: {computer} is out of reach. Your reply will be sent when it’s back.",
   "cardThreadWaitModelCredits": "Saved, not sent yet: this task's model needs extra usage on your {provider} plan, and it is used up. It goes to {who} on its own once extra usage has room again or the plan resets.",
   "cardThreadWaitReworkAuthor": "Answered. {who} is still updating this card for the new version, and it comes back to you when that is done.",
   "cardThreadWaitReworkChecks": "Answered. Checks are running on the new version, and this card comes back to you when they finish.",

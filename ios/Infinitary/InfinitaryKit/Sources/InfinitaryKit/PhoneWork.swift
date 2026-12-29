@@ -116,6 +116,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public let state: String
         public let reason: String
         public let batch: String?
+        public let replyHeldOnComputer: String?
         /// A crewmate failing at its provider: `retrying` or `stuck` (the Mac's `AT_PROVIDER_WORDS`).
         public let atProvider: String?
         /// Held after the app stopped unexpectedly twice during its turn (the Mac's `crashHeld`).

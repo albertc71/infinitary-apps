@@ -1206,6 +1206,7 @@
   },
   "cardThreadSettingsNote": "Odesláno autorovi jako kontext. Odpověď nikdy neschvaluje realizaci.",
   "cardThreadSettingsSent": "Nastavení odesláno s vaší odpovědí v {time}",
+  "cardThreadWaitComputer": "Odpověď je uložená, ale zatím neodeslaná: {computer} je mimo dosah. Odpověď se odešle, až bude počítač znovu dostupný.",
   "cardThreadWaitModelCredits": "Uloženo, zatím neodesláno: model tohoto úkolu potřebuje využití navíc ve vašem tarifu {provider} a to je vyčerpané. Jakmile bude využití navíc znovu k dispozici nebo se tarif obnoví, dostane zprávu automaticky {who}.",
   "cardThreadWaitReworkAuthor": "Zodpovězeno. {who} ještě tuto kartu upravuje pro novou verzi; až bude hotovo, karta se vám vrátí.",
   "cardThreadWaitReworkChecks": "Zodpovězeno. Na nové verzi běží kontroly a tato karta se vám vrátí, až doběhnou.",

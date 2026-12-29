@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { PROTOCOL_VERSION } from "@shared/ipc";
+import { threadWait } from "@shared/threadWait";
 import { type PlacedEventRecord, type PlacedSpec, workOrders } from "@shared/work";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -195,6 +196,63 @@ describe("a task that runs on a computer that runs work", () => {
       "still waits for your answer when the work is done",
     );
     expect(home.cards().find((shown) => shown.id === card.id)?.awaiting).toBe("answer");
+  });
+
+  it("names the computer holding a card reply and clears the wait after reconnecting", async () => {
+    const at = await world();
+    const home = at.home();
+    model([
+      {
+        tools: [
+          {
+            name: "emit_card",
+            args: { id: "survey", title: "Survey notes", body: "<p>Draft ready.</p>" },
+          },
+        ],
+      },
+      { text: "The card is up." },
+    ]);
+    const taskId = "t-card-wait";
+    await at.start(taskId);
+    const readCard = () => home.cards().find((card) => card.taskId === taskId);
+    await expect.poll(readCard).toBeDefined();
+    const card = readCard();
+    if (!card) throw new Error("No survey card");
+    await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
+    const wait = () => {
+      const record = home.tasks.get(taskId);
+      const current = readCard();
+      return record && current && threadWait(current, home.supervisor.postures.workPosture(record));
+    };
+
+    await home.drop();
+    await expect.poll(() => home.devices.inReach(at.deviceId)).toBe(false);
+    expect(wait()).toBeUndefined();
+    const requests = api.requests.length;
+    const reply = "Please include the north pier.";
+    home.supervisor.cardActions.replyToCard(card.id, reply);
+    await expect.poll(() => readCard()?.awaiting).toBe("answer");
+    expect(api.requests).toHaveLength(requests);
+    expect(wait()).toEqual({ on: "computer", computer: "Mac mini" });
+
+    const thread = () => home.supervisor.cards.thread(card.id).messages;
+    const message = thread().find((line) => line.who === "captain" && line.text === reply);
+    if (!message) throw new Error("The reply was not saved");
+    const answer = "The north pier is included.";
+    model([
+      {
+        tools: [
+          { name: "reply", args: { card_id: card.id, answers_message: message.id, text: answer } },
+        ],
+      },
+      { text: "Answered." },
+    ]);
+    await home.listen();
+    await expect.poll(() => thread().find((line) => line.text === answer)?.who).toBe("crewmate");
+    expect(readCard()?.awaiting).not.toBe("answer");
+    expect(wait()).toBeUndefined();
+    expect(said(api.requests[requests])).toContain(reply);
+    await expect.poll(() => home.inbox.allFor(taskId)).toEqual([]);
   });
 
   it("holds the task out of reach while the connection is gone, and catches up exactly once it is back", async () => {

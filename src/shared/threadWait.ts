@@ -12,6 +12,7 @@ import type { AccountHold, WorkPosture } from "./workPosture";
  * showing what it showed.
  */
 export type ThreadWait =
+  | { on: "computer"; computer: string }
   /** A typed cut-off stands on the task's account: the reply is kept, not sent. */
   | { on: "account"; hold?: AccountHold }
   /** The author waits for the checks on its change; their end wakes it. */
@@ -50,6 +51,7 @@ export function threadWait(
       : undefined;
   }
   if (card.awaiting !== "answer") return undefined;
+  if (posture.replyHeldOnComputer) return { on: "computer", computer: posture.replyHeldOnComputer };
   switch (posture.reason) {
     case "access":
       return posture.hold ? { on: "account", hold: posture.hold } : { on: "account" };
@@ -88,6 +90,8 @@ export function threadWaitWords(
   const who = crewmate ?? "the crewmate";
   const Who = who.charAt(0).toUpperCase() + who.slice(1);
   switch (wait.on) {
+    case "computer":
+      return m.cardThreadWaitComputer({ computer: wait.computer });
     case "checks":
       return `Saved. ${Who} is waiting for the checks to finish, then answers. ${PUT_ASIDE_WAY_ON}`;
     case "background":

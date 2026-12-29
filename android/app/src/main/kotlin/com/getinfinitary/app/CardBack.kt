@@ -218,6 +218,7 @@ internal fun CardBack(
     modifier: Modifier,
     /** The card the back turns from, which Report beside the size names. */
     card: PhoneCard? = null,
+    computerWait: String? = null,
     /** The shown card on the bottom row's Home: its thread feeds the full-screen chrome's rule as the face's words do. */
     chromeReads: Boolean = false,
     foot: @Composable () -> Unit,
@@ -285,7 +286,7 @@ internal fun CardBack(
                 modifier = Modifier.fillMaxWidth().verticalScroll(whole, reverseScrolling = true),
                 content = {
                     if (headStays) Box(Modifier) else head()
-                    ThreadScroller(session, messages, working, onNote, chromeReads)
+                    ThreadScroller(session, messages, working, computerWait, onNote, chromeReads)
                     Column(
                         Modifier.fillMaxWidth().drawBehind { drawRect(palette.line, size = size.copy(height = 1.dp.toPx())) }
                             .padding(top = PhoneTheme.space2, bottom = PhoneTheme.space3),
@@ -319,7 +320,8 @@ private val threadFloor = 96.dp
  */
 @Composable
 private fun ThreadScroller(
-    session: PhoneSession, messages: List<JsonElement>, working: Boolean, onNote: (suspend (JsonElement) -> CardBody.NoteReveal)?,
+    session: PhoneSession, messages: List<JsonElement>, working: Boolean, computerWait: String?,
+    onNote: (suspend (JsonElement) -> CardBody.NoteReveal)?,
     chromeReads: Boolean,
 ) {
     val palette = LocalPalette.current
@@ -391,7 +393,10 @@ private fun ThreadScroller(
             messages.forEachIndexed { index, message ->
                 Box(Modifier.fillMaxWidth().onPlaced { lines[index] = it }) { ThreadLine(session, message, onNote) }
             }
-            if (working) {
+            if (computerWait != null) {
+                Text(computerWait, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.secondary,
+                    modifier = Modifier.testTag("thread-computer-wait"))
+            } else if (working) {
                 Row(Modifier.testTag("thread-working"), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically) {
                     Text(PhoneCardWords.threadWorking, style = PhoneFonts.mono, color = palette.secondary)
                     CircularProgressIndicator(Modifier.size(12.dp), color = palette.secondary, strokeWidth = 1.5.dp)

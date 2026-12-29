@@ -344,6 +344,7 @@ data class PhoneTask(
         val critique: Critique? = null,
         /** Advice on its review's findings runs while the finding card waits off the stack for it (the Mac's `advice`). */
         val advice: Critique? = null,
+        val replyHeldOnComputer: String? = null,
     ) {
         data class Hold(val `class`: String?)
         data class Review(val state: String, val who: String?)
@@ -358,6 +359,7 @@ data class PhoneTask(
                     f.stringOr("outside"), f.objOr("review") { val r = PhoneFields.of(it); Review(r.string("state"), r.stringOr("who")) },
                     f.objOr("critique") { Critique(PhoneFields.of(it).stringOr("model")) },
                     f.objOr("advice") { Critique(PhoneFields.of(it).stringOr("model")) },
+                    f.stringOr("replyHeldOnComputer"),
                 )
             }
         }

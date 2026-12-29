@@ -358,8 +358,8 @@ and a tap on a phone finds it through whichever task names it.
 ## The waiting line
 
 FI3-592, grounded on FI3-643 (the captain folded a waiting line for every reason into FI3-592).
-While the captain's line is the newest on a crewmate's card (`awaiting: "answer"`) and its author's turn is not running, the thread's message list ends with one quiet sentence in the app's voice where `working` would be: that the reply is saved, what holds it, who goes next and the way on - for a held account the way back, otherwise "Put the card aside to go on; it comes back when the answer lands."
-(INF-770).
+While the captain's line is the newest on a crewmate's card (`awaiting: "answer"`) and its author's turn is not running, the thread's message list ends with a quiet status where `working` would be: that the reply is saved, what holds it and what happens next.
+An account or computer hold says what has to happen before sending; other desktop waits explain how to put the card aside (INF-770).
 It is derived, never a message, and the card keeps showing what it showed.
 A reworked merge card the core holds after its author answered (`awaiting: "close-out"` with its reply stamp, and no turn running) ends its thread with its own line: that the reply is answered and the card comes back when the new version's checks finish, or, with no checks running, once its author has updated it ("A reworked merge card" above).
 
@@ -370,6 +370,9 @@ Nothing reads anyone's words.
   The posture carries the typed cut-off (`WorkPosture.hold`: its class, the provider, a spent allowance's reset, and the model a hold for usage credits stands on), so the line names the way back the cut-off contract gives (`docs/quota.md`, "Typed cut-offs"): the reset, on its own; for a model held for usage credits, that the model needs extra usage and goes on once extra usage has room again or the plan resets; signing in again; another login or an updated client for a refusal - and, where the wait can be long, asking the first mate to move the work to another model.
   For a task on a computer that runs work the hold also says where that computer's own sign-in is (`where`, "on Mac mini"), and the line names it: "Claude needs you to sign in again on Mac mini."
   It never offers a Retry that cannot clear the hold.
+- `replyHeldOnComputer`: the reply is saved, not sent, and goes through when the named work computer is back.
+  Desktop, iPhone, iPad and Android read the same hold; it takes precedence over an activity mark from before the computer went out of reach.
+  An account hold, an update or a computer still catching up does not read as out of reach.
 - `checks`: the author waits for the checks and answers when they finish (the check watch's wake).
 - `job`: the author waits for its own background work.
 - `settlement`: the task is being merged or discarded.

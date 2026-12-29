@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "card-reply-computer-wait",
+      "kind": "fix",
+      "title": "Card threads explain why a reply hasn’t been sent",
+      "body": "When a crewmate’s computer is out of reach, the thread says your reply is saved, names the computer and tells you it will send when the computer is back. The notice appears on desktop, iPhone, iPad and Android.",
+      "area": "cards",
+      "picture": {
+        "dark": "card-reply-computer-wait-dark.webp",
+        "light": "card-reply-computer-wait-light.webp",
+        "alt": "A card thread names the out-of-reach computer directly below a saved reply"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

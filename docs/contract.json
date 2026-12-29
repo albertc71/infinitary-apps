@@ -104033,6 +104033,9 @@
                         "provider"
                       ]
                     },
+                    "replyHeldOnComputer": {
+                      "type": "string"
+                    },
                     "atProvider": {
                       "type": "string",
                       "enum": [
@@ -106842,6 +106845,9 @@
                   "provider"
                 ]
               },
+              "replyHeldOnComputer": {
+                "type": "string"
+              },
               "atProvider": {
                 "type": "string",
                 "enum": [
@@ -109558,6 +109564,9 @@
                         "provider"
                       ]
                     },
+                    "replyHeldOnComputer": {
+                      "type": "string"
+                    },
                     "atProvider": {
                       "type": "string",
                       "enum": [
@@ -112246,6 +112255,9 @@
                         "class",
                         "provider"
                       ]
+                    },
+                    "replyHeldOnComputer": {
+                      "type": "string"
                     },
                     "atProvider": {
                       "type": "string",
@@ -126126,6 +126138,9 @@
                     "provider"
                   ]
                 },
+                "replyHeldOnComputer": {
+                  "type": "string"
+                },
                 "atProvider": {
                   "type": "string",
                   "enum": [
@@ -128863,6 +128878,9 @@
                     "class",
                     "provider"
                   ]
+                },
+                "replyHeldOnComputer": {
+                  "type": "string"
                 },
                 "atProvider": {
                   "type": "string",
@@ -131603,6 +131621,9 @@
                         "class",
                         "provider"
                       ]
+                    },
+                    "replyHeldOnComputer": {
+                      "type": "string"
                     },
                     "atProvider": {
                       "type": "string",
@@ -202499,6 +202520,9 @@
                                         "provider"
                                       ]
                                     },
+                                    "replyHeldOnComputer": {
+                                      "type": "string"
+                                    },
                                     "atProvider": {
                                       "type": "string",
                                       "enum": [
@@ -210295,6 +210319,9 @@
                       "provider"
                     ]
                   },
+                  "replyHeldOnComputer": {
+                    "type": "string"
+                  },
                   "atProvider": {
                     "type": "string",
                     "enum": [
@@ -215128,6 +215155,9 @@
                         "provider"
                       ]
                     },
+                    "replyHeldOnComputer": {
+                      "type": "string"
+                    },
                     "atProvider": {
                       "type": "string",
                       "enum": [
@@ -217887,6 +217917,9 @@
                         "class",
                         "provider"
                       ]
+                    },
+                    "replyHeldOnComputer": {
+                      "type": "string"
                     },
                     "atProvider": {
                       "type": "string",

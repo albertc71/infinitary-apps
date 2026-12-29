@@ -317,6 +317,7 @@ struct PhoneBrowserRow: View {
 struct PhoneCardThread: View {
     let messages: [PhoneJSON]
     let working: Bool
+    var computerWait: String? = nil
     /// INF-3296's phone piece: a sent note's press lights it in the card's body.
     var onNote: ((PhoneJSON) async -> CardWebHost.NoteReveal)? = nil
     /// Where the thread stands, which the card scrolls as the top bar leaves and returns (`PhoneTopShift`).
@@ -335,7 +336,10 @@ struct PhoneCardThread: View {
             ForEach(Array(messages.enumerated()), id: \.offset) { index, message in
                 PhoneThreadMessage(message: message, onNote: onNote).id(index)
             }
-            if working {
+            if let computerWait {
+                Text(computerWait).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
+                    .accessibilityIdentifier("thread-computer-wait")
+            } else if working {
                 HStack(spacing: PhoneTheme.space2) {
                     Text(PhoneCardWords.threadWorking).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary)
                     ProgressView().controlSize(.mini)
@@ -356,6 +360,7 @@ struct PhoneThreadScroller: View {
     let bounce: ScrollBounceBehavior
     let onHeight: (CGFloat) -> Void
     let onPhase: (ScrollPhase) -> Void
+    var computerWait: String? = nil
     var onNote: ((PhoneJSON) async -> CardWebHost.NoteReveal)? = nil
     /// Where the thread stands, which the card scrolls as the top bar leaves and returns (`PhoneTopShift`).
     var position: Binding<ScrollPosition> = .constant(ScrollPosition())
@@ -385,7 +390,7 @@ struct PhoneThreadScroller: View {
     var body: some View {
         ScrollViewReader { scroller in
             ScrollView {
-                PhoneCardThread(messages: messages, working: working, onNote: onNote)
+                PhoneCardThread(messages: messages, working: working, computerWait: computerWait, onNote: onNote)
                     .padding(.horizontal, PhoneTheme.space4).padding(.vertical, PhoneTheme.space3)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .id(Self.content)

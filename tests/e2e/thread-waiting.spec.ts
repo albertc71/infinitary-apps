@@ -1,6 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
+import { CardStore } from "../../src/core/storage/cardStore";
+import { openDatabase } from "../../src/core/storage/db";
+import type { DeviceGrant } from "../../src/shared/devices";
+import { connectClient } from "../helpers/connectionClient";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchClaudeCrew, signedInAs } from "./claudeCrew";
+import { clusterFixture } from "./clusterFixture";
 import {
   CLAUDE_CREW_PROMPT_MARKER,
   CLAUDE_HELD_CARD_MARKER,
@@ -10,8 +15,11 @@ import {
   MOCK_CLAUDE_HELD_CARD_TITLE,
 } from "./crewScripts";
 import type { LaunchedApp } from "./launch";
+import { launchApp } from "./launch";
+import { resizeWindow } from "./layout";
 import { type MockProviderServer, SPAWN_PROMPT_MARKER, startMockProvider } from "./mockProvider";
-import { cardReply, showCard } from "./stack";
+import { heroShot, regionShot } from "./pictures";
+import { cardReply, cardThread, showCard } from "./stack";
 
 /**
  * The thread's waiting line (FI3-592; docs/card-threads.md, "The waiting
@@ -121,5 +129,85 @@ test("a reply kept behind a refused sign-in says so in its thread, across a rest
   } finally {
     await launched?.close();
     await mockProvider.close();
+  }
+});
+
+const awayTitle = "Survey notes";
+const reply = "Please include the north pier.";
+const held =
+  "Saved, not sent yet: Studio Mac 1 is out of reach. Your reply will be sent when it’s back.";
+
+test("a reply to a crewmate on an out-of-reach computer says what it is waiting for", async () => {
+  const peers: DeviceGrant[] = [];
+  const userDataDir = clusterFixture([0, 1], peers);
+  const peer = peers[0];
+  if (!peer) throw new Error("The fixture paired no work computer");
+  const db = openDatabase(userDataDir);
+  try {
+    new CardStore(db).upsert({
+      id: "survey-notes",
+      author: "crewmate",
+      taskId: "sample-1-0",
+      title: awayTitle,
+      meta: "crew",
+      body: "<p>The first draft of the survey is ready.</p>",
+      status: "ready",
+      priority: 50,
+      createdAt: Date.now(),
+      actions: [{ id: "done", label: "Done", default: true }],
+    });
+  } finally {
+    db.close();
+  }
+
+  const app = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { page } = app;
+    await resizeWindow(app.app, page, { width: 1440, height: 900 });
+    await showCard(page, awayTitle);
+    const connection = await connectClient({ ...peer, at: `127.0.0.1:${app.connectionPort}` });
+    try {
+      await expect
+        .poll(() =>
+          page.evaluate(async (id) => {
+            return (await window.infinitary.devices.list()).find((device) => device.id === id)
+              ?.inReach;
+          }, peer.deviceId),
+        )
+        .toBe(true);
+    } finally {
+      await connection.close();
+    }
+    await expect
+      .poll(() =>
+        page.evaluate(async () => {
+          const { tasks } = await window.infinitary.tasks.board();
+          return tasks.find((task) => task.id === "sample-1-0")?.place?.reach;
+        }),
+      )
+      .toBe("out-of-reach");
+    const composer = cardReply(page);
+    await composer.field.fill(reply);
+    await composer.send.click();
+    const thread = cardThread(page, "survey-notes");
+    await expect(
+      thread.locator('[data-thread-message="captain"]').filter({ hasText: reply }),
+    ).toBeVisible();
+    await expect(thread.locator("[data-thread-waiting]")).toBeVisible();
+    const status = await thread.getByRole("status").textContent();
+    await regionShot(thread, test.info().outputPath("held-thread.png"));
+    await heroShot(app.app, page, {
+      region: thread,
+      name: "card-reply-computer-wait",
+      dir: test.info().outputPath("hero"),
+    });
+    await thread.getByRole("button", { name: "Collapse thread" }).click();
+    const cue = page.locator('[data-thread-cue="survey-notes"]');
+    await expect(cue).toBeVisible();
+    await regionShot(cue, test.info().outputPath("held-thread-folded.png"));
+    expect(status).toBe(held);
+    await expect(cue).toContainText(held);
+  } finally {
+    await app.close();
   }
 });

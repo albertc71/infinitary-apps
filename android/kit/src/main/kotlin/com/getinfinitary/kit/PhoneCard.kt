@@ -214,6 +214,13 @@ class PhoneCard private constructor(val value: JsonObject, internal val worded: 
         return !isPast && (reading["answered"].numeric ?: 0.0) < of
     }
 
+    fun computerWait(computer: String?): String? {
+        if (isPast || awaiting != "answer" || taskId == null || value["replies"] == JsonPrimitive(false)) return null
+        if (author == "firstmate" || value["answeredBy"].text == "firstmate") return null
+        if (author != "crewmate" && value["answeredBy"].text != "crewmate") return null
+        return computer?.let { PhoneMessages.cardThreadWaitComputer(computer = it) }
+    }
+
     /**
      * Whether the card's author is at work on it, as the iPhone's `working(firstmateBusy:taskActivity:)` reads it: the
      * first mate's own cards, and those it answers, while it is busy; a crewmate's while its task runs or starts.

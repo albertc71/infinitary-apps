@@ -276,7 +276,8 @@ struct PhoneCardPane: View {
     /// The task the card is about, which leads its head as its door to the task's record.
     /// A first mate card is its own (INF-2714) and leads with no task's key.
     var task: PhoneCardTask? { PhoneCardTask.taskID(card).flatMap(session.cardTask) }
-    var working: Bool { card.working(firstmateBusy: session.firstmateBusy, taskActivity: task?.activity) }
+    var computerWait: String? { card.computerWait(task?.replyHeldOnComputer) }
+    var working: Bool { computerWait == nil && card.working(firstmateBusy: session.firstmateBusy, taskActivity: task?.activity) }
     var asking: Bool { !card.isPast && (host.reading["of"].numeric ?? 0) > 0 }
     /// A closing choice waits until every required question has an answer (the captain's Q2 A on the Mac).
     var unanswered: Bool { asking && (host.reading["answered"].numeric ?? 0) < (host.reading["of"].numeric ?? 0) }
@@ -886,7 +887,7 @@ struct PhoneCardPane: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { backHeadHeight = $0 }
             PhoneThreadScroller(messages: messages, working: working, bounce: bounce,
                                 onHeight: { threadHeight = $0 }, onPhase: scrolled,
-                                onNote: card.isPast ? nil : { note in await revealNote(note) },
+                                computerWait: computerWait, onNote: card.isPast ? nil : { note in await revealNote(note) },
                                 position: $backPosition, hold: backHold) { offset, travel, at in
                 // The back's thread feeds the same rule. Its foot is its reply field and stays, so it has no end zone;
                 // a thread resting at its foot is at its end, where the chrome shows.

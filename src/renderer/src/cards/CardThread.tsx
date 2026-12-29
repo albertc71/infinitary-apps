@@ -766,11 +766,11 @@ export function CardThread({
 export function ThreadCue({
   cardId,
   card,
-  working,
+  working: authorWorking,
   onOpen,
 }: {
   cardId: string;
-  card: Pick<Card, "author" | "awaiting" | "taskId">;
+  card: ThreadCard;
   working?: boolean;
   /** Opens the thread; `byKey` when a key pressed the row. */
   onOpen: (byKey: boolean) => void;
@@ -778,6 +778,7 @@ export function ThreadCue({
   const messages = useShellStore((s) => s.threads[cardId]) ?? [];
   const notes = useShellStore((s) => s.replyNotes[cardId] ?? NO_NOTES);
   const waiting = useThreadWait(card);
+  const working = authorWorking && waiting?.on !== "computer";
   const doing = useReplyDoing(card, messages, working === true);
   const keys = useCommandKeys("cards.thread");
   if (!messages.length && notes.length)
@@ -868,13 +869,14 @@ export function LatestLine({
 export function LiveMessageList({
   card,
   messages,
-  working,
+  working: authorWorking,
 }: {
   card: ThreadCard;
   messages: readonly ThreadLine[];
   working?: boolean;
 }) {
   const waiting = useThreadWait(card);
+  const working = authorWorking && waiting?.on !== "computer";
   const notes = useShellStore((s) => (card.id ? (s.replyNotes[card.id] ?? NO_NOTES) : NO_NOTES));
   const doing = useReplyDoing(card, messages, working === true);
   return (
@@ -893,7 +895,10 @@ export function LiveMessageList({
 }
 
 /** What a thread reads of its card; an ended card's line needs its id and offer too. */
-type ThreadCard = Pick<Card, "author" | "awaiting" | "taskId" | "sentBackAt"> &
+type ThreadCard = Pick<
+  Card,
+  "author" | "awaiting" | "taskId" | "sentBackAt" | "replies" | "answeredBy"
+> &
   Partial<Pick<Card, "id" | "ended" | "lifecycleId" | "offerId">>;
 
 /**
