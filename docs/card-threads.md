@@ -358,7 +358,10 @@ and a tap on a phone finds it through whichever task names it.
 ## The waiting line
 
 FI3-592, grounded on FI3-643 (the captain folded a waiting line for every reason into FI3-592).
-While the captain's line is the newest on a crewmate's card (`awaiting: "answer"`) and its author's turn is not running, the thread's message list ends with a quiet status where `working` would be: that the reply is saved, what holds it and what happens next.
+While the captain's line is the newest on a crewmate's card (`awaiting: "answer"`) and its author's turn is not running,
+the thread's message list ends with a quiet status where `working` would be:
+that the reply is saved,
+what holds it and what happens next.
 An account or computer hold says what has to happen before sending; other desktop waits explain how to put the card aside (INF-770).
 It is derived, never a message, and the card keeps showing what it showed.
 A reworked merge card the core holds after its author answered (`awaiting: "close-out"` with its reply stamp, and no turn running) ends its thread with its own line: that the reply is answered and the card comes back when the new version's checks finish, or, with no checks running, once its author has updated it ("A reworked merge card" above).
