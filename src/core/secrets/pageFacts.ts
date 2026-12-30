@@ -1,7 +1,7 @@
 import { secretsCrewOff } from "@shared/secrets";
 import { secretAllowsLately } from "./approvalCard";
 import { keyringPasswordHere, lockedCopy } from "./keyringFromAWindow";
-import type { ProtectedSecrets } from "./protected";
+import type { ProtectedSecrets, SecretsAvailability } from "./protected";
 import type { SecretRequests } from "./requests";
 import type { SecretsSettingsOptions } from "./settings";
 import { sharedRead } from "./sharedRead";
@@ -47,10 +47,10 @@ async function read({ options, ...host }: PageFactsHost) {
     const metadata = await owner.protected.metadata();
     // A store that gave no answer on the previous pass is not asked again during
     // this read: another wait would hold the page for as long as uses keep ending.
-    const availability =
+    const availability: SecretsAvailability =
       gaveNoAnswer && owner.protected.silent() ? "unavailable" : await owner.protected.status();
     // A store that gives no answer is asked nothing more: each question would hold the page for its time limit.
-    const unanswered = availability === "unavailable" && owner.protected.silent();
+    const unanswered: boolean = availability === "unavailable" && owner.protected.silent();
     // What the store lacks before Secrets can keep anything (`ProtectedSecrets.setup`).
     const setup = unanswered ? undefined : await owner.protected.setup(availability);
     const allows = await secretAllowsLately(owner.protected);

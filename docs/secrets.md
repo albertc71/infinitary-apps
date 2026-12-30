@@ -1183,7 +1183,10 @@ It refuses redirects and omits ambient HTTP credentials.
 A raw response remains private for that trusted consumer to take once; neither the command facade, the Settings view nor history receives it.
 The owner keeps its registered adapters, their waiting uses and their untaken responses in `BrokeredUses` (`brokeredUses.ts`), behind its own methods.
 A completed brokered operation reports completion without inventing a process exit code.
-An aborted signal on `SecretsSettings.use` ends a use before handover as `cancelled`, removes its card and hands nothing over; one already handed over ends as its adapter does.
+An aborted signal on `SecretsSettings.use` ends a use before handover as `cancelled`,
+leaves any silent-keyring wait at once,
+removes its card and hands nothing over;
+one already handed over ends as its adapter does.
 
 Only an adapter-declared supported read without an explicit Ask or Never rule offers the optional bounded permission.
 It covers the exact checked operation and sealed-record revisions for 600 seconds or 20 uses, whichever ends first, including the approving read.
@@ -1511,7 +1514,8 @@ Every window that shows Secrets, Settings → Devices included, reads the view a
 What the view reads from the keyring, files or programs runs once (`pageFacts.ts`, `sharedRead.ts`): one read at a time, and callers during it share the next, never one begun before they asked.
 A change to the secrets or decisions themselves makes a running read out of date, and the next ask starts its own instead of waiting behind it.
 A read that a change overtakes reads again at most twice, because each change also asks every page to read again, and on a busy home a read that waits for a quiet moment might never end.
-Settings → Devices reads the view once for all its rows (`OpenSecretsForRows`).
+When a read met a silent store, its overtake reread does not ask the store again, so Settings shows the silence after one wait.
+Settings → Devices reads the view once for all its rows (`OpenSecretsForRows`), while each row keeps its own pending switch, error and kept question.
 
 ## Trusted approvals
 

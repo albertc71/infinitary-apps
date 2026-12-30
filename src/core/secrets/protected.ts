@@ -272,7 +272,7 @@ export class ProtectedSecrets implements SecretsBackend {
       recoveries: () => this.recoveries,
       readEpoch: () => this.readEpoch,
       readAccess: this.readAccess,
-      current: () => this.custodyCurrent({ waits: true }),
+      current: (leave) => this.custodyCurrent({ waits: true, leave }),
       authorizationCurrent: (authorityRevision) => this.authorizationCurrent(authorityRevision),
       standing: () => this.standing(),
     });
@@ -1722,7 +1722,7 @@ export class ProtectedSecrets implements SecretsBackend {
   /**
    * Custody is read again at every consumption: a locked or replaced root stops the use.
    * `waits` is for a use: a store that gives no answer has refused nothing, so it
-   * is asked again for up to CUSTODY_PATIENCE_MS.
+   * is asked again for up to CUSTODY_PATIENCE_MS until `leave` aborts.
    */
   private custodyCurrent(
     options: { waits?: boolean; leave?: AbortSignal | undefined } = {},
@@ -1730,9 +1730,11 @@ export class ProtectedSecrets implements SecretsBackend {
     return countedCustody(async () => {
       const until = this.now() + CUSTODY_PATIENCE_MS;
       while (!(await this.custodyReads(options.leave))) {
-        const over = this.recovering || this.retired || this.now() >= until;
+        const over =
+          this.recovering || this.retired || options.leave?.aborted || this.now() >= until;
         if (!options.waits || !this.silent() || over) return false;
-        await new Promise((resolve) => setTimeout(resolve, CUSTODY_RETRY_MS));
+        await waitOrLeave(CUSTODY_RETRY_MS, options.leave);
+        if (options.leave?.aborted) return false;
       }
       return true;
     });
@@ -1740,15 +1742,28 @@ export class ProtectedSecrets implements SecretsBackend {
 
   private async custodyReads(leave?: AbortSignal): Promise<boolean> {
     const ready = this.ready;
-    if (!ready || this.recovering || this.retired) return false;
+    if (!ready || this.recovering || this.retired || leave?.aborted) return false;
     try {
       const read = await ready.home.custody.read("root", leave);
       if (read.kind !== "value") return false;
       const same = sha256(read.bytes).slice(0, 16) === ready.keys.fingerprint;
       read.bytes.fill(0);
-      return same && !this.retired && !this.recovering;
+      return same && !this.retired && !this.recovering && !leave?.aborted;
     } catch {
       return false;
     }
   }
+}
+
+function waitOrLeave(ms: number, leave?: AbortSignal): Promise<void> {
+  if (leave?.aborted) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      leave?.removeEventListener("abort", done);
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    leave?.addEventListener("abort", done, { once: true });
+  });
 }

@@ -64,7 +64,7 @@ export class BrokeredUses {
       recoveries: () => number;
       readEpoch: () => number;
       readAccess: ReadAccess;
-      current: () => Promise<boolean>;
+      current: (leave?: AbortSignal) => Promise<boolean>;
       authorizationCurrent: (authorityRevision: number) => boolean;
       /** Whether Always allowed applies now (`ProtectedSecretsOptions.standing`). */
       standing: () => boolean;
@@ -109,7 +109,7 @@ export class BrokeredUses {
     const ready = this.ready;
     const adapter = this.brokers.get(input.broker);
     const recoveries = this.host.recoveries();
-    if (!ready || !adapter || !(await this.host.current())) return undefined;
+    if (!ready || !adapter || !(await this.host.current(signal))) return undefined;
     if (signal?.aborted) return undefined;
     const prepared = await adapter.prepare(structuredClone(input.input));
     if (!prepared) return undefined;
@@ -242,14 +242,15 @@ export class BrokeredUses {
             (kept.permissionEpoch === this.host.readEpoch() &&
               this.host.now() < (kept.permissionExpires ?? 0))));
     const current = async () => {
-      if (!(await this.host.current()) || !authorized() || prepared.stands?.() === false)
+      if (!(await this.host.current(signal)) || !authorized() || prepared.stands?.() === false)
         return false;
       for (const { ref, version, revision } of versions) {
+        if (signal?.aborted) return false;
         const entry = await ready.vault.entry(ref);
         if (!authorized() || !entry || entry.version !== version || entry.revision !== revision)
           return false;
       }
-      return authorized();
+      return !signal?.aborted && authorized();
     };
     return {
       digest,
