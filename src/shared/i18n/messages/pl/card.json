@@ -1206,7 +1206,7 @@
   },
   "cardThreadSettingsNote": "Wysłane autorowi jako kontekst. Odpowiedź nigdy nie zatwierdza budowania.",
   "cardThreadSettingsSent": "Ustawienia wysłane z twoją odpowiedzią o {time}",
-  "cardThreadWaitComputer": "Zapisano, ale jeszcze nie wysłano: komputer {computer} jest poza zasięgiem. Odpowiedź zostanie wysłana, gdy znów będzie dostępny.",
+  "cardThreadWaitComputer": "Zapisano. Komputer {computer} jest poza zasięgiem, więc odpowiedź czeka, aż znów będzie dostępny.",
   "cardThreadWaitModelCredits": "Zapisano, jeszcze nie wysłano: model tego zadania wymaga dodatkowego użycia w twoim planie {provider}, a jest ono wyczerpane. {who} dostanie wiadomość automatycznie, gdy dodatkowe użycie znów będzie dostępne albo plan się zresetuje.",
   "cardThreadWaitReworkAuthor": "Odpowiedź wysłana. {who} nadal aktualizuje tę kartę do nowej wersji – karta wróci do ciebie, gdy to się skończy.",
   "cardThreadWaitReworkChecks": "Odpowiedź wysłana. Kontrole nowej wersji trwają – karta wróci do ciebie, gdy się zakończą.",

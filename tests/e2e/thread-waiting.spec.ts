@@ -1,9 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
+import { PI_CONTROL_PROFILE } from "../../src/core/pi/controlProfile";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import type { DeviceGrant } from "../../src/shared/devices";
 import * as m from "../../src/shared/i18n/messages.generated";
-import { connectClient } from "../helpers/connectionClient";
+import { type ConnectionClient, connectClient } from "../helpers/connectionClient";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchClaudeCrew, signedInAs } from "./claudeCrew";
 import { clusterFixture } from "./clusterFixture";
@@ -150,7 +151,8 @@ async function replyUnder(page: Page, cardId: string, words: string) {
   return thread;
 }
 
-test("a reply to a crewmate on an out-of-reach computer says what it is waiting for", async () => {
+/** A crewmate's card from a paired work computer, which is not connected, and a first mate's card. */
+async function surveyApp() {
   const peers: DeviceGrant[] = [];
   const userDataDir = clusterFixture([0, 1], peers);
   const peer = peers[0];
@@ -184,13 +186,55 @@ test("a reply to a crewmate on an out-of-reach computer says what it is waiting 
   } finally {
     db.close();
   }
-
   const app = await launchApp({ userDataDir, withMockProvider: true });
+  return { app, page: app.page, grant: { ...peer, at: `127.0.0.1:${app.connectionPort}` } };
+}
+
+/** The work computer's reach as the crewmate's row tells it. */
+function reach(page: Page) {
+  return expect.poll(() =>
+    page.evaluate(async () => {
+      const { tasks } = await window.infinitary.tasks.board();
+      return tasks.find((task) => task.id === "sample-1-0")?.place?.reach;
+    }),
+  );
+}
+
+/** Connects the work computer as its crew's host, which takes each order of words as `take` says. */
+function connectWork(grant: DeviceGrant, take: () => unknown) {
+  return connectClient(grant, {
+    as: "work",
+    appVersion: "0.1.0",
+    changes: ["placed-project-address", "app-tool-commands", "app-command-tool"],
+    answer: (channel) => {
+      if (channel === "inf:session:roster") return { tasksDir: "/placed-crew", tasks: [] };
+      if (channel === "inf:session:open")
+        return {
+          state: {
+            sessionId: "placed-survey",
+            backend: "pi",
+            controlProfile: PI_CONTROL_PROFILE,
+            streaming: false,
+          },
+        };
+      if (channel === "inf:session:prompt") return take();
+      throw new Error(`The work computer was asked ${channel}`);
+    },
+  });
+}
+
+/** How many times the work computer was handed these words. */
+function handed(connection: ConnectionClient, words: string) {
+  return connection.asked.filter(
+    ({ channel, args }) => channel === "inf:session:prompt" && JSON.stringify(args).includes(words),
+  ).length;
+}
+
+test("a reply to a crewmate on an out-of-reach computer says what it is waiting for", async () => {
+  const { app, page, grant } = await surveyApp();
   try {
-    const { page } = app;
     await resizeWindow(app.app, page, { width: 1440, height: 900 });
     await showCard(page, awayTitle);
-    const grant = { ...peer, at: `127.0.0.1:${app.connectionPort}` };
     const connection = await connectClient(grant);
     try {
       await expect
@@ -198,20 +242,13 @@ test("a reply to a crewmate on an out-of-reach computer says what it is waiting 
           page.evaluate(async (id) => {
             return (await window.infinitary.devices.list()).find((device) => device.id === id)
               ?.inReach;
-          }, peer.deviceId),
+          }, grant.deviceId),
         )
         .toBe(true);
     } finally {
       await connection.close();
     }
-    await expect
-      .poll(() =>
-        page.evaluate(async () => {
-          const { tasks } = await window.infinitary.tasks.board();
-          return tasks.find((task) => task.id === "sample-1-0")?.place?.reach;
-        }),
-      )
-      .toBe("out-of-reach");
+    await reach(page).toBe("out-of-reach");
     const thread = await replyUnder(page, "survey-notes", reply);
     await expect(thread.locator(computerWait)).toHaveText(held);
     await expect(thread.locator("[data-thread-working]")).toHaveCount(0);
@@ -232,14 +269,7 @@ test("a reply to a crewmate on an out-of-reach computer says what it is waiting 
 
     const returning = await connectClient(grant);
     try {
-      await expect
-        .poll(() =>
-          page.evaluate(async () => {
-            const { tasks } = await window.infinitary.tasks.board();
-            return tasks.find((task) => task.id === "sample-1-0")?.place?.reach;
-          }),
-        )
-        .toBe("in-reach");
+      await reach(page).toBe("in-reach");
       await showCard(page, awayTitle);
       await expect(cue).toBeVisible();
       await expect(cue).not.toContainText(held);
@@ -247,6 +277,41 @@ test("a reply to a crewmate on an out-of-reach computer says what it is waiting 
       await expect(online.locator(computerWait)).toHaveCount(0);
     } finally {
       await returning.close();
+    }
+  } finally {
+    await app.close();
+  }
+});
+
+test("a reply handed to a computer that has just gone says it waits once the app notices", async () => {
+  const { app, page, grant } = await surveyApp();
+  try {
+    await resizeWindow(app.app, page, { width: 1440, height: 900 });
+    await showCard(page, awayTitle);
+    // Asleep with its connection still open: the order arrives nowhere the app can hear of.
+    const asleep = await connectWork(grant, () => new Promise(() => {}));
+    try {
+      await reach(page).toBe("in-reach");
+      const thread = await replyUnder(page, "survey-notes", reply);
+      await expect.poll(() => handed(asleep, reply)).toBe(1);
+      await expect(thread.locator("[data-thread-working]")).toBeVisible();
+      await expect(thread.locator(computerWait)).toHaveCount(0);
+    } finally {
+      await asleep.close();
+    }
+    await reach(page).toBe("out-of-reach");
+    const thread = cardThread(page, "survey-notes");
+    await regionShot(thread, test.info().outputPath("early-thread.png"));
+    await expect(thread.locator(computerWait)).toHaveText(held);
+    await expect(thread.locator("[data-thread-working]")).toHaveCount(0);
+
+    const awake = await connectWork(grant, () => ({ turn: 1 }));
+    try {
+      await reach(page).toBe("in-reach");
+      await expect(thread.locator(computerWait)).toHaveCount(0);
+      await expect.poll(() => handed(awake, reply)).toBe(1);
+    } finally {
+      await awake.close();
     }
   } finally {
     await app.close();

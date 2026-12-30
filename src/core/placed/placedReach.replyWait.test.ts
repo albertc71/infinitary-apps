@@ -3,12 +3,14 @@ import { expect, it, vi } from "vitest";
 import {
   api,
   connectingNow,
+  gate,
   model,
   placedWorldHooks,
   said,
   updatingNow,
   world,
 } from "../../../tests/helpers/placedWorld";
+import { DeviceOutOfReachError } from "../connection/connection";
 import { IdleLadder } from "../orchestrator/idleLadder";
 import { innerFactsOf } from "../orchestrator/wakes";
 
@@ -21,7 +23,10 @@ vi.mock("../utilityQos", async (importOriginal) =>
 
 placedWorldHooks({ now: () => Date.now(), reset: () => {} });
 
-it("names the computer holding a card reply and clears the wait after reconnecting", async () => {
+const taskId = "t-card-wait";
+
+/** A crewmate on the other computer whose card is up and whose turn has ended. */
+async function cardUp() {
   const at = await world();
   const home = at.home();
   model([
@@ -35,7 +40,6 @@ it("names the computer holding a card reply and clears the wait after reconnecti
     },
     { text: "The card is up." },
   ]);
-  const taskId = "t-card-wait";
   await at.start(taskId);
   const readCard = () => home.cards().find((card) => card.taskId === taskId);
   await expect.poll(readCard).toBeDefined();
@@ -47,6 +51,37 @@ it("names the computer holding a card reply and clears the wait after reconnecti
     const current = readCard();
     return record && current && threadWait(current, home.supervisor.postures.workPosture(record));
   };
+  return { at, home, card, readCard, wait };
+}
+
+/**
+ * The computer sleeps with its connection still open: it takes no words and answers nothing, until
+ * the home finds it gone and the orders it never answered fail as the connection fails them.
+ */
+function asleep(home: Awaited<ReturnType<typeof cardUp>>["home"]) {
+  const ask = home.devices.ask.bind(home.devices);
+  const unanswered: (() => void)[] = [];
+  const held: string[] = [];
+  const spy = vi.spyOn(home.devices, "ask").mockImplementation((device, channel, args, options) => {
+    if (channel !== "inf:session:prompt" && channel !== "inf:session:steer")
+      return ask(device, channel, args, options);
+    held.push(channel);
+    return new Promise((_resolve, reject) => {
+      unanswered.push(() => reject(new DeviceOutOfReachError()));
+    });
+  });
+  return {
+    held,
+    noticed: async () => {
+      await home.drop();
+      spy.mockRestore();
+      for (const fail of unanswered) fail();
+    },
+  };
+}
+
+it("names the computer holding a card reply and clears the wait after reconnecting", async () => {
+  const { at, home, card, readCard, wait } = await cardUp();
 
   await home.drop();
   await expect.poll(() => home.devices.inReach(at.deviceId)).toBe(false);
@@ -112,4 +147,55 @@ it("names the computer holding a card reply and clears the wait after reconnecti
   expect(said(api.requests[requests])).toContain(reply);
   await expect.poll(() => home.inbox.allFor(taskId)).toEqual([]);
   await expect.poll(() => wait()?.on).not.toBe("computer");
+});
+
+for (const busy of [false, true])
+  it(`names the computer for a reply it was handed while asleep, its crewmate ${busy ? "busy" : "idle"}`, async () => {
+    const { at, home, card, readCard, wait } = await cardUp();
+    const turn = gate();
+    if (busy) {
+      model([{ held: turn.held, text: "The survey is still going." }]);
+      await home.supervisor.steer.steerCrewmate(taskId, "Go on with the survey.");
+      await expect.poll(() => api.openRequests()).toBe(1);
+    }
+    const computer = asleep(home);
+    const reply = "Please include the north pier.";
+    home.supervisor.cardActions.replyToCard(card.id, reply);
+    await expect
+      .poll(() => computer.held)
+      .toEqual([busy ? "inf:session:steer" : "inf:session:prompt"]);
+    expect(home.inbox.allFor(taskId)).toEqual([]);
+    expect(wait()?.on).not.toBe("computer");
+
+    await computer.noticed();
+    await expect.poll(() => home.devices.inReach(at.deviceId)).toBe(false);
+    expect(readCard()?.awaiting).toBe("answer");
+    expect(wait()).toEqual({ on: "computer", computer: "Builder" });
+
+    const requests = api.requests.length;
+    model([{ text: "The north pier is included." }]);
+    turn.open();
+    await home.listen();
+    await expect.poll(() => home.devices.inReach(at.deviceId)).toBe(true);
+    expect(wait()?.on).not.toBe("computer");
+    await expect
+      .poll(() => api.requests.slice(requests).filter((request) => said(request).includes(reply)))
+      .toHaveLength(1);
+    await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
+    expect(home.inbox.inFlight(taskId)).toEqual([]);
+  });
+
+it("leaves a reply its crewmate read before the computer went out of reach as it was", async () => {
+  const { at, home, card, wait } = await cardUp();
+  const answer = gate();
+  model([{ held: answer.held, text: "The north pier is included." }]);
+  home.supervisor.cardActions.replyToCard(card.id, "Please include the north pier.");
+  await expect.poll(() => api.openRequests()).toBe(1);
+  await expect.poll(() => home.inbox.inFlight(taskId)).toHaveLength(1);
+  await home.drop();
+  await expect.poll(() => home.devices.inReach(at.deviceId)).toBe(false);
+  expect(wait()?.on).not.toBe("computer");
+  answer.open();
+  await home.listen();
+  await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
 });

@@ -530,7 +530,8 @@ private struct PhoneBrowserCardSheet: View {
                         CardWebView(host: host).frame(height: host.height)
                             .accessibilityElement(children: .contain).accessibilityIdentifier("browser-card-body")
                     }
-                    PhoneCardThread(messages: PhoneCardPane.messages(card, session), working: false)
+                    PhoneCardThread(messages: PhoneCardPane.messages(card, session), working: false,
+                                    computerWait: PhoneCardPane.computerWait(card, session))
                 }.padding(PhoneTheme.space4).frame(maxWidth: PhoneColumn.width).frame(maxWidth: .infinity)
             }
             .safeAreaInset(edge: .bottom) { if card.takesReplies { reply } }

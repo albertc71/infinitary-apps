@@ -752,6 +752,9 @@ private fun BrowserCardSheet(card: PhoneCard, session: PhoneSession, onClose: ()
     val typed by drafts.words.collectAsState()
     val threads by session.threads.collectAsState()
     val changesOff by session.changesOff.collectAsState()
+    val held by session.taskBoard.collectPart(card.workTaskId) { board ->
+        board?.tasks?.firstOrNull { it.id == card.workTaskId }?.workPosture?.replyHeldOnComputer
+    }
     var bodyHeight by remember(card.id) { mutableIntStateOf(48) }
     var stopped by remember(card.id) { mutableStateOf(false) }
     var read by remember(card.id) { mutableStateOf<JsonElement?>(null) }
@@ -822,6 +825,7 @@ private fun BrowserCardSheet(card: PhoneCard, session: PhoneSession, onClose: ()
                 )
             }
             for (message in card.messages(threads[card.id])) ThreadLine(session, message, onNote = null)
+            card.computerWait(held)?.let { ThreadComputerWait(it) }
         }
         if (card.value["replies"] != JsonPrimitive(false)) Column(
             Modifier.fillMaxWidth().padding(PhoneTheme.space4), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),

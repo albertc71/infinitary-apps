@@ -123,9 +123,16 @@ private fun whoColor(who: String) = LocalPalette.current.let {
     }
 }
 
+/** The line under a thread whose reply waits for a computer out of reach, on Home and over a task's browser. */
+@Composable
+internal fun ThreadComputerWait(words: String) = Text(
+    words, style = PhoneFonts.caption.ownDirectionFromLeading(), color = LocalPalette.current.secondary,
+    modifier = Modifier.testTag("thread-computer-wait"),
+)
+
 /**
  * INF-1919, the latest line at the card face's foot, as the iPhone's: who wrote last in their color and the newest words on
- * one line, or the status of a held reply. The end reads working, the unread count with a dot on the chevron,
+ * one line, or the whole line a held reply waits with. The end reads working, the unread count with a dot on the chevron,
  * or the thread count. A press, or Ctrl+backslash, turns the card over to its thread.
  */
 @Composable
@@ -153,7 +160,7 @@ internal fun ThreadCue(messages: List<JsonElement>, working: Boolean, unread: In
         if (computerWait == null) Text(PhoneCardWords.threadWho[who] ?: who, style = PhoneFonts.mono, color = whoColor(who))
         Text(
             computerWait ?: PhoneSentLine.cue(last), style = PhoneFonts.caption.ownDirectionFromLeading(),
-            maxLines = if (computerWait == null) 1 else 2, overflow = TextOverflow.Ellipsis,
+            maxLines = if (computerWait == null) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis,
             color = if (computerWait != null || who == "host") palette.muted else palette.secondary, modifier = Modifier.weight(1f),
         )
         Text(state, style = PhoneFonts.mono, color = if (unread > 0 && !working) palette.accent else palette.muted)
@@ -395,8 +402,7 @@ private fun ThreadScroller(
                 Box(Modifier.fillMaxWidth().onPlaced { lines[index] = it }) { ThreadLine(session, message, onNote) }
             }
             if (computerWait != null) {
-                Text(computerWait, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.secondary,
-                    modifier = Modifier.testTag("thread-computer-wait"))
+                ThreadComputerWait(computerWait)
             } else if (working) {
                 Row(Modifier.testTag("thread-working"), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically) {
                     Text(PhoneCardWords.threadWorking, style = PhoneFonts.mono, color = palette.secondary)

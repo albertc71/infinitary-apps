@@ -221,6 +221,10 @@ struct PhoneCardPane: View {
     static func hasBack(_ card: PhoneCard, _ messages: [PhoneJSON]) -> Bool {
         !messages.isEmpty || (card.takesReplies && !card.isPast && PhoneSecretAsk.of(card) != nil)
     }
+    /// The line a reply waits with while its computer is out of reach, on Home and over a task's browser.
+    static func computerWait(_ card: PhoneCard, _ session: ReadOnlySession) -> String? {
+        card.computerWait(PhoneCardTask.taskID(card).flatMap(session.cardTask)?.replyHeldOnComputer)
+    }
     static func messages(_ card: PhoneCard, _ session: ReadOnlySession) -> [PhoneJSON] {
         if card.isPast { return card.value["messages"].list }
         let thread = session.thread(card.id)?["messages"].list ?? []
@@ -276,7 +280,7 @@ struct PhoneCardPane: View {
     /// The task the card is about, which leads its head as its door to the task's record.
     /// A first mate card is its own (INF-2714) and leads with no task's key.
     var task: PhoneCardTask? { PhoneCardTask.taskID(card).flatMap(session.cardTask) }
-    var computerWait: String? { card.computerWait(task?.replyHeldOnComputer) }
+    var computerWait: String? { Self.computerWait(card, session) }
     var working: Bool { computerWait == nil && card.working(firstmateBusy: session.firstmateBusy, taskActivity: task?.activity) }
     var asking: Bool { !card.isPast && (host.reading["of"].numeric ?? 0) > 0 }
     /// A closing choice waits until every required question has an answer (the captain's Q2 A on the Mac).
@@ -922,8 +926,8 @@ struct PhoneCardPane: View {
     }
 
     /// INF-1919, the Mac's collapsed-thread row at the face's foot: who wrote last in their color and the newest words
-    /// on one line, or the status of a held reply. The end reads working, the unread count with a dot on the chevron,
-    /// or the thread count. A tap, or Command-backslash, turns the card over.
+    /// on one line, or the whole line a held reply waits with. The end reads working, the unread count with a dot on
+    /// the chevron, or the thread count. A tap, or Command-backslash, turns the card over.
     var latestLine: some View {
         let last = messages.last
         let who = last?["who"].text ?? "host"
@@ -935,7 +939,7 @@ struct PhoneCardPane: View {
                     Text(PhoneCardWords.threadWho[who] ?? who).font(PhoneFont.mono).foregroundStyle(PhoneCardThread.color(who))
                 }
                 Text(computerWait ?? last.map(PhoneSentLine.cue) ?? "").font(PhoneFont.caption)
-                    .lineLimit(computerWait == nil ? 1 : 2)
+                    .lineLimit(computerWait == nil ? 1 : nil)
                     .foregroundStyle(computerWait != nil || who == "host" ? PhoneTheme.muted : PhoneTheme.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(state).font(PhoneFont.mono).foregroundStyle(unread > 0 && !working ? PhoneTheme.accent : PhoneTheme.muted)

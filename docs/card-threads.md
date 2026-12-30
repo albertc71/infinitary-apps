@@ -373,8 +373,12 @@ Nothing reads anyone's words.
   The posture carries the typed cut-off (`WorkPosture.hold`: its class, the provider, a spent allowance's reset, and the model a hold for usage credits stands on), so the line names the way back the cut-off contract gives (`docs/quota.md`, "Typed cut-offs"): the reset, on its own; for a model held for usage credits, that the model needs extra usage and goes on once extra usage has room again or the plan resets; signing in again; another login or an updated client for a refusal - and, where the wait can be long, asking the first mate to move the work to another model.
   For a task on a computer that runs work the hold also says where that computer's own sign-in is (`where`, "on Mac mini"), and the line names it: "Claude needs you to sign in again on Mac mini."
   It never offers a Retry that cannot clear the hold.
-- `replyHeldOnComputer`: the reply is saved, not sent, and goes through when the named work computer is back.
-  Desktop, iPhone, iPad and Android read the same hold; it takes precedence over an activity mark from before the computer went out of reach.
+- `replyHeldOnComputer`: the reply is saved and waits until the named work computer is back.
+  It covers a reply not handed over yet, and one handed over before the app noticed the computer was gone.
+  Nobody can say whether that one arrived until the crewmate is seen to read it, so the line never says "not sent".
+  A reply the crewmate read before the computer went keeps the status it had.
+  Desktop, iPhone, iPad and Android read the same hold, on the card and on the card over a task's browser.
+  It takes precedence over an activity mark from before the computer went out of reach.
   An account hold, an update or a computer still catching up does not read as out of reach.
 - `checks`: the author waits for the checks and answers when they finish (the check watch's wake).
 - `job`: the author waits for its own background work.
@@ -819,6 +823,9 @@ Cancellation and terminal session failure retire the task's open cards through `
   `stackActions.test.ts` owns `departureIndex`, `dismissalSuccessor` and the reply that moves nothing.
 - `crewmateCards.emit.test.ts` ("a card reaches the stage at its author's close-out") - the design's recorded exchanges A, B and C replayed at their offsets through the real card, thread and report paths, each answered only at its turn's end, and a card put aside that its crewmate answers mid-turn; `firstmateAgent.turns.test.ts` - case D on the first mate's own card and the mid-turn capture; `cardService.test.ts` - the kept card across a restart.
 - `tests/e2e/thread-waiting.spec.ts` - a reply under a Claude crewmate's card that meets a refusal shows the held waiting line, keeps it across a restart, and loses it to the crewmate's answer once another login serves.
+  A reply to a crewmate on an out-of-reach computer names that computer in the open thread and its folded cue, a card on this computer does not, and the line goes when the computer is back.
+  A reply handed over just before the computer went shows the same line in place of the working one, and is handed over once more on its return.
+  `placedReach.replyWait.test.ts` owns which replies wait on the computer; `HeldReplyWaitTest.kt` the line on Android's card over a browser and whole on a card's front.
   `threadWait.test.ts`,
   `CardThread.test.tsx` and `workPosture.test.ts` own the wait per posture,
   its words and the row;
