@@ -250,16 +250,17 @@ which always starts after the last of them asked and after every write asked bef
 so custody is still read again at every use.
 A pre-check leaves the line just before its crew command is stopped,
 and one asked from a computer that runs work leaves once the longest a command runs (`PROCESS_BOUND_MS`) has passed;
-a use stays in it, since its answer is kept for its intent.
+a use stays in it, since its answer is kept for its intent, unless it is a brokered use whose caller gave up.
 
 A use that meets a silent keyring, as it is asked or before it runs, asks again each second for up to five minutes, and goes on by itself once the keyring answers.
+A brokered use whose caller gives up leaves that read and the wait before the next one at once ("Brokered uses and bounded reads").
 A pre-check, Settings and an Allow on a waiting use's card answer with the silence instead: the card stays, and says the keyring is not answering and to review the use again once it answers.
 Time a use spends waiting on custody is left out of its own time limit (`CustodyWait`).
 A locked or replaced root still ends it at once.
 
 `SecretCustody.silent` says that the store gave no answer the last time it was asked, and `onSilent` tells each change.
 Settings then shows that the keyring is not answering, with Check again in place of Unlock, from the view's `unanswered`;
-a view that something changed under while it waited is drawn again from that silence, without another wait.
+a view that something changed under is drawn again from that silence, without another wait.
 The line an Allow left there about the silence goes once the store answers.
 The feed gets one line, at most once an hour.
 A sealed home reads its credential, not the keyring, so it is never silent.
@@ -1184,9 +1185,11 @@ A raw response remains private for that trusted consumer to take once; neither t
 The owner keeps its registered adapters, their waiting uses and their untaken responses in `BrokeredUses` (`brokeredUses.ts`), behind its own methods.
 A completed brokered operation reports completion without inventing a process exit code.
 An aborted signal on `SecretsSettings.use` ends a use before handover as `cancelled`,
-leaves any silent-keyring wait at once,
+leaves its custody reads and the wait between them at once,
 removes its card and hands nothing over;
 one already handed over ends as its adapter does.
+Opening Secrets is shared by every reader and takes no signal,
+so a use asked while Secrets opens ends once that opening does.
 
 Only an adapter-declared supported read without an explicit Ask or Never rule offers the optional bounded permission.
 It covers the exact checked operation and sealed-record revisions for 600 seconds or 20 uses, whichever ends first, including the approving read.
@@ -1514,7 +1517,8 @@ Every window that shows Secrets, Settings → Devices included, reads the view a
 What the view reads from the keyring, files or programs runs once (`pageFacts.ts`, `sharedRead.ts`): one read at a time, and callers during it share the next, never one begun before they asked.
 A change to the secrets or decisions themselves makes a running read out of date, and the next ask starts its own instead of waiting behind it.
 A read that a change overtakes reads again at most twice, because each change also asks every page to read again, and on a busy home a read that waits for a quiet moment might never end.
-When a read met a silent store, its overtake reread does not ask the store again, so Settings shows the silence after one wait.
+A read that met a silent store, as Secrets opened or later, neither opens nor asks it again when a change overtakes it, so Settings shows the silence after one wait.
+The next ask, or a recovery that replaced the home, opens it again.
 Settings → Devices reads the view once for all its rows (`OpenSecretsForRows`), while each row keeps its own pending switch, error and kept question.
 
 ## Trusted approvals

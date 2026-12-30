@@ -114,7 +114,8 @@ describe("a use whose store stops answering", () => {
 });
 
 describe("telling the person that the keyring is not answering", () => {
-  function home() {
+  /** `check` is this computer's own system check, which each read of the page makes once Secrets is open. */
+  function home(check: () => Promise<boolean> = async () => true) {
     const custody = disposableCustody();
     const setup = vi.spyOn(custody as Required<DisposableCustody>, "setup");
     let hear: (silent: boolean) => void = () => {};
@@ -125,7 +126,7 @@ describe("telling the person that the keyring is not answering", () => {
     const lines: Said[] = [];
     const pushed: string[] = [];
     const { secrets } = startSecrets({
-      host: { custody },
+      host: { custody, authentication: { available: check, confirm: async () => true } },
       userData,
       worktreesDir: join(userData, "worktrees"),
       beforeUse: async () => {},
@@ -259,5 +260,46 @@ describe("telling the person that the keyring is not answering", () => {
       unanswered: true,
       uses: [{ request: use.request, state: "denied" }],
     });
+  });
+
+  // Intent: the same rule where Secrets has not opened yet, such as after a
+  // restart: a page read that a change overtakes does not open a silent store again.
+  it("shows Settings the silence after one wait, though a first opening met it and an ask is withdrawn meanwhile", async () => {
+    let checked = () => {};
+    const h = home(async () => {
+      checked();
+      return true;
+    });
+    const plain = h.custody.read;
+    silence(h.custody, true);
+    await h.secrets.askToKeep(null, {
+      id: "webhook",
+      reason: "Test the webhook",
+      secrets: [{ name: "Webhook key", place: "Test" }],
+    });
+    let reads = 0;
+    let askAgain = (_said: string) => {};
+    const askedAgain = new Promise<string>((resolve) => {
+      askAgain = resolve;
+    });
+    h.custody.read = () => {
+      reads += 1;
+      if (reads === 1) return Promise.resolve({ kind: "unavailable" });
+      askAgain("opened the store again");
+      return new Promise(() => {});
+    };
+    let checks = 0;
+    checked = () => {
+      checks += 1;
+      h.secrets.cancelAsk(null, "webhook");
+    };
+    const shown = await Promise.race([h.secrets.view(), askedAgain]);
+    expect(shown).toMatchObject({ availability: "unavailable", unanswered: true });
+    // The withdrawn ask sent the read back once, and the store was asked once.
+    expect([checks, reads]).toEqual([2, 1]);
+
+    h.custody.read = plain;
+    silence(h.custody, false);
+    expect(await h.secrets.view()).not.toHaveProperty("unanswered");
   });
 });

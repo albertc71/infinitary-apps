@@ -38,17 +38,19 @@ export function pageFacts(host: PageFactsHost) {
  * never end on a busy home.
  */
 async function read({ options, ...host }: PageFactsHost) {
-  let gaveNoAnswer = false;
+  let silentOwner: Owner | undefined;
   for (let rereads = 2; ; rereads -= 1) {
-    const owner = await host.ready().catch(() => undefined);
+    // A store that gave no answer on the previous pass is neither opened nor asked again
+    // during this read: another wait would hold the page for as long as changes keep coming.
+    const stillSilent = () =>
+      silentOwner && host.owner() === silentOwner && silentOwner.protected.silent();
+    const owner = stillSilent() ? silentOwner : await host.ready().catch(() => undefined);
     await host.swept();
     const epoch = host.epoch();
     if (!owner) return undefined;
     const metadata = await owner.protected.metadata();
-    // A store that gave no answer on the previous pass is not asked again during
-    // this read: another wait would hold the page for as long as uses keep ending.
     const availability: SecretsAvailability =
-      gaveNoAnswer && owner.protected.silent() ? "unavailable" : await owner.protected.status();
+      owner === silentOwner && stillSilent() ? "unavailable" : await owner.protected.status();
     // A store that gives no answer is asked nothing more: each question would hold the page for its time limit.
     const unanswered: boolean = availability === "unavailable" && owner.protected.silent();
     // What the store lacks before Secrets can keep anything (`ProtectedSecrets.setup`).
@@ -85,6 +87,6 @@ async function read({ options, ...host }: PageFactsHost) {
         keyringPassword,
       };
     }
-    gaveNoAnswer = host.owner() === owner && unanswered;
+    silentOwner = unanswered ? owner : undefined;
   }
 }
