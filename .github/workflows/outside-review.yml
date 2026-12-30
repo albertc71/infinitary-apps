@@ -6,7 +6,9 @@ name: outside-review
 # reviewer and then a second reader run Claude Code signed in by a dedicated
 # Claude plan's token; a script with no model keeps only what both agree on
 # and decides. While GITHUB_REVIEWS in scripts/intake/sending.mjs is false,
-# nothing is written on GitHub and every decision is a run artifact.
+# nothing is written on GitHub and every decision is a run artifact. A run
+# started with `versions` is a trial over past versions: it never posts and
+# never counts as having read them.
 #
 # Fences, held by tests/outside-review-workflow.test.ts: it starts only on a
 # timer and by hand, never on a pull request event, and never checks out a
@@ -24,6 +26,10 @@ on:
     inputs:
       items:
         description: Pull request numbers to read in place of the whole list, such as 12,34
+        required: false
+        default: ""
+      versions:
+        description: A trial, which posts nothing. Past versions as number@commit@first|update|reply@moment, such as 12@<commit>@first@2026-12-28T09:00:00Z, at most 15
         required: false
         default: ""
 
@@ -142,7 +148,8 @@ jobs:
           fetch outside-review-ledger outside-review.yml
           fetch outside-review-read outside-review.yml
           fetch missing-basics missing-basics.yml
-      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+      - if: ${{ !inputs.versions }}
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         with:
           # GitHub answers a large query with a server error now and then.
           retries: 3
@@ -156,10 +163,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           ITEMS: ${{ inputs.items }}
+          VERSIONS: ${{ inputs.versions }}
         run: |
           node scripts/intake/review/list.ts --pulls "$RUNNER_TEMP/pulls.json" --basics "$RUNNER_TEMP/missing-basics/basics.json" \
             --ledger "$RUNNER_TEMP/outside-review-ledger/ledger.json" --read "$RUNNER_TEMP/outside-review-read/read.json" \
-            --items "$ITEMS" --out "$RUNNER_TEMP/list"
+            --items "$ITEMS" --versions "$VERSIONS" --out "$RUNNER_TEMP/list"
       # Before the ledger counts the reviews: a Claude Code that cannot start
       # fails here once, with no token, and leaves the day's cap unspent.
       - if: ${{ steps.list.outputs.picks != '[]' }}
@@ -199,6 +207,8 @@ jobs:
     env:
       INDEX: ${{ matrix.pick.index }}
       NUMBER: ${{ matrix.pick.number }}
+      VERSIONS: ${{ inputs.versions }}
+      MAIN_THEN: ${{ matrix.pick.main }}
       LIST_ATTEMPT: ${{ needs.list.outputs.attempt }}
     steps:
       - id: checkout
@@ -225,13 +235,30 @@ jobs:
         with:
           name: outside-review-list
           path: ${{ runner.temp }}/list
+      # A trial's reader gets main's files as they were at its version's moment,
+      # outside the checkout: today's main may hold the change itself. The
+      # agent's fence closes every folder but the one named here.
+      - name: Name the files of main the reader may open
+        run: &reader-files |
+          files="$GITHUB_WORKSPACE"
+          if [ -n "$VERSIONS$MAIN_THEN" ]; then
+            if [ -z "$MAIN_THEN" ]; then
+              echo "::error::This trial's pick names no commit of main, and today's main may hold the answer."
+              exit 1
+            fi
+            files="$RUNNER_TEMP/main-then"
+            git fetch --no-tags --depth 1 origin "$MAIN_THEN"
+            mkdir "$files"
+            git archive "$MAIN_THEN" | tar -x -C "$files"
+          fi
+          echo "READER_FILES=$files" >> "$GITHUB_ENV"
       - name: Reviewer, with file reads of main alone
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           node scripts/intake/shadow/agent.mjs --role reviewer --batch "$NUMBER" \
-            --input "$RUNNER_TEMP/list/material/$INDEX/text.txt" --cwd "$GITHUB_WORKSPACE" --home "$RUNNER_TEMP/reviewer-home" \
+            --input "$RUNNER_TEMP/list/material/$INDEX/text.txt" --cwd "$READER_FILES" --home "$RUNNER_TEMP/reviewer-home" \
             --claude "$RUNNER_TEMP/claude-code/node_modules/.bin/claude" \
             --out "$RUNNER_TEMP/out/review-$INDEX.json" --usage "$RUNNER_TEMP/out/usage-reviewer-$INDEX.json"
       - if: ${{ always() }}
@@ -259,6 +286,8 @@ jobs:
     env:
       INDEX: ${{ matrix.pick.index }}
       NUMBER: ${{ matrix.pick.number }}
+      VERSIONS: ${{ inputs.versions }}
+      MAIN_THEN: ${{ matrix.pick.main }}
       LIST_ATTEMPT: ${{ needs.list.outputs.attempt }}
     steps:
       - id: checkout
@@ -297,6 +326,9 @@ jobs:
             --review "$RUNNER_TEMP/first/review-$INDEX.json" --out "$RUNNER_TEMP/second.txt"
       - if: ${{ steps.input.outputs.wanted == 'true' }}
         run: bash scripts/intake/shadow/install-claude.sh "$RUNNER_TEMP/claude-code"
+      - name: Name the files of main the reader may open
+        if: ${{ steps.input.outputs.wanted == 'true' }}
+        run: *reader-files
       - name: Second reader, with file reads of main alone
         if: ${{ steps.input.outputs.wanted == 'true' }}
         env:
@@ -304,7 +336,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           node scripts/intake/shadow/agent.mjs --role confirmer --batch "$NUMBER" \
-            --input "$RUNNER_TEMP/second.txt" --cwd "$GITHUB_WORKSPACE" --home "$RUNNER_TEMP/confirmer-home" \
+            --input "$RUNNER_TEMP/second.txt" --cwd "$READER_FILES" --home "$RUNNER_TEMP/confirmer-home" \
             --claude "$RUNNER_TEMP/claude-code/node_modules/.bin/claude" \
             --out "$RUNNER_TEMP/out/second-$INDEX.json" --usage "$RUNNER_TEMP/out/usage-confirmer-$INDEX.json"
       - if: ${{ always() }}
@@ -366,7 +398,8 @@ jobs:
           path: ${{ runner.temp }}/decided/decisions.json
           retention-days: 14
       # What each pull request was when it was read, so the next list leaves it out until something happens on it.
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - if: ${{ !inputs.versions }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: outside-review-read
           path: ${{ runner.temp }}/decided/read.json
@@ -374,7 +407,7 @@ jobs:
 
   post:
     needs: decide
-    if: ${{ !cancelled() && needs.decide.result == 'success' && needs.decide.outputs.posts == 'true' && github.ref == 'refs/heads/main' }}
+    if: ${{ !cancelled() && needs.decide.result == 'success' && needs.decide.outputs.posts == 'true' && !inputs.versions && github.ref == 'refs/heads/main' }}
     name: ${{ github.event_name == 'schedule' && 'Every 30 minutes' || 'Manual request' }} · Post reviews
     runs-on: ubuntu-24.04
     timeout-minutes: 25

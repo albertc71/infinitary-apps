@@ -35,6 +35,7 @@ import { canonical, sha256 } from "./custody";
 import {
   errorTail,
   failureOf,
+  libraryNotLoaded,
   presentHere,
   type RunCopies,
   type StartCode,
@@ -269,11 +270,12 @@ export function copiedSlots(facts: RecipientFacts): CopiedSlot[] {
  * a name or content, and absent when it left none or they could not be read.
  * `failure` is why a run that failed did, from the closed list (`failureOf`),
  * worked out before the folder goes; `notStarted` is a start the system
- * refused, so nothing ran.
+ * refused, so nothing ran. `libraryNotLoaded` is a signal end the system's
+ * loader explains (`libraryNotLoaded`).
  */
 export type LaunchResult =
   | { exitCode: number; filesRemoved?: number; failure?: SecretUseFailure }
-  | { signal: string; filesRemoved?: number; failure?: SecretUseFailure }
+  | { signal: string; filesRemoved?: number; failure?: SecretUseFailure; libraryNotLoaded?: true }
   | { notStarted: StartCode }
   | "changed"
   | "undeliverable";
@@ -618,11 +620,18 @@ export async function prepareRecipient(
               await runCopies(),
               presentHere,
             ))().catch(() => undefined);
+          const unloaded =
+            "signal" in ended &&
+            (await errorTail(stderr).then(
+              (errors) => libraryNotLoaded(ended.signal, errors),
+              () => false,
+            ));
           const filesRemoved = await filesLeft(runDir, runs.values()).catch(() => 0);
           return {
             ...ended,
             ...(filesRemoved > 0 ? { filesRemoved } : {}),
             ...(failure ? { failure } : {}),
+            ...(unloaded ? { libraryNotLoaded: true as const } : {}),
           };
         } finally {
           await stderr.close();

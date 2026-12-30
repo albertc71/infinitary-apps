@@ -31,7 +31,7 @@ import {
 import { secretsMoveRefusal } from "../settings/secretsMove";
 import { searchableCard } from "./cardSearchRows";
 import { cardStage } from "./cardStage";
-import { callRefusal, mainMessageRefusal } from "./composer";
+import { callRefusal, mainMessageRefusal, otherCallEndRefusal } from "./composer";
 import { shownCardSections } from "./sectionSearchRows";
 import {
   cardFindable,
@@ -97,6 +97,8 @@ export type WindowFacts = {
   dialogOpen: boolean;
   /** A call with the first mate is on or connecting. */
   onCall?: boolean;
+  /** A call is on another device. */
+  callElsewhere?: boolean;
   /** The open picture viewer offers Point at on its picture: the one command a viewer lets through. */
   viewerPointAt?: boolean;
   /** The picture viewer is open over a card, with its picture or recording to save. */
@@ -132,8 +134,12 @@ export type WindowFacts = {
   taskMove?: boolean;
   /** The shown task record's Model value opens its model menu. */
   taskSwitchModel?: boolean;
-  /** The shown card's Critique, Advise or Review carefully draws its model menu's chevron. */
+  /** The shown card's button has a menu: a review's models or an Allow's yeses. */
   cardsReviewModel?: boolean;
+  /** The shown card holds picks brought over from an ended card, with their Clear. */
+  cardsBroughtOver?: boolean;
+  /** The shown card's approval has the settings menu. */
+  cardsBuildSettings?: boolean;
   /** The shown record offers Close as done (INF-3169's plan, piece 3). */
   taskCloseDone?: boolean;
   /**
@@ -295,6 +301,7 @@ function choiceRefusals(): {
 
 const WAITS_FOR_CARD = new Set<ShellCommandId>([
   ...CARD_CHOICE_COMMANDS,
+  "cards.clear-brought-over",
   "cards.done",
   "cards.decline",
   "cards.minimize",
@@ -519,6 +526,10 @@ const REFUSALS: Readonly<
     facts.taskSwitchModel ? null : m.refuseShowAStartedTaskThatCanSwitchModel(),
   "cards.review-model": (_s, facts) =>
     facts.cardsReviewModel ? null : m.refuseShowACardWithAModelMenu(),
+  "cards.clear-brought-over": (_s, facts) =>
+    facts.cardsBroughtOver ? null : m.refuseThisCardHasNoBroughtPicks(),
+  "cards.build-settings": (_s, facts) =>
+    facts.cardsBuildSettings ? null : m.refuseShowAPlanWithASettingsMenu(),
   "task.close-done": (_s, facts) =>
     facts.taskCloseDone ? null : m.refuseShowAStartedTasksRecordFirst(),
   "task.edit-tags": (_s, facts) =>
@@ -598,8 +609,10 @@ const REFUSALS: Readonly<
   // which says so while it holds nothing yet.
   "firstmate.reply": () => null,
   // Whether a live voice model is ready is the core's to say; the call says why it could not start.
-  // A call on may always be ended; a new one waits for what holds the message box, as the Call button does.
-  "call.toggle": (s, facts) => (facts.onCall ? null : callRefusal(s)),
+  // A call on may always be ended, one on another device while the first mate's computer is in reach; a new one waits
+  // for what holds the message box, as the Call button does.
+  "call.toggle": (s, facts) =>
+    facts.onCall ? null : facts.callElsewhere ? otherCallEndRefusal(s) : callRefusal(s),
   "call.mute": (s, facts) =>
     facts.onCall ? null : s.callsShown ? m.refuseNoCallIsOn() : m.refuseCallsAreNotInThisBuild(),
   "firstmate.interrupt": (s) => {

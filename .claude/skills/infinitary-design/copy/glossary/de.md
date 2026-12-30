@@ -91,6 +91,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | crew section (a runbook's guidance for crewmates) | Crew-Abschnitt | Masculine, plural "Crew-Abschnitte"; listed among a runbook's changed parts. |
 | Crew use (a secret's label for Always allowed or Asks you) | Nutzung durch die Crew | |
 | crewmate | Crewmitglied | Neuter, so "sein Crewmitglied", "es". |
+| critic (the model a Critique press asks) | Kritiker | On its plan card's Critique block. |
 | custom API | eigene API | A connection to a model server the person adds; "Eigene API hinzufügen". |
 | decision / note (card kinds) | Entscheidung / Notiz | |
 | Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | Entscheidungskarten / Mich fragen / Standards vorschlagen / Automatisch entscheiden | |
@@ -195,6 +196,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Models board | Modelltafel | The board of models under Intelligenz in the settings. |
 | Most added (an order of Community's Find) | Am häufigsten hinzugefügt | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | Mount | Masculine, plural "Mounts"; the Linux word, kept. |
+| mounted (a disk or folder, inside another folder) | eingebunden | A disk or folder attached inside another folder: "dort ist ein Datenträger eingebunden". |
 | Move to a computer (the button on a task's record) | Auf Computer verschieben | Opens the picker beside Verschieben auf; its confirm button is Verschieben. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Ohne das verschieben | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Not now | Nicht jetzt | |
@@ -334,6 +336,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Waiting on you (board lane) | Wartet auf dich | |
 | warm working copy | bereitgehaltene Arbeitskopie |  |
 | watch (on a crewmate's change while its checks run) | Beobachtung, beobachten | "Die Beobachtung endet". |
+| web address (where a browser opens the first mate) | Webadresse | Control from a web browser's panel; its words never say certificate, HTTPS or DNS. |
 | web search (Settings > Intelligence list) | Websuche | Exa Free keeps its own name. |
 | where the project lives | wo das Projekt liegt | "dort, wo das Projekt liegt". |
 | workflow run (GitHub Actions) | Workflow-Lauf | Masculine; "Ein Workflow-Lauf schlägt fehl"; the workflow itself stays "Workflow". |

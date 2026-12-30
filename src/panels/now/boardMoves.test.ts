@@ -270,12 +270,12 @@ describe("a tile's ⋯ menu", () => {
       "Drop task",
     ]);
     expect(entries[1]).toMatchObject({
-      detail: "May start at once · asks once",
+      detail: "May start at once\u2003asks once",
       target: "queued",
       disabled: false,
     });
     expect(entries[2]).toMatchObject({
-      detail: "Asks once · the record's Start",
+      detail: "Asks once\u2003the record's Start",
       target: "working",
     });
     expect(entries.at(-1)).toMatchObject({ danger: true, target: "drop", detail: "Asks once" });
@@ -285,7 +285,7 @@ describe("a tile's ⋯ menu", () => {
     const entries = boardMenuOf(blocked, "backlog", NO_CARD);
     expect(entries[1]).toMatchObject({
       label: "Queue it",
-      detail: "Starts by itself once FI3-3 is done · at once",
+      detail: "Starts by itself once FI3-3 is done\u2003at once",
       disabled: false,
     });
     expect(entries[2]).toMatchObject({
@@ -302,7 +302,7 @@ describe("a tile's ⋯ menu", () => {
       "---",
       "Drop task",
     ]);
-    expect(queuedEntries[1]).toMatchObject({ detail: "Waits for your word again · at once" });
+    expect(queuedEntries[1]).toMatchObject({ detail: "Waits for your word again\u2003at once" });
     expect(queuedEntries[2]).toMatchObject({ disabled: true });
     // A parent's Drop task runs with its parts open, which stay planned (INF-3169's one drop).
     expect(boardMenuOf(parent, "backlog", NO_CARD).at(-1)).toMatchObject({
@@ -385,12 +385,12 @@ describe("a tile's ⋯ menu", () => {
     expect(pinOf(boardMenuOf(backlog, "backlog", NO_CARD))).toMatchObject({
       id: "pin",
       label: "Pin",
-      detail: "Keeps it at the top of Tasks · at once",
+      detail: "Keeps it at the top of Tasks\u2003at once",
     });
     expect(pinOf(boardMenuOf({ ...working, pinnedAt: 7 }, "working", NO_CARD))).toMatchObject({
       id: "pin",
       label: "Unpin",
-      detail: "Lists it under its state in Tasks again · at once",
+      detail: "Lists it under its state in Tasks again\u2003at once",
     });
   });
 });

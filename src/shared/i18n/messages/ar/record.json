@@ -472,6 +472,7 @@
     "many": "{count} أخرى",
     "other": "{count} أخرى"
   },
+  "recordFolderHoldsMount": "يبقى {folder} في مكانه، لأنه قد يكون فيه قرص أو مجلد لا يزال مربوطًا.",
   "recordFromCommand": "{words} عبر {command}.",
   "recordFromCommandStop": "{words}. عبر {command}.",
   "recordFromPanel": "{words} من لوحة {panel}.",
@@ -565,6 +566,8 @@
     "other": "المعرفة: {count}"
   },
   "recordMoreValidation": "التحقق المباشر",
+  "recordMountsStill": "لا يزال هناك قرص أو مجلد مربوط",
+  "recordMountsUnread": "لم يتمكن التطبيق من معرفة ما إذا كان هناك قرص أو مجلد مربوط",
   "recordMoveCancel": "إلغاء النقل",
   "recordMoveCancelling": "جارٍ إلغاء النقل: تبقى على {computer} حالما يؤكد {computer} ذلك. تنتظر الرسائل الموجهة إليها حتى ذلك الحين.",
   "recordMoveCancellingHere": "جارٍ إلغاء النقل: تبقى على هذا الحاسوب حالما يؤكد هذا الحاسوب ذلك. تنتظر الرسائل الموجهة إليها حتى ذلك الحين.",
@@ -617,6 +620,7 @@
   "recordNoteAwayCopyBackSaved": "عاد {computer}: توقف عن تشغيل هذه المهمة، وتبقى نسخة العمل التي تركتها هناك في مكانها؛ وما كانت تحويه ولم يُدمج قط محفوظ {here} في {ref}",
   "recordNoteAwayCopyRemovedNothing": "أُزيلت هناك نسخة العمل التي تركتها هذه المهمة على {computer}؛ ولم تكن تحوي شيئًا لم يُدمج",
   "recordNoteAwayCopyRemovedSaved": "أُزيلت هناك نسخة العمل التي تركتها هذه المهمة على {computer}؛ وما كانت تحويه ولم يُدمج قط يبقى محفوظًا {here} في {ref}",
+  "recordNoteCopyKeptMounts": "أُبقيت نسخة العمل: {why}",
   "recordNoteCrewAnotherComputer": "حاسوب آخر",
   "recordNoteCrewAnsweredAskAgain": "ردّ التطبيق على {tool} بـ «اسأل مجددًا» نيابةً عن فرد الطاقم: بقي بلا إجابة طوال {waited}",
   "recordNoteCrewAnsweringAgain": {
@@ -942,6 +946,7 @@
   "recordNoteTaskBacklogFirstmateWhy": "أعاد نائب القبطان هذه المهمة التي بدأت إلى المهام المؤجلة. عملها محفوظ، وهي تنتظر كلمتك. {why}",
   "recordNoteTaskBacklogYou": "أعدتَ هذه المهمة التي بدأت إلى المهام المؤجلة. عملها محفوظ، وهي تنتظر كلمتك.",
   "recordNoteTaskBacklogYouWhy": "أعدتَ هذه المهمة التي بدأت إلى المهام المؤجلة. عملها محفوظ، وهي تنتظر كلمتك. {why}",
+  "recordNoteTaskCachesMounts": "احتُفظ بذاكرات البناء المؤقتة: {why}",
   "recordNoteTaskCaptainStop": "سجّل نائب القبطان أنك طلبت أن تنتظر هذه المهمة. تبقى متوقفة حتى تبدأ من جديد.",
   "recordNoteTaskConfirmationCorrected": "صحّح القبطان التأكيد السابق. لا يُلغي ذلك العمل الذي استمر بالفعل.",
   "recordNoteTaskConversationFolded": "طُويت محادثتها في ملخص",
@@ -1003,6 +1008,7 @@
   "recordNoteTaskLeftoverUnnamedProgramSurvived": "لا يزال برنامج ({pid}) يعمل",
   "recordNoteTaskLeftoversAtClose": "البقايا عند الإغلاق: {part}.",
   "recordNoteTaskLeftoversAtCloseKept": "عند الإغلاق: {part}.",
+  "recordNoteTaskLeftoversMounts": "احتُفظ بالملفات المتبقية: {why}",
   "recordNoteTaskLeftoversRemoved": {
     "plural": "count",
     "zero": "أُزيلت الملفات المتبقية: {count} شيء تركه فرد طاقمها، {size}",
@@ -1048,7 +1054,7 @@
   "recordNoteTaskUpdatedFrom": "حُدّثت: {changes}، بناءً على {direction}",
   "recordNoteTaskValidation": "التحقق المباشر: {kind}",
   "recordNoteTaskValidationAnswered": "أجاب القبطان عن طلب تحقق مباشر",
-  "recordNoteTaskValidationConsent": "التحقق المباشر: {kind} · {consent}",
+  "recordNoteTaskValidationConsent": "التحقق المباشر: {kind}\u2003{consent}",
   "recordNoteTaskValidationDecision": "قرار",
   "recordNoteTaskValidationEffectState": "حالة الأثر",
   "recordNoteTaskValidationPlan": "خطة",
@@ -1179,12 +1185,12 @@
   "recordShowCard": "عرض البطاقة",
   "recordShowEarlier": {
     "plural": "count",
-    "zero": "عرض الأقدم · {count}",
-    "one": "عرض الأقدم · {count}",
-    "two": "عرض الأقدم · {count}",
-    "few": "عرض الأقدم · {count}",
-    "many": "عرض الأقدم · {count}",
-    "other": "عرض الأقدم · {count}"
+    "zero": "عرض الأقدم\u2003{count}",
+    "one": "عرض الأقدم\u2003{count}",
+    "two": "عرض الأقدم\u2003{count}",
+    "few": "عرض الأقدم\u2003{count}",
+    "many": "عرض الأقدم\u2003{count}",
+    "other": "عرض الأقدم\u2003{count}"
   },
   "recordSourceGone": "لم يعد هذا المصدر التاريخي متاحًا.",
   "recordStart": "بدء",
@@ -1215,7 +1221,7 @@
   "recordToldCrewmate": "قلت لفرد الطاقم: {words}",
   "recordToldCrewmateSomething": "قلت شيئًا لفرد الطاقم.",
   "recordTryAgain": "إعادة المحاولة",
-  "recordUndated": "بلا تاريخ · {summary}",
+  "recordUndated": "بلا تاريخ\u2003{summary}",
   "recordUnlinkedBlockedBy": "لم تعد «{title}» تعيقها",
   "recordUnlinkedDiscoveredFrom": "لم تعد «{title}» مهمة لاحقة",
   "recordUnlinkedRelated": "لم تعد مرتبطة بـ «{title}»",
@@ -1223,7 +1229,7 @@
   "recordUnreadable": "تعذّرت قراءة هذا السجل.",
   "recordUseConcept": "مفهوم",
   "recordUseCurrentRevision": "استُخدم التعديل {revision}، وهو الحالي",
-  "recordUseEarlierRevision": "استُخدم التعديل {revision} · التعديل الحالي {current}",
+  "recordUseEarlierRevision": "استُخدم التعديل {revision}، التعديل الحالي {current}",
   "recordUseFinding": "نتيجة",
   "recordUseRetired": "مُستبعَد منذ ذلك",
   "recordUsesMore": {

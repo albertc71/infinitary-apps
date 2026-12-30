@@ -20,7 +20,7 @@
   "communityAwayOwn": "{computer} ist außer Reichweite. Was du hinzugefügt und erstellt hast, erscheint, sobald er wieder erreichbar ist.",
   "communityAwayRead": "{computer} ist außer Reichweite. Was andere teilen, erscheint, sobald er wieder erreichbar ist.",
   "communityBackTo": "Zurück zu {tab}",
-  "communityBy": "von {author} · v{version}",
+  "communityBy": "von {author}\u2003v{version}",
   "communityByAuthor": "von {author}",
   "communityCrewCare": "Sorgfalt",
   "communityCrewChanges": "Reviews einer Änderung an {files}",

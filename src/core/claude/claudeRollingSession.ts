@@ -43,8 +43,8 @@ import { ClaudeFoldProgress } from "./claudeFoldProgress";
 import { type ClaudeInsideTools, claudeOwnPlaces, insideToolsOf } from "./claudeInsideTools";
 import { canonicalClaudeModelId } from "./claudeModelCatalog";
 import { claudeModelName } from "./claudeModels";
-import { withClaudeNetwork } from "./claudeNetwork";
 import { ClaudeOpeningResources } from "./claudeOpeningResources";
+import { withClaudePersonEnv } from "./claudePersonEnv";
 import { stagedSkillPlugins } from "./claudeProjectResources";
 import {
   CLAUDE_CONTROL_PROFILE,
@@ -364,6 +364,11 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       this.settle(new StoppedBeforeStartError());
       return;
     }
+    // A close asked while a client already attached was made ready: it takes no prompt.
+    if (this.life !== "open") {
+      this.settle(new Error(ENDED_TEXT));
+      return;
+    }
     const running: Running = {
       kind: "running",
       by: "prompt",
@@ -378,9 +383,9 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       this.push(connection, "steer", steer.text, steer.images, steer.order);
     // Keep a stop asked before attachment; only interrupt after the prompt
     // and its early steers are in the client's input.
-    if (mine.stopAsked || this.life === "disposing") {
+    if (mine.stopAsked) {
       // A bound watches from its request; a plain stop watches from send.
-      if (mine.stopAsked?.cut !== undefined) running.interrupt = mine.stopAsked;
+      if (mine.stopAsked.cut !== undefined) running.interrupt = mine.stopAsked;
       void this.interrupt();
     } else void this.readAhead();
   }
@@ -673,7 +678,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
 
   /**
    * Ends input only after a settled turn - an open prompt or continuation
-   * is interrupted first - and lets the client exit on its own, which is
+   * is interrupted first, and a prompt whose client is still starting is
+   * refused with no client started for it - and lets the client exit on its own, which is
    * when it writes the last of its transcript. The store stays leased until
    * it has, at most `DISPOSE_LIMIT_MS` before the client is stopped.
    */
@@ -879,8 +885,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         await this.deps.accessSettings?.().catch(() => undefined),
         claudeEnvFor(env, configDir),
       );
-      const network = await this.deps.network?.().catch(() => undefined);
-      if (network) env = withClaudeNetwork(env, network);
+      const person = await this.deps.personEnv?.().catch(() => undefined);
+      if (person) env = withClaudePersonEnv(env, person);
       costReports = await subscribeCostReports({
         deps: this.deps,
         env,
@@ -990,7 +996,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   }
 
   private stillServing(mine: Starting): void {
-    if (this.disposed) throw new Error(ENDED_TEXT);
+    // A session still closing counts: its owner is gone, so a client started now would work for nobody.
+    if (this.life !== "open") throw new Error(ENDED_TEXT);
     if (this.turn !== mine) {
       throw new Error("The turn ended before Claude attached.");
     }

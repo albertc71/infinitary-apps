@@ -40,10 +40,12 @@ public enum PhoneJSON: Codable, Sendable, Equatable {
 
 /// The "You asked" line's message: when the captain sent it and their words, whole (INF-1610).
 /// A question's words, shared by the card's asked line and the conversation's question bubble.
-/// Folded, whitespace runs together; opened, the original paragraphs remain (INF-1963, INF-2219).
+/// Folded, whitespace runs together, save the gap between a click's words and what was written with it; opened, the
+/// original paragraphs remain (INF-1963, INF-2219).
 public func phoneQuestionWords(_ text: String, open: Bool) -> String {
-    let words = open ? text.trimmingCharacters(in: .whitespacesAndNewlines)
-        : text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    let words = open ? trimmed
+        : trimmed.split { $0.isWhitespace && String($0) != PhoneWords.factGap }.joined(separator: " ")
     return words.isEmpty ? PhoneMessages.phoneAskedPicture() : words
 }
 
@@ -85,12 +87,12 @@ public struct PhoneAsked: Equatable, Sendable {
     public var shown: String {
         guard kind == .chose else { return text }
         let written = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        return written.isEmpty ? (choice ?? "") : "\(choice ?? "") · \(written)"
+        return written.isEmpty ? (choice ?? "") : "\(choice ?? "")\(PhoneWords.factGap)\(written)"
     }
     /// Folded, the lines of a long message run together; opened, its paragraphs stay as written.
     public func words(open: Bool) -> String { phoneQuestionWords(shown, open: open) }
-    /// "You asked · 9:10 AM", with the date in front when it was not today, as the Mac writes it, then
-    /// "· through 3 tasks" when the source is on another task; "From INF-2081" for the nearest task.
+    /// "You asked", a gap, "9:10 AM", with the date in front when it was not today, as the Mac writes it, then
+    /// "through 3 tasks" when the source is on another task; "From INF-2081" for the nearest task.
     public func label(now: Date = Date(), calendar: Calendar = .current) -> String {
         if kind == .from { return PhoneMessages.phoneAskedFrom(key: key ?? "") }
         let name: String

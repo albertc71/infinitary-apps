@@ -21,7 +21,7 @@
   "communityAwayOwn": "{computer} está fora de alcance. O que você adicionou e criou aparecerá quando ele voltar.",
   "communityAwayRead": "{computer} está fora de alcance. O que as pessoas compartilham aparecerá quando ele voltar.",
   "communityBackTo": "Voltar para {tab}",
-  "communityBy": "por {author} · v{version}",
+  "communityBy": "por {author}\u2003v{version}",
   "communityByAuthor": "por {author}",
   "communityCrewCare": "Cuidado",
   "communityCrewChanges": "Revisões de uma mudança em {files}",

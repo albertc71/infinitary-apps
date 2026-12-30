@@ -70,6 +70,11 @@ export type ForgeChange = {
   /** Where the person can open it; null where the host has no page for it. */
   url: string | null;
   branch: string;
+  /**
+   * The app's own batch, whose record names its branch: a project may name batch branches as it
+   * likes, so `branch` alone need not tell.
+   */
+  batch?: true;
   headSha: string;
   /** Source repository when the host reports it, including when the source is a fork. */
   headRepo?: string;
@@ -153,9 +158,10 @@ export type ForgeCheck = {
    */
   summary?: boolean;
   /**
-   * A `pending` row for a workflow the version is expected to run and has no
-   * run of yet (`awaitedWorkflows.ts`): the app's own marker, never a check
-   * that ran.
+   * A row for a workflow the version is expected to run and has no run of
+   * (`awaitedWorkflows.ts`), or for a check skipped on a batch's newly named
+   * branch (`batches/workflows.ts`): the app's own marker, never a check that
+   * ran.
    */
   awaited?: true;
   ref?: string;

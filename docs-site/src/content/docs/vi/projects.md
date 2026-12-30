@@ -230,6 +230,7 @@ Một dự án chỉ nằm trên máy tính nơi thuyền phó của bạn sốn
 Khi một thay đổi đã sẵn sàng, thủy thủ của nó mang đến cho bạn một thẻ gộp.
 Nút của thẻ cho biết nó làm gì, chẳng hạn **Gộp pull request**, **Gộp nhánh** hoặc **Gộp trong lô tiếp theo**.
 Nếu các kiểm tra vẫn đang chạy, nút sẽ ghi **Gộp khi các kiểm tra đạt**, và Infinitary sẽ gộp khi chúng đạt.
+Trên GitHub, các lần chạy workflow được tính cho một pull request là những lần do chính nó khởi chạy và những lần do việc đẩy lên nhánh của nó khởi chạy; một lần chạy được khởi chạy bằng tay hoặc theo lịch không giữ việc gộp pull request lại, cũng không cho nó đi qua.
 
 Trên một dự án dùng pull request theo lô, bảng **Lô** cho phép bạn tự điều khiển các lô của dự án, và thuyền phó của bạn cũng làm như vậy khi bạn yêu cầu.
 **Bắt đầu ngay** bắt đầu lô đang chờ trước khi hết thời gian chờ giữa các lô.

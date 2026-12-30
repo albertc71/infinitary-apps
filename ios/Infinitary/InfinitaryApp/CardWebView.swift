@@ -57,6 +57,9 @@ import SwiftUI
     private let part: Part
     private let covering: PhoneJSON?
     private let keys: [String]
+    /// The body's camera and microphone, which only a waiting card's own body may ask for: never a past or ended card, a
+    /// fact strip or a cover (docs/live-prototype-security.md, "Camera and microphone").
+    let capture: CardCapture?
     /// The body's own fact strip, once the page has split it off; nil when the card takes none.
     var facts: String?
     var onReading: ((PhoneJSON) -> Void)?
@@ -98,6 +101,7 @@ import SwiftUI
         self.card = card; self.session = session; self.fill = fill; self.part = part; self.keys = keys
         self.heightLag = heightLag; self.covering = part == .cover ? covering : nil
         granted = Self.liveReads(card, part: part)
+        capture = part == .body && !card.isPast && card.value["ended"] == .null ? CardCapture(card: card.id) : nil
     }
 
     /// INF-5531 piece 2: the live reads and views the body's own script may subscribe to now, as the Mac grants them
@@ -162,7 +166,9 @@ import SwiftUI
         self.colorTheme = colorTheme
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
-        configuration.mediaTypesRequiringUserActionForPlayback = .all
+        // A body that may capture plays a muted video with no press, which the capture's own picture needs, and holds its
+        // sound for one in `CardSoundHold`, which lets a capture start sound, as WebKit's own rule does not.
+        configuration.mediaTypesRequiringUserActionForPlayback = capture == nil ? .all : []
         configuration.allowsInlineMediaPlayback = true
         let assets = CardAssets(session: session)
         self.assets = assets
@@ -174,6 +180,14 @@ import SwiftUI
         // INF-3468: where the body's focused text box sits, so the card keeps a margin under the whole box as it types.
         configuration.userContentController.addUserScript(CardFocus.script)
         configuration.userContentController.add(CardFocusReader(), contentWorld: CardFocus.world, name: CardFocus.handler)
+        if let capture {
+            #if DEBUG
+            CardCapture.standIn(configuration.preferences)
+            #endif
+            configuration.userContentController.addUserScript(CardSoundHold.script)
+            configuration.userContentController.addUserScript(CardPresses.script)
+            configuration.userContentController.add(CardPressesReader(capture), contentWorld: CardPresses.world, name: CardPresses.handler)
+        }
         let view = CardBodyView(frame: .zero, configuration: configuration)
         view.revealsTyping = true
         view.onLayout = { [weak self] in self?.revealIfShown() }
@@ -196,13 +210,14 @@ import SwiftUI
         // WebKit ignores the hidden-children flag, and hiding the frame inside the page sticks on iOS 27.0.
         view.isAccessibilityElement = true; view.isUserInteractionEnabled = false
         // INF-1337: the card's own scroller or swipe moves this whole view with the finger, which the page cannot tell.
-        view.addGestureRecognizer(PressMoveWatch { [weak self] in self?.pressMoved() })
+        view.addGestureRecognizer(PressMoveWatch(moved: { [weak self] in self?.pressMoved() }, tapped: { [weak self] in self?.capture?.tapped() }))
         self.view = view
+        capture?.attach(view) { [weak self] in self?.fail() }
         applyReach()
         // Agent HTML is assigned to an opaque iframe's srcdoc, never interpolated into this parent.
         // Its own hash policy narrows this parent's inline permission. Neither realm can use the network.
         // INF-3460: a kept body that drew while it moved between places is revealed once it reaches the window again.
-        view.onWindow = { [weak self] in self?.loadOnWindow(); self?.revealIfShown() }
+        view.onWindow = { [weak self] in self?.loadOnWindow(); self?.revealIfShown(); self?.capture?.look() }
         page = Self.pageHTML
         loadOnWindow()
         watch = CardWatchdog()
@@ -232,12 +247,14 @@ import SwiftUI
     /// host reads the catalog and the language it sets from it (scripts/generate-phone-cards.ts).
     static let pageHTML = """
     <!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' app-frame://runtime; style-src 'unsafe-inline'; frame-src about:; img-src data: app-frame:; font-src app-frame:; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' app-frame://runtime blob:; style-src 'unsafe-inline'; frame-src about:; img-src data: app-frame:; font-src app-frame:; base-uri 'none'; form-action 'none'">
     <style>html,body{margin:0;padding:0;background:transparent}iframe{width:100%;border:0}</style>
     <script src="app-frame://runtime/CardCatalog.generated.js"></script>
     <script src="app-frame://runtime/CardHost.generated.js"></script></head><body></body></html>
     """
     private var page: String?
+    /// The page's own load is under way: the one navigation its address is let through for.
+    @ObservationIgnored private var loading = false
     /// The card is shared as a link (docs/card-links.md, "What came in from the link"): its body also runs the author's
     /// vote drawing, which only a mount can add, so a body already mounted loads its page again.
     @ObservationIgnored private(set) var votes = false
@@ -266,7 +283,8 @@ import SwiftUI
     private func loadOnWindow() {
         guard let view, view.window != nil, let page else { return }
         self.page = nil
-        view.loadHTMLString(page, baseURL: nil)
+        loading = true
+        view.loadHTMLString(page, baseURL: CardCapture.address)
     }
 
     func close() {
@@ -277,6 +295,8 @@ import SwiftUI
         view?.configuration.userContentController.removeScriptMessageHandler(forName: "cardHost", contentWorld: .page)
         view?.configuration.userContentController.removeScriptMessageHandler(forName: CardClaims.handler, contentWorld: CardClaims.world)
         view?.configuration.userContentController.removeScriptMessageHandler(forName: CardFocus.handler, contentWorld: CardFocus.world)
+        view?.configuration.userContentController.removeScriptMessageHandler(forName: CardPresses.handler, contentWorld: CardPresses.world)
+        capture?.gone()
         assets?.cancel(); assets = nil
         view?.stopLoading(); view?.navigationDelegate = nil; view?.uiDelegate = nil; view = nil
         detachDraft?(); detachDraft = nil
@@ -329,6 +349,20 @@ import SwiftUI
         textScale = scale
         view?.callAsyncJavaScript("window.phoneCard?.textScale(value)", arguments: ["value": scale], in: nil, in: .page, completionHandler: nil)
     }
+
+    /// The body moved within its card, as when the camera and microphone's row above it goes. WebKit answers accessibility
+    /// with each control's last place until its page lays out again, so VoiceOver would press beside a moved button: the
+    /// page lays out once the move has settled.
+    func bodyMoved() {
+        guard mounted else { return }
+        settling?.cancel()
+        settling = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            _ = try? await self?.view?.evaluateJavaScript("window.phoneCard?.moved()")
+        }
+    }
+    @ObservationIgnored private var settling: Task<Void, Never>?
 
     /// INF-1263 / INF-1574: the body takes taps and reaches accessibility, and the footer enables, only once
     /// the view's own layout holds the drawn height, so nothing is offered where the 48-point placeholder clipped it.
@@ -495,6 +529,7 @@ import SwiftUI
     /// the focus a question step put on a question, so the body's bridge presses it on that question's control itself.
     private func questionKey(_ key: String, shift: Bool) {
         guard cardReady, failure == nil, let view else { return }
+        capture?.keyed()
         view.callAsyncJavaScript("window.phoneCard?.questionKey(key, shift)", arguments: ["key": key, "shift": shift],
                                  in: nil, in: .page, completionHandler: nil)
     }
@@ -527,6 +562,7 @@ import SwiftUI
             var facts: [String: PhoneJSON] = ["actions": .array(card.actions)]
             for key in ["reviewTaskId", "risk"] where card.value[key] != .null { facts[key] = card.value[key] }
             fields["card"] = .object(facts)
+            if let capture { fields["capture"] = .object(["offers": .bool(true), "used": .bool(capture.used)]) }
             fields["marks"] = card.value["changes"]["marks"] == .null ? .array([]) : card.value["changes"]["marks"]
             input = .object(fields)
         }
@@ -539,6 +575,7 @@ import SwiftUI
             input = .object(fields)
         }
         hearReads()
+        capture?.pageLoaded()
         do {
             mounted = true
             webView.callAsyncJavaScript("await window.phoneCard.mount(input)", arguments: ["input": try input.foundation], in: nil, in: .page) { [weak self] result in
@@ -554,6 +591,10 @@ import SwiftUI
               let payload = try? PhoneJSON.read(message.body), let type = payload["type"].text else {
             // i18n-exempt: a refusal to a frame that may never call the host, not shown
             replyHandler(nil, "This frame has no native access."); return
+        }
+        if type.hasPrefix("capture-") || type == "press" {
+            Task { replyHandler(await capture?.answer(type, payload) ?? false, nil) }
+            return
         }
         switch type {
         case "answers":
@@ -697,8 +738,12 @@ import SwiftUI
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
                  decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
-        decisionHandler(Self.allows(url: navigationAction.request.url?.absoluteString ?? "", type: navigationAction.navigationType,
-                                    bodyFrame: navigationAction.targetFrame?.isMainFrame == false) ? .allow : .cancel)
+        let url = navigationAction.request.url?.absoluteString ?? ""
+        let parent = loading && navigationAction.targetFrame?.isMainFrame == true && navigationAction.navigationType == .other
+            && url == CardCapture.address.absoluteString
+        if parent { loading = false }
+        decisionHandler(parent || Self.allows(url: url, type: navigationAction.navigationType,
+                                              bodyFrame: navigationAction.targetFrame?.isMainFrame == false) ? .allow : .cancel)
     }
     /// Only the initial parent and its one srcdoc child, which the body's own code may reload, as a Restart button does: the
     /// same document again, under the same rules. Even a meta refresh cannot leave the page.
@@ -714,7 +759,9 @@ import SwiftUI
                  for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? { nil }
     func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin,
                  initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
-                 decisionHandler: @escaping @MainActor @Sendable (WKPermissionDecision) -> Void) { decisionHandler(.deny) }
+                 decisionHandler: @escaping @MainActor @Sendable (WKPermissionDecision) -> Void) {
+        decisionHandler(webView === view && capture?.grants(origin, frame, type) == true ? .grant : .deny)
+    }
 }
 
 /// The card body's own layout is when its drawn height becomes the geometry taps and accessibility use.

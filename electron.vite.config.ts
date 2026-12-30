@@ -10,6 +10,7 @@ import {
   buildLoadSupervisor,
   buildTaskKeeper,
 } from "./scripts/build-load-supervisor";
+import { bundleCatalogFencePlugin } from "./scripts/bundle-catalog-fence";
 import { BUNDLED_PACKAGES, bundledPackagesPlugin } from "./scripts/bundled-packages";
 import { frameLibPlugin } from "./scripts/frame-lib";
 import { writeCompiledMessages } from "./scripts/generate-messages";
@@ -141,12 +142,13 @@ export default defineConfig({
       },
       bundledPackagesPlugin(__dirname),
       frameLibPlugin(__dirname, resolve(__dirname, "out/frame-lib")),
+      bundleCatalogFencePlugin(__dirname, "silenceGuardProcess"),
       asciiSourcePlugin(),
       minifyMainPlugin(),
     ],
   },
   preload: {
-    plugins: [asciiSourcePlugin()],
+    plugins: [bundleCatalogFencePlugin(__dirname), asciiSourcePlugin()],
     build: {
       outDir: "out/preload",
       // The preload runs sandboxed, where require() only resolves electron
@@ -175,6 +177,12 @@ export default defineConfig({
     server: {
       port: 5573,
       strictPort: true,
+      // An install or build beside a running dev server copies the ORT files
+      // under a `.partial` name first (scripts/copy-ort-assets.mjs). On
+      // Windows, watching that file while the copy still holds it open fails
+      // with EBUSY, and the watcher's unhandled error ends the dev server and
+      // the app with it.
+      watch: { ignored: ["**/*.partial"] },
     },
     build: {
       outDir: "out/renderer",

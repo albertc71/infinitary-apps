@@ -105,8 +105,8 @@ export type TaskClose = {
 
 /**
  * What became of a closed task's working copy: kept when its work could not
- * be saved, stuck when the work is saved and the copy itself could not be
- * removed, none when its record names none.
+ * be saved, stuck when the copy itself could not be removed or something is
+ * mounted in it, none when its record names none.
  */
 type CopyRetired = "removed" | "kept" | "stuck" | "none";
 
@@ -855,8 +855,8 @@ export class TaskClosing {
    * task closes, its worktree gets cleaned up period. no exceptions"): a
    * done or dropped row never keeps `present`. What it holds that never
    * landed is saved on the task's hidden kept ref first
-   * (`WorkspaceService.retireTaskWorktree`), so nothing is destroyed; the
-   * one exception is a save that fails, which keeps the tree and says so.
+   * (`WorkspaceService.retireTaskWorktree`), so nothing is destroyed; a
+   * save that fails, or something mounted in the tree, keeps it and says so.
    * `keepAlways` makes the save even when all of the work landed.
    */
   retireWorkspace(
@@ -1000,9 +1000,10 @@ export class TaskClosing {
   /**
    * A closed record's working copy at the home goes by the rule every
    * computer's does (`retireClosedCopy`): what never merged is saved first,
-   * an answer task's work included, and a copy whose save fails stays and
-   * is told, unless `force`, the person's own discard, removes it. Its
-   * synchronous start is a named step, as a close's other parts are.
+   * an answer task's work included, and a copy whose save fails, or that
+   * something is mounted in, stays and is told; `force`, the person's own
+   * discard, removes the first and is refused by the second. Its synchronous
+   * start is a named step, as a close's other parts are.
    */
   private retireClosedCopyOf(
     record: TaskRecord,
@@ -1060,7 +1061,8 @@ export class TaskClosing {
           stays,
         },
       );
-      return closed.outcome;
+      // `kept` is a save that failed, which a start names in one line of its own.
+      return closed.outcome === "kept" && closed.mounts ? "stuck" : closed.outcome;
     } catch (caught) {
       if (options.force) throw caught;
       warnNotRemoved(record.id, caught);

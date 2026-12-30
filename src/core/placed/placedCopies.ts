@@ -7,8 +7,9 @@ import { preparedPublicationRemote } from "@shared/contributions";
 import { HERE, PLACE_SAID } from "@shared/deviceNames";
 import { computerForgeName } from "@shared/deviceSetup";
 import type { FmEvent } from "@shared/events";
+import type { UnremovedMounts } from "@shared/folderMounts";
 import { forgeOf, withoutSignIn } from "@shared/forge";
-import { said, saidLine, saidPart } from "@shared/i18n/said";
+import { englishOf, said, saidLine, saidPart } from "@shared/i18n/said";
 import { SaidError } from "@shared/i18n/saidError";
 import type { AwayCopy } from "@shared/placement";
 import { moveOutOfReachSaid } from "@shared/recordBar";
@@ -41,10 +42,12 @@ import { DeviceOutOfReachError } from "../connection/connection";
 import { ComputerBehindError, contractChange, listsChange } from "../connection/contractChanges";
 import { runtimeRefusal } from "../environments/runtimeFacts";
 import { writePiece } from "../files/pieces";
+import { mountsSaid } from "../folderMounts";
 import { KeyedTurns } from "../keyedTurns";
 import { type AppPaths, crewmatePlacedDir } from "../paths";
 import { TaskService } from "../tasks/taskService";
 import { bundleRef, commitOf, takeBundle } from "../workspace/bundles";
+import { changingCopy, copyReading, knownCopyReading } from "../workspace/copyReadings";
 import { ForgeAuthRequiredError, OrganizationBlocksError } from "../workspace/forgeAuth";
 import { git } from "../workspace/git";
 import { arrivingBranchTaken, type LandingCheck } from "../workspace/landingRehearsal";
@@ -675,6 +678,7 @@ export class PlacedCopies {
         const other = branch !== undefined && branch !== record.branch;
         if (other && !this.sendsCheckedOut(deviceId))
           throw new Error("That computer needs an update to send another branch.");
+        if (!other && (await this.cameHome(deviceId, taskId, repoDir))) return repoDir;
         const ref = other ? checkedOutRefFor(taskId) : `refs/heads/${record.branch}`;
         const notArrived = () =>
           new Error("The source branch did not arrive at its current commit.");
@@ -744,7 +748,28 @@ export class PlacedCopies {
     const deviceId = this.options.tasks.get(taskId)?.deviceId;
     if (!deviceId || !this.options.devices.inReach(deviceId) || !this.sendsCheckedOut(deviceId))
       return null;
-    return this.checkoutAt(deviceId, taskId);
+    return copyReading(taskId, checkoutOn(deviceId), () => this.checkoutAt(deviceId, taskId));
+  }
+
+  /**
+   * Whether the commit this call read as checked out there, on the task's own
+   * branch, already came home: its bundle would carry nothing. False unless
+   * this call has that reading, so a bring of any other caller always asks.
+   */
+  private async cameHome(deviceId: string, taskId: string, repoDir: string): Promise<boolean> {
+    const reading = knownCopyReading<CheckedOut | null>(taskId, checkoutOn(deviceId));
+    const there = await reading?.catch(() => null);
+    if (!there) return false;
+    return this.landing(taskId, async () => {
+      const record = this.options.tasks.get(taskId);
+      return (
+        record?.deviceId === deviceId &&
+        there.branch === record.branch &&
+        record.shape?.home_copy?.sha === there.head &&
+        (await commitOf(repoDir, `refs/heads/${there.branch}`)) === there.head &&
+        (await taskOfBranch(repoDir, there.branch)) === taskId
+      );
+    });
   }
 
   /**
@@ -851,30 +876,34 @@ export class PlacedCopies {
             return record?.deviceId === deviceId && TaskService.isClosed(record);
           },
         }),
-      keep: async (taskId, options) =>
-        (
-          await this.ask(deviceId, "inf:working-copy:keep", [
-            {
-              orderId: `keep:${taskId}`,
-              task: taskId,
-              ...(options?.keepAlways && shaped() ? { always: true as const } : {}),
-            },
-          ])
-        ).kept,
+      keep: async (taskId, options) => {
+        const { kept, mounts } = await this.ask(deviceId, "inf:working-copy:keep", [
+          {
+            orderId: `keep:${taskId}`,
+            task: taskId,
+            ...(options?.keepAlways && shaped() ? { always: true as const } : {}),
+            sayMounts: true,
+          },
+        ]);
+        if (mounts) throw new CopyKeptThere(englishOf(mountsSaid(mounts)), mounts);
+        return kept;
+      },
       take: async (taskId, kept, repoDir) => {
         const sha = await this.take(deviceId, taskId, repoDir, "kept", keptRefFor(taskId));
         if (sha !== kept.sha) throw new Error("The kept work that arrived is not what was kept.");
       },
       retire: async (taskId, kept) => {
+        let mounts: UnremovedMounts | undefined;
         try {
-          await this.ask(deviceId, "inf:working-copy:retire", [
-            { orderId: `retire:${taskId}`, task: taskId, kept },
-          ]);
+          ({ mounts } = await this.ask(deviceId, "inf:working-copy:retire", [
+            { orderId: `retire:${taskId}`, task: taskId, kept, sayMounts: true },
+          ]));
         } catch (caught) {
           // A link that went proves nothing about the copy: the next contact tries again.
           if (caught instanceof DeviceOutOfReachError) throw caught;
           throw new CopyKeptThere(messageOf(caught));
         }
+        if (mounts) throw new CopyKeptThere(englishOf(mountsSaid(mounts)), mounts);
       },
       checkFiles: (taskId, files) => this.checkFiles(deviceId, taskId, files),
       discard: async (taskId) => {
@@ -935,8 +964,8 @@ export class PlacedCopies {
    * exists (`supersedeAttempt`). A copy whose save fails, or that the
    * computer refuses to remove, stays there and is told once, as a copy here
    * is (`closedCopyStays`). Answers `waiting` while that computer is out of
-   * reach or a step failed: it is tried again the next time that computer is
-   * back.
+   * reach, a step failed or something is mounted in the copy: it is tried
+   * again the next time that computer is back.
    */
   retire(taskId: string): Promise<ClosedCopy["outcome"] | "waiting"> {
     return this.serial(taskId, async () => {
@@ -965,7 +994,7 @@ export class PlacedCopies {
         if (closed.outcome === "kept") {
           // i18n-exempt: the developer log
           this.options.log(`kept ${taskId}'s working copy there: ${closed.reason}`);
-          return "kept";
+          return closed.mounts ? "waiting" : "kept";
         }
         if (closed.outcome === "removed") await this.retiredHere(taskId, repoDir, record.branch);
         return closed.outcome;
@@ -1603,8 +1632,11 @@ export class PlacedCopies {
     channel: C,
     args: unknown,
   ): Promise<WorkOrderResponse<C>> {
-    const raw = await this.options.devices.ask(deviceId, channel, args);
-    return workOrders[channel].response.parse(raw) as WorkOrderResponse<C>;
+    const send = async () => {
+      const raw = await this.options.devices.ask(deviceId, channel, args);
+      return workOrders[channel].response.parse(raw) as WorkOrderResponse<C>;
+    };
+    return leavesCopyAsItIs(channel) ? send() : changingCopy(taskNamedBy(args), send);
   }
 
   /** Seal the queues and wait for every admitted operation before SQLite closes. */
@@ -1625,6 +1657,19 @@ export class PlacedCopies {
   private landing<T>(taskId: string, run: () => Promise<T>): Promise<T> {
     return this.landings.run(taskId, run);
   }
+}
+
+/** A call's name for its reading of the checkout on that computer: a moved task's is read anew. */
+const checkoutOn = (deviceId: string) => `checkout:${deviceId}`;
+
+/** A bundle is an order that writes, but only its own file and the project's ref of the branch. */
+const leavesCopyAsItIs = (channel: WorkOrderChannel) =>
+  workOrders[channel].effect === "read" || channel === "inf:working-copy:bundle";
+
+function taskNamedBy(args: unknown): string | undefined {
+  const order: unknown = Array.isArray(args) ? args[0] : undefined;
+  const task = order && typeof order === "object" && "task" in order ? order.task : undefined;
+  return typeof task === "string" ? task : undefined;
 }
 
 /**

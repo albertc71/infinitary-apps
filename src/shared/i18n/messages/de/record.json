@@ -416,6 +416,7 @@
     "one": "{count} weiterer",
     "other": "{count} weitere"
   },
+  "recordFolderHoldsMount": "{folder} bleibt, wo er ist, weil darin noch ein Datenträger oder Ordner eingebunden sein kann.",
   "recordFromCommand": "{words} Über {command}.",
   "recordFromCommandStop": "{words}. Über {command}.",
   "recordFromPanel": "{words} Aus dem Panel {panel}.",
@@ -497,6 +498,8 @@
     "other": "Wissen {count}"
   },
   "recordMoreValidation": "Live-Prüfung",
+  "recordMountsStill": "dort ist noch ein Datenträger oder Ordner eingebunden",
+  "recordMountsUnread": "die App konnte nicht feststellen, ob dort ein Datenträger oder Ordner eingebunden ist",
   "recordMoveCancel": "Umzug abbrechen",
   "recordMoveCancelling": "Umzug wird abgebrochen: Sie bleibt auf {computer}, sobald {computer} es bestätigt. Nachrichten an sie warten bis dahin.",
   "recordMoveCancellingHere": "Umzug wird abgebrochen: Sie bleibt auf diesem Computer, sobald dieser Computer es bestätigt. Nachrichten an sie warten bis dahin.",
@@ -541,6 +544,7 @@
   "recordNoteAwayCopyBackSaved": "{computer} ist zurück: Der Computer führt diese Aufgabe nicht mehr aus, und die dort hinterlassene Arbeitskopie bleibt dort; was sie an nie Zusammengeführtem enthielt, ist {here} unter {ref} gespeichert",
   "recordNoteAwayCopyRemovedNothing": "Die Arbeitskopie, die diese Aufgabe auf {computer} hinterließ, ist dort entfernt; sie enthielt nichts, was nie zusammengeführt wurde",
   "recordNoteAwayCopyRemovedSaved": "Die Arbeitskopie, die diese Aufgabe auf {computer} hinterließ, ist dort entfernt; was sie an nie Zusammengeführtem enthielt, bleibt {here} unter {ref} gespeichert",
+  "recordNoteCopyKeptMounts": "Arbeitskopie behalten: {why}",
   "recordNoteCrewAnotherComputer": "einem anderen Computer",
   "recordNoteCrewAnsweredAskAgain": "{tool} für das Crewmitglied mit „erneut fragen“ beantwortet: seit {waited} ohne Antwort",
   "recordNoteCrewAnsweringAgain": {
@@ -838,6 +842,7 @@
   "recordNoteTaskBacklogFirstmateWhy": "Dein erster Offizier hat diese gestartete Aufgabe zurück in den Backlog verschoben. Ihre Arbeit bleibt erhalten, und sie wartet auf dein Wort. {why}",
   "recordNoteTaskBacklogYou": "Du hast diese gestartete Aufgabe zurück in den Backlog verschoben. Ihre Arbeit bleibt erhalten, und sie wartet auf dein Wort.",
   "recordNoteTaskBacklogYouWhy": "Du hast diese gestartete Aufgabe zurück in den Backlog verschoben. Ihre Arbeit bleibt erhalten, und sie wartet auf dein Wort. {why}",
+  "recordNoteTaskCachesMounts": "Build-Caches behalten: {why}",
   "recordNoteTaskCaptainStop": "Dein erster Offizier hat festgehalten, dass du darum gebeten hast, diese Aufgabe warten zu lassen. Sie bleibt gestoppt, bis sie wieder startet.",
   "recordNoteTaskConfirmationCorrected": "Der Kapitän hat die frühere Bestätigung korrigiert. Das macht Arbeit, die schon weitergegangen ist, nicht rückgängig.",
   "recordNoteTaskConversationFolded": "ihre Unterhaltung wurde zu einer Zusammenfassung verdichtet",
@@ -891,6 +896,7 @@
   "recordNoteTaskLeftoverUnnamedProgramSurvived": "ein Programm ({pid}) läuft noch",
   "recordNoteTaskLeftoversAtClose": "Überreste beim Schließen: {part}.",
   "recordNoteTaskLeftoversAtCloseKept": "Beim Schließen: {part}.",
+  "recordNoteTaskLeftoversMounts": "übrig gebliebene Dateien behalten: {why}",
   "recordNoteTaskLeftoversRemoved": {
     "plural": "count",
     "one": "übrig gebliebene Dateien entfernt: {count} Element, das ihr Crewmitglied hinterlassen hat, {size}",
@@ -928,7 +934,7 @@
   "recordNoteTaskUpdatedFrom": "aktualisiert: {changes}, laut {direction}",
   "recordNoteTaskValidation": "Live-Prüfung: {kind}",
   "recordNoteTaskValidationAnswered": "Der Kapitän hat eine Anfrage zur Live-Prüfung beantwortet",
-  "recordNoteTaskValidationConsent": "Live-Prüfung: {kind} · {consent}",
+  "recordNoteTaskValidationConsent": "Live-Prüfung: {kind}\u2003{consent}",
   "recordNoteTaskValidationDecision": "Entscheidung",
   "recordNoteTaskValidationEffectState": "Wirkungsstatus",
   "recordNoteTaskValidationPlan": "Plan",
@@ -1023,8 +1029,8 @@
   "recordShowCard": "Karte anzeigen",
   "recordShowEarlier": {
     "plural": "count",
-    "one": "Früheres anzeigen · {count}",
-    "other": "Früheres anzeigen · {count}"
+    "one": "Früheres anzeigen\u2003{count}",
+    "other": "Früheres anzeigen\u2003{count}"
   },
   "recordSourceGone": "Diese frühere Quelle ist nicht mehr verfügbar.",
   "recordStart": "Starten",
@@ -1055,7 +1061,7 @@
   "recordToldCrewmate": "Du hast dem Crewmitglied gesagt: {words}",
   "recordToldCrewmateSomething": "Du hast dem Crewmitglied etwas gesagt.",
   "recordTryAgain": "Erneut versuchen",
-  "recordUndated": "Ohne Datum · {summary}",
+  "recordUndated": "Ohne Datum\u2003{summary}",
   "recordUnlinkedBlockedBy": "nicht mehr von „{title}“ blockiert",
   "recordUnlinkedDiscoveredFrom": "„{title}“ ist keine Folgeaufgabe mehr",
   "recordUnlinkedRelated": "hängt nicht mehr mit „{title}“ zusammen",
@@ -1063,7 +1069,7 @@
   "recordUnreadable": "Dieses Protokoll konnte nicht gelesen werden.",
   "recordUseConcept": "Begriff",
   "recordUseCurrentRevision": "Revision {revision} genutzt, die aktuelle",
-  "recordUseEarlierRevision": "Revision {revision} genutzt · aktuelle Revision {current}",
+  "recordUseEarlierRevision": "Revision {revision} genutzt, aktuelle Revision {current}",
   "recordUseFinding": "Erkenntnis",
   "recordUseRetired": "inzwischen zurückgezogen",
   "recordUsesMore": {

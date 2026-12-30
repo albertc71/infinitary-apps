@@ -23,7 +23,7 @@ extension PhoneCardPane {
             }
             // INF-4344: the app's Quick answer mark on a crewmate's card from a task sorted as a quick answer.
             if card.value["quick"].flag {
-                Text(PhoneMessages.cardQuickAnswer()).font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary).lineLimit(1)
+                Text(PhoneMessages.cardQuickAnswer()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).lineLimit(1)
                     .padding(.horizontal, 6).padding(.vertical, 2)
                     .overlay { Capsule().strokeBorder(PhoneTheme.line) }
                     .accessibilityIdentifier("card-quick")
@@ -38,7 +38,7 @@ extension PhoneCardPane {
                 }
             }
             if count == nil, let place = card.value["place"].text {
-                Text(place).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary).lineLimit(1).truncationMode(.tail)
+                Text(place).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).lineLimit(1).truncationMode(.tail)
                     .layoutPriority(-1).accessibilityIdentifier("card-place")
             }
             Spacer(minLength: 0)
@@ -128,9 +128,11 @@ extension PhoneCardPane {
         }
     }
 
-    /// The words after a control's name in the Mac's rest line ("Close · stays on INF-1's record"), as its VoiceOver hint.
+    /// The words after a control's name in the Mac's rest line ("Close", a gap, "stays on INF-1's record"), as its VoiceOver hint.
     func rest(_ line: String) -> String {
-        let words = line.components(separatedBy: " · ").dropFirst().joined(separator: " · ")
+        // A computer that has not updated yet still sends the older dot.
+        let mark = line.contains(PhoneWords.factGap) ? PhoneWords.factGap : " \u{B7} "
+        let words = line.components(separatedBy: mark).dropFirst().joined(separator: mark)
         return words.prefix(1).uppercased() + words.dropFirst()
     }
 
@@ -157,12 +159,12 @@ private struct PhoneAskedLine: View {
         VStack(alignment: .leading, spacing: 4) {
             if let cardId = asked.cardId, let onOpenCard {
                 Button { onOpenCard(cardId) } label: {
-                    Text(asked.label()).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
+                    Text(asked.label()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                         .underline().multilineTextAlignment(.leading)
                 }.buttonStyle(.plain)
                     .accessibilityIdentifier("card-asked-label")
             } else {
-                Text(asked.label()).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
+                Text(asked.label()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                     .accessibilityIdentifier("card-asked-label")
             }
             if asked.inBubble {

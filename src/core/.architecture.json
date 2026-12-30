@@ -1355,7 +1355,7 @@
     {
       "from": "placed",
       "to": "workspace",
-      "why": "copies working copies in git bundles"
+      "why": "copies working copies in git bundles, and reads what each folder alone holds on a Mac disk"
     },
     {
       "from": "plugins",
@@ -2685,7 +2685,7 @@
     {
       "from": "accounts",
       "to": "claude",
-      "why": "reads a Claude login’s store, clears its Keychain lock and checks Claude Code for setup"
+      "why": "reads a Claude login’s store, clears its Keychain lock, checks Claude Code for setup and gives its installer the person’s proxy and privacy choices"
     },
     {
       "from": "accounts",
@@ -4297,7 +4297,7 @@
         {
           "from": "checking",
           "to": "held",
-          "why": "a check fails or a rule where it lives blocks it",
+          "why": "a check fails, a rule where it lives blocks it, or a workflow or check of the last batch does not run on the first one under another branch name",
           "by": "batches"
         },
         {

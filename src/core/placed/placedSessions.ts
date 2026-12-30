@@ -63,7 +63,12 @@ import { PlacedCloses } from "./placedCloses";
 import { PlacedCopies, type PlacedCopiesOptions, type PlacedCopy } from "./placedCopies";
 import type { PlacedLedger } from "./placedLedger";
 import { PlacedOpens } from "./placedOpens";
-import { computersCleaningOutputs, deleteOutside, type OutsideReach } from "./placedOutside";
+import {
+  computersCleaningOutputs,
+  deleteOutside,
+  deleteOutsideKept,
+  type OutsideReach,
+} from "./placedOutside";
 import type { MoveCheckInput } from "./placedRehearsal";
 import { PlacedRequests } from "./placedRequests";
 import { type PlacedSession, working } from "./placedSession";
@@ -1086,9 +1091,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     };
     this.personal?.heard(device.id, roster.personal);
     device.rosterRead();
-    // Its personal set first, so a conversation it opens again reads the home's newest.
-    await this.personal?.bring(device.id);
-    if (this.stoppingCopies || device.contact !== contact) return;
+    // Sent first, so a conversation it opens again reads the home's newest. Only those opens wait
+    // for it, and each starts below with no wait since the roster was stored: from then on
+    // `ready` lets a task's words go, and that computer would refuse them.
+    const brought = this.personal?.bring(device.id);
     const adopting: Promise<unknown>[] = [];
     let ahead = false;
     // Each entry's computer and close, in one read: a computer keeps every
@@ -1119,6 +1125,9 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
         continue;
       }
       const placed = this.load(entry.task, device.id);
+      // A contact can follow another with no drop heard between them: what this one holds back
+      // is let go again once caught up.
+      placed.released = false;
       const earlier = this.rosterFindsEarlier(placed, entry.seq);
       const counted = earlier ? this.takeCount(placed, entry.seq, entry.seq) : undefined;
       this.passLetGo(placed, entry);
@@ -1129,7 +1138,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       // again, and a Secrets program it started there tells nothing more.
       if (session && !entry.open) {
         this.requests.secretUsesGone(entry.task, device.id);
-        adopting.push(this.opens.reopen(placed, session, device.id));
+        adopting.push(this.opens.reopen(placed, session, device.id, { after: brought }));
       } else if (session) session.adopt(entry, entry.seq >= placed.through);
       // A turn this Mac does not follow: a restart here left it running there.
       else if (entry.running) adopting.push(this.requests.live(placed).catch(() => undefined));
@@ -1417,7 +1426,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     const session = heldSession(placed);
     if (!placed.reopenOwed || !session || session.isStreaming()) return;
     placed.reopenOwed = false;
-    void this.opens.reopen(placed, session, placed.deviceId, true);
+    void this.opens.reopen(placed, session, placed.deviceId, { owed: true });
   }
 
   /**
@@ -1503,6 +1512,15 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     filesOnly = false,
   ): Promise<PlacedOutsideVisit> {
     return deleteOutside(this.outsideReach, record, due, files, filesOnly);
+  }
+
+  /** The words from outside due in working files a computer keeps for a task its record does not place there. */
+  deleteOutsideKept(
+    deviceId: string,
+    taskId: string,
+    due: OutsideDue,
+  ): Promise<PlacedOutsideVisit> {
+    return deleteOutsideKept(this.outsideReach, deviceId, taskId, due);
   }
 
   /** The computers in reach that clean saved outputs with it (`outside-words-in-outputs.md`). */

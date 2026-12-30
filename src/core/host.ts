@@ -12,6 +12,7 @@ import type { MediaProbe, TypefaceProbe } from "./pi/cardImages";
 import type { FreshAuthentication } from "./secrets/approvals";
 import type { SecretCustody } from "./secrets/custody";
 import type { MacUpdateDriver } from "./update/macUpdates";
+import type { UnsentWords } from "./update/unsentWords";
 /**
  * The host seam (daemon study D0, data/fm3000-daemon-process-study-s1
  * sections 1.6 and 4.5).
@@ -865,6 +866,12 @@ export type HostCapabilities = {
   needsLinger?: () => Promise<boolean>;
   /** Signed Mac update effects; absent outside an installed release. */
   macUpdates?: MacUpdateDriver;
+  /**
+   * The words this program's own windows hold, which its updates wait for
+   * (docs/alpha.md, "Words not yet sent"), and those a window beside a command
+   * says on its connection. Absent, the core keeps a record of its own.
+   */
+  unsentWords?: UnsentWords;
   readonly notifications: HostNotifications;
   readonly presence: HostPresence;
   /** Desktop-served voice model; absent on hosts without voice capture. */

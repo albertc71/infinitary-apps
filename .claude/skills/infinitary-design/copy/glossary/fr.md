@@ -89,6 +89,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | crew section (a runbook's guidance for crewmates) | section de l’équipage | Feminine. |
 | Crew use (a secret's label for Always allowed or Asks you) | Utilisation par l’équipage | |
 | crewmate | équipier | Masculine; shorter than "membre d’équipage" and natural for one member of a crew. |
+| critic (the model a Critique press asks) | critique (le critique) | On its plan card's Critique block. |
 | critique (a plan's) | critique |  |
 | custom API | API personnalisée | Feminine: "une API personnalisée". |
 | Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | Cartes de décision / Me demander / Proposer les choix par défaut / Décider automatiquement | |
@@ -191,6 +192,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | model | modèle | |
 | Most added (an order of Community's Find) | Les plus ajoutés | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | montage | "limite de montages" for FUSE's limit. |
+| mounted (a disk or folder, inside another folder) | monté | A disk or folder attached inside another folder. |
 | Move to a computer (the button on a task's record) | Déplacer vers un ordinateur | Opens the picker beside Déplacer vers; its confirm button is Déplacer. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Déplacer sans cela | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Not now | Pas maintenant | |
@@ -300,7 +302,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Take back (a listing the person shared) | Retirer | Ends the listing only; copies people added stay, so it never reads as deleting. |
 | Take control / Return control (a task's browser) | Prendre le contrôle / Rendre le contrôle | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | task | tâche | Feminine, so feed lines about a task agree ("Terminée", "Écartée"). |
-| task board / its lanes | tableau des tâches / En attente de vous, Réserve, En attente, En cours, Terminées · 7 j | |
+| task board / its lanes | tableau des tâches / En attente de vous, Réserve, En attente, En cours, Terminées, 7 derniers jours | |
 | task status (Backlog / Queued / Starting / Working / Idle / Interrupted / Waiting on you / Done / Dropped) | Réserve / En attente / Démarrage / Au travail / Au repos / Interrompue / En attente de vous / Terminée / Écartée | The word beside a task's status mark, on the desktop and the phone alike. |
 | tenant (a Microsoft Entra tenant) | locataire | Microsoft's own French word ("restrictions de locataire"); in the administrator guide's section on the crew's browser. |
 | test call (a live voice model's check) | appel de test | "un court appel de test". |
@@ -334,6 +336,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | waiting on others (sub-line under Working) | en attente d'autres personnes | |
 | warm working copy | copie de travail déjà prête |  |
 | watch (on a crewmate's change while its checks run) | suivi, suivre | "Le changement est suivi", "le suivi prend fin". |
+| web address (where a browser opens the first mate) | adresse web | Control from a web browser's panel; its words never say certificate, HTTPS or DNS. |
 | web search (Settings > Intelligence list) | recherche web | Exa Free keeps its own name. |
 | where the project lives | là où le projet est hébergé | |
 | window wash | voile de la fenêtre | The theme color laid over the blurred background. |

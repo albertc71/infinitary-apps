@@ -19,7 +19,7 @@
   "communityAwayOwn": "{computer}에 연결할 수 없어요. 다시 연결되면 추가하고 만든 항목이 표시돼요.",
   "communityAwayRead": "{computer}에 연결할 수 없어요. 다시 연결되면 사람들이 공유한 항목이 표시돼요.",
   "communityBackTo": "{tab}(으)로 돌아가기",
-  "communityBy": "{author} 제작 · v{version}",
+  "communityBy": "{author} 제작\u2003v{version}",
   "communityByAuthor": "{author} 제작",
   "communityCrewCare": "주의 수준",
   "communityCrewChanges": "{files} 변경의 검토",

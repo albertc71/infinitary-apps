@@ -36,7 +36,7 @@ Each feature the captain approved for the iPhone beyond the desktop has an Andro
 | 0 · Foundations | The desktop recognises an Android phone; the phone generators write the Android app's files; the Android lane in CI; these rules; an answer on issue #201 | Nowhere yet | A bare app builds, runs its logic tests and takes its pictures in CI |
 | 1 · MVP | Joining by camera code, pasted link, `infinitary://join` and nearby computers; Home cards with answers, replies, threads and drafts; Tasks, Activity, Stop, Steer and Continue, and the project filter; the message box with photos; the crew scene; 11 languages, themes, color themes and text size; Settings basics; compact and wide layouts and a hardware keyboard; the sample | Google Play's internal track, then a closed test | Every Phase 1 journey passes, the emulator tiers' five shapes run their parts and the crew scene within their frame budgets ("The emulator tiers"), Play's pre-launch report shows no crash or ANR, and an install from the internal track joins a computer |
 | 2 · Away from the computer | Card alerts through Firebase Cloud Messaging, sealed end to end; several computers; joining by address over SSH; Tailscale inside the app; panels, files on cards, take over and secrets approvals; Google in Settings; updating the computer | The closed test | Alerts arrive on an emulator held idle in Doze, and the relay sees only sealed bytes |
-| 3 · Parity | The widget and app shortcuts; every Settings page; tablets, foldables and stylus; the Play listing in 12 languages | Google Play production, on the captain's ask | Every Android part passes on its assigned shapes at one version, the parity ledger is empty, and the phrase check passes |
+| 3 · Parity | The widget and app shortcuts; every Settings page; tablets, foldables and stylus; the Play listing in every catalog language | Google Play production, on the captain's ask | Every Android part passes on its assigned shapes at one version, the parity ledger is empty, and the phrase check passes |
 
 Phase 2 and Phase 3 each start with a plan of their own, which the captain approves before its building starts.
 The crew builds Phase 0 and Phase 1; outside contributors take later parts the crew lists as open for them (the captain's community answer on INF-10335).
@@ -95,7 +95,7 @@ Leave and Forget act on the computer their question named; forgetting the shown 
 A computer that removes the phone is forgotten alone: while another is kept, that one shows with a line saying the removed one removed this device; otherwise the removed screen shows as before.
 A first mate moved to another computer (`docs/devices.md`, "Moving the first mate") is followed as the iPhone follows it (`PhoneHomeMove`): each welcome names its home's number, a phone keeps the highest it heard and refuses a welcome with a lower one, and the live frame `inf:home:moved` with a higher number puts the new home's addresses first, keeps the old ones behind them and the same pinned key, and ends the connection so the next dial reaches the new home.
 `PhoneHomeMoveTest` checks that rule on `PhoneHomeMove` across every sequence of up to four welcomes and moves, and two of its examples check that the session refuses a lower welcome and follows a move.
-The Settings button tells TalkBack the computer shown and its reach, as Your computer's row in Settings reads, such as Test Mac mini · Live.
+The Settings button tells TalkBack the computer shown and its reach, as Your computer's row in Settings reads, such as Test Mac mini Live.
 The `homes` part (`HomesJourney`) joins the test home and a second real home (`tests/helpers/phoneSecondHome.ts`) by its pasted link, checks each shows only its own cards, follows the other computer's mark as its home goes offline and back with no switch, switches with Enter, keeps both through a relaunch and leaves each in turn to the first screen; `PhoneKeptMacsTest` checks the list's order across every sequence of up to five joins, shows and forgets of three computers, and `JoinedStoreTest` the saved list and the move from `joined.json`.
 
 ### Joining by its address
@@ -145,7 +145,15 @@ The first screen says the app works with Infinitary on a computer, links the dow
 `PhoneSampleHome` in the kit answers the same connection a joined computer answers, in this process, through a `PhoneSocket` that stands in for the pinned WebSocket; the app's own views draw its cards, tasks and Activity.
 Its words are the catalog's `phoneSample*` messages in the phone's language, its data is the iPhone's three cards and four tasks, and it dials nothing and keeps nothing: no key in Android Keystore, no saved computer, no notification ask and nothing in the home screen widget, which keeps saying no computer is joined.
 Answering a card takes it off the stack and moves its task to Done; a reply under a card joins its thread; a message to the first mate gets one fixed reply saying it stayed on the phone; a started task's Crewmate tab reads an empty session; any other ask is refused with a line saying the sample cannot do it.
-A line under the bar says it is a sample with **Leave the sample**, Settings' Your computer row reads Sample computer · Sample, and Your computer shows only the sample with the same control, which has focus as the page opens from a keyboard, while Enter or Space on the sheet itself leaves after a tap has put the phone in touch mode; leaving, or joining a computer, returns to the first screen, and opening it again starts over.
+A line under the bar says it is a sample with **Leave the sample**,
+Settings' Your computer row reads Sample computer Sample,
+and Your computer shows only the sample with the same control,
+which has focus as the page opens from a keyboard,
+while Enter or Space on the sheet itself leaves after a tap has put the phone in touch mode;
+leaving,
+or joining a computer,
+returns to the first screen,
+and opening it again starts over.
 The first screen itself holds focus as it opens, so a hardware keyboard's first Tab rings the downloads link, then the three ways in (scan, paste and join by its address) and the sample row.
 Each way in and the sample row, here and under Add another computer, ends in a Settings row's arrow (`RowChevron`), which points the way a line reads: right, and left in a right-to-left language such as Arabic, as the iPhone's row chevron does; `PhoneScreensTest` reads each arrow's way from the drawn pixels in English and Arabic.
 Play's reviewers open the sample from the first screen, since the app needs no sign-in.
@@ -704,7 +712,11 @@ Each of the computer's Google accounts is its own row, with the iPhone's Add ano
 
 The computer's page in Settings shows Infinitary on the computer, with where its update stands, Update as the main button, Check for updates beside it where the computer answers one, and Update later; the line under the message box shows the same words while the versions differ, an update moves or the last one failed, as on the iPhone (`docs/ios.md`, "Updating the computer"; `PhoneHomeUpdate`, `HomeUpdateControls.kt`).
 Update checks first where the computer answers a check, then asks in a dialog whose open lines carry only counts, the computers that follow and that it cannot be undone, with the names closed under What stops in a box at most 200dp tall; a phone that only reads still sends Update, Update later and Check for updates.
-While the computer saves work, the line counts the running tasks it waits for, and the row keeps their names closed under Running tasks in the same box (`HomeUpdateNames`).
+While the update waits for words typed or dictated at the computer,
+the line says so;
+while the computer saves work,
+it counts the running tasks it waits for,
+and the row keeps their names closed under Running tasks in the same box (`HomeUpdateNames`).
 
 ### Card alerts
 
@@ -977,16 +989,23 @@ The app keeps Infinitary's own tokens, fonts and color themes and does not use D
 
 ## Quality without a phone of our own
 
-The crew owns no Android phone, so the app's quality rests on emulators and Google Play's free pre-launch report (the captain's devices answer on INF-10335).
+The crew owns no Android phone, so the app's quality rests on emulators, Google Play's free pre-launch report and testers' own phones (the captain's devices answer on INF-10335).
 No paid cloud phone lab runs; adding one waits for a new answer from the captain.
 
 1. **Logic tests** run on the JVM and replay the iPhone kit's fixtures and the Android outputs of the phone generators, on every Android change.
 2. **Screen pictures** are taken with Roborazzi in light and dark, in Arabic, at 200% font size, and at compact, wide and folded sizes, on every Android change; they are the before and after pictures each changed view needs (`docs/testing.md`, "Capturing pictures of a change").
-3. **Emulator journeys** drive whole flows with Compose UI tests against a disposable desktop home launched through `tests/e2e/launch.ts`, on request, dealt into jobs by the parts a change reaches.
+3. **Emulator journeys** drive whole flows with Compose UI tests against a disposable desktop home launched through `tests/e2e/launch.ts`,
+   on request,
+   dealt into jobs by the parts a change reaches;
+   before every upload one of them also joins a computer on each of Android 10 through 15 (`docs/android/older-versions.md`).
 4. **The release launch check** installs the release bundle, shrunk and renamed by R8 as Play's is, on an emulator, walks the sample's first steps and holds that the app keeps running, wherever the journeys run and before every upload (`docs/android-build.md`, "The release launch check").
 5. **Emulator tiers** stand in for a low, mid, high, foldable and tablet phone by memory, screen size and refresh rate, run the tablet's journeys and fold the foldable, and hold the crew scene to a frame budget; an emulator draws with neither a real phone's graphics driver nor its heat, so a pass catches regressions, not every phone's behavior ("The emulator tiers").
-6. **Play's pre-launch report** installs every uploaded build on Google's own phones and reports crashes, ANRs, accessibility warnings and screenshots.
-7. **The closed test** brings people from issue #201 onto the app from Phase 1, and Android vitals report their crash and ANR rates.
+6. **Play's pre-launch report** installs an uploaded build on Google's own phones when its lab has capacity,
+   and reports crashes,
+   ANRs,
+   accessibility warnings and screenshots;
+   a missing report is not a pass.
+7. **The closed test** brings volunteers onto the app, and Android vitals report their crashes and ANRs.
 
 ## The emulator tiers
 
@@ -1033,7 +1052,10 @@ So a pass proves that:
 - the work of a frame stays within the shape's `workP95BudgetUs`, 1.5 seconds, about three times the slowest window measured after the scene's start back on the stage with no accessibility service listening (0.5 seconds at the worst), so a change that makes a frame much dearer fails while a few slow seconds of the shared runner pass.
 
 A pass does not prove that a phone holds Full, Light or Lean, that a real GPU or its driver draws the scene correctly, how hot a phone gets, or a 90 or 120 Hz display.
-Those rest on the pen agreement tests, the scene levels' own JVM tests and Play's pre-launch report, and the Full, Light and Lean targets above wait for a real phone's reading from the closed test.
+Those rest on the pen agreement tests,
+the scene levels' own JVM tests and Play's pre-launch report when Google makes one,
+and the Full,
+Light and Lean targets above wait for a real phone's reading from the closed test.
 
 ### Phase 1's emulator tier gate
 
@@ -1050,7 +1072,11 @@ How a task requests it and how its journeys are chosen is `docs/testing.md`'s, "
 ## Releases on Google Play
 
 `.github/workflows/android-release.yml` is dispatched from merged `main` with a numeric Android `version`, such as `0.1.0`; a dispatch from a branch is refused before anything is built.
-Every job runs on GitHub's free `ubuntu-24.04` runners and checks out the commit the dispatch recorded; none takes a Mac.
+Every job runs on GitHub's free `ubuntu-24.04` runners and none takes a Mac.
+They build the commit the dispatch recorded or, for a crashed build's replacement, the commit in `source`:
+that build's own source plus fixes already on `main`,
+which the first job recomputes from `main` and refuses when it holds any other change (`docs/android/release-steps.md`,
+"Build the fix on the build people have").
 The version code is the workflow's run number, so every upload has a new one, and Play refuses a version code it already holds.
 A rerun of an upload is refused, as `ios-release.yml` refuses one, by the bundle job itself before it lays out the upload key and by the upload job before it reads Play's credentials, since rerunning failed jobs keeps the first attempt's request checks.
 An upload whose outcome is unknown is never sent again: Play Console's internal track shows what it holds, and a new request uploads under a new version code.
@@ -1059,7 +1085,7 @@ An upload whose outcome is unknown is never sent again: Play Console's internal 
 An upload runs six jobs in order, each only after the one before passed:
 
 1. **Android checks.**
-   The whole Android lane, `android.yml`, at the recorded commit, with every emulator journey part and the release launch check on an unsigned bundle.
+   The whole Android lane, `android.yml`, at the build's source, with every emulator journey part, the join on Android 10 through 15 and the release launch check on an unsigned bundle.
 2. **The bundle.**
    `:app:bundleRelease` builds the release app bundle with R8 in full mode and resource shrinking, and with the Baseline Profiles the libraries ship, such as Compose's, and the app's own once it writes one.
    The build signs it with the upload key, and a check refuses a bundle that `jarsigner` does not verify, or one without a Baseline Profile or the R8 mapping Play needs to read its crash reports.
@@ -1071,19 +1097,31 @@ An upload runs six jobs in order, each only after the one before passed:
    Gradle Play Publisher uploads the kept bundle to Play's internal track through the service account, and builds none.
 5. **The internal track.**
    The job reads Play's internal track back and passes only when it holds the build's version code in a completed release.
-   Play offers no API for the pre-launch report, so the run's summary says where to read it: Play Console, Test and release, Pre-launch report, about an hour after the upload.
+   Play offers no API for the pre-launch report, so the run's summary says where to read it: Play Console, Test and release, Pre-launch report, when Google makes one.
 6. **The tag.**
-   The build's source commit is tagged `android-v<version>`, apart from the desktop's `v<version>` and the iPhone's `phone-v<version>`, as "The phone's tag" in `docs/ios.md` says; it is the only job whose token may write.
+   The build's source commit is tagged `android-v<version>`,
+   apart from the desktop's `v<version>` and the iPhone's `phone-v<version>`,
+   as "The phone's tag" in `docs/ios.md` says;
+   it is the only job whose token may write to the repository.
 
 Play App Signing holds the key the installed app is signed with, so the upload key only proves that an upload came from this project, and Google can replace a lost one.
-The upload key and the service account's key are kept in Infinitary's Secrets and copied to the `android-release` environment, which only `main` may use; only the bundle, upload, internal track and move jobs and the desktop release's Play job, which lists the production track's releases for a stable, name it, and the bundle and upload jobs read `main`'s Gradle cache without writing one.
+The upload key and the service account's key are kept in Infinitary's Secrets and copied to the `android-release` environment,
+which only `main` may use;
+only the bundle,
+upload,
+internal track,
+move and step jobs and the desktop release's Play job,
+which lists the production track's releases for a stable,
+name it,
+and the bundle and upload jobs read `main`'s Gradle cache without writing one.
 
-A move sends a build the internal track already holds to the closed test (Play's `alpha` track) or to production: dispatch with `move` and `build`, the upload run's number.
-Each move asks the captain first, as TestFlight's external groups and the App Store do.
-The move job captures and validates the localized listing before it publishes the supported assets and moves the build.
+The steps that take an uploaded build to the closed test (Play's `alpha` track) and then to everyone, and the drill when one must stop, are in `docs/android/release-steps.md`.
+The move job captures and validates the localized listing,
+then sends its supported assets and the build to Play in one commit,
+so Google's review of the listing never refuses the build (`docs/android/play-commits-in-review.md`).
 Play reviews the build before testers or people get it.
 Foldable pictures are staged separately in Play Console ("The listing").
-The closed test's testers are the people from issue #201, as a Google Group the crew makes and adds to the closed track in Play Console in the task's browser, after the captain signs in and on their yes.
+The closed test's testers are the members of a Google Group that anyone can join from its page, added to the closed track in Play Console.
 
 A view-breaking desktop release waits for the Android build as well as the iPhone's (`docs/alpha.md`, "The phone goes first").
 A stable reads the builds Play has published on the production track itself, so a production move made in Play Console counts as the move job's does.
@@ -1106,7 +1144,7 @@ The crew does the setup after merge; the captain gives only the sign-ins and the
 
 `packaging/play-store/` keeps the store listing in the layout Gradle Play Publisher reads: each catalog language's title, short description and full description, and the icon and feature graphic.
 `packaging/play-store/README.md` says where each part comes from.
-`android-play-pictures.yml` builds the app once and takes 15 pictures of its built-in sample in each of the 12 languages: eight phone, three foldable and four 10-inch tablet.
+`android-play-pictures.yml` builds the app once and takes 15 pictures of its built-in sample in each of the 14 catalog languages: eight phone, three foldable and four 10-inch tablet.
 The picture jobs use free hosted Ubuntu and Google's Play emulator profiles; they need no joined computer, Play sign-in or release signing key.
 Each job runs `scripts/android-play-capture.ts`, which reads through the hosted emulator's adb drops as the journeys do (`scripts/android-adb-link.ts`): it finishes the boot wait the Android CLI gives up at a closed link, runs each language's capture on the emulator detached from the link, and reads that language's pictures as one tar stream whose SHA-256 must match the one the emulator takes, reading it again only after a drop the watch saw.
 The release does not commit the pictures: the workflow keeps the complete listing as `play-store-listing`, with review captions from the catalog beside the PNGs.
@@ -1115,7 +1153,10 @@ The crew checks each PNG before requesting the move.
 A move refuses missing or over-limit text, incomplete picture sets and foldable sets without a 1:1 inner, 4:3 inner landscape and 10:16 outer portrait image in every language.
 The Android Publisher API does not have a foldable screenshot type.
 The crew stages the reviewed foldable pictures in Play Console and checks the slots before a production move; the job publishes the supported assets only.
-Once a production move is live in Play, `GOOGLE_PLAY_PAGE` in `src/shared/sitePages.ts` gets the listing's address, so the desktop's Get the app step and `infinitary link --phone` name Google Play beside the App Store.
+`GOOGLE_PLAY_PAGE` in `src/shared/sitePages.ts` is the public listing's address,
+where the website's page for phones (`GET_APP_PAGE`),
+which the desktop's Get the app step and `infinitary link --phone` name,
+sends an Android phone.
 
 ## The parity ledger
 

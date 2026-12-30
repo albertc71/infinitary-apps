@@ -230,6 +230,7 @@ Ein Projekt, das nur auf dem Computer liegt, auf dem dein erster Offizier lebt, 
 Wenn eine Änderung bereit ist, bringt dir ihr Crewmitglied eine Karte zum Zusammenführen.
 Die Schaltfläche der Karte sagt, was sie tut, etwa **Pull Request zusammenführen**, **Branch zusammenführen** oder **Im nächsten Bündel zusammenführen**.
 Laufen die Überprüfungen noch, steht auf der Schaltfläche **Zusammenführen, sobald die Überprüfungen erfolgreich sind**, und Infinitary führt zusammen, sobald sie erfolgreich waren.
+Auf GitHub zählen für einen Pull Request die Workflow-Läufe, die er selbst gestartet hat, und die, die ein Push auf seinen eigenen Branch gestartet hat; ein von Hand oder nach Zeitplan gestarteter Lauf hält das Zusammenführen des Pull Requests weder auf noch gibt er es frei.
 
 Bei einem Projekt mit gebündelten Pull Requests lässt dich das Panel **Bündel** seine Bündel von Hand steuern, und dein erster Offizier tut dasselbe, wenn du ihn darum bittest.
 **Jetzt starten** startet das wartende Bündel, bevor die Wartezeit zwischen Bündeln endet.

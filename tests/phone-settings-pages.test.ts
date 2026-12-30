@@ -287,7 +287,7 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
     });
 
     const { intelligence } = pages;
-    expect(intelligence.summary).toBe("4 accounts · 1 needs a sign-in");
+    expect(intelligence.summary).toBe("4 accounts\u20031 needs a sign-in");
     expect(intelligence.groups).toHaveLength(1);
     const [personal, work, team, metered] = intelligence.groups[0]?.rows ?? [];
     expect([personal?.id, work?.id, team?.id, metered?.id]).toEqual(
@@ -296,7 +296,7 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
     expect(personal).toMatchObject({
       provider: "Codex",
       name: "Personal",
-      sub: "Plus · ada@example.com",
+      sub: "Plus\u2003ada@example.com",
       dot: "ok",
       verdict: { tone: "ok" },
     });
@@ -311,12 +311,12 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
     expect(team?.meters).toMatchObject([{ text: "57%", stale: true }]);
     // INF-10022: a pay-per-use account with no allowance reader says its month, its replies with no price counted.
     expect(metered?.state?.text).toBe(
-      "API key set · Infinitary doesn't read the allowance for this provider. About $0.0036 this month, estimated · 1 reply had no price",
+      "API key set, Infinitary doesn't read the allowance for this provider. About $0.0036 this month, estimated\u20031 reply had no price",
     );
 
     // Automation: each rule's state and the one thing the phone may do to it.
     const { automation, rules } = pages;
-    expect(automation.summary).toBe("1 active · 1 paused");
+    expect(automation.summary).toBe("1 active\u20031 paused");
     expect(automation.rules.map((rule) => [rule.title, rule.action?.id])).toEqual([
       ["Morning summary", "pause"],
       ["Check for outdated packages", "resume"],
@@ -452,7 +452,7 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
     expect(listedBooks?.rows[0]).toEqual({
       id: PHONE_SHARED.recap,
       name: "Evening recap",
-      lines: ["by ana-r · v1.0.0", "Gathers what each task did today into one evening note."],
+      lines: ["by ana-r\u2003v1.0.0", "Gathers what each task did today into one evening note."],
       facts: ["20 adds", "1 skill", "1 card part"],
       open: { id: PHONE_SHARED.recap, kind: "runbook", name: "Evening recap", author: "ana-r" },
       presses: [
@@ -746,7 +746,7 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
     // script leads the line with a right-to-left mark; a figure with no Arabic in it takes none.
     vm.runInContext('PhoneSettingsWords.language("ar")', context);
     const arabic = page<PhoneUsage>("usage", { summary: pages.usage, unit: "tokens", home: HOME });
-    expect(arabic.summary).toBe("\u200F19.00M رمز · آخر 30 يومًا");
+    expect(arabic.summary).toBe("\u200F19.00M رمز\u2003آخر 30 يومًا");
     expect(arabic.readouts[0]?.value).toBe("19.00M");
   } finally {
     await home.close();

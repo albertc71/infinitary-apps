@@ -230,6 +230,7 @@ Um projeto que fica só no computador onde seu imediato mora oferece apenas **me
 Quando uma mudança está pronta, o tripulante dela traz um cartão de mesclagem.
 O botão do cartão diz o que ele faz, como **Mesclar a solicitação de pull**, **Mesclar o branch** ou **Mesclar no próximo lote**.
 Se as verificações ainda estiverem em execução, o botão diz **Mesclar quando as verificações passarem**, e o Infinitary mescla assim que elas passarem.
+No GitHub, para uma solicitação de pull contam as execuções de workflow que ela iniciou e as que um push para o próprio branch dela iniciou; uma execução iniciada à mão ou por agendamento não segura a mesclagem dela nem a libera.
 
 Em um projeto com solicitações de pull em lote, o painel **Lotes** deixa você conduzir os lotes à mão, e seu imediato faz o mesmo quando você pede.
 **Começar agora** começa o lote em espera antes de acabar a espera entre lotes.

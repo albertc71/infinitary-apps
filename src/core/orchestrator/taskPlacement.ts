@@ -338,6 +338,20 @@ export class TaskPlacement {
   }
 
   /**
+   * Each model placed at a level, with why it cannot take new work of the
+   * task's project where that would run (`machine` null for this Mac), as a
+   * plan's settings menu lists them (`BuildMenus`); undefined with no
+   * routing or an unread computer.
+   */
+  async placedModels(
+    machine: string | null,
+    taskId: string,
+  ): Promise<ReturnType<Router["switchModels"]> | undefined> {
+    const prepared = await this.prepared(machine, { taskId });
+    return prepared?.router.switchModels("", { kind: "implement" }, prepared.options);
+  }
+
+  /**
    * The router and its options where work would run (`machine` null for
    * this Mac, whose own sign-ins need no pool); undefined with no routing
    * or a computer that has said nothing of its sign-ins.

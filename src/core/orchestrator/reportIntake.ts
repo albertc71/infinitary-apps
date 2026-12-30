@@ -66,6 +66,7 @@ import { carryPassedReview, taskChangeReader } from "./reviewCarry";
 import { besidesPermissions, isCaptainWord } from "./reviewHistory";
 import { planOpen, savedPlanText } from "./savedPlan";
 import { carryTakenOverReview } from "./takeoverCarry";
+import { stackAsks } from "./validationQuestion";
 import { retireCheckQuestions } from "./validationQuestionRetire";
 
 /** Why a page a reader waited to open retired when its report declared its work finished. */
@@ -534,7 +535,11 @@ export class ReportIntake {
       head,
       ...(builder
         ? { reviewer: task.id, assignment: record.delivery?.validationAssignment }
-        : { allowances: kept, publication: await this.publishedFrom(current) }),
+        : {
+            allowances: kept,
+            asks: stackAsks(this.host.cards),
+            publication: await this.publishedFrom(current),
+          }),
     });
     if (currentHead !== undefined)
       this.options.tasks.delivery.recordChangeEvidence(owner.id, { validationHead: currentHead });

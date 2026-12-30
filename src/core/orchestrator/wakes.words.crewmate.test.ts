@@ -136,6 +136,21 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       words: `[fm-op] Secrets request ${completedSecret.request}: completed. The recipient exited with status ${completedSecret.exitCode}. 3 files the run left in its private folder were removed when it ended. To keep files, name an absolute output folder as an argument and have the script write its files there. This is a receipt, not permission for another use or an external action.`,
     },
     {
+      // SCR-394: a program the loader aborted said nothing of why.
+      name: "a protected run that could not load a library",
+      wake: {
+        facts: {
+          kind: "secrets-use-ended",
+          receipt: {
+            ...unknownSecret,
+            failure: { reason: "signal", signal: "SIGABRT" },
+            libraryNotLoaded: true,
+          },
+        },
+      },
+      words: `[fm-op] Secrets request ${unknownSecret.request}: unknown. A signal, SIGABRT, stopped the program, so it may have done part of its work. Its error output holds the system loader's line for a library it could not load: check that the libraries it needs are there. A program can print that line itself, so the use stays unknown. This is a receipt, not permission for another use or an external action. Do not repeat this request; reconcile what happened before depending on it.`,
+    },
+    {
       name: "an unknown protected effect",
       wake: { facts: { kind: "secrets-use-ended", receipt: unknownSecret } },
       words: `[fm-op] Secrets request ${unknownSecret.request}: unknown. This is a receipt, not permission for another use or an external action. Do not repeat this request; reconcile what happened before depending on it.`,

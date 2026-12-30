@@ -373,7 +373,10 @@ The `inf:session:source-file` and `inf:working-copy:source-ref` orders carry ver
 A computer that runs work gives its crewmates the browser command as `infinitary-browser-axi`, and placed instructions keep the home's words unchanged.
 It recovers saved conversations once, before any opens (`docs/helper.md`, "After the one-time move").
 
-`inf:session:clean-files` removes only a closed placed task's leftover files, after the home checks its retention age and live dependencies, and answers the removed names (`removedFiles`) and byte count (`bytes`).
+`inf:session:clean-files` removes only a closed placed task's leftover files,
+after the home checks its retention age and live dependencies,
+and answers the removed names (`removedFiles`) and byte count (`bytes`);
+an answer with `mounts`, why some of them stay, is not final and is asked again (`docs/task-retention.md`, "What is mounted in a task's folder").
 `inf:session:clean-temp` removes a closed task's provisioned temporary folder and the Antigravity program's own folder in its record (`docs/task-retention.md`,
 "A task's temporary folder" and "The Antigravity program's own conversations");
 a pending answer is not final and is asked again.

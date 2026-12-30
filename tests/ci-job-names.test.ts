@@ -342,6 +342,19 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
   },
   {
     file: "android-release.yml",
+    trigger: "Requested Play upload",
+    scenario: {
+      github: { event_name: "workflow_dispatch" },
+      inputs: {
+        version: "0.1.1",
+        move: "none",
+        source: "337aa8c4197769eafec54dc2a119a949bd1fb5bc",
+      },
+      needs: { resolve: { result: "success", outputs: { mode: "upload" } } },
+    },
+  },
+  {
+    file: "android-release.yml",
     trigger: "Requested Play move",
     scenario: {
       github: { event_name: "workflow_dispatch" },
@@ -798,6 +811,23 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
       ["Manual request", { event_name: "workflow_dispatch" }],
     ] as const
   ).map(([trigger, github]) => ({ file: "registry-upkeep.yml", trigger, scenario: { github } })),
+  // GitHub's look for fixed and repeated issues (intake-closing.yml, docs/public-ci.md "Intake"):
+  // its timer and a start by hand, each with issues to digest and to look at.
+  ...(
+    [
+      ["Hourly", "schedule"],
+      ["Manual request", "workflow_dispatch"],
+    ] as const
+  ).map(([trigger, event_name]) => ({
+    file: "intake-closing.yml",
+    trigger,
+    scenario: {
+      github: { event_name, repository: releaseConfig.repository, ref: "refs/heads/main" },
+      needs: {
+        list: { ...pass, outputs: { batches: '[{"index":1,"items":"330,350"}]', issues: "416" } },
+      },
+    },
+  })),
   // The list of handed-over issues (intake-handoff.yml, docs/public-ci.md
   // "Intake"): intake-shadow.yml starts it on main.
   {

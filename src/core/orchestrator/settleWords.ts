@@ -1,4 +1,5 @@
 import { CONTRIBUTION_WORDS } from "@shared/contributions";
+import { FACT_GAP } from "@shared/factGap";
 import {
   type FolderNoticed,
   type FolderRefreshCause,
@@ -253,7 +254,7 @@ export function pendingMergeLine(
   direction?: { id: string; words: string },
   start?: Pick<StartDirection, "id" | "item">,
 ): string {
-  return `${MERGE_LINE_OPEN}${saidMark(said("mergesOnItsOwn"), "strong")} · ${saidMark(said("mergesNext"))}<br>${saidMark(direction ? said("mergeDirectionSource", { id: `d:${direction.id}`, words: direction.words }) : start ? startSetSaid(start) : MERGE_SETTING_SAID[source], "span", 'class="inf-muted"')}</p>`;
+  return `${MERGE_LINE_OPEN}${saidMark(said("mergesOnItsOwn"), "strong")}${FACT_GAP}${saidMark(said("mergesNext"))}<br>${saidMark(direction ? said("mergeDirectionSource", { id: `d:${direction.id}`, words: direction.words }) : start ? startSetSaid(start) : MERGE_SETTING_SAID[source], "span", 'class="inf-muted"')}</p>`;
 }
 
 /** The direction and item a task's merging by itself was set from as it started (INF-15301). */
@@ -277,7 +278,7 @@ export function mergedLine(input: {
 }): string {
   const at = { time: input.at };
   const change = input.change
-    ? ` · ${
+    ? `${FACT_GAP}${
         input.change.url && /^https:\/\//.test(input.change.url)
           ? `<a class="inf-mono" href="${escapeCardText(input.change.url)}">${escapeCardText(input.change.label)}</a>`
           : `<span class="inf-mono">${escapeCardText(input.change.label)}</span>`
@@ -375,7 +376,7 @@ export function contributionStatusLine(record: TaskRecord): string {
   const change = record.delivery?.prNumber;
   const link =
     url && /^https:\/\//.test(url) && change !== undefined
-      ? ` · <a class="inf-mono" href="${escapeCardText(url)}">${escapeCardText(changeName(record, change))}</a>`
+      ? `${FACT_GAP}<a class="inf-mono" href="${escapeCardText(url)}">${escapeCardText(changeName(record, change))}</a>`
       : "";
   const uncredited = record.delivery?.contributionCredit?.uncredited ?? 0;
   const credit = uncredited

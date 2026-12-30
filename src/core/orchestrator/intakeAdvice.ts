@@ -93,7 +93,7 @@ export class IntakeAdvice {
    * Starts the advice on a finding card as shown. The adviser is a read-only
    * review child of the reviewer, in a fresh copy of the builder's change at
    * the version the findings read, on the builder's computer. With no model
-   * to take it, nothing starts and the card's line says so.
+   * to take it, nothing starts and the card's block says so.
    */
   async commissionAdvice(
     cardId: string,
@@ -175,7 +175,7 @@ export class IntakeAdvice {
     if (!stillAsked()) return;
     if (!tasks.get(taskId)) {
       const host = { tasks, cards: this.host.cards, now: () => this.host.now() };
-      // i18n-exempt: an English why the record keeps; the card's line words it from notRun
+      // i18n-exempt: an English why the record keeps; the card's block words it from notRun
       const why = "no model can take it now";
       endNotRun(host, REVIEW_ADVICE, at, run, { notRun: "no-model", why });
       return;

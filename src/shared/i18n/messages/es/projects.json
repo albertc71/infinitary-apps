@@ -140,7 +140,7 @@
   "projectsSetupWorkLead": "«Empezar» añade {name} a tus proyectos y un tripulante comienza el trabajo. Nada cambia hasta que hagas clic en «Empezar».",
   "projectsSetupWorkLeadInto": "«Empezar» añade el repositorio {name} a {project} (clave {key}) y un tripulante comienza el trabajo. Nada cambia hasta que hagas clic en «Empezar».",
   "projectsSetupWorkStart": "Empezar",
-  "projectsSetupWorkSuggested": "Ajustes sugeridos · {delivery} · {autonomy} · {care}",
+  "projectsSetupWorkSuggested": "Ajustes sugeridos\u2003{delivery}\u2003{autonomy}\u2003{care}",
   "projectsSetupWorkTitleClone": "¿{work} en un clon de {name}?",
   "projectsSetupWorkTitleFolder": "¿{work} en {name}?",
   "projectsSetupWorkTitleNew": "¿{work} en un proyecto nuevo?",

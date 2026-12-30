@@ -285,6 +285,8 @@ export type BrowsersCore = {
   readonly max: number;
   /** No room under the limit, counting browsers still starting. */
   full(): boolean;
+  /** Whether an administrator has turned task browsers off since this was asked, even if on again by now. */
+  policyCancellation(): () => boolean;
   readonly timer: (ms: number, fn: () => void) => () => void;
   /** The last ref book a task's browsers numbered in this run, or 0. */
   lastBook(taskId: string): number;

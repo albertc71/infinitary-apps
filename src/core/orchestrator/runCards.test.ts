@@ -168,7 +168,7 @@ describe("a run's card", () => {
 
     const stack = h.cards();
     const card = runCardOf(stack);
-    expect(card?.title.startsWith("Outside intake · ")).toBe(true);
+    expect(card?.title.startsWith("Outside intake\u2003")).toBe(true);
     expect(card?.author).toBe("host");
     expect(card?.actions.map((action) => action.label)).toEqual(["Send my picks", "Not now"]);
     // One row per question, oldest first, each naming the task that asks.
@@ -622,7 +622,7 @@ describe("a run's card's title and folds", () => {
     h.supervisor.cards.runs.bindFiredAt((runId) => (runId === 41 ? fired : undefined));
     await h.ask(0, RUN);
     expect(runCardOf(h.cards())?.title).toBe(
-      `Outside intake · ${formatTime(fired, { hour: "numeric", minute: "2-digit" })}`,
+      `Outside intake\u2003${formatTime(fired, { hour: "numeric", minute: "2-digit" })}`,
     );
   });
 
@@ -1203,7 +1203,7 @@ describe("a run's card listing only what its run found", () => {
     await h.ask(0, ALPHA);
     const clock = { hour: "numeric", minute: "2-digit" } as const;
     expect(runCardOf(h.cards())?.title).toBe(
-      `Release path failures on main · ${formatTime(fired, clock)}`,
+      `Release path failures on main\u2003${formatTime(fired, clock)}`,
     );
     const ticker = new Ticker({ timers: { repeat: () => 0, cancel: () => {} } });
     h.supervisor.watch.startWatchdog(ticker);
@@ -1212,7 +1212,7 @@ describe("a run's card listing only what its run found", () => {
     ticker.tick();
     h.supervisor.cards.flushBroadcast();
     expect(h.supervisor.cards.get(RUN_CARD)?.title).toBe(
-      `Release path failures on main · ${formatDateTime(fired, { month: "short", day: "numeric", ...clock })}`,
+      `Release path failures on main\u2003${formatDateTime(fired, { month: "short", day: "numeric", ...clock })}`,
     );
   });
 });

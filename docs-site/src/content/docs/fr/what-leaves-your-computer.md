@@ -17,6 +17,20 @@ Avec Amazon Bedrock envoyé via l’adresse de votre organisation, cela va à ce
 
 Vos connexions restent sur votre ordinateur.
 
+## Ce que Claude Code envoie de lui-même {#what-claude-code-sends-on-its-own}
+
+Pour le travail avec Claude, Claude Code lui-même envoie aussi des rapports sur son fonctionnement, sauf si vous les désactivez : les mesures d’utilisation à Anthropic et à des services de journalisation d’autres entreprises, et les rapports d’erreurs au service de suivi des erreurs d’une autre entreprise.
+Avant de lire une page web, Claude envoie aussi à Anthropic le nom du site, pour le vérifier dans une liste de sites dangereux.
+Ce que vous avez désactivé pour Claude Code reste désactivé dans Infinitary, que ce soit dans votre fichier de réglages, `~/.claude/settings.json`, ou dans votre shell : `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` et les autres options que liste [la page de Claude Code sur l’utilisation des données](https://code.claude.com/docs/en/data-usage).
+Cette vérification des sites est désactivée quand le fichier règle `skipWebFetchPreflight` sur `true`.
+Un changement dans le fichier s’applique au prochain démarrage de Claude, et un changement dans votre shell au prochain démarrage d’Infinitary.
+Le fichier est l’endroit le plus sûr pour une option : Infinitary interroge votre shell une seule fois à son démarrage, et un shell qui met plus de trois secondes à répondre peut laisser ses options de côté.
+Chaque ordinateur qui exécute du travail suit le choix fait sur cet ordinateur.
+Infinitary affiche toujours ce que coûte le travail de Claude : Claude Code le signale à Infinitary sur le même ordinateur, et nulle part ailleurs.
+Avec `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, Claude Code en dit aussi moins à Infinitary : un modèle qu’Anthropic ne propose qu’à votre compte peut manquer parmi vos modèles, et votre allocation Claude peut rester non lue tant que personne n’est devant le Mac.
+
+Avec Antigravity, vos équipiers suivent le choix **Enable Telemetry** enregistré avec votre compte Google.
+
 ## Les recherches web de votre équipage {#web-searches-your-crew-makes}
 
 Quand un équipier cherche sur le web, les mots qu’il cherche partent vers une source que vous autorisez sous **Recherche web** dans Réglages → **Intelligence**, et avec eux votre clé d’API quand cette source est un service que vous avez ajouté.
@@ -167,7 +181,7 @@ Chaque ordinateur a sa propre touche de dictée, son propre interrupteur et son 
 
 ## Une carte qui utilise votre caméra ou votre micro {#a-card-that-uses-your-camera-or-microphone}
 
-Ce qu’une carte voit ou entend par une caméra ou un micro que vous avez autorisé reste sur cet ordinateur jusqu’à ce que vous appuyiez sur un élément de la carte.
+Ce qu’une carte voit ou entend par une caméra ou un micro que vous avez autorisé reste sur cet ordinateur ou ce téléphone jusqu’à ce que vous appuyiez sur un élément de la carte.
 Cet appui peut en envoyer une petite partie avec votre réponse, comme un score, un mouvement ou un instant de son.
 Elle va à votre second ou à l’équipier qui a écrit la carte, et donc au fournisseur avec lequel ils réfléchissent.
 Voir [Une carte qui utilise votre caméra ou votre micro](/fr/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).
@@ -184,6 +198,7 @@ Un appel depuis votre téléphone ou votre tablette envoie votre voix à votre o
 Infinitary garde sur votre ordinateur, sous forme de texte, les mots entendus et dits, et ne garde jamais le son.
 Dans les versions alpha, il garde aussi pendant une semaine une note des 20 premières secondes de chaque appel, pour comprendre pourquoi un appel commence coupé : le volume de chaque dixième de seconde et le moment où chaque côté a parlé, avec le nombre de mots, mais jamais les mots ni le son.
 Une clé Gemini reste sur votre ordinateur, dans [Secrets](/fr/secrets/), et Infinitary ne l’envoie qu’à Google, pour lister ses modèles en direct et ouvrir chaque appel.
+Une clé OpenAI que vous ajoutez sous Voix en direct y reste aussi, et n’est envoyée qu’à OpenAI, pour la vérifier et ouvrir chaque appel.
 
 ## Diagnostics, le seul interrupteur qui nous envoie quelque chose {#diagnostics-the-one-switch-that-sends-to-us}
 
@@ -202,7 +217,7 @@ Diagnostics envoie des événements d’utilisation anonymes :
 - une carte que vous partagez avec **Créer le lien**, sans rien de la carte ni du lien,
 - et, depuis un iPhone, un iPad ou un téléphone Android que vous avez ajouté, l’ouverture de l’app, sa configuration, un message envoyé et une carte répondue.
 
-Un téléphone Android envoie aussi le niveau de qualité auquel la scène de l’équipage s’est stabilisée : complet, léger ou sobre.
+Un téléphone Android envoie aussi sa version d’Android, la façon dont la dernière exécution de l’app s’est terminée, par exemple normalement ou par un plantage, et le niveau de qualité auquel la scène de l’équipage s’est stabilisée : complet, léger ou sobre.
 Chaque événement transporte la version de l’app et un identifiant d’installation aléatoire.
 L’identifiant n’est lié à rien qui vous concerne ni à votre ordinateur, et il est remplacé chaque fois que Diagnostics est désactivé puis réactivé.
 Aucun texte que vous avez écrit, aucun nom et aucun chemin ne sont envoyés : jamais une conversation, du code ou une carte.

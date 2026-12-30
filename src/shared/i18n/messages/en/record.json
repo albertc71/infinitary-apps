@@ -416,6 +416,7 @@
     "one": "{count} more",
     "other": "{count} more"
   },
+  "recordFolderHoldsMount": "{folder} stays where it is, because a disk or folder may still be mounted in it.",
   "recordFromCommand": "{words} From {command}.",
   "recordFromCommandStop": "{words}. From {command}.",
   "recordFromPanel": "{words} From the {panel} panel.",
@@ -497,6 +498,8 @@
     "other": "knowledge {count}"
   },
   "recordMoreValidation": "live validation",
+  "recordMountsStill": "a disk or folder is still mounted there",
+  "recordMountsUnread": "the app could not tell whether a disk or folder is mounted there",
   "recordMoveCancel": "Cancel move",
   "recordMoveCancelling": "Cancelling the move: it stays on {computer} once {computer} confirms. Messages to it wait until then.",
   "recordMoveCancellingHere": "Cancelling the move: it stays on this computer once this computer confirms. Messages to it wait until then.",
@@ -541,6 +544,7 @@
   "recordNoteAwayCopyBackSaved": "{computer} is back: it stopped running this task, and the working copy it left there stays there; what it held that never merged is saved {here} at {ref}",
   "recordNoteAwayCopyRemovedNothing": "The working copy this task left on {computer} is removed there; it held nothing that never merged",
   "recordNoteAwayCopyRemovedSaved": "The working copy this task left on {computer} is removed there; what it held that never merged stays saved {here} at {ref}",
+  "recordNoteCopyKeptMounts": "working copy kept: {why}",
   "recordNoteCrewAnotherComputer": "another computer",
   "recordNoteCrewAnsweredAskAgain": "answered {tool} \"ask again\" for the crewmate: it had no answer for {waited}",
   "recordNoteCrewAnsweringAgain": {
@@ -838,6 +842,7 @@
   "recordNoteTaskBacklogFirstmateWhy": "Your first mate moved this started task back to the backlog. Its work is kept, and it waits for your word. {why}",
   "recordNoteTaskBacklogYou": "You moved this started task back to the backlog. Its work is kept, and it waits for your word.",
   "recordNoteTaskBacklogYouWhy": "You moved this started task back to the backlog. Its work is kept, and it waits for your word. {why}",
+  "recordNoteTaskCachesMounts": "build caches kept: {why}",
   "recordNoteTaskCaptainStop": "Your first mate recorded that you asked for this task to wait. It stays stopped until it starts again.",
   "recordNoteTaskConfirmationCorrected": "The captain corrected the earlier confirmation. This does not reverse work that already continued.",
   "recordNoteTaskConversationFolded": "its conversation was folded into a summary",
@@ -891,6 +896,7 @@
   "recordNoteTaskLeftoverUnnamedProgramSurvived": "a program ({pid}) is still running",
   "recordNoteTaskLeftoversAtClose": "Leftovers at close: {part}.",
   "recordNoteTaskLeftoversAtCloseKept": "At close: {part}.",
+  "recordNoteTaskLeftoversMounts": "leftover files kept: {why}",
   "recordNoteTaskLeftoversRemoved": {
     "plural": "count",
     "one": "leftover files removed: {count} thing its crewmate left, {size}",
@@ -928,7 +934,7 @@
   "recordNoteTaskUpdatedFrom": "updated: {changes}, from {direction}",
   "recordNoteTaskValidation": "Live validation: {kind}",
   "recordNoteTaskValidationAnswered": "The captain answered a live-validation request",
-  "recordNoteTaskValidationConsent": "Live validation: {kind} · {consent}",
+  "recordNoteTaskValidationConsent": "Live validation: {kind}\u2003{consent}",
   "recordNoteTaskValidationDecision": "decision",
   "recordNoteTaskValidationEffectState": "effect-state",
   "recordNoteTaskValidationPlan": "plan",
@@ -1023,8 +1029,8 @@
   "recordShowCard": "Show the card",
   "recordShowEarlier": {
     "plural": "count",
-    "one": "Show earlier · {count}",
-    "other": "Show earlier · {count}"
+    "one": "Show earlier\u2003{count}",
+    "other": "Show earlier\u2003{count}"
   },
   "recordSourceGone": "This historical source is no longer available.",
   "recordStart": "Start",
@@ -1055,7 +1061,7 @@
   "recordToldCrewmate": "You told the crewmate: {words}",
   "recordToldCrewmateSomething": "You told the crewmate something.",
   "recordTryAgain": "Try again",
-  "recordUndated": "Undated · {summary}",
+  "recordUndated": "Undated\u2003{summary}",
   "recordUnlinkedBlockedBy": "no longer blocked by \"{title}\"",
   "recordUnlinkedDiscoveredFrom": "no longer discovered-from \"{title}\"",
   "recordUnlinkedRelated": "no longer related \"{title}\"",
@@ -1063,7 +1069,7 @@
   "recordUnreadable": "This record could not be read.",
   "recordUseConcept": "Concept",
   "recordUseCurrentRevision": "used revision {revision}, the current one",
-  "recordUseEarlierRevision": "used revision {revision} · current revision {current}",
+  "recordUseEarlierRevision": "used revision {revision}, current revision {current}",
   "recordUseFinding": "Finding",
   "recordUseRetired": "retired since",
   "recordUsesMore": {

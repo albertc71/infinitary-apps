@@ -6,6 +6,8 @@
  *
  *   node scripts/intake/review/list.ts --pulls <file> --basics <file> --out <folder> [--ledger <file>] [--read <file>] [--items 12,34]
  *     `pulls` is what `savePulls` in ./post.mjs saved, `basics` the newest missing-basics artifact.
+ *   node scripts/intake/review/list.ts --versions "12@<commit>@first@<moment>" --out <folder> [--ledger <file>]
+ *     reads past versions as they stood (./trial.ts), whose run posts and records nothing.
  */
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -23,8 +25,9 @@ import type { TurnItem } from "../turn-facts.mjs";
 import { readChange, shown } from "./change.ts";
 import type { Decision } from "./decide.ts";
 import { agreedIssues, type Facts, fits, heldBack, type NamedIssue, namedNumbers, reviewText } from "./material.ts";
-import { type Left, leftOut, type Owed, owedReviews, type Read, REVIEWS_PER_DAY, roomFor } from "./queue.ts";
+import { AT_ONCE, type Left, leftOut, type Owed, owedReviews, type Read, REVIEWS_PER_DAY, roomFor } from "./queue.ts";
 import { type Comment, type InlineComment, type PullReview, readThread, stateOf } from "./thread.mjs";
+import { asItStood, type Edits, editsReader, mainAt, openAt, owedThen, readVersions, TRIAL_AT_ONCE } from "./trial.ts";
 
 export const WORKFLOW = "outside-review.yml";
 /** The names of the jobs `rerunBatches` counts by, as the workflow ends them. */
@@ -117,42 +120,99 @@ export async function issuesGoFirst(gh: GitHubReader): Promise<boolean> {
 
 const json = (file: string | undefined) => (file && existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null);
 
+const fetchHead = (objects: Objects, head: string) => objects.read("fetch", "origin", "--no-tags", "--no-write-fetch-head", "--filter=blob:none", head);
+
+/** Writes one reading's material where the readers and the deciding step look for it. */
+function keepMaterial(out: string, index: number, found: { facts: Facts; text: string }): void {
+  const folder = join(out, "material", String(index));
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, "text.txt"), found.text);
+  writeFileSync(join(folder, "facts.json"), JSON.stringify(found.facts));
+}
+
+/** The step's outputs: `picks` is the review jobs' matrix, and a trial's pick names main as it was. */
+export const outputsOf = (picks: readonly { index: number; number: number; main?: string }[], decided: readonly Decision[]) =>
+  `picks=${JSON.stringify(picks.map(({ index, number, main }) => ({ index, number, main })))}\nany=${picks.length + decided.length > 0}\n`;
+
+/** Prepares the past versions a run was started with; `room` is how many may start, and `waits` why the rest do not. */
+export async function listTrial({ gh, edits, objects, project, versions, room, waits, out }: { gh: GitHubReader; edits: Edits; objects: Objects; project: string; versions: string; room: number; waits: string; out: string }) {
+  const picks: { index: number; number: number; key: string; main: string }[] = [];
+  const decided: Decision[] = [];
+  const waiting: Left[] = [];
+  const pulls = room > 0 ? await gh.readAll("/{repo}/pulls?state=all&per_page=100", { maxPages: 100 }) : [];
+  for (const version of readVersions(versions)) {
+    const { number, head, at } = version;
+    if (picks.length >= room) {
+      waiting.push({ number, why: waits });
+      continue;
+    }
+    try {
+      await fetchHead(objects, head);
+      const main = await mainAt(objects, at);
+      const found = await prepare({ gh: asItStood(gh, edits, version), objects, main, project, ...(await owedThen(gh, version)), pulls: openAt(pulls, at) });
+      if (found === null) throw new Error("its version is not the one asked for");
+      if ("held" in found) decided.push(found.held);
+      else {
+        const index = picks.length + 1;
+        keepMaterial(out, index, found);
+        picks.push({ index, number, key: found.facts.key, main });
+      }
+    } catch (error) {
+      waiting.push({ number, why: `it could not be read as it stood: ${(error as Error).message}` });
+    }
+  }
+  return { picks, decided, waiting };
+}
+
 async function main(): Promise<void> {
   const { values } = parseArgs({
-    options: { pulls: { type: "string" }, basics: { type: "string" }, out: { type: "string" }, ledger: { type: "string" }, read: { type: "string" }, items: { type: "string", default: "" } },
+    options: { pulls: { type: "string" }, basics: { type: "string" }, out: { type: "string" }, ledger: { type: "string" }, read: { type: "string" }, items: { type: "string", default: "" }, versions: { type: "string", default: "" } },
   });
-  if (!values.pulls || !values.out) throw new Error("usage: node scripts/intake/review/list.ts --pulls <file> --basics <file> --out <folder> [--ledger <file>] [--read <file>] [--items 12,34]");
+  const trial = values.versions.trim() !== "";
+  if ((!values.pulls && !trial) || !values.out) throw new Error("usage: node scripts/intake/review/list.ts --pulls <file> --basics <file> --out <folder> [--ledger <file>] [--read <file>] [--items 12,34] [--versions 12@commit@first@moment]");
   const now = Date.now();
   const project = process.env.GITHUB_REPOSITORY as string;
   const gh = gitHubReader({ repository: project, token: process.env.GITHUB_TOKEN });
   const objects = new Objects(process.cwd());
   const at = (await objects.read("rev-parse", "HEAD")).trim();
   const [run, attempt] = [Number(process.env.GITHUB_RUN_ID), Number(process.env.GITHUB_RUN_ATTEMPT)];
-  const items = (json(values.pulls) as { items: TurnItem[] }).items;
+  const items = trial ? [] : (json(values.pulls) as { items: TurnItem[] }).items;
   const findings: Finding[] = values.basics && existsSync(values.basics) ? readFindings(readFileSync(values.basics, "utf8")) : [];
   const read: Read = json(values.read) ?? {};
 
   const started = run ? await rerunBatches(gh, { now, run, attempt, workflow: WORKFLOW, list: JOBS.list, unit: JOBS.unit }) : {};
   const ledger: Ledger = recount(json(values.ledger), started, { now, as: `${run}/${attempt}` });
+  mkdirSync(values.out, { recursive: true });
+  const yields = await issuesGoFirst(gh);
+  const room = yields ? 0 : roomFor(ledger.batches, trial ? TRIAL_AT_ONCE : AT_ONCE);
+  const waits = yields ? "issues are being read first" : room === 0 ? `the day's ${REVIEWS_PER_DAY} reviews are used` : "this run is full";
+  if (trial) {
+    const { picks, decided, waiting } = await listTrial({ gh, edits: editsReader(process.env.GITHUB_TOKEN), objects, project, versions: values.versions, room, waits, out: values.out });
+    ledger.batches += picks.length;
+    writeFileSync(join(values.out, "ledger.json"), JSON.stringify(ledger));
+    writeFileSync(join(values.out, "list.json"), JSON.stringify({ trial, picks, held: decided, waiting, left: [], open: [], read: {} }));
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, outputsOf(picks, decided));
+    console.log(`A trial, which posts and records nothing: ${picks.length} past versions start, ${decided.length} go to the crew unread, ${waiting.length} do not start; ${ledger.batches} of ${REVIEWS_PER_DAY} today; ${gh.calls} reads.`);
+    for (const each of [...picks.map((pick) => ({ ...pick, why: `review ${pick.index}, against main at ${pick.main}` })), ...waiting]) console.log(`#${each.number}: ${each.why}`);
+    for (const each of decided) console.log(`#${each.number}: ${each.why.join("; ")}`);
+    return;
+  }
   const named = new Set(values.items.split(/[\s,#]+/).filter(Boolean).map(Number));
   // Named by hand, a pull request is read again whatever the record says; every other condition and both caps stay.
   const wanted = named.size > 0 ? items.filter((item) => named.has(item.number)) : items;
   const record = named.size > 0 ? {} : read;
   const owed = owedReviews({ items: wanted, findings, read: record, now });
-  const yields = await issuesGoFirst(gh);
-  const room = yields ? 0 : roomFor(ledger.batches);
 
   /** Why an owed one this run came to did not start. */
   const later = new Map<number, string>();
   const picks: { index: number; number: number; key: string }[] = [];
   const decided: Decision[] = [];
-  mkdirSync(values.out, { recursive: true });
   const byNumber = new Map(items.map((item) => [item.number, item]));
   const open = room > 0 && owed.length > 0 ? (await gh.readAll("/{repo}/pulls?state=open&per_page=100")).map(({ number, title }) => ({ number, title })) : [];
   for (const each of owed.slice(0, room > 0 ? MOST_READ : 0)) {
     if (picks.length === room) break;
     try {
-      await objects.read("fetch", "origin", "--no-tags", "--no-write-fetch-head", "--filter=blob:none", each.head);
+      await fetchHead(objects, each.head);
       const found = await prepare({ gh, objects, main: at, project, item: byNumber.get(each.number) as TurnItem, owed: each, pulls: open });
       if (found === null) {
         later.set(each.number, "it moved since the list");
@@ -163,10 +223,7 @@ async function main(): Promise<void> {
         continue;
       }
       const index = picks.length + 1;
-      const folder = join(values.out, "material", String(index));
-      mkdirSync(folder, { recursive: true });
-      writeFileSync(join(folder, "text.txt"), found.text);
-      writeFileSync(join(folder, "facts.json"), JSON.stringify(found.facts));
+      keepMaterial(values.out, index, found);
       picks.push({ index, number: each.number, key: each.key });
     } catch (error) {
       later.set(each.number, "it could not be read; the run's log says why");
@@ -175,7 +232,6 @@ async function main(): Promise<void> {
   }
   ledger.batches += picks.length;
   const taken = new Set([...picks, ...decided].map((each) => each.number));
-  const waits = yields ? "issues are being read first" : room === 0 ? `the day's ${REVIEWS_PER_DAY} reviews are used` : "this run is full";
   const waiting: Left[] = owed.filter((each) => !taken.has(each.number)).map(({ number }) => ({ number, why: later.get(number) ?? waits }));
   const known = new Set(items.map((item) => item.number));
   const left: Left[] = [
@@ -185,8 +241,7 @@ async function main(): Promise<void> {
   const openNumbers = items.map((item) => item.number);
   writeFileSync(join(values.out, "ledger.json"), JSON.stringify(ledger));
   writeFileSync(join(values.out, "list.json"), JSON.stringify({ picks, held: decided, waiting, left, open: openNumbers, read }));
-  if (process.env.GITHUB_OUTPUT)
-    appendFileSync(process.env.GITHUB_OUTPUT, `picks=${JSON.stringify(picks.map(({ index, number }) => ({ index, number })))}\nany=${picks.length + decided.length > 0}\n`);
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, outputsOf(picks, decided));
   console.log(
     `${owed.length} pull requests owed a review; ${picks.length} start, ${decided.length} go to the crew unread, ${waiting.length} wait, ${left.length} are left; ${ledger.batches} of ${REVIEWS_PER_DAY} today; ${gh.calls} reads.`,
   );

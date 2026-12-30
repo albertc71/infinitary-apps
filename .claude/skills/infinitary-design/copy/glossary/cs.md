@@ -107,6 +107,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | crew section (a runbook's guidance for crewmates) | oddíl pro posádku | Masculine, plural "oddíly pro posádku"; listed among a runbook's changed parts. |
 | Crew use (a secret's label for Always allowed or Asks you) | Použití posádkou | |
 | crewmate | člen posádky | Masculine; "jeho člen posádky". |
+| critic (the model a Critique press asks) | kritik | On its plan card's Critique block. |
 | critique (a plan's) | kritika | Feminine: "kritika plánu". |
 | custom API | vlastní API | A connection to a model server the person adds; "Přidat vlastní API". |
 | decision / note (card kinds) | rozhodnutí / oznámení | "Oznámení" keeps the card kind apart from a "připomínka". |
@@ -221,6 +222,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | Models board | Tabule modelů | The board of models under Inteligence in the settings. |
 | Most added (an order of Community's Find) | Nejčastěji přidávané | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | připojení | Neuter, the Linux sense; "limit připojení" for FUSE's limit. |
+| mounted (a disk or folder, inside another folder) | připojený | A disk or folder attached inside another folder. |
 | move (a task to another computer) | přesun, přesunout | |
 | Move to a computer (the button on a task's record) | Přesunout na počítač | Opens the picker beside Přesunout na; its confirm button is Přesunout. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Přesunout bez toho | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
@@ -378,6 +380,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | Waiting on you (board lane) | Čeká na vás | |
 | warm working copy | připravená pracovní kopie | |
 | watch (on a crewmate's change while its checks run) | sledování, sledovat | "Sledování končí". |
+| web address (where a browser opens the first mate) | webová adresa | Control from a web browser's panel; its words never say certificate, HTTPS or DNS. |
 | web search (Settings > Intelligence list) | vyhledávání na webu | Exa Free keeps its own name. |
 | welcome screen | uvítací obrazovka | |
 | where the project lives | kde projekt sídlí | |

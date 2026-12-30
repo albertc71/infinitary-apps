@@ -1154,6 +1154,15 @@ export class FirstmateAgent {
     return askIds.some((id) => this.options.tasks.capture.getAsk(id)?.spoken === true);
   }
 
+  private messagesAuthority(askIds: readonly string[]): ActionAuthority {
+    const sent = askIds.flatMap((id) => this.options.tasks.capture.getAsk(id)?.at ?? []);
+    return messageAuthority(
+      this.wordsOf(askIds),
+      this.anySpoken(askIds),
+      sent.length > 0 ? Math.min(...sent) : undefined,
+    );
+  }
+
   /**
    * Every word of the captain's the turn read - messages, clicks' labels and
    * other acts of theirs - for the digest a seat move carries.
@@ -1203,7 +1212,7 @@ export class FirstmateAgent {
     // earlier one names what the work answers, never who asked it now, so an
     // action naming only earlier ones resolves as one naming no message.
     const held = named?.messages.filter((id) => messages.includes(id)) ?? [];
-    if (held.length > 0) return messageAuthority(this.wordsOf(held), this.anySpoken(held));
+    if (held.length > 0) return this.messagesAuthority(held);
     if (named?.origin) {
       // A choice the turn was only told of in captain_resolutions names where
       // the work began and gives no authority: its line says it is no request.
@@ -1219,10 +1228,7 @@ export class FirstmateAgent {
       }
       const current = this.asks.current()?.id;
       const latest = current && messages.includes(current) ? current : messages.at(-1);
-      return messageAuthority(
-        this.wordsOf(latest ? [latest] : []),
-        latest ? this.anySpoken([latest]) : false,
-      );
+      return this.messagesAuthority(latest ? [latest] : []);
     }
     const unnamed = unnamedAuthority(others);
     if (!("refused" in unnamed)) return unnamed;

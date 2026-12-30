@@ -230,6 +230,7 @@ A project that lives only on the computer where your first mate lives offers **l
 When a change is ready, its crewmate brings you a merge card.
 The card's button says what it does, such as **Merge the pull request**, **Merge the branch** or **Merge in the next batch**.
 If the checks are still running, the button reads **Merge when checks pass**, and Infinitary merges once they pass.
+On GitHub, the workflow runs that count for a pull request are the ones it started and the ones a push to its own branch started; a run started by hand or on a schedule neither holds its merge nor lets it through.
 
 On a project with batched pull requests, the **Batches** panel lets you run its batches by hand, and your first mate does the same when you ask.
 **Start now** starts the waiting batch before the wait between batches ends.

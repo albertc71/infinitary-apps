@@ -79,6 +79,8 @@ export const placedSecretReceiptSchema = z.strictObject({
   reason: z.literal("confirmation").optional(),
   /** Why the run failed, from the closed list, to a computer listing `secret-use-failure`. */
   failure: secretUseFailureSchema.optional(),
+  /** The system's loader reported a library it could not load, to a computer listing `secret-library-not-loaded`. */
+  libraryNotLoaded: z.literal(true).optional(),
 });
 
 /**
@@ -108,7 +110,8 @@ export const placedSecretUseInputSchema = z.discriminatedUnion("op", [
     request: z.string().min(1),
     result: z.union([
       // `filesRemoved` only to a home listing `secret-run-files`; `failure`
-      // and `notStarted` only to one listing `secret-use-failure`.
+      // and `notStarted` only to one listing `secret-use-failure`; `libraryNotLoaded`
+      // only to one listing `secret-library-not-loaded`.
       z.strictObject({
         exitCode: z.number().int(),
         filesRemoved: z.number().int().positive().optional(),
@@ -118,6 +121,7 @@ export const placedSecretUseInputSchema = z.discriminatedUnion("op", [
         signal: z.string(),
         filesRemoved: z.number().int().positive().optional(),
         failure: secretUseFailureSchema.optional(),
+        libraryNotLoaded: z.literal(true).optional(),
       }),
       z.strictObject({ notStarted: z.enum(["ENOENT", "EACCES", "ENOEXEC", "other"]) }),
       z.strictObject({ outcome: z.enum(["changed", "undeliverable", "failed", "lost"]) }),

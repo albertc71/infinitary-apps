@@ -272,7 +272,7 @@ Once you have changed that on opencode.ai, press **Refresh** in Settings → **I
 
 ChatGPT can give a Codex account saved resets.
 Each one refills an allowance before it resets by itself.
-The account's row says how many it holds and where to use one, such as "1 saved reset · use it on chatgpt.com".
+The account's row says how many it holds and where to use one, such as "1 saved reset use it on chatgpt.com".
 
 While one can be used now, the account's menu holds **Use a saved reset**.
 The card that says an allowance is used up says so too, with the same button and a link to the usage page on chatgpt.com.
@@ -319,8 +319,8 @@ When no **Reasoning profile** fits a model, leave **Find when checking** selecte
 Save keeps a setting after it observes a change in the model's reasoning and checks the levels the setting offers, or, for levels your server lists, after the server accepts them, as below. It can make up to four extra short discovery requests per model; a paid server may charge for them.
 When Save finds a setting, the model's line says **Follows your reasoning level**, or **Reasoning on at every level** when the server only has a switch.
 When your server's model list names a model's reasoning levels, its line says **Server lists** and those levels, and Save tries exactly those, **Extra high** and **Max** included, at two short requests each. The model then offers only the listed levels the server accepted; a level the server refused is named on the line after **Not offered: the server refused**.
-If no reply shows the setting change the model's reasoning, as on a server that hides it, the model still offers the listed levels the server accepted, and its line says **Level sent · reasoning not shown**.
-Choose **Model's own · nothing sent** to skip discovery. If you choose it or Save finds nothing, Infinitary sends no reasoning setting.
+If no reply shows the setting change the model's reasoning, as on a server that hides it, the model still offers the listed levels the server accepted, and its line says **Level sent, reasoning not shown**.
+Choose **Model's own, nothing sent** to skip discovery. If you choose it or Save finds nothing, Infinitary sends no reasoning setting.
 The **Models** board then shows its reasoning as **Model's own**: the model reasons, or not, as its server decides.
 If **Save** sees the model reason anyway, its line shows **Reasons on its own**.
 If your server refuses the settings a model's **Reasoning profile** sends but answers without them, **Save** says so under that model's reasoning and keeps the profile you chose.

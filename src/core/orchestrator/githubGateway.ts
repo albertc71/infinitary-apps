@@ -10,6 +10,7 @@ import type { ShareAskFacts } from "@shared/listingShare";
 import { shareCall } from "@shared/listingShare";
 import type { ValidationForgeWrite } from "@shared/liveValidation";
 import { fencedAnswer } from "@shared/outsideData";
+import { onlyAnswers } from "@shared/routingPolicy";
 import type {
   FeedbackAskFacts,
   ForgeWriteAsk,
@@ -1121,7 +1122,7 @@ export class GithubGatewayService {
         taskId,
         reader: this.isReader(taskId),
         mode: keptWrites?.mode(taskId) ?? "full",
-        answers: record?.shape?.deliverable === "answer",
+        answers: onlyAnswers(record?.shape),
         sideEffect: record?.shape?.side_effect === true,
         project: Boolean(record?.repoId),
       },

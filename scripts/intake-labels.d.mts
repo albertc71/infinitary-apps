@@ -43,7 +43,7 @@ export function requiredStates(target: {
 export function passMark(sha: string): string;
 /** The version a comment passes, or null. */
 export function readPass(body: string | null | undefined): string | null;
-/** Every update a comment's crew-update marks name. */
+/** The update a comment's crew-update mark names, as a list of one or none. */
 export function readUpdates(body: string | null | undefined): { from: string; to: string }[];
 /** The versions the maintainer's crew brought up to date to `head`, nearest first, read only from comments by accounts that can write. */
 export function crewUpdatedFrom(read: {
@@ -52,6 +52,8 @@ export function crewUpdatedFrom(read: {
   repo: string;
   comments: readonly { user?: { login?: string } | null; body?: string | null }[];
   head: string;
+  /** Judges a comment's `user` in place of GitHub's collaborator permission alone. */
+  canWrite?: (user: { login?: string }) => Promise<boolean>;
 }): Promise<string[]>;
 /** Sets "waiting on author" on an outside pull request from its required statuses and says what it decided. */
 export function syncWaiting(script: {

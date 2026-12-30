@@ -19,7 +19,7 @@
   "communityAwayOwn": "{computer} と連絡がつきません。連絡がついたら、追加したものと作ったものが表示されます。",
   "communityAwayRead": "{computer} と連絡がつきません。連絡がついたら、みんなが共有しているものが表示されます。",
   "communityBackTo": "{tab}に戻る",
-  "communityBy": "作者 {author} · v{version}",
+  "communityBy": "作者 {author}\u2003v{version}",
   "communityByAuthor": "作者 {author}",
   "communityCrewCare": "慎重さ",
   "communityCrewChanges": "{files} への変更のレビュー",

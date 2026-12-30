@@ -60,13 +60,14 @@ export type AndroidPartRow = {
 const TASK_LIST_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/TaskListJourney.kt";
 const KEYBOARD_PROBE = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/KeyboardJourney.kt";
 const CARD_BODY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/CardBodyJourney.kt";
+const CARD_PAGES = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/CardPagesJourney.kt";
 const TALK_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/TalkJourney.kt";
 const SETTINGS_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/SettingsJourney.kt";
 /**
  * The computer's own Settings script (scripts/generate-phone-settings.ts), mostly desktop code the bundle pulls in. The
- * Settings sheet runs it to build the computer's pages whenever it opens on a joined computer in reach, so every part
- * whose journey opens Settings there owns it (tests/affected-android.test.ts). The sample's Settings builds no page, so
- * `sample` and `stylus` do not own it, nor does a part that opens only the Your computer sheet.
+ * Settings sheet runs it to build the computer's pages whenever it opens on a joined computer in reach, and Community's
+ * page there, out of reach and on the sample, so every part whose journey opens Settings owns it
+ * (tests/affected-android.test.ts). A part that opens only the Your computer sheet does not.
  */
 const SETTINGS_SCRIPT = "android/app/src/main/assets/SettingsWords.generated.js";
 
@@ -82,6 +83,9 @@ export const ANDROID_PARTS = [
   // Each web view the app draws, outside a frosted surface and with no layer of its own: an Android-only device check, as
   // Android's OpenGL renderer is what ends the app there.
   { name: "web-view-frost", test: "com.getinfinitary.app.WebViewUnderFrostTest" },
+  // The store capture's search for a card's words past a real crash dialog of the emulator's launcher: an Android-only
+  // device check, as what Android leaves out of accessibility under such a dialog is what it proves.
+  { name: "store-dialog", test: "com.getinfinitary.app.store.AppInFrontTest", owns: ["android/app/src/androidTest/kotlin/com/getinfinitary/app/store/AppInFront.kt"] },
   // The iPhone's join parts (docs/android.md, "The parity ledger"): each joins its own disposable test home through the
   // shared harness `Journey` (android/app/src/androidTest/.../journeys/Journey.kt), so a change to the harness reaches
   // every part and a change to the app reaches them all.
@@ -114,10 +118,13 @@ export const ANDROID_PARTS = [
   { name: "cards-form", test: "com.getinfinitary.app.journeys.CardsFormJourney", iphone: "cards-form" },
   { name: "talk-tasks", test: "com.getinfinitary.app.journeys.TalkTasksJourney", iphone: "talk-tasks", owns: [TALK_JOURNEY], devices: ["tablet"], why: "a tablet's natural pose is the wide layout, where Home counts a new card beside its pager, and on its side the strip comes back with the notice" },
   { name: "cards-media", test: "com.getinfinitary.app.journeys.CardsMediaJourney", iphone: "cards-media" },
+  { name: "cards-capture", test: "com.getinfinitary.app.journeys.CardsCaptureJourney", iphone: "cards-capture", call: true, owns: [CARD_BODY, SETTINGS_SCRIPT] },
   { name: "cards-top-bar", test: "com.getinfinitary.app.journeys.CardsTopBarJourney", iphone: "cards-top-bar" },
   { name: "cards-revised-scroll", test: "com.getinfinitary.app.journeys.CardsRevisedScrollJourney", iphone: "cards-revised-scroll" },
   { name: "cards-end", test: "com.getinfinitary.app.journeys.CardsEndJourney", iphone: "cards-end" },
-  { name: "cards-merge", test: "com.getinfinitary.app.journeys.CardsMergeJourney", iphone: "cards-merge" },
+  // They go from card to card through `CardPagesJourney`, which only they read.
+  { name: "cards-merge", test: "com.getinfinitary.app.journeys.CardsMergeJourney", iphone: "cards-merge", owns: [CARD_PAGES] },
+  { name: "cards-stack", test: "com.getinfinitary.app.journeys.CardsStackJourney", iphone: "cards-stack", owns: [CARD_PAGES] },
   { name: "cards-swipe", test: "com.getinfinitary.app.journeys.CardsSwipeJourney", iphone: "cards-swipe", owns: [CARD_BODY, SETTINGS_SCRIPT], devices: ["tablet"], why: "Swipe to decide runs on the tablet too, where the deck sits in the wide layout's narrower card column and its 120 dp decide cap and menu lay out beside the sidebar" },
   { name: "cards-revise", test: "com.getinfinitary.app.journeys.CardsReviseJourney", iphone: "cards-revise" },
   { name: "cards-drafts", test: "com.getinfinitary.app.journeys.CardsDraftsJourney", iphone: "cards-drafts", devices: ["tablet"], why: "an ended card's foot holds its count of picks not sent, Send my answers and Close in the wide layout's card column" },
@@ -209,9 +216,9 @@ export const ANDROID_PARTS = [
   // A hardware keyboard's commands and a stylus, which a tablet is the shape to carry (docs/android.md, "Keyboard" and
   // "The message box and the Conversation").
   { name: "keys", test: "com.getinfinitary.app.journeys.KeysJourney", owns: [SETTINGS_SCRIPT], devices: ["tablet"], why: "the commands docs/keyboard.md adds for a hardware keyboard, which a tablet carries, act beside the wide layout's sidebar, and the system's shortcut list opens on it", onlyOn: true },
-  { name: "stylus", test: "com.getinfinitary.app.journeys.StylusJourney", devices: ["tablet"], why: "a stylus moves the message box above the card in the wide layout's column, as the iPad's Apple Pencil does", onlyOn: true },
+  { name: "stylus", test: "com.getinfinitary.app.journeys.StylusJourney", owns: [SETTINGS_SCRIPT], devices: ["tablet"], why: "a stylus moves the message box above the card in the wide layout's column, as the iPad's Apple Pencil does", onlyOn: true },
   // The first screen's sample (docs/android.md, "The sample"): its made-up cards, tasks and Activity, and both ways out.
-  { name: "sample", test: "com.getinfinitary.app.journeys.SampleJourney", iphone: "sample", devices: ["tablet"], why: "the sample's line under the bar and its Settings show in the tablet's wide layout too" },
+  { name: "sample", test: "com.getinfinitary.app.journeys.SampleJourney", iphone: "sample", owns: [SETTINGS_SCRIPT], devices: ["tablet"], why: "the sample's line under the bar and its Settings show in the tablet's wide layout too" },
 ] as const satisfies readonly AndroidPartRow[];
 
 /** The rows with every optional field in view, for code that reads a field only some rows carry. */
@@ -244,6 +251,7 @@ export const ANDROID_LANE_FILES = [
   "scripts/affected-android.ts",
   "scripts/phone-files.ts",
   // Imported on the way to writing the app's generated files.
+  "scripts/command-scratch.ts",
   "scripts/clone-or-copy.ts",
   "scripts/bench/lock.ts",
   "scripts/github-errors.ts",

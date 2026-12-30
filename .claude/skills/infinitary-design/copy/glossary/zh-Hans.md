@@ -3,7 +3,7 @@
 The reader is a person in mainland China who uses a Mac or a desktop computer daily but has never opened a terminal.
 The register is calm, plain written Mandarin as in Apple's and GitHub's own Simplified Chinese interfaces, never cute, never salesy, with no exclamation marks.
 The person is addressed as 你, never 您, and is called 船长 where the English says captain.
-Sentences use full-width punctuation (，。：；？“”——……), and the "·" separator and "→" arrow stay as in English.
+Sentences use full-width punctuation (，。：；？“”——……), and the "→" arrow stays as in English.
 A space sits between Chinese and Latin words, digits or filled placeholders (在 GitHub 上, 剩余 {percent}%, 由 {label} 修改), and no space sits beside full-width punctuation.
 Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡片), and units keep their usual symbols (1.6 GB, 45%).
 
@@ -88,6 +88,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | crew sections (a runbook's) | 船员章节 | What a runbook tells its crewmates. |
 | Crew use (a secret's label for Always allowed or Asks you) | 船员使用 | |
 | crewmate | 船员 | One helper of the first mate. |
+| critic (the model a Critique press asks) | 评审者 | On its plan card's Critique block. |
 | critique (a plan's) | 评审 |  |
 | custom API (a connection the person adds) | 自定义 API | The Accounts form and its chip; a saved one is a 连接 (connection), and Disconnect is 断开连接. |
 | decision (a card kind) | 决定 | |
@@ -190,6 +191,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | model | 模型 | |
 | Most added (an order of Community's Find) | 添加最多 | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | 挂载 | |
+| mounted (a disk or folder, inside another folder) | 挂载着 | A disk or folder attached inside another folder. |
 | Move to a computer (the button on a task's record) | 移到一台电脑 | Opens the picker beside 移到; its confirm button is 移动. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | 不带它移动 | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Mute / Unmute (on a call) | 静音 / 取消静音 | The call controls; 已静音 while muted. |
@@ -339,6 +341,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | waiting on others (sub-line under Working) | 等待他人 | |
 | warm working copy | 预先准备好的工作副本 |  |
 | watch (on a crewmate's change while its checks run) | 关注 | “结束关注”. |
+| web address (where a browser opens the first mate) | 网址 | Control from a web browser's panel; its words never say certificate, HTTPS or DNS. |
 | web search (Settings > Intelligence list) | 网页搜索 | Exa Free keeps its own name. |
 | where the project lives | 项目托管处 | Used instead of remote, origin or upstream. |
 | workflow run (GitHub Actions) | 工作流运行 | 「工作流运行失败」; the workflow itself is 工作流. |

@@ -9,7 +9,8 @@ import type {
 } from "@shared/automation";
 import {
   automationDateWords,
-  automationEventWords,
+  automationEventFactOf,
+  automationEventWhen,
   automationLooksFailingWords,
   automationNextWords,
   automationRuleTitle,
@@ -24,6 +25,7 @@ import { COST_LIMIT_DEFAULT_USD, type CostLimit } from "@shared/costLimit";
 import { isCustomApiProvider } from "@shared/customApi";
 import { DECISION_CARDS, DECISION_CARDS_WORDS, decisionCardsOf } from "@shared/decisionCards";
 import { hereAs } from "@shared/deviceNames";
+import { FACT_GAP } from "@shared/factGap";
 import { joinedRow } from "@shared/i18n/direction";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -263,7 +265,7 @@ function accountRow(
   const provider = providerName(account.providerId);
   const month =
     spend && rowSaysMonth(account)
-      ? spendParts(spend.find((entry) => entry.accountId === account.id)).join(" · ")
+      ? spendParts(spend.find((entry) => entry.accountId === account.id)).join(FACT_GAP)
       : undefined;
   const stateText = [view.stateText, month].filter(Boolean).join(" ");
   const stale = view.kind === "stale";
@@ -274,7 +276,7 @@ function accountRow(
     provider,
     name: account.label,
     // The plan or email that opens it is Latin where the words after it are the phone's language.
-    sub: joinedRow(view.sub.split(" · ")),
+    sub: joinedRow(view.sub.split(FACT_GAP)),
     dot: view.dot,
     dotLabel: view.dotLabel,
     marks: [
@@ -482,7 +484,7 @@ export type PhoneAutomation = {
 };
 
 function ruleWhen(rule: AutomationRule): string {
-  return rule.stopped ? automationStoppedWhen(rule) : automationWhenWords(rule.spec, rule.when);
+  return rule.stopped ? automationStoppedWhen(rule) : automationWhenWords(rule.spec, rule);
 }
 
 function runsNext(rule: AutomationRule): boolean {
@@ -602,7 +604,7 @@ function listenedOf(
   const event = integration?.events?.find((one) => one.name === spec.event);
   if (!integration || !event) return undefined;
   return {
-    when: rule.when ?? automationEventWords(event.label, integration.name),
+    when: automationEventWhen(rule.event ?? automationEventFactOf(integration, event)),
     every: event.every,
     ...(event.filters ? { filters: event.filters } : {}),
   };
@@ -744,9 +746,9 @@ export function automationRulePage(input: RuleInput): PhoneRule {
           id: run.id,
           tone: DELIVERY_TONES[run.delivery],
           state: runStateWords(run),
-          line: `${runWords(run)} · ${m.settingsAutomationVersion({ version: String(run.revision) })}${
+          line: `${runWords(run)}${FACT_GAP}${m.settingsAutomationVersion({ version: String(run.revision) })}${
             rule.source && run.sourceCommit
-              ? ` · ${m.projectFilesSource({ file: rule.source.md, commit: run.sourceCommit.slice(0, 7) })}`
+              ? `${FACT_GAP}${m.projectFilesSource({ file: rule.source.md, commit: run.sourceCommit.slice(0, 7) })}`
               : ""
           }`,
           ...(note ? { note } : {}),
@@ -1044,7 +1046,7 @@ export function projectsPage(input: {
       id: repo.id,
       name: repo.name,
       ...(group ? { group } : {}),
-      line: words.join(" · "),
+      line: words.join(FACT_GAP),
       ...(!personal && folder !== null && words.includes(PROJECT_ROW_WORDS.linked)
         ? { path: repo.path }
         : {}),

@@ -581,6 +581,11 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "window",
     "This computer's window saying it is open beside a first mate a command started; nothing is set",
   ],
+  "inf:own-window:unsent-words": [
+    "window",
+    // i18n-exempt: a channel's coverage reason, read by the coverage check, never shown
+    "This computer's window saying whether it holds words not yet sent, which holds an update of the first mate's program; nothing is set",
+  ],
   "inf:own-window:answer": [
     "window",
     "This computer's window answering what its first mate asked of it; nothing is set",
@@ -697,7 +702,6 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "window",
     "Where the phone that started a call plays the voice, as it reads its own sound",
   ],
-  "inf:call:end": ["window", "Hangs up the call this window started"],
   "inf:settings:live-voice:set": [
     "consent",
     "Picks the model a call's speech goes to; only the person's own approval screen and test call keep a pick",
@@ -711,6 +715,11 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "Keeps the Gemini key the person typed in Secrets for calls; the first mate hands over a kept one by its reference with give_secret",
   ],
   "inf:live-voice:key:remove": ["credential", "Forgets the Gemini key kept for calls"],
+  "inf:live-voice:openai-key:set": [
+    "credential",
+    "Keeps the OpenAI key the person typed in Secrets for calls; the first mate hands over a kept one by its reference with give_secret",
+  ],
+  "inf:live-voice:openai-key:remove": ["credential", "Forgets the OpenAI key kept for calls"],
 };
 
 /** Field exceptions name state inside a claimed request that no action changes, with their ground. */

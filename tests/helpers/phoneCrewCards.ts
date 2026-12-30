@@ -402,7 +402,7 @@ export async function raisePlanCarefulCard(core: Core): Promise<{
   core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
   core.services.supervisor.cards.flushBroadcast();
   const ticks = [1, 2, 3].map((part) => `Build part ${part} with a careful review`);
-  const step = `${requiredActions[0]?.title} · ${requiredActions[0]?.target}`;
+  const step = `${requiredActions[0]?.title}\u2003${requiredActions[0]?.target}`;
   return { title, opening, approaches, ticks, step, part: "Watch each task's disk use", fold };
 }
 

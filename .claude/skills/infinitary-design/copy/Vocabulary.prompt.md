@@ -123,7 +123,7 @@ The merge card's What changed section says this effect first.
 **A notification's words** (INF-5030's plan, arrangement A).
 A card's notification, on the Mac and on a phone, has three parts, and one owner writes them (`CardNotifier`, `docs/phone-push.md`).
 
-1. The bold line says what the card asks, then the project: "Ready to merge · infinitary".
+1. The bold line says what the card asks, then the project: "Ready to merge infinitary".
    The ask is one word or phrase chosen from typed facts, never from the card's words: Ready to merge (a merge button), Merges on its own (a task that merges by itself), Reply (an author's answer), or the card's kind chip, Decision, Attention or Note.
 2. The next line names the work: a change by its task's title, never by its pull request title; every other card by its own title.
 3. The last line says what it does: a change's first What changed line, an author's answer to a reply, or the card's first sentence, never a heading, a drawing, a folded section or the app's own status lines.

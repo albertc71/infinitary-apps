@@ -125,6 +125,7 @@ import type { TaskService } from "./tasks/taskService";
 import type { TaskTimeline } from "./tasks/taskTimeline";
 import type { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
 import type { HomeUpdateChecker } from "./update/homeUpdateChecker";
+import type { UnsentWords } from "./update/unsentWords";
 import type { HomeVideos } from "./video/homeVideos";
 import type { ProjectChanges } from "./workspace/projectChanges";
 import type { ProjectContributions } from "./workspace/projectContributions";
@@ -173,6 +174,8 @@ export type CoreServices = {
   captainPlaces: CaptainPlaces;
   /** Whether someone is at a computer that shows this first mate, which holds a phone's pushes (docs/phone-push.md). */
   someoneHere: SomeoneHere;
+  /** The words an update of this program waits for (docs/alpha.md, "Words not yet sent"). */
+  unsentWords: UnsentWords;
   auth: PiAuthService;
   vault: AccountVault;
   flagship: Flagship;

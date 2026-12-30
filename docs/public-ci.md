@@ -109,8 +109,8 @@ So from the click on, the batch's checks run it on the project's own machines wi
    the crew brings it up to date on the author's own branch with an update that leaves the reviewed behavior as it was,
    reviews only that update,
    and lets the checks run again on GitHub's machines,
-   on the pass or click the reviewed version had,
-   or on the merge click's kept approval ("Carrying it to the merge" in `docs/outside-intake.md`).
+   which `outside-start.yml` starts on the reviewed version's pass and in its place in line ("Check starts" in `docs/outside-intake.md`);
+   "Carrying it to the merge" there names the few updates a pass does not reach.
 6. **The captain approves it into the next batch.**
    Only the captain's click approves the contributor's pull request; no standing rule that lets a change merge on its own covers an outside one.
    The click sends one approving review under the captain's sign-in and puts the approved version in line; the batch carries it unchanged, and its pull request reads merged when the batch merges.
@@ -141,7 +141,9 @@ Keep fork workflow write tokens and secrets restricted at the host: an outside p
 
 ### Starting a reviewed version
 
-`outside-start.yml` starts an outside version's waiting runs once a review passed it, and reruns failed or cancelled ones (`scripts/intake/start-checks.mjs`).
+`outside-start.yml` starts an outside version's waiting runs once a review passed it,
+or passed the version the crew brought up to date to it,
+and reruns failed or cancelled ones (`scripts/intake/start-checks.mjs`).
 The conditions it reads again before each start, and its limits, are in `docs/outside-intake.md`, "Check starts".
 
 - It runs from the default branch on GitHub's hosted Ubuntu, one at a time: when a comment holds a review's pass, when a run of `main.yml` ends, and on a timer.
@@ -157,15 +159,24 @@ The conditions it reads again before each start, and its limits, are in `docs/ou
 - Its token's only write is Actions runs, so it cannot merge, push, approve a review, comment or label; the note it starts can comment and label.
 - It approves the newest waiting run of each workflow on that version, `contributors` first, and never a run whose branch is the project's own, since GitHub also holds some of those.
 - GitHub counts an approved run as its second attempt, so its third rerun is the fifth.
-- It starts and reruns nothing beside a batch,
-  main check or release of the project's own or in the 10 minutes after a batch passed,
-  and runs at most two outside versions at once,
+- It runs at most two outside versions at once,
   one an author,
-  and starts at most 20 a day.
+  and starts at most 40 a day.
+  A new version starts beside the project's own batch,
+  main check or release;
+  a rerun waits until none is queued or running and 10 minutes have passed since a batch passed,
+  as does a start the crew makes by hand.
+- Each version uses at most 12 of GitHub's 50 Macs at once, so two fit beside a batch's 22:
+  `contributors.yml` gives `verify.yml` the number of lanes that may run together (`lanes_at_once`), one fewer when the change edits a journey, whose run takes a Mac of its own.
+  The code checks on Linux hold one of those places while they run.
+  Batches, main checks and releases pass no number and keep every lane at once.
+- It reads the limits all versions share before it reads any version, and again after each start,
+  so a full day or two running versions turns the rest of the line away unread, and a full day holds no rerun.
   A run GitHub still lists as queued with no change for 24 hours counts for nothing here: GitHub can lose a run before giving it a job, and then neither starts it nor lets anyone cancel it.
 - When GitHub refuses a write, its job fails and names the pull request.
 - A job reads a passed version with no waiting run once, so when a pull request is closed and reopened at that version, its new runs wait for the next job.
-- It looks for a pass among a pull request's last 100 comments; an older one needs a new comment.
+- It looks for a pass and for crew-update marks among a pull request's last 100 comments; an older one needs a new comment.
+- A crew update wakes no job itself: the next look, by the timer or a job that stayed, finds it.
 
 `GITHUB_STARTS` in `scripts/intake/sending.mjs`, read from `main` just before each version is started or rerun, turns it off.
 Started by hand with a pull request number, it is a dry run that says what it would start or rerun, and why not; with none, it looks at every pull request as the timer does.
@@ -330,7 +341,8 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
   A list with no model reads metadata;
   a reader,
   a drafter,
-  a checker and a judge run Claude Code with no shell,
+  a checker,
+  a judge and a closer run Claude Code with no shell,
   web or write tool,
   signed in by a dedicated Claude plan's token,
   which is a secret of the `intake-agents` environment that admits only `main`;
@@ -363,10 +375,39 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
   and writes nothing while `GITHUB_REVIEWS` in `scripts/intake/sending.mjs` is false (`docs/outside-intake.md`,
   "Reviewed on GitHub").
   It runs every 30 minutes and by hand, never on a pull request event, and every job checks out `main` alone: a list with no model writes the change as text from git.
-  Two readers run Claude Code with file reads inside that checkout and no shell, web or write tool, on the plan token of the `intake-agents` environment, which only their two steps read.
+  Two readers run Claude Code with file reads inside that checkout,
+  or a trial's folder of `main` as it was,
+  and no shell,
+  web or write tool,
+  on the plan token of the `intake-agents` environment,
+  which only their two steps read.
   A script with no model decides from both answers.
   The posting job alone holds a write, to issues and pull requests, on `main` and with no key, and reads the setting on `main` before each write.
   A run starts at most 3 reviews and a day 60.
+  A trial,
+  a run started by hand with `versions`,
+  starts up to 15 of that 60 over past versions,
+  3 at once,
+  for scoring;
+  it never reaches the posting job and records none as read (`docs/outside-intake.md`,
+  "Reviewed on GitHub").
+- **Fixed and repeated issues found on GitHub.**
+  `intake-closing.yml` looks for welcomed issues that a release already fixed or an older open issue covers,
+  every hour and by hand,
+  on `main` alone and one run at a time (`docs/outside-intake.md`,
+  "Closed on GitHub").
+  It writes nothing to GitHub:
+  every token in it only reads,
+  and each decision is a run artifact.
+  While `GITHUB_CLOSES` in `scripts/intake/sending.mjs` is false,
+  an hourly run only makes the digests that open issues lack,
+  at most 100 of them and 600 in a day,
+  and a start by hand reads the issues it names.
+  Its reader and its closers alone hold the plan's token of the `intake-agents` environment,
+  and it starts no work while `intake-shadow.yml` waits or runs.
+  Its state and its digests live in one artifact for 14 days,
+  which each run renews,
+  and `intake-shadow.yml` keeps the digests it makes in another.
 - **Bugs reproduced on GitHub.**
   A public repository of its own,
   `infinitary-labs/reproduce-lab`,
@@ -446,7 +487,15 @@ Infinitary writes that record only for a project whose default branch's check fi
 
 - a pull request from one of the project's own branches, a task's or a batch's, passes at once;
 - an outside one passes when its description carries the signature line and its first record parses, has `producer` `infinitary` with a `live_validation` verdict and counts, names the pull request's newest version, and marks review, test and document completed;
-- it also passes a record naming an earlier version when the maintainer's crew brought that version up to date to the newest one: comments from accounts that can write, judged by GitHub's collaborator permission, carry crew-update marks leading from the record's version to the newest (`<!-- infinitary-crew-update v1 from=<version> to=<version> -->`, "Carrying it to the merge" in `docs/outside-intake.md`); commit authorship is never read, since a contributor can write any name on a commit;
+- it also passes a record naming an earlier version when the maintainer's crew brought that version up to date to the newest one:
+  comments from accounts that can write,
+  judged by GitHub's collaborator permission,
+  carry crew-update marks,
+  each alone on its last line,
+  leading from the record's version to the newest (`<!-- infinitary-crew-update v1 from=<version> to=<version> -->`,
+  "Carrying it to the merge" in `docs/outside-intake.md`);
+  commit authorship is never read,
+  since a contributor can write any name on a commit;
 - otherwise it fails and keeps one comment, edited in place, saying why and how to raise the pull request with Infinitary; once a later version passes, the comment says so.
 
 The status names the live validation's verdict and counts on a pass and the reason on a failure.

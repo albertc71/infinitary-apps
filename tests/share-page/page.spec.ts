@@ -111,7 +111,7 @@ test("a note on selected words shows in the notes and lights its words", async (
   // The viewer's own note shows them the notes: beside the card on a desktop, in its body's place on a phone.
   await expect(shown.locator(".notes-column")).toBeVisible();
   if (phone(page))
-    await expect(shown.getByRole("button", { name: "Notes · 1" })).toHaveAttribute(
+    await expect(shown.getByRole("button", { name: "Notes\u20031" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -905,7 +905,7 @@ test("on a phone the card's head switches between the card and its notes", async
   await open(second, shared.url);
   await second.getByRole("textbox", { name: "Your note" }).fill("Which iPhones?");
   await second.getByRole("button", { name: "Post" }).click();
-  const notesSwitch = shown.getByRole("button", { name: "Notes · 1" });
+  const notesSwitch = shown.getByRole("button", { name: "Notes\u20031" });
   await expect(notesSwitch).toHaveAttribute("aria-pressed", "false");
   await expect(cardSwitch).toHaveAttribute("aria-pressed", "true");
   await expect(shown.locator(".card-body")).toBeVisible();

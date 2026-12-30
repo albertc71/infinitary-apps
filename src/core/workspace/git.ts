@@ -4,6 +4,7 @@ import { createWriteStream } from "node:fs";
 import { appendFile, lstat, open, readFile, realpath, rename, rm, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
+import { refusalLine } from "@shared/gitRefusals";
 import { cutText } from "@shared/textCut";
 import { RENAMED_FROM_LIMIT, UNPUSHED_LIMIT, type Unpushed } from "@shared/workCopies";
 import { operationRefs } from "../forge/gitEndpoint/appOperation";
@@ -718,13 +719,18 @@ export async function writeGitBlob(repoDir: string, object: string, to: string):
     });
 }
 
-/** A git failure's first meaningful line, for a timeline-sized reason. */
+/**
+ * The app's refusal line (`refusalLine`), or else a git failure's first
+ * meaningful line, for a timeline-sized reason.
+ */
 export function gitFailure(caught: unknown): string {
   const failure = caught as { stderr?: string; message?: string };
   const lines = `${failure.stderr ?? ""}\n${failure.message ?? String(caught)}`
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
+  const refusal = refusalLine(lines);
+  if (refusal) return refusal;
   const reason = lines.find((line) => /^(fatal|error):/.test(line)) ?? lines[0] ?? "unknown error";
   return reason.length > 200 ? `${cutText(reason, 200)}...` : reason;
 }

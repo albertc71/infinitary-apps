@@ -150,7 +150,7 @@ A rule applies to tasks across all projects on that computer.
 A browser using a signed-in site opens only that site and the sign-in pages it passed through; any other site opens signed out.
 A task keeps the signed-in sites it may use when its browser stops on its own or the app restarts, until you press **Stop browser** or the task closes.
 When you sign in for any other reason, such as after pressing **Take control** yourself, the sign-in usually lasts only until that browser stops.
-The line under the page says which, such as "temporary · keeps what you signed in to until it stops".
+The line under the page says which, such as "temporary keeps what you signed in to until it stops".
 
 Each computer keeps its own sign-ins, and none is copied to another computer or to a file.
 They stay in that computer's browser profile, not in protected storage, so they are as safe as that computer's own login and disk.

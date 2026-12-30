@@ -84,7 +84,11 @@ A start someone asked for is its go: the captain's Start, the captain's drag to 
 The ready sweep's first start is not: when-ready filings, the first mate's own among them, `start_plan` parts, work a merge or an approval unblocked and a set start time all wait for the first mate (`HostOps.askFirstmateForGo`).
 The `create_task` answer for when-ready work nothing waits on says it shows Starting until the first mate gives it the go on the `ready-start` wake that follows (`HostOps.readyStartAsks`).
 The task shows Starting and the first mate gets one `ready-start` wake (`docs/inbox.md`); it applies the standing directions that bear on the task with `update_task`, then `start_now`, which records its go and starts it.
-A start the sweep reaches through an opened gate - a set start time or a quota reset - spends that gate when it asks, and the task is set to start when ready, as `start_now`'s start clears its gate: the sweep's gate cases start a task whatever its policy or waits say, so the task then follows the ready query like any other.
+A start the sweep reaches through an opened gate - a set start time or a quota reset - spends that gate when it asks,
+and the task is set to start when ready,
+as `start_now`'s start clears its gate:
+the task then follows the ready query like any other.
+A start time ends only its own wait: when-ready work that still waits on other work, or on the first mate's go, loses the gate alone and starts once those clear.
 It may hold the task only when a direction says when such work starts: `start_policy` on-request, or a link to the task it waits on; the start then stands down and nothing starts.
 A wait an approval already answers when it asks is no hold (`HostOps.stillReady` reads the waits it had then, which the `ready-start` wake keeps, so a link added before a quit is still the hold after it).
 While the first mate's own open decision asks the captain about the task, or the captain's choice on it waits unread, the sweep asks nothing and the task stays queued, and a turn that ends then leaves it queued (the soft hold `card-question`, `docs/task-record.md` "Specification delivery and history").
@@ -222,6 +226,62 @@ A plan of steps alone keeps its saved build, which starts as any Start does, sin
 When the first mate's turn on the plan's close has ended and a plan the captain approved with its card's default choice, with no words beside it, still has its chain unfiled, the sweep tells the first mate once (the `plan-unfiled` wake, `TaskStore.listUnfiledPlans`); any other choice or words are the first mate's to read, so they wake nothing.
 The sweep runs at least once a minute, so that read seeks the unfiled chains through their own partial index (`task_permissions_unfiled_chain`), never every finished task by status.
 
+### Settings picked at approval
+
+The default button of a ready plan card that declares parts carries a menu of settings for every build it files,
+so a person overrides one without typing it (design skill Button,
+"A split button";
+`BuildSplit` in `src/renderer/src/cards/BuildSplit.tsx`,
+filling the `MenuSplit` a review button uses).
+The host marks that action `builds` (`src/shared/buildMenu.ts`); an agent's card that sets it is refused, and no other button of the card carries the menu.
+Usual settings comes first, checked while nothing is picked, then up to five rows, each with its value now and, first in its submenu, what an approval with nothing picked does:
+
+- **Computer**: each computer every build may run on (`BuildMenus.read`, `src/core/orchestrator/buildMenus.ts`); the row is left out when there is only one.
+- **Start**: as soon as it can, or a clock time, read as the next moment the clock shows it where the person is.
+- **Model**: each model placed at a level, once, at its strongest level; one that cannot take the work now on the picked computer is dim with why.
+- **Priority**: Normal, Urgent, High or Low.
+- **Merging**: as the project does, Merges on its own, or Asks first; the row is left out when no part merges, since each is an answer or in the personal workspace (`partPolicies`).
+
+A pick starts nothing.
+It stands in one line above the buttons,
+is part of the card's unsent draft (`docs/card-authoring.md`,
+"Unsent picks follow you") and holds on that card only;
+Usual settings,
+or Delete on the arrow,
+clears every pick.
+
+The press sends the picks as `buildSettings` on the action's value.
+`CardActions.act` keeps them on the card's answer only for the person's own press of the marked action, in a window or by voice; a card's script, an agent and an automatic decision carry none.
+`start_plan` reads them there,
+never from its own call,
+and `startPlan` files each part with them in its one write (`settingsOfPart`),
+so none can start before they are on it:
+the computer as `runs_on_ask`,
+which counts as named by the captain and so holds at any hour,
+the model as `override_model_id`,
+merging as `autonomy_ask`,
+and a start time as an at-time gate.
+A part that merges nothing, an answer or work in the personal workspace, takes no merging.
+A part that also waits for an outside event keeps its start time as `start_after`,
+and `gateAfterStartEvent` holds it until then once the event has come;
+a part that also needs other work waits for both,
+since the gate sweep ends only the clock's own wait.
+
+Words sent with the approval win for the build they name:
+`changes` may set `runs_on`,
+`start_at`,
+`override_model_id`,
+`priority` and `autonomy` false on one part,
+and null takes a pick back to as usual there.
+A part whose computer cannot run it refuses the whole call and files nothing.
+A build filed as Asks first takes merging on its own from no standing direction afterwards (`pressAsksFirst`), only from the captain's own words for that task.
+
+[`buildMenu.bounded.test.ts`](../src/core/orchestrator/buildMenu.bounded.test.ts) runs every combination of the rows through the real press,
+filing and sweep:
+each build carries exactly the picks,
+starts only with them on it and not before its time,
+and merges on its own only when the press or its project said so.
+
 ## A wait on a later plan
 
 Work can wait on a plan before the plan is answered, such as a part of an earlier plan that needs a later plan's work (INF-7341's plan, part 2).
@@ -249,7 +309,15 @@ The planner judges whether a part waits for one; the host only checks it can be 
 The host refuses the card, and `start_plan`, when no integration can watch the named event with that filter, with the integration's own reason (`HoldRules.eventRefusal`, the same check a saved rule passes).
 `start_plan` files the part held on an at-time gate with no time and the event's `why` as its reason, inside the chain's one write, so the gate sweep never starts it early.
 After the write commits the host saves a one-run event rule tied to the part (`HoldRules.watchStart`) and names it on the gate.
-When the rule's event comes, the host lifts the gate, records on the part's timeline that its wait came, and runs the gate sweep, so the part starts once its other waits clear; while it waits, the part's row and tile say "Waiting for" with the event's words (`eventStartWait`, `queueWaitOf`).
+When the rule's event comes,
+the host lifts the gate,
+or leaves the start time its plan's approval set while that is still ahead ("Settings picked at approval"),
+records on the part's timeline that its wait came,
+and runs the gate sweep,
+so the part starts once its other waits clear;
+while it waits,
+the part's row and tile say "Waiting for" with the event's words (`eventStartWait`,
+`queueWaitOf`).
 A rule that cannot be saved lifts the gate at once and the answer says why, so the part never waits for an event nobody watches.
 
 `update_task hold` with null on an unstarted part lifts its wait for its outside event, and its rule is let go with it; with `on_event` and no `until` it watches for the named event again under a new rule, with no time, and the hold's reason becomes what the part's row says it waits for.

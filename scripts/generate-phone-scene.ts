@@ -2,6 +2,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ForgeCheckState } from "../src/shared/checkSnapshot.ts";
 import type { NamedLine } from "../src/shared/namedList.ts";
+import { FACT_GAP } from "../src/shared/factGap.ts";
 import type { TaskFactsInput } from "../src/shared/taskFacts.ts";
 import { taskPriorityMarkOf } from "../src/shared/taskPriority.ts";
 import type { TaskPlanItem } from "../src/shared/taskPlan.ts";
@@ -803,7 +804,7 @@ try {
             if (line.kind === "done") return { fold: line.count, open: line.open, keys: line.keys };
             const status = taskStatusOf(line.task as never, now);
             return { key: line.task.key, mark: status.mark, priority: taskPriorityMarkOf(line.task) ?? undefined, folded: line.folded,
-              note: [taskStatusLabel(status), line.release].filter(Boolean).join(" · ") };
+              note: [taskStatusLabel(status), line.release].filter(Boolean).join(FACT_GAP) };
           }) })),
     });
     return { now, board: { seq: 1, ...board }, asks, readings: [
@@ -834,13 +835,13 @@ try {
       row(2915, "Name the computer", { ...started(5), ...running, parentId: "t-2914" }),
       row(2916, "Spell the place", { ...started(4), ...running, parentId: "t-2915" }),
       row(2905, "Chart the harbour entrance", { priority: 1, pinnedAt: now - 12 * min,
-        queueWait: { line: "Waiting for a free crewmate · since Nov 6, 8:40 AM", since: now - 20 * min } }),
+        queueWait: { line: "Waiting for a free crewmate\u2003since Nov 6, 8:40 AM", since: now - 20 * min } }),
       row(2906, "Count the buoys", { priority: 1, startAttempt: { phase: "preparing" } }),
       row(2917, "Relight the lamp", { priority: 3, projectId: "p-har", place: { where: "on Studio", name: "Studio", reach: "connecting" } }),
       row(2931, "Ring the harbour bell", { priority: 3, projectId: "p-har", place: { where: "on Studio", name: "Studio", reach: "in-reach", updating: true } }),
       row(2907, "Mend the harbour nets", { startPolicy: "on-request", foundOn: "INF-2901", filingNew: true }),
       row(2908, "Paint the jetty", { startPolicy: "on-request", startNotice: { reason: "No crewmate could start" },
-        queueWait: { line: "Could not start. No crewmate could start · since Nov 6, 8:10 AM", since: now - 50 * min } }),
+        queueWait: { line: "Could not start. No crewmate could start\u2003since Nov 6, 8:10 AM", since: now - 50 * min } }),
       row(2909, "Clear the slipway", { startPolicy: "on-request", ...flags(false, true), pinnedAt: now - 40 * min }),
       // Only its short name holds "harbour", so a search finds the words a row shows.
       row(2910, "Dredge the channel", { shortTitle: "Harbour channel", startPolicy: "on-request", priority: 0, ...flags(true, false) }),
@@ -1065,7 +1066,7 @@ try {
       ["backlog, never started", { ...unstarted, startPolicy: "on-request", dropEffects: effects([], ["INF-3002"], ["INF-3003", "INF-3004"]) }, null],
       ["backlog, its card still asking", { ...unstarted, startPolicy: "on-request", openQuestions: [{ id: "card-3000", title: "Make the charts public?" }],
         dropEffects: effects([], ["INF-3002"], []) }, null],
-      ["queued behind other work, held by a gate", { ...unstarted, queueWait: { line: "Waiting for a free crewmate · since 9:40 AM", since: now - 20 * min },
+      ["queued behind other work, held by a gate", { ...unstarted, queueWait: { line: "Waiting for a free crewmate\u2003since 9:40 AM", since: now - 20 * min },
         hold: { title: "Held until the allowance resets", text: "It starts once your plan's allowance resets." } }, null],
       ["queued, waiting on two tasks", { ...unstarted, startPolicy: "on-request", blockedBy: ["INF-3010", "INF-3011"], flags: { blocked: true, held: false, needsYou: false, ready: false },
         dropEffects: effects([], ["INF-3002", "INF-3005"], ["INF-3003"]) }, null],
@@ -1130,7 +1131,7 @@ try {
       // A failed start that lacked room: the bar's notice alone says why and that it starts again by itself.
       ["could not start, starts again once there is room", { ...unstarted, startPolicy: "on-request",
         startNotice: { reason: "This Mac has no subscription that can take this task now.", retries: true },
-        queueWait: { line: "Could not start. This Mac has no subscription that can take this task now. · since 4:20 PM", since: now - 40 * min },
+        queueWait: { line: "Could not start. This Mac has no subscription that can take this task now.\u2003since 4:20 PM", since: now - 40 * min },
         waits: [wait("w-7", "backlog", "Waiting for Start")] }, null],
       // Each shortage Start now can name: the bar offers it, and asks once in the shortage's own words.
       ...(["warning", "critical", "memory", "processor"] as const).map((short): [string, Record<string, unknown>, null] => [

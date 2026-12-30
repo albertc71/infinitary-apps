@@ -402,6 +402,7 @@
     "plural": "count",
     "other": "{count}개 더"
   },
+  "recordFolderHoldsMount": "{folder} 폴더는 그대로 둬요. 디스크나 폴더가 아직 마운트되어 있을 수 있어요.",
   "recordFromCommand": "{words} ({command}에서)",
   "recordFromCommandStop": "{words}. ({command}에서)",
   "recordFromPanel": "{words} ({panel} 패널에서)",
@@ -480,6 +481,8 @@
     "other": "지식 {count}"
   },
   "recordMoreValidation": "실제 검증",
+  "recordMountsStill": "디스크나 폴더가 아직 그곳에 마운트되어 있어요",
+  "recordMountsUnread": "그곳에 디스크나 폴더가 마운트되어 있는지 앱이 확인하지 못했어요",
   "recordMoveCancel": "옮기기 취소",
   "recordMoveCancelling": "이동을 취소하는 중입니다. {computer}이(가) 확인하면 {computer}에 남습니다. 그때까지 메시지는 대기합니다.",
   "recordMoveCancellingHere": "이동을 취소하는 중이에요. 이 컴퓨터가 확인하면 이 컴퓨터에 남아요. 그때까지 메시지는 대기해요.",
@@ -522,6 +525,7 @@
   "recordNoteAwayCopyBackSaved": "{computer}이(가) 돌아왔습니다: 이 작업 실행을 멈췄고, 그곳에 남긴 작업 사본은 그대로 남아 있습니다. 병합되지 않았던 내용은 {here} {ref}에 저장돼 있습니다",
   "recordNoteAwayCopyRemovedNothing": "이 작업이 {computer}에 남긴 작업 사본을 그곳에서 지웠습니다. 병합되지 않은 내용은 없었습니다",
   "recordNoteAwayCopyRemovedSaved": "이 작업이 {computer}에 남긴 작업 사본을 그곳에서 지웠습니다. 병합되지 않았던 내용은 {here} {ref}에 계속 저장돼 있습니다",
+  "recordNoteCopyKeptMounts": "작업 사본을 남겨 뒀어요: {why}",
   "recordNoteCrewAnotherComputer": "다른 컴퓨터",
   "recordNoteCrewAnsweredAskAgain": "{waited} 동안 답이 없어 선원 대신 {tool}에 \"다시 요청\"으로 답했어요",
   "recordNoteCrewAnsweringAgain": {
@@ -812,6 +816,7 @@
   "recordNoteTaskBacklogFirstmateWhy": "일등항해사가 시작된 이 작업을 백로그로 되돌렸어요. 작업 내용은 유지되고, 선장님의 말을 기다려요. {why}",
   "recordNoteTaskBacklogYou": "선장님이 시작된 이 작업을 백로그로 되돌렸어요. 작업 내용은 유지되고, 선장님의 말을 기다려요.",
   "recordNoteTaskBacklogYouWhy": "선장님이 시작된 이 작업을 백로그로 되돌렸어요. 작업 내용은 유지되고, 선장님의 말을 기다려요. {why}",
+  "recordNoteTaskCachesMounts": "빌드 캐시를 남겨 뒀어요: {why}",
   "recordNoteTaskCaptainStop": "선장님이 이 작업을 기다리게 해 달라고 요청한 것을 일등항해사가 기록했어요. 다시 시작할 때까지 멈춘 상태로 있어요.",
   "recordNoteTaskConfirmationCorrected": "선장님이 이전 확인을 바로잡았어요. 이미 이어서 진행된 작업은 되돌리지 않아요.",
   "recordNoteTaskConversationFolded": "대화를 요약으로 접었어요",
@@ -863,6 +868,7 @@
   "recordNoteTaskLeftoverUnnamedProgramSurvived": "프로그램({pid}) 아직 실행 중",
   "recordNoteTaskLeftoversAtClose": "닫을 때 남은 것: {part}.",
   "recordNoteTaskLeftoversAtCloseKept": "닫을 때: {part}.",
+  "recordNoteTaskLeftoversMounts": "남은 파일을 남겨 뒀어요: {why}",
   "recordNoteTaskLeftoversRemoved": {
     "plural": "count",
     "other": "남은 파일을 삭제했어요: 선원이 남긴 항목 {count}개, {size}"
@@ -898,7 +904,7 @@
   "recordNoteTaskUpdatedFrom": "변경했어요: {changes}, 근거: {direction}",
   "recordNoteTaskValidation": "실제 검증: {kind}",
   "recordNoteTaskValidationAnswered": "선장님이 실제 검증 요청에 답했어요",
-  "recordNoteTaskValidationConsent": "실제 검증: {kind} · {consent}",
+  "recordNoteTaskValidationConsent": "실제 검증: {kind}\u2003{consent}",
   "recordNoteTaskValidationDecision": "결정",
   "recordNoteTaskValidationEffectState": "효과 상태",
   "recordNoteTaskValidationPlan": "계획",
@@ -984,7 +990,7 @@
   "recordShowCard": "카드 보기",
   "recordShowEarlier": {
     "plural": "count",
-    "other": "이전 항목 보기 · {count}"
+    "other": "이전 항목 보기\u2003{count}"
   },
   "recordSourceGone": "이 이전 출처는 더 이상 볼 수 없어요.",
   "recordStart": "시작",
@@ -1015,7 +1021,7 @@
   "recordToldCrewmate": "선원에게 말했어요: {words}",
   "recordToldCrewmateSomething": "선원에게 무언가를 말했어요.",
   "recordTryAgain": "다시 시도",
-  "recordUndated": "날짜 없음 · {summary}",
+  "recordUndated": "날짜 없음\u2003{summary}",
   "recordUnlinkedBlockedBy": "더 이상 기다리지 않음: \"{title}\"",
   "recordUnlinkedDiscoveredFrom": "\"{title}\"은(는) 이제 후속 작업이 아님",
   "recordUnlinkedRelated": "더 이상 관련 없음: \"{title}\"",
@@ -1023,7 +1029,7 @@
   "recordUnreadable": "이 기록을 읽을 수 없었어요.",
   "recordUseConcept": "개념",
   "recordUseCurrentRevision": "수정본 {revision} 사용, 현재 수정본",
-  "recordUseEarlierRevision": "수정본 {revision} 사용 · 현재 수정본 {current}",
+  "recordUseEarlierRevision": "수정본 {revision} 사용, 현재 수정본 {current}",
   "recordUseFinding": "발견",
   "recordUseRetired": "이후 폐기됨",
   "recordUsesMore": {

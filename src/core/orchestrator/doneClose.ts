@@ -24,7 +24,7 @@ import { cardEmitter } from "./cardEmit";
 import type { DeclaredCloses } from "./declaredCloses";
 import { gateOwnerWords } from "./gateOwner";
 import { asksOnlyPages, waitingPages } from "./integrationAsks";
-import { cardAskingCaptain } from "./keepsOpen";
+import { cardAskingCaptain, worksPastTurn } from "./keepsOpen";
 import { ownPullNumbers, ownWork } from "./reviewCopy";
 import type { SettleServiceHost } from "./settleHost";
 import type { SettleLocks } from "./settleLocks";
@@ -471,8 +471,7 @@ export class DoneClose {
     if (record.status === "open") return undefined;
     if (
       this.crewmateWorking(record) ||
-      this.host.hasRunningJobs?.(record.id) ||
-      record.delivery?.checkBack
+      worksPastTurn(record, (id) => this.host.hasRunningJobs?.(id) === true)
     )
       return "its crewmate is still working; wait for its report.";
     // Guidance still queued for the crewmate is work it has not done; work

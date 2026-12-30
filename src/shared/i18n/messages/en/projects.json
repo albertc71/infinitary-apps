@@ -125,7 +125,7 @@
   "projectsSetupWorkLead": "Start adds {name} to your projects, and a crewmate begins the work. Nothing changes until you click Start.",
   "projectsSetupWorkLeadInto": "Start adds the repository {name} to {project} (key {key}), and a crewmate begins the work. Nothing changes until you click Start.",
   "projectsSetupWorkStart": "Start",
-  "projectsSetupWorkSuggested": "Suggested settings · {delivery} · {autonomy} · {care}",
+  "projectsSetupWorkSuggested": "Suggested settings\u2003{delivery}\u2003{autonomy}\u2003{care}",
   "projectsSetupWorkTitleClone": "{work} in a clone of {name}?",
   "projectsSetupWorkTitleFolder": "{work} in {name}?",
   "projectsSetupWorkTitleNew": "{work} in a new project?",

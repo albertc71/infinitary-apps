@@ -118,7 +118,16 @@ An AppImage cannot require it: its work draws on an X session's display while th
 The Ubuntu and Fedora packages own `app.infinitary.secrets.approve.policy` under `/usr/share/polkit-1/actions/`; the Arch recipe carries that file from the Ubuntu package, and the Nix package carries it under its own `share/polkit-1/actions/`.
 The Linux packager's `beforePack` hook (`packaging/linux/prepare-policy.mjs`) stages the policy with mode `0644` before either package reads it, so the checkout's permissions cannot grant group or other write access.
 Both packages install it as root; the installed-package check verifies that ownership and rejects group or other write access.
-Its active-session default is `auth_self`, never a retained authorization; inactive and other sessions receive `no`.
+Its active-session default is `auth_self`,
+never a retained authorization;
+inactive and other sessions receive `no`. polkit shows only the policy's own message,
+so it is one general line,
+"Confirm the request shown in Infinitary",
+right for every confirmation the app asks with it:
+a secret use,
+a move,
+Start over in Secrets and a takeover ([Devices](devices.md#taking-over));
+the app's own window says what the request is.
 Secrets reads that `no` without a dialog, so an install used from a remote desktop, over SSH or in a background session counts as unable to confirm ([Secrets](secrets.md), "On a computer that cannot confirm you").
 A local session with no polkit authentication agent, such as a console or a desktop that runs none, counts as unable to confirm too, since polkit has no way to ask there.
 The policy adds no password-free approval and changes no system lock behavior.

@@ -191,7 +191,7 @@ export type WorkPostureHost = {
   runtime(taskId: string): TaskRuntime | undefined;
   /** What the task's put-off cards wait for (`PutOffs.postureOf`); absent = none is kept. */
   putOffWait?(taskId: string): PutOffWait | undefined;
-  /** The owner outside the fleet its crewmate's standing report declared (`IdleLadder.declaredOutside`). */
+  /** The owner outside the fleet its crewmate's standing report declared (`IdleRungs.declaredOutside`). */
   outsideOwner?(record: TaskRecord): string | undefined;
 };
 

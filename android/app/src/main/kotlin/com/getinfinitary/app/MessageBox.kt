@@ -206,7 +206,7 @@ fun MessageBox(
     val hides = focused && WindowInsets.isImeVisible
     val onCall by session.call.shown.collectAsState()
     // Call stands where Send does while there is nothing to send.
-    val callInSendsPlace = offersCall(session) && !onCall.on && text.isBlank() && photos.isEmpty() && !loading
+    val callInSendsPlace = offersCall(session) && !onCall.onAnywhere && text.isBlank() && photos.isEmpty() && !loading
 
     val rounds by session.stripRounds.collectAsState()
     // The sent words stand as the newest round until the computer's own last turn moves past the mark taken at the tap.
@@ -463,11 +463,11 @@ fun MessageBox(
                         .testTag("send-button").semantics { contentDescription = PhoneMessages.`phoneCommonSend`() },
                 ) { Icon(PhoneIcons.send, contentDescription = null, tint = if (canSend) palette.onAccent else palette.muted, modifier = Modifier.size(18.dp)) }
                 // A phone on its side has no height to spare, so there the call's row stands beside the words.
-                if (onCall.on && onItsSide) PhoneCallRow(session.call, Modifier.width(260.dp))
+                if (onItsSide) CallRow(session, onCall, Modifier.width(260.dp))
             }
-            if (onCall.on && !onItsSide) PhoneCallRow(session.call)
+            if (!onItsSide) CallRow(session, onCall)
         }
-        onCall.problem?.let { PhoneCallNotice(it, session.mac.collectAsState().value.name, call, session.call::dismissProblem) }
+        onCall.problem?.let { PhoneCallNotice(it, session.mac.collectAsState().value.name, onCall.elsewhere?.device, call, session.call::dismissProblem) }
         val line = when {
             loading -> PhoneMessages.`phoneComposerAddingPhotos`()
             problem != null -> problem
@@ -481,6 +481,12 @@ fun MessageBox(
         if (!short) QuietNotice(session, canChange)
     }
     if (reportingReply) ReportSheet(session, PhoneOutputReport.Target.Reply) { reportingReply = false }
+}
+
+/** The row a call gives the message box: this phone's own, or the one of a call on another device. */
+@Composable
+private fun CallRow(session: PhoneSession, call: PhoneCall.Shown, modifier: Modifier = Modifier) {
+    if (call.on) PhoneCallRow(session.call, modifier) else call.elsewhere?.let { PhoneOtherCallRow(it, session, modifier) }
 }
 
 /**

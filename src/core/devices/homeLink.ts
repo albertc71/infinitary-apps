@@ -53,6 +53,7 @@ import {
   contractChange,
   listsChange,
 } from "../connection/contractChanges";
+import { ConversationNotOpenError } from "../connection/conversationNotOpen";
 import { FramePartsReader } from "../connection/frameParts";
 import { HELD_ANSWERS, HeldAnswers, type HeldRead } from "../connection/heldAnswers";
 import { type LocalDoorRun, localDoorRunOf } from "../connection/localDoor";
@@ -1289,7 +1290,7 @@ export class HomeLink {
   ): Promise<void> {
     let outcome:
       | { ok: true; value: unknown }
-      | { ok: false; error: string; refusal?: LocalYesRefusalShape };
+      | { ok: false; error: string; refusal?: LocalYesRefusalShape; notOpen?: true };
     try {
       if (!this.options.onInvoke)
         throw new Error(`${frame.channel} is not a request this device answers.`);
@@ -1301,6 +1302,7 @@ export class HomeLink {
         ok: false,
         error: error instanceof Error ? error.message : String(error),
         ...(refusal ? { refusal: refusal.refusal } : {}),
+        ...(error instanceof ConversationNotOpenError ? { notOpen: true as const } : {}),
       };
     }
     // An answer for a connection that went is dropped: the home asks again.

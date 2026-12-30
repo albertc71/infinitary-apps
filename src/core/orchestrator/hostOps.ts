@@ -1410,7 +1410,7 @@ export class HostOps {
     void this.core.steer
       .steerCrewmate(
         taskId,
-        this.core.ladder.nudgeFor(taskId),
+        this.core.ladder.rungs.nudgeFor(taskId),
         "captain",
         from === "card"
           ? { via: "card", cardId: stallCardId(taskId) }

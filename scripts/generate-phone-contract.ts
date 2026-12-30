@@ -82,6 +82,8 @@ const requests = {
   callMoved: "inf:call:moved",
   // INF-16277's plan, part iphone-call-speaker: where the phone plays the voice, for the call-start trace (docs/live-voice.md, "From a phone").
   callOutput: "inf:call:output",
+  // The call that is on, whichever device holds it, which this phone shows and may end (docs/live-voice.md, "From a phone").
+  callNow: "inf:call:now",
   // A phone that has not chosen its own crew grouping starts from the computer's, once (docs/ios.md, "Grouping the crew").
   crewGrouping: "inf:settings:crew-grouping:get",
   // INF-6888's part 3: the person's own color themes worked out, which the phone draws under Yours (docs/themes.md).
@@ -200,8 +202,8 @@ try {
   // INF-4794: the computer pushes cards to a phone that hands it a registration once its welcome lists this change.
   // INF-5445 piece 2: each open card's unsent draft follows the captain to and from the phone once both list this change,
   // sent once they pause for the Mac's own quiet period.
-  const { CARD_DRAFTS: cardDraftsChange, ENDED_CARD_DRAFTS: endedCardDraftsChange } = await runner.import<typeof import("../src/shared/cardDrafts.ts")>(join(REPO_ROOT, "src/shared/cardDrafts.ts"));
-  for (const name of [cardDraftsChange, endedCardDraftsChange])
+  const { CARD_DRAFTS: cardDraftsChange, ENDED_CARD_DRAFTS: endedCardDraftsChange, BROUGHT_OVER_PICKS: broughtOverPicksChange } = await runner.import<typeof import("../src/shared/cardDrafts.ts")>(join(REPO_ROOT, "src/shared/cardDrafts.ts"));
+  for (const name of [cardDraftsChange, endedCardDraftsChange, broughtOverPicksChange])
     if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${name}.md`))) throw new Error(`No contract change ${name}`);
   // The phone draws a review button's model menu, sends its pick and shares the pick with the card's draft, once both list
   // this change: a home without it reads a press and a draft strictly.
@@ -229,6 +231,8 @@ try {
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${phonePushWithdrawChange}.md`))) throw new Error(`No contract change ${phonePushWithdrawChange}`);
   // The phone asks whether calls are offered only of a home that lists this change, and offers none without its yes.
   const callsOfferedChange = "calls-offered";
+  // The phone asks which call is on, and shows one on another device, only of a home that lists this change.
+  const callElsewhereChange = "call-on-another-device";
   // The phone lists it, so its home says the picked voice is ready whichever provider it comes from.
   const liveVoiceSourcesChange = "live-voice-sources";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${liveVoiceSourcesChange}.md`))) throw new Error(`No contract change ${liveVoiceSourcesChange}`);
@@ -248,7 +252,7 @@ try {
   // The phone lists it, so its home names a call that ended on the account's limit as `limited`.
   const callEndLimitedChange = "call-end-limited";
   for (const change of [callVoiceMovesChange, callVoiceHeldPressesChange, callOutputChange, callVoiceCardIdsChange,
-    callVoiceSectionsChange, callBetweenPartsChange, callTurnsChange, callEndLimitedChange])
+    callVoiceSectionsChange, callBetweenPartsChange, callTurnsChange, callElsewhereChange, callEndLimitedChange])
     if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${change}.md`))) throw new Error(`No contract change ${change}`);
   const voiceMoves = await runner.import<typeof import("../src/shared/voiceMoves.ts")>(join(REPO_ROOT, "src/shared/voiceMoves.ts"));
   // The voice's English refusals: a word for each, and a function's sample words for its one argument. A refusal
@@ -264,7 +268,8 @@ try {
       : `    public static let ${name} = ${JSON.stringify(words)}`).join("\n")}\n}\n`;
   const { CALL_TURNS_KEPT } = await runner.import<typeof import("../src/shared/callShare.ts")>(join(REPO_ROOT, "src/shared/callShare.ts"));
   const callLive = "inf:call:live";
-  if (!contract.pushes[callLive]) throw new Error(`The home pushes no ${callLive}`);
+  for (const push of [callLive, requests.callNow])
+    if (!contract.pushes[push]) throw new Error(`The home pushes no ${push}`);
   const firstmateTurn = "inf:firstmate:turn";
   if (!contract.pushes[firstmateTurn]) throw new Error(`The home pushes no ${firstmateTurn}`);
   // The phone asks for pictures at its own pace only of a home that lists the first, and lists the second itself, so
@@ -313,6 +318,9 @@ try {
   // The phone lists it, so its home sends which stop a waiting automation rule has and each integration row's Use on.
   const integrationUseOnChange = "integration-use-on";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${integrationUseOnChange}.md`))) throw new Error(`No contract change ${integrationUseOnChange}`);
+  // The phone lists it, so its home sends an event rule's event as facts the Settings pages word in the phone's language.
+  const automationEventFactChange = "automation-event-fact";
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${automationEventFactChange}.md`))) throw new Error(`No contract change ${automationEventFactChange}`);
   // The phone lists it because it leaves out its own steps lead for a body holding the host's, so its home sends that body whole.
   const planStepsInBodyChange = "plan-steps-in-body";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${planStepsInBodyChange}.md`))) throw new Error(`No contract change ${planStepsInBodyChange}`);
@@ -321,6 +329,9 @@ try {
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${androidSystemChange}.md`))) throw new Error(`No contract change ${androidSystemChange}`);
   const phoneSceneLevelChange = "phone-scene-level";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${phoneSceneLevelChange}.md`))) throw new Error(`No contract change ${phoneSceneLevelChange}`);
+  // An Android phone's use events say its Android version and how its last run ended only to a home that lists this too.
+  const androidRunFactsChange = "android-run-facts";
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${androidRunFactsChange}.md`))) throw new Error(`No contract change ${androidRunFactsChange}`);
   // The Tasks tab offers Your asks only from a home that lists this change (docs/ios.md, "Your asks").
   const taskAsksReadChange = "task-asks-read";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${taskAsksReadChange}.md`))) throw new Error(`No contract change ${taskAsksReadChange}`);
@@ -374,7 +385,7 @@ try {
   const { CONNECTION_PORT } = await runner.import<typeof import("../src/shared/connection.ts")>(join(REPO_ROOT, "src/shared/connection.ts"));
   const { TAKE_BACK_WINDOW_MS } = await runner.import<typeof import("../src/shared/takeBack.ts")>(join(REPO_ROOT, "src/shared/takeBack.ts"));
   const { PHONE_PUSH_RELAY } = await runner.import<typeof import("../src/shared/phonePush.ts")>(join(REPO_ROOT, "src/shared/phonePush.ts"));
-  const { PRIVACY_POLICY_PAGE, DOWNLOADS_PAGE, APP_STORE_PAGE, GOOGLE_PLAY_PAGE } = await runner.import<typeof import("../src/shared/sitePages.ts")>(join(REPO_ROOT, "src/shared/sitePages.ts"));
+  const { PRIVACY_POLICY_PAGE, DOWNLOADS_PAGE, APP_STORE_PAGE, GOOGLE_PLAY_PAGE, GET_APP_PAGE } = await runner.import<typeof import("../src/shared/sitePages.ts")>(join(REPO_ROOT, "src/shared/sitePages.ts"));
   // The phones read Activity again on the home's stamp, so no event type list is generated for them.
   const { FEED_PUSH_STAMP: feedPushStampChange } = await runner.import<typeof import("../src/shared/feed.ts")>(join(REPO_ROOT, "src/shared/feed.ts"));
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${feedPushStampChange}.md`))) throw new Error(`No contract change ${feedPushStampChange}`);
@@ -469,6 +480,7 @@ public enum PhoneContract {
     public static let cardDrafts = ${JSON.stringify(cardDraftsChange)}
     public static let reviewModelMenu = ${JSON.stringify(reviewModelMenuChange)}
     public static let endedCardDrafts = ${JSON.stringify(endedCardDraftsChange)}
+    public static let broughtOverPicks = ${JSON.stringify(broughtOverPicksChange)}
     public static let feedPushStamp = ${JSON.stringify(feedPushStampChange)}
     public static let choiceAttachments = ${JSON.stringify(choiceAttachmentsChange)}
     public static let catchUpShown = ${JSON.stringify(catchUpShownChange)}
@@ -481,7 +493,8 @@ public enum PhoneContract {
     public static let privacyPolicyPage = ${JSON.stringify(PRIVACY_POLICY_PAGE)}
     public static let downloadsPage = ${JSON.stringify(DOWNLOADS_PAGE)}
     public static let appStorePage = ${JSON.stringify(APP_STORE_PAGE)}
-    public static let googlePlayPage: String? = ${GOOGLE_PLAY_PAGE === null ? "nil" : JSON.stringify(GOOGLE_PLAY_PAGE)}
+    public static let googlePlayPage = ${JSON.stringify(GOOGLE_PLAY_PAGE)}
+    public static let getAppPage = ${JSON.stringify(GET_APP_PAGE)}
     public static let messagesWhileReading = ${JSON.stringify(MESSAGES_WHILE_READING)}
     public static let homeUpdate = ${JSON.stringify(HOME_UPDATE)}
     public static let homeUpdateFolded = ${HOME_UPDATE_FOLDED}
@@ -496,6 +509,7 @@ public enum PhoneContract {
     public static let callOutput = ${JSON.stringify(callOutputChange)}
     public static let callBetweenParts = ${JSON.stringify(callBetweenPartsChange)}
     public static let callTurns = ${JSON.stringify(callTurnsChange)}
+    public static let callElsewhere = ${JSON.stringify(callElsewhereChange)}
     public static let callTurnsKept = ${CALL_TURNS_KEPT}
     public static let callEndLimited = ${JSON.stringify(callEndLimitedChange)}
     public static let voiceCardActs: Set<String> = ${JSON.stringify(voiceMoves.VOICE_CARD_ACTS)}
@@ -517,6 +531,7 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     public static let listedPictures = ${JSON.stringify(listedPicturesChange)}
     public static let projectFileRules = ${JSON.stringify(projectFileRulesChange)}
     public static let integrationUseOn = ${JSON.stringify(integrationUseOnChange)}
+    public static let automationEventFact = ${JSON.stringify(automationEventFactChange)}
     public static let sentPictures = ${JSON.stringify(sentPicturesChange)}
     public static let sentFiles = ${JSON.stringify(sentFilesChange)}
     public static let pictureSets = ${JSON.stringify(pictureSetsChange)}
@@ -784,7 +799,7 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
       frameParts: partsChange, cardAnnotations: annotationsChange, boardWithoutClosed: boardWithoutClosedChange,
       secretsAsk: secretsAskChange, secretsBring: secretsBringChange, secretBringCardPrefix: bringCardPrefix,
       cardAnswerSkipped: answerSkippedChange, cardAnsweredByCrewmate: answeredByCrewmateChange, settingsCurrent: settingsCurrentChange,
-      cardDrafts: cardDraftsChange, endedCardDrafts: endedCardDraftsChange, reviewModelMenu: reviewModelMenuChange, feedPushStamp: feedPushStampChange, choiceAttachments: choiceAttachmentsChange, catchUpShown: catchUpShownChange,
+      cardDrafts: cardDraftsChange, endedCardDrafts: endedCardDraftsChange, broughtOverPicks: broughtOverPicksChange, reviewModelMenu: reviewModelMenuChange, feedPushStamp: feedPushStampChange, choiceAttachments: choiceAttachmentsChange, catchUpShown: catchUpShownChange,
       removalNotice: removalNoticeChange,
     }).map(([name, value]) => ktConst(name, value)),
     ktConst("draftQuietMs", DRAFT_QUIET_MS),
@@ -793,28 +808,28 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
       phoneTailscale: PHONE_TAILSCALE_CHANGE, homeMoveReachPhone: homeMoveReachPhoneChange, homeAddedAddresses: homeAddedAddressesChange,
       pushRelay: PHONE_PUSH_RELAY,
       privacyPolicyPage: PRIVACY_POLICY_PAGE, downloadsPage: DOWNLOADS_PAGE, appStorePage: APP_STORE_PAGE,
+      googlePlayPage: GOOGLE_PLAY_PAGE, getAppPage: GET_APP_PAGE,
       messagesWhileReading: MESSAGES_WHILE_READING, homeUpdate: HOME_UPDATE, homeUpdateChecks: HOME_UPDATE_CHECKS,
     }).map(([name, value]) => ktConst(name, value)),
-    `    val googlePlayPage: String? = ${GOOGLE_PLAY_PAGE === null ? "null" : JSON.stringify(GOOGLE_PLAY_PAGE)}`,
     ktConst("homeUpdateFolded", HOME_UPDATE_FOLDED),
     ...Object.entries(browserFacts).map(([name, value]) => ktConst(name, value)),
     ktConst("homeUpdateSaveMinutes", UPDATE_SAVE_LIMIT_MS / 60_000),
     ktConst("connectionPort", CONNECTION_PORT),
     ...Object.entries({
       callsOffered: callsOfferedChange, liveVoiceSources: liveVoiceSourcesChange, callVoiceMoves: callVoiceMovesChange,
-      callVoiceHeldPresses: callVoiceHeldPressesChange, callOutput: callOutputChange, callVoiceCardIds: callVoiceCardIdsChange, callVoiceSections: callVoiceSectionsChange, callBetweenParts: callBetweenPartsChange, callTurns: callTurnsChange, callTurnsKept: CALL_TURNS_KEPT, callEndLimited: callEndLimitedChange, callLive, firstmateTurn, callAudioInRate: CALL_AUDIO_IN_RATE, callAudioOutRate: CALL_AUDIO_OUT_RATE,
+      callVoiceHeldPresses: callVoiceHeldPressesChange, callOutput: callOutputChange, callVoiceCardIds: callVoiceCardIdsChange, callVoiceSections: callVoiceSectionsChange, callBetweenParts: callBetweenPartsChange, callTurns: callTurnsChange, callElsewhere: callElsewhereChange, callTurnsKept: CALL_TURNS_KEPT, callEndLimited: callEndLimitedChange, callLive, firstmateTurn, callAudioInRate: CALL_AUDIO_IN_RATE, callAudioOutRate: CALL_AUDIO_OUT_RATE,
       takeBackMessage: takeBackChange, ownThemesWorked: ownThemesChange, themeLooks: themeLooksChange, crewGrouping: crewGroupingChange, crewGroupingNone: crewGroupingNoneChange,
       automationSeveralTimes: automationSeveralTimesChange, automationPreviewRule: automationPreviewRuleChange,
       communityFind: communityFindChange, communityTabs: communityTabsChange,
       communityItemPages: communityItemPagesChange, listedPictures: listedPicturesChange,
-      projectFileRules: projectFileRulesChange, integrationUseOn: integrationUseOnChange,
+      projectFileRules: projectFileRulesChange, integrationUseOn: integrationUseOnChange, automationEventFact: automationEventFactChange,
       sentPictures: sentPicturesChange, sentFiles: sentFilesChange,
       pictureSets: pictureSetsChange, crewmateTabFiles: crewmateTabFilesChange,
       crewmateTranscriptHeld: crewmateTranscriptHeldChange, crewmateTranscriptTails: crewmateTranscriptTailsChange,
       cardLabelFacts: cardLabelFactsChange,
       pastCardFiles: pastCardFilesChange,
       planStepsInBody: planStepsInBodyChange,
-      androidSystem: androidSystemChange, phoneSceneLevel: phoneSceneLevelChange, taskAsksRead: taskAsksReadChange, outputReport: outputReportChange,
+      androidSystem: androidSystemChange, phoneSceneLevel: phoneSceneLevelChange, androidRunFacts: androidRunFactsChange, taskAsksRead: taskAsksReadChange, outputReport: outputReportChange,
       cardLinks: cardLinksChange, cardLinkInput: cardLinkInputChange, cardLinkPreviews: cardLinkPreviewsChange,
     }).map(([name, value]) => ktConst(name, value)),
     `    val voiceCardActs = ${ktStrings(voiceMoves.VOICE_CARD_ACTS)}.toSet()`,
@@ -917,7 +932,8 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
   const ktDiagnostics = ktEnum("PhoneDiagnosticEvent", (diagnosticEvent.name.enum as string[]).map((name) =>
     [name.replace(/^ios_/, "").replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase()), name] as const), {
     companion: [ktConst("request", diagnosticsRequest).trim(), ktConst("change", diagnosticsChange).trim()],
-  }) + ktEnum("PhoneDiagnosticDevice", (diagnosticEvent.data.properties.device.enum as string[]).map((device) => [device, device] as const));
+  }) + ktEnum("PhoneDiagnosticDevice", (diagnosticEvent.data.properties.device.enum as string[]).map((device) => [device, device] as const))
+    + ktEnum("PhoneDiagnosticLastRun", (diagnosticEvent.data.properties.last_run.enum as string[]).map((word) => [word, word] as const));
   const ktDecisionTypes: Record<(typeof DECISION_BINDINGS)[number], string> = {
     home: "String", device: "String", generation: "Int", request: "String", digest: "String", nonce: "String", expires: "Long",
   };

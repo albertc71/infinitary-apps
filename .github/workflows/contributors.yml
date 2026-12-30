@@ -186,6 +186,10 @@ jobs:
       # that group to the batch the merge click puts the change in, which
       # runs it on the project's Mac before anything reaches main.
       skip_project_mac_group: true
+      # At most 12 of GitHub's Macs at once for the whole run, so that two
+      # outside versions fit beside a batch's 22 (docs/public-ci.md, "Starting
+      # a reviewed version"). The edited journeys' one Mac is among them.
+      lanes_at_once: ${{ needs.paths.outputs.journeys != '' && 11 || 12 }}
       # Should that group ever run here, it still takes GitHub's Mac.
       project_mac_runner: macos-15
       confirm_in_group: true

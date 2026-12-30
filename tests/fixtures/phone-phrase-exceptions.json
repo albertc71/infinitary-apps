@@ -119,6 +119,14 @@
     {
       "reason": "On iPhone and iPad a card's minus carries a VoiceOver hint of what it keeps; Android's minus carries a label alone.",
       "phrases": ["cardEndedAsideRest"]
+    },
+    {
+      "reason": "iPhone and iPad list a card's Allow, Not now and Stop among the View menu's key commands, which a hardware keyboard's Command hold shows; Android reaches the row's own buttons by Tab and keeps no command list row for them.",
+      "phrases": [
+        "commandCardsCaptureAllow",
+        "commandCardsCaptureNotNow",
+        "commandCardsCaptureStop"
+      ]
     }
   ],
   "android": [

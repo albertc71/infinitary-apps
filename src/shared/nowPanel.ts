@@ -52,7 +52,7 @@ export const NOW_GROUP_LABELS: Record<NowGroup, string> = {
   working: "working",
   queued: "queued",
   backlog: "backlog",
-  landed: "done · 7d",
+  landed: "done, 7d",
 };
 
 /**

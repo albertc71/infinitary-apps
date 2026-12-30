@@ -43,7 +43,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `spawn_crewmate` carries a structured intent (goal, verbatim user_words, typed constraints, delivery_note), with its work-shape facts in `shape` and its waits in `start_after`; the HOST renders the fixed brief template (`orchestrator/intentBrief.ts`) and the crewmate self-briefs on turn 1.
   Builder and reviewer briefs put the captain's verbatim words before the goal so their precedence over every elaboration below includes the goal.
   A check the project requires before a push holds the push, never the reviewer's code clearance: a code round names it owed and the read before the push confirms it at that exact head (`docs/delivery-rigor.md`, "The review").
-  One plain fix or change in a known project is one `spawn_crewmate` call,
+  One plain fix or change in a known project is one `spawn_crewmate` call that declares its kind,
   which the core shows whole and which stands in for the plans and sequences guides;
   `spawn_crewmate` is its command rather than `create_task` because a spawn is its own go,
   while filed work waits for one (`docs/task-graph.md`,
@@ -328,6 +328,7 @@ A rule that the core, a tool description and a parameter each stated is said onc
 - **A shape a zod schema owns is one `zodParameter`** (`src/core/session/tools.ts`), never a spread of `z.toJSONSchema`.
   It leaves out the JSON Schema dialect line and the safe-integer range zod writes beside each integer, which no model acts on.
   It also leaves out a string's length, an array's item count and an object's closed flag: the tool parses the argument with the same zod schema, which refuses a value past one and names it.
+  The app's own check (`validateToolArgs`) refuses a field no object inside a call lists, by name, on every kind of model (`src/core/session/toolArgs.nested.bounded.test.ts`).
   A pattern, a number's bound, an enum, a constant and the required fields stay, since a model writes a value from them; a count a model must plan around is said in the parameter's description.
 - **emit_card describes only its top-level parameters.**
   A Claude seat was served no nested description until INF-744,
@@ -774,7 +775,16 @@ Nothing parses a choice's prose, records a promise on every report, or makes a t
 ## An approved plan's chain
 
 A plan card declares its parts and what each needs beside its steps for the captain, and the first mate's one `update_task start_plan` call files every part, step and link in one write (`docs/task-graph.md`, "An approved plan's chain").
-The core tells the first mate to make that call in the approval's turn, to file and link none of the declared parts by hand, and to carry words or notes sent with the approval as typed `changes`; input beyond what a change can say wait for the captain's answer on a card.
+The core tells the first mate to make that call in the approval's turn,
+to file and link none of the declared parts by hand,
+and to carry words or notes sent with the approval as typed `changes`,
+one build's computer,
+start time,
+model,
+priority and asking before merging among them (the settings the captain picked on the button are already on every build;
+`docs/task-graph.md`,
+"Settings picked at approval");
+input beyond what a change can say wait for the captain's answer on a card.
 The host keeps only typed facts: the declaration, its references, the captain's answers it reads `when` and the careful question from, and what the call filed.
 Whether a choice approved the plan, and which words are changes, stay the first mate's reading; the host's one `plan-unfiled` wake follows only a default-choice approval with no words or notes beside it.
 On a plan whose card declared parts, the captain's Start on its saved build is that approval: its `captain-start` wake names the plan, and the core tells the first mate to call `start_plan` then, never `start_now` on the build.

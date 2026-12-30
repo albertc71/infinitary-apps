@@ -15,6 +15,7 @@ import type { Review, Second } from "../scripts/intake/review/decide";
 import { postReviews, savePulls } from "../scripts/intake/review/post.mjs";
 import { keepRead, owedReviews, type Read, roomFor } from "../scripts/intake/review/queue";
 import { type Comment, readThread, stateOf } from "../scripts/intake/review/thread.mjs";
+import { TRIAL_AT_ONCE } from "../scripts/intake/review/trial";
 import { syncWaiting } from "../scripts/intake-labels.mjs";
 import { applyMark } from "../scripts/triage-mark.mjs";
 import {
@@ -420,16 +421,17 @@ describe("the queue and the posting step", () => {
     60_000,
   );
 
-  it("start at most 60 reviews a day and 3 at once, whatever the day already started", () => {
-    for (let used = 0; used <= 70; used++) {
-      let day = used;
-      for (let run = 0; run < 48; run++) {
-        const starts = roomFor(day);
-        expect(starts).toBeLessThanOrEqual(3);
-        expect(starts).toBeGreaterThanOrEqual(0);
-        day += starts;
+  it("start at most 60 reviews a day and 3 a run, or 15 in a trial, whatever the day already started", () => {
+    for (const trials of [0, 1, 4])
+      for (let used = 0; used <= 70; used++) {
+        let day = used;
+        for (let run = 0; run < 48; run++) {
+          const starts = run < trials ? roomFor(day, TRIAL_AT_ONCE) : roomFor(day);
+          expect(starts).toBeLessThanOrEqual(run < trials ? 15 : 3);
+          expect(starts).toBeGreaterThanOrEqual(0);
+          day += starts;
+        }
+        expect(day).toBe(Math.max(60, used));
       }
-      expect(day).toBe(Math.max(60, used));
-    }
   });
 });

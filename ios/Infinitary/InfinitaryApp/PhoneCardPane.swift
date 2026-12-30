@@ -82,8 +82,8 @@ struct PhoneCardPane: View {
     /// The scroller a voice move scrolls, and where it stood at its last change.
     @State var voicePosition = ScrollPosition()
     @State var voiceScroll = PhoneVoiceScroll()
-    /// Where the card's last version was being read, until this one's body is tall enough to go back there or a finger
-    /// or a call's voice moves the card (`keepPlace`).
+    /// Where the card's last version was being read, until this one's body is tall enough to go back there, a finger or a
+    /// call's voice moves the card, or this one asks for the camera or microphone as it loads (`keepPlace`).
     @State var placeToKeep: PhoneReadPlace?
     /// Where the words under the head begin in the scroller's content, once laid out.
     @State var wordsTop: Double?
@@ -270,6 +270,8 @@ struct PhoneCardPane: View {
         sendsAnswers ? PhoneMessages.cardEndedAsideRest() : card.value["corner"]["restWords"].text ?? PhoneCardWords.putAsideRest
     }
     var unsentPicks: Int { session.cardDrafts.unsentPicks[card.id] ?? 0 }
+    /// How many picks the open card holds that were brought over from an ended card that asked the same.
+    var broughtOver: Int { card.isPast ? 0 : session.cardDrafts.broughtOver[card.id]?.count ?? 0 }
     var takesReply: Bool { card.takesReplies && !card.isPast }
     /// INF-5608 piece 2: whether the card's buttons carry the field's photos and notes, or wait; a past card sends none.
     var carry: PhoneChoiceCarry {
@@ -443,6 +445,7 @@ struct PhoneCardPane: View {
         .onDisappear { CardSound.shared.stop(card: card.id) }
         // A same-offer answer keeps the drawn body and local drafts, but reports its new released identity.
         .onChange(of: card.currentUpdateID) { _, _ in connectHost(); markSeen() }
+        .onChange(of: card.value["ended"]) { _, _ in connectHost() }
         .onChange(of: shown ? PhoneSwipeCardVersion(card) : nil) { _, _ in discardOffer = nil; carefulOffer = nil }
         .onChange(of: showsBack) { _, _ in discardOffer = nil; carefulOffer = nil }
         // INF-1919: a reply that lands while the face shows lights the latest line and never turns the card.
@@ -500,6 +503,9 @@ struct PhoneCardPane: View {
     static let replyRest = "card-reply-rest"
     static let contentEnd = "card-content-end"
     static let noteReveal = "card-note-reveal"
+    static let captureRow = "card-capture-row"
+    /// The row that says the camera or microphone is on stands in view, so a returning bar pushes it down.
+    var captureRowFollows: Bool { host.capture.map { $0.shows && $0.rowSeen } ?? false }
     /// INF-3746: the part an open note points at, and the note editor with the margin under it.
     static let notePart = "card-note-part"
     static let noteRest = "card-note-rest"
@@ -595,6 +601,8 @@ struct PhoneCardPane: View {
             if !card.isPast { desk.place = (offer, PhoneReadPlace(fromTop: at.offset - at.top, wordsTop: wordsTop)) }
             return
         }
+        // A revision that asks for the camera or microphone as it loads keeps its ask in view, not the place read before it.
+        if host.capture?.asking != nil { placeToKeep = nil; return }
         let place = kept.scroll(wordsTop: wordsTop)
         guard at.end - at.top >= place else { return }
         placeToKeep = nil
@@ -738,6 +746,9 @@ struct PhoneCardPane: View {
                     // While the face's reply types, its caret's rest sets the offset: a turn of the phone moves the top too, and
                     // a hold then carried the words on to their end, past the field.
                     guard tucked, replyFocus != .face, !showsBack || backScroll.offset < backScroll.end - 1 else { return }
+                    // A bar that returns pushes a capture's row down with it: held, the words went up under the bar's room and
+                    // took the row's words, light and time out of sight, as after a tap on the card's head.
+                    if shift.by > 0, captureRowFollows { return }
                     messageContext.chromeSettles()
                     (showsBack ? backHold : frontHold).hold(by: shift.by, follows: !messageContext.chromeBarMoving,
                                                                   for: messageContext.chromeSeconds(hiding: shift.by < 0) + 0.1) {
@@ -750,7 +761,7 @@ struct PhoneCardPane: View {
                 }
                 // The bar's leaving or return moves the scroller's top in one step, so the words move in that same frame.
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { old, new in
-                    if tucked, messageContext.chromeBarMoving, replyFocus != .face {
+                    if tucked, messageContext.chromeBarMoving, replyFocus != .face, !(new > old && captureRowFollows) {
                         (showsBack ? backHold : frontHold).edgeMoved(by: new - old)
                     }
                 }
@@ -795,6 +806,13 @@ struct PhoneCardPane: View {
                 }
                 .onChange(of: messageContext.chromeEndRoom) { keepQuestion() }
                 .onChange(of: questionMoves) { if !pinsFrame { scroller.scrollTo(Self.contentEnd, anchor: .bottom) } }
+                // A card read down its body still shows the ask its code just made, once the row has its place.
+                .onChange(of: host.capture?.asking) { _, asking in
+                    guard asking != nil, shown else { return }
+                    DispatchQueue.main.async {
+                        withAnimation(reduceMotion ? nil : PhoneTheme.surfaceMove) { scroller.scrollTo(Self.captureRow, anchor: nil) }
+                    }
+                }
                 .onChange(of: replyGrew) {
                     if !pinsFrame { scroller.scrollTo(restsWithChoices ? Self.contentEnd : Self.replyRest, anchor: .bottom) }
                 }
@@ -873,7 +891,7 @@ struct PhoneCardPane: View {
                     .keyboardShortcut(shown && showsBack ? KeyboardShortcut("\\", modifiers: .command) : nil)
                     .accessibilityIdentifier("thread-return")
                     Spacer(minLength: PhoneTheme.space2)
-                    Text(PhoneCardWords.threadCount(messages.count).uppercased()).font(PhoneFont.micro)
+                    Text(PhoneCardWords.threadCount(messages.count)).font(PhoneFont.caption)
                         .foregroundStyle(PhoneTheme.muted).accessibilityIdentifier("thread-count")
                     reportButton(.back)
                     // The captain's ask: a card showing its thread still offers its minus, and its size control too.
@@ -936,13 +954,13 @@ struct PhoneCardPane: View {
         return Button { turnOver(back: true) } label: {
             HStack(spacing: PhoneTheme.space2) {
                 if computerWait == nil {
-                    Text(PhoneCardWords.threadWho[who] ?? who).font(PhoneFont.mono).foregroundStyle(PhoneCardThread.color(who))
+                    Text(PhoneCardWords.threadWho[who] ?? who).font(PhoneFont.caption).foregroundStyle(PhoneCardThread.color(who))
                 }
                 Text(computerWait ?? last.map(PhoneSentLine.cue) ?? "").font(PhoneFont.caption)
                     .lineLimit(computerWait == nil ? 1 : nil)
                     .foregroundStyle(computerWait != nil || who == "host" ? PhoneTheme.muted : PhoneTheme.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(state).font(PhoneFont.mono).foregroundStyle(unread > 0 && !working ? PhoneTheme.accent : PhoneTheme.muted)
+                Text(state).font(PhoneFont.caption).foregroundStyle(unread > 0 && !working ? PhoneTheme.accent : PhoneTheme.muted)
                 if working { ProgressView().controlSize(.mini) }
                 Image(systemName: "chevron.forward").font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
                     .overlay(alignment: .topTrailing) {
@@ -989,8 +1007,10 @@ struct PhoneCardPane: View {
                     connectHost(); retry += 1
                 }.buttonStyle(PhoneChoiceStyle(.secondary)).disabled(host.changing).accessibilityIdentifier("retry-card")
             } else {
+                if let capture = host.capture, capture.shows { CardCaptureRow(capture: capture, facing: shown && !showsBack).id(Self.captureRow) }
                 ZStack(alignment: .top) {
                     CardWebView(host: host).frame(height: host.height).id(retry)
+                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.contentSpace)).minY } action: { _ in host.bodyMoved() }
                         // INF-3296's phone piece: where a note revealed from the thread sits, for the scroller to bring in.
                         .overlay(alignment: .top) {
                             if let revealedNote {

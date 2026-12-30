@@ -283,6 +283,7 @@ declare module "vitest/browser" {
       source: string,
       argument?: unknown,
     ): Promise<unknown>;
+    startFramesWithout(interfaces: string[] | null): Promise<void>;
     holdTouchInFrame(frame: string, selector: string, holdMs: number): Promise<void>;
     pressTouchInFrame(frame: string, selector: string): Promise<void>;
     releaseTouch(): Promise<void>;

@@ -96,6 +96,12 @@ so only the few tools it is still served whole share it with a project's own ski
 "Served as commands");
 Antigravity seats no first mate.
 `tests/antigravity-tool-budget.test.ts` holds each list, as the server serves it, to 17,000 or less, so what the program still loads, such as a project's own Antigravity skills, keeps room; a tool that grows past it fails there before it ships.
+The crewmate list also has a warning line at 16,000,
+which only the prompt-budget check on main holds:
+past it,
+no change or batch fails,
+and one trim task is filed (`docs/testing.md`,
+"The prompt budget's two lines").
 Two checks fail loud rather than run without a tool:
 
 - A session whose served list is over the budget on its own refuses to open, before the program starts, naming the tools the program would cut (`ANTIGRAVITY_WORDS.overBudget`).

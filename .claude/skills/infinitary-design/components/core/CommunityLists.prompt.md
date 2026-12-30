@@ -22,7 +22,7 @@ One kind is one list twenty rows at a time, headed "2,140 runbooks, newest first
 With words, a list with no match goes; when nothing is left, one quiet line says "Nothing shared matches “{words}”.", or "No runbooks match “{words}”." for one kind.
 
 **A row.**
-Left to right: one button holding a 12 px Lucide chevron-right at `--fg-3`, the name at `--text-base` / 500 over "by {author} · v{version}" in mono `--text-xs`, and the item's line at `--text-sm` / `--fg-2` over what a runbook holds, one quiet line at the same size, "3 skills" and "1 card part", each its own text `--space-4` apart with no mark between them.
+Left to right: one button holding a 12 px Lucide chevron-right at `--fg-3`, the name at `--text-base` / 500 over "by {author}", a gap, "v{version}" in the reading font at `--text-xs`, and the item's line at `--text-sm` / `--fg-2` over what a runbook holds, one quiet line at the same size, "3 skills" and "1 card part", each its own text `--space-4` apart with no mark between them.
 At the other end stands "1,200 adds", quiet at `--text-sm`, then a secondary `sm` Button "Add"; the adds go above the button once the two would take half the row.
 "Mine", "Added" or "Blocked by your organization" stands in place of Add, as a quiet word with no control; "Mine" wins over the others.
 That line leaves out what a runbook has none of; an item under ten says "Fewer than 10 adds", and one whose totals were never read says nothing of adds.

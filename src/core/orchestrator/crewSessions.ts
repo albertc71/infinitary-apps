@@ -19,7 +19,11 @@ import { savedRunsIn } from "@shared/runsIn";
 import { type StayActor, StayRefused } from "@shared/stayDoors";
 import { planOf, type TaskPlan } from "@shared/taskPlan";
 import { renderSavedAppToolMentions } from "../axi/appToolWords";
-import { computerBehind, contractChange } from "../connection/contractChanges";
+import {
+  type ContractChangeName,
+  computerBehind,
+  contractChange,
+} from "../connection/contractChanges";
 import { containedOpen } from "../environments/containedOpen";
 import { containedFolders, crewmateSessionsDir } from "../paths";
 import { NeedsNewConversation, NothingOpenedThere } from "../placed/crewMachines";
@@ -87,6 +91,9 @@ import { accountLeftOut, boundLeftOutWait, openUnderApproval, sayLeftOutOnce } f
 
 /** A story's card sections (`story-sections.md`). */
 const STORY_SECTIONS = contractChange("story-sections");
+
+/** The one form of a story, which a computer before it refuses (`story-base-measured.md`). */
+const ONE_STORY_FORM = contractChange("story-base-measured");
 
 /** A Codex crewmate's `web_search`, added by the Pi factory of the computer it runs on (`codex-web-search.md`). */
 const CODEX_WEB_SEARCH = contractChange("codex-web-search");
@@ -220,12 +227,19 @@ export class CrewSessions {
     if (crewmate.machineId === LOCAL_MACHINE_ID) {
       provisionTaskTemp(join(this.core.options.paths.crewmatesDir, task.id));
     }
+    /** Whether the app of the computer it runs on has the change. */
+    const lists = (change: ContractChangeName) =>
+      crewmate.machineId === LOCAL_MACHINE_ID ||
+      this.core.options.machines?.listsChange?.(crewmate.machineId, change) === true;
     const briefed = {
       ...crewmate,
       ...(this.core.options.source ? { source: await this.core.options.source() } : {}),
-      procedure: crewmateProcedureFor(
-        this.core.options.tasks.policiesOf(this.core.options.tasks.get(task.id)),
-      ),
+      procedure: {
+        ...crewmateProcedureFor(
+          this.core.options.tasks.policiesOf(this.core.options.tasks.get(task.id)),
+        ),
+        ...(lists(ONE_STORY_FORM) ? {} : { olderStory: true as const }),
+      },
       // Every crewmate is told the captain's computers and which one it runs on (INF-992).
       ...this.core.placement.computersFor(crewmate.machineId),
       // Its app reads here are answerable by the quiet check; there, that computer keeps its own.
@@ -237,10 +251,7 @@ export class CrewSessions {
       ...(crewmate.appCommandTool
         ? { appHome: (command: string) => this.core.toolHooks.appCommandHome(task.id, command) }
         : {}),
-      ...(crewmate.machineId === LOCAL_MACHINE_ID ||
-      this.core.options.machines?.listsChange?.(crewmate.machineId, CODEX_WEB_SEARCH)
-        ? {}
-        : { noAppSearch: true as const }),
+      ...(lists(CODEX_WEB_SEARCH) ? {} : { noAppSearch: true as const }),
       ...crewHostedTools(this.core.options, task.id, crewmate, binding),
     };
     const ownPolicy = () => this.core.options.policyOf?.(task.id) ?? NO_POLICY;
@@ -270,16 +281,13 @@ export class CrewSessions {
         });
       // A card section is asked of a crewmate only where its prepare_change
       // can give it: a computer before the sections' change refuses the field.
-      const sectionAsks =
-        crewmate.machineId === LOCAL_MACHINE_ID ||
-        this.core.options.machines?.listsChange?.(crewmate.machineId, STORY_SECTIONS)
-          ? served.sectionAsks
-          : [];
+      const sectionAsks = lists(STORY_SECTIONS) ? served.sectionAsks : [];
       const told = this.core.options.tasks.get(task.id)?.delivery?.servedSectionAsks ?? [];
       if (JSON.stringify(told) !== JSON.stringify(sectionAsks))
         this.core.options.tasks.delivery.recordChangeEvidence(task.id, {
           servedSectionAsks: sectionAsks,
         });
+      Object.assign(briefed, { procedure: { ...briefed.procedure, sectionAsks } });
     }
     const approvalMode = openUnderApproval(this.core, task, crewmate.machineId)?.mode;
     const served = approvalMode ? { ...briefed, approvalMode } : briefed;

@@ -120,7 +120,10 @@ only the person's interrupt ends one").
 
 A setup refusal (a taken key, a folder already managed, a clone's typed sign-in refusal) comes before anything is cloned, created or linked, in words the caller relays.
 A "Not signed in" forge answer is a refusal whose ways are the sign-in and keeping the project on this Mac; a forge is never required.
-A failed kept-work save keeps the tree; a discard of unlanded work is refused without `confirm`.
+A failed kept-work save keeps the tree,
+and so does a disk or folder mounted in it ([task retention](../docs/task-retention.md),
+"What is mounted in a task's folder");
+a discard of unlanded work is refused without `confirm`.
 Kept work stays on its hidden ref, outside `refs/heads`, never named on a surface; nothing expires it yet.
 A kept ref the task record names and a project's folder lacks is made again at launch, from its recorded commit, and one that is there is never moved ([the task record](../docs/task-record.md), "Saved work named again").
 

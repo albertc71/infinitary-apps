@@ -32,8 +32,8 @@ Sein Projektteil, `WEB`, ist heller als seine Nummer, damit du auf einen Blick s
 Zeig auf den Projektteil oder geh mit Tab zu ihm, um den Namen des Projekts zu sehen, wie viele seiner Aufgaben auf dich warten, gerade arbeiten oder untätig sind, und seine Repositorys, wenn es mehr als eins hat.
 Zeig auf die Nummer, um die Zusammenfassung der Aufgabe zu sehen.
 Ein Klick auf einen der beiden Teile oder Enter darauf öffnet die Aufgabe.
-Ein Aufgabenschlüssel in den Worten einer Karte, in ihrem Verlauf oder im Bereich Aktivität teilt sich genauso, und seine Teile funktionieren genauso.
-Eine Karte, die dein erster Offizier schreibt, nennt in ihrer obersten Zeile keine Aufgabe. Stattdessen nennt sie die Projekte der Aufgaben, auf die sie wirkt oder die sie erwähnt, etwa `APP · WEB · first mate`, und eine Zahl wie `+1` für die Projekte nach den ersten beiden.
+Ein Aufgabenschlüssel in den Worten einer Karte, in ihrem Verlauf, in den Worten der Unterhaltung oder im Bereich Aktivität teilt sich genauso, und seine Teile funktionieren genauso.
+Eine Karte, die dein erster Offizier schreibt, nennt in ihrer obersten Zeile keine Aufgabe. Stattdessen nennt sie die Projekte der Aufgaben, auf die sie wirkt oder die sie erwähnt, etwa `APP WEB first mate`, und eine Zahl wie `+1` für die Projekte nach den ersten beiden.
 Zeig auf ein Projekt oder geh mit Tab zu ihm, um seine Zusammenfassung zu sehen; ein Klick darauf öffnet die Aufgabe aus diesem Projekt.
 
 ## Die Liste {#the-list}
@@ -136,6 +136,10 @@ Wenn der Verfasser eine Karte zurückzieht oder ihre Arbeit endet, bevor du gean
 Die Karte sagt, wie viele Auswahlen nicht gesendet sind, und zeigt **Meine Antworten senden** neben **Schließen**.
 **Meine Antworten senden** schickt sie dem Verfasser als eine Antwort; **Schließen** löscht die nicht gesendeten Auswahlen und sendet, was du getippt hast, als Antwort.
 Du kannst eine solche Karte mit allem darauf beiseitelegen, und eine, die du schon beiseitegelegt hattest, bleibt dort und ist als beendet markiert.
+
+Stellt der Verfasser dieselbe Frage mit denselben Antworten auf einer neuen Karte, während die beendete noch da ist, beginnt die neue Karte mit deiner früheren Auswahl.
+Sie sagt, wie viele Auswahlen übernommen wurden, und **Löschen** entfernt sie.
+Der Verfasser erfährt davon nichts, und nichts wird gesendet, bis du eine Schaltfläche der Karte drückst oder eine Antwort sendest.
 
 ## Auf einen Teil einer Karte zeigen {#pointing-at-part-of-a-card}
 
@@ -260,6 +264,8 @@ Solange es läuft, zeigt die Zeile, was an ist und wie lange schon, mit **Stoppe
 Ist die Zeile nicht zu sehen, zeigt es die obere Leiste, mit einer Taste zum Stoppen.
 
 Es geht aus, wenn du **Stoppen** wählst, wenn du die Karte schließt, beiseitelegst oder zu einer anderen wechselst, wenn du die Einstellungen öffnest, wenn das Fenster ausgeblendet ist und wenn dein Computer gesperrt wird oder in den Ruhezustand geht.
+Auf deinem iPhone, iPad oder Android-Telefon geht es auch aus, wenn du die App verlässt, das Telefon sperrst oder angerufen wirst.
+Auf einem Android-Telefon, das auf lautlos oder Vibration gestellt ist, geht es bei einem Telefonanruf erst aus, wenn du ihn annimmst.
 Es geht nie von selbst wieder an: Beim nächsten Mal fragt die Karte erneut.
 Ein Anruf mit deinem ersten Offizier oder das Diktat nimmt der Karte das Mikrofon, und danach bietet die Zeile an, es wieder einzuschalten.
 
@@ -271,7 +277,8 @@ Dieselbe Frage kann erscheinen, wenn du einer Website im [Browser der Crew](/de/
 Dieses Ja gilt für jedes Programm, das Infinitary startet. Deshalb beendet Infinitary ein Programm eines Crewmitglieds, das Kamera oder Mikrofon öffnet, und nennt es in der Aktivität der Aufgabe.
 Das geschieht kurz nach dem Öffnen, nicht davor, und nur in einem Administratorkonto.
 
-Eine Karte auf deinem Telefon, eine Karte in einem Browser, eine frühere Karte und eine als Link geteilte Karte können keines von beiden verwenden.
+Beim ersten Mal fragt auch dein Telefon, ob Infinitary sie verwenden darf.
+Eine Karte in einem Browser, eine frühere Karte und eine als Link geteilte Karte können keines von beiden verwenden.
 
 ## Eine Karte teilen {#sharing-a-card}
 
@@ -328,6 +335,32 @@ Besteht der Pull Request der Aufgabe bereits als Entwurf, markiert **Nur zum Rev
 Auch nach einem weiteren Push wartet dieser Pull Request darauf, dass du die aktuelle Version per Klick zum Zusammenführen freigibst.
 Nennst du in einer Antwort eine Person für das Review, wird sie angefragt. Der Entwurf bleibt ein Entwurf.
 
+## Die Erlaubnis wählen {#choose-which-yes}
+
+Wenn sich eine Anfrage unterschiedlich lange erlauben lässt, etwa nur dieses Mal oder für den Rest einer Aufgabe, hat ihre Karte einen einzigen Knopf zum **Erlauben** mit einem kleinen Pfeil.
+Der Pfeil öffnet ein Menü der Möglichkeiten, die kürzeste zuerst, jede mit dem, was sie abdeckt und wann sie endet.
+Deine Wahl ändert die Worte auf dem Knopf und die Zeile über den Knöpfen und startet nichts, bis du den Knopf drückst.
+Sie gilt nur auf dieser Karte, und deine anderen Fenster zeigen sie auch.
+Drück Entf auf dem Pfeil, um zu der Wahl zurückzukehren, mit der die Karte kam.
+In den Apps für iPhone, iPad und Android ist jede Möglichkeit ein eigener Knopf.
+
+## Einstellungen beim Freigeben eines Plans wählen {#choose-settings-as-you-approve-a-plan}
+
+Wenn ein Plan die Aufgaben nennt, die seine Freigabe startet, hat sein Hauptknopf neben den Worten einen kleinen Pfeil, der ein Menü mit Einstellungen für diese Aufgaben öffnet.
+Es beginnt bei **Übliche Einstellungen**: Drück den Knopf, ohne das Menü zu öffnen, und die Aufgaben starten wie immer.
+
+- **Computer** wählt, wo sie laufen, wenn du mehr als einen Computer für das Projekt hast.
+- **Start** hält sie bis zu einer Uhrzeit zurück, die du festlegst, dem nächsten Mal, wenn deine Uhr sie zeigt. Eine Aufgabe, die auch auf andere Arbeit wartet, startet zum späteren der beiden Zeitpunkte.
+- **Modell** wählt das Modell, auf dem sie laufen.
+- **Priorität** stellt sie vor oder hinter deine anderen Aufgaben.
+- **Zusammenführen** ist **Führt selbst zusammen**, sobald die Prüfungen einer Aufgabe bestanden sind, oder **Fragt vorher**, auch wo eine deiner Regeln das Zusammenführen erlauben würde.
+
+Was du wählst, steht in einer Zeile über den Knöpfen und startet nichts, bis du den Knopf drückst.
+Es gilt nur für diese Karte, und deine anderen Fenster zeigen es auch.
+Was du für eine Aufgabe schreibst, hat für diese Aufgabe Vorrang.
+Wähl **Übliche Einstellungen** oder drück Entf auf dem Pfeil, um alles zu löschen, was du gewählt hast.
+In den Apps für iPhone, iPad und Android hat der Knopf keinen Pfeil und gibt mit den üblichen Einstellungen frei.
+
 ## Einen Plan kritisieren lassen {#critique-a-plan}
 
 Eine Plankarte, die bereit zur Freigabe ist, hat links neben ihrem Hauptknopf einen Knopf **Kritik**.
@@ -335,7 +368,9 @@ Drück ihn, damit ein unabhängiger Prüfer den Plan liest, bevor du ihn freigib
 Nichts wird freigegeben oder geschlossen.
 Die Karte verlässt deinen Stapel sofort, und die nächste Karte kommt nach oben; ihr Verlauf und der Feed sagen, dass die Kritik begonnen hat, und die Zeile des Planers sagt, welches Modell den Plan liest.
 Die Karte kommt zurück, sobald die Kritik da ist und der Planer darauf geantwortet hat, oder sofort, wenn die Kritik nicht laufen konnte; du kannst sie trotzdem vorher öffnen, aus der Zeile oder dem Verlauf ihrer Aufgabe, aus der Befehlssuche, von einem Handy, in einem Anruf oder mit einer Bitte an deinen ersten Offizier, und freigeben.
-Eine Kritik-Zeile am Ende der Karte, direkt über ihren Knöpfen, sagt, wie es um die Kritik steht: Sie zählt die Befunde nach Ernst, und der Planer überarbeitet dieselbe Karte: Er ändert den Plan, wo er zustimmt, fragt dich, wo nur deine Wahl entscheidet, und nimmt die Befunde zusammengeklappt in die Karte auf.
+Der Planer überarbeitet dieselbe Karte: Er ändert den Plan, wo er zustimmt, fragt dich, wo nur deine Wahl entscheidet, und nimmt zusammengeklappt in die Karte auf, was er aus jedem Befund gemacht hat.
+Die Karte beginnt dann mit dem, was die Kritik gefunden hat: wie viele Probleme ernst und wie viele erwähnenswert sind, jedes in einem Satz, und ob der Plan seitdem überarbeitet wurde.
+Was der Prüfer stattdessen tun würde, ist darunter zusammengeklappt, und alles bleibt auf jeder späteren Fassung der Karte, bis du erneut auf „Kritik“ drückst.
 Nachdem sich der Plan geändert hat, heißt der Knopf **Erneut kritisieren**.
 Automatisch entscheiden und Wischen drücken ihn nie.
 

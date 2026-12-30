@@ -2,6 +2,7 @@ import { appendFileSync } from "node:fs";
 import { homedir, hostname, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { inspect } from "node:util";
+import { takeUpCarriedProxy } from "@core/helper/carriedProxy";
 import { runCli } from "@core/helper/cli";
 import { buildIdentityOf } from "@core/helper/sourceBuild";
 import { watchWorkRunStop } from "@core/helper/windowsTask";
@@ -185,6 +186,12 @@ async function prepareOnWindows(): Promise<boolean> {
   }
   configureWindowsGit(await findWindowsGit(process.env));
   return true;
+}
+
+/** Only the service it set up here has a kept proxy: a run started by hand has its own terminal's environment. */
+export async function takeUpWorkProxy(args: readonly string[]): Promise<void> {
+  if (args[0] === "run" && args.includes("--background"))
+    await takeUpCarriedProxy(workContext().place.dataDir);
 }
 
 /** `mainDir` is where the main process's built entries are, the task command's among them. */

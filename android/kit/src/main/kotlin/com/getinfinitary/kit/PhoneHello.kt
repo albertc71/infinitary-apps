@@ -4,7 +4,7 @@ package com.getinfinitary.kit
 internal object PhoneHello {
     /** The contract changes this phone understands, which the computer reads in its hello. */
     val CHANGES = listOf(
-        PhoneContract.frameParts, PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.endedCardDrafts,
+        PhoneContract.frameParts, PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.endedCardDrafts, PhoneContract.broughtOverPicks,
         PhoneContract.reviewModelMenu,
         PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown, PhoneContract.removalNotice,
         PhoneContract.planStepsInBody, PhoneContract.sentPictures, PhoneContract.sentFiles, PhoneContract.cardLabelFacts, PhoneContract.pastCardFiles,
@@ -42,6 +42,8 @@ internal object PhoneHello {
         // Which stop a waiting automation rule has, so Settings names Use on for one it keeps out, and each
         // integration row's Use on, which the settings pages read.
         PhoneContract.integrationUseOn,
+        // An event rule's event as facts, which Settings words in the phone's language.
+        PhoneContract.automationEventFact,
         // A held page's dialog, which this phone draws and answers over the page.
         PhoneContract.browserDialogs,
     )

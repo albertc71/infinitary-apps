@@ -3,7 +3,7 @@
 The reader is a Japanese adult who uses a Mac or PC daily but has never opened a terminal, so every word follows Apple's and GitHub's own Japanese interfaces rather than developer slang.
 Sentences use です・ます, calm and polite without keigo layers such as させていただきます, and labels and buttons are plain noun phrases or dictionary-form verbs (「設定を開く」, 「破棄」).
 The person is addressed as 船長 where a name is needed and as あなた only where Japanese needs an explicit subject; most sentences drop the subject as natural Japanese does.
-Punctuation is full-width: 。、「」（）：？, with 「」 for quoted titles and button names, while "·", "→", "›" and "/" stay as in English.
+Punctuation is full-width: 。、「」（）：？, with 「」 for quoted titles and button names, while "→", "›" and "/" stay as in English.
 A half-width space separates Japanese from Latin words, product names and word placeholders such as {name}, {place} and {key}, as Apple's Japanese menus do (「Infinitary を開く」).
 A number placeholder sits directly against its counter with no space (「{count}件」, 「{minutes}分前」, 「残り{percent}%」), while a unit written in Latin letters keeps a space (「1.6 GB」).
 
@@ -87,6 +87,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Crew actions | 乗組員の操作 | Settings → General's setting |
 | Crew use (a secret's label for Always allowed or Asks you) | 乗組員による使用 | |
 | crewmate | 乗組員 | Same word as crew; 担当の乗組員 when it means the crewmate assigned to a task. |
+| critic (the model a Critique press asks) | 批評役 | On its plan card's Critique block. |
 | custom API (a connection the person adds) | カスタム API | A saved one is a 接続, and Disconnect is 接続を解除. |
 | decision (card kind) | 判断 | Short label for a card with choices. |
 | Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | 判断カード / 毎回たずねる / 既定をおすすめ / 自動で決める | 毎回たずねる reads as a standing setting, where 私に聞く would read as a one-off request. |
@@ -194,6 +195,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Most added (an order of Community's Find) | 追加が多い順 | How often people added an item, never how good it is. |
 | Motion (macOS's Accessibility page, macOS 26 and later) | 視差効果 | macOS's own Japanese name for the page, used only in the path to Reduce motion; never モーション. |
 | mount (a FUSE file system's, on Linux) | マウント | |
+| mounted (a disk or folder, inside another folder) | マウントされている | A disk or folder attached inside another folder. |
 | Move to a computer (the button on a task's record) | コンピューターへ移す | Opens the picker beside 移動先; its confirm button is 移す. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | それなしで移す | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Mute / Unmute (on a call) | ミュート / ミュートを解除 | The call controls; 「ミュート中」 while muted. |
@@ -334,6 +336,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | vote (on a shared card's options) | 投票、票 | A count takes 票 with no space: 「{count}票」. |
 | waiting on others (sub-line under Working) | 他の人待ち | |
 | watch (on a crewmate's change while its checks run) | 見守り | 「見守りが終わる」. |
+| web address (where a browser opens the first mate) | Webアドレス | Control from a web browser's panel; its words never say certificate, HTTPS or DNS. |
 | web search (Settings > Intelligence list) | ウェブ検索 | Exa Free keeps its own name. |
 | Where changes go | 変更の届け先 | Row title in Settings → Projects; pairs with 届け方 for Delivery. |
 | where the project lives | プロジェクトの保管先 | Plain phrase for the remote; never リモート or オリジン. |

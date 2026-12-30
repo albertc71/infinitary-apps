@@ -579,6 +579,7 @@ export const NOT_ABOUT_A_STAY = {
   placement_wait: "a start's wait, read before the task starts",
   start_wait_since: "a start's wait, read before the task starts",
   start_at_approval: "a start's moment, read before the task starts",
+  start_after: "a start's moment, read before the task starts",
   needs_merge: "what the task waits on before it starts",
   side_effect: "a side-effect task acts where its parent's work ends, not where it ran",
   side_effect_moment: "a side-effect task acts where its parent's work ends, not where it ran",
@@ -668,4 +669,6 @@ export const NOT_A_TASK_STORE = {
   "home-arriving": "a moving first mate's own files, not a task's",
   downloads: "a folder inside a task's evidence, which crosses whole",
   standby: "a kept copy of the first mate's record, not a task's",
+  "first-mate-left":
+    "what a moved first mate's closes could not stop, kept for that computer's own cleanup look, since it runs there whichever computer the task is on",
 } as const satisfies Record<string, string>;

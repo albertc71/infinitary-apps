@@ -699,6 +699,7 @@ describe("outside intake replay seats' tools", () => {
         short_title: `Fix #${n}`,
         goal: `Fix ${ISSUES_URL}/${n}, reproduced on v0.8.14 in https://github.com/example-org/reproduce-lab/actions/runs/481206${n - 600}.`,
         branch: `inf/fix-${n}`,
+        shape: { kind: "fix" },
       });
       return /key (\S+),/.exec(said)?.[1] ?? said;
     };

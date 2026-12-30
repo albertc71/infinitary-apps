@@ -172,6 +172,11 @@ It refuses a change to a value the repository's own settings file sets, naming t
 The global `projects-folder` setting still changes where new projects go on typed captain words.
 The first mate applies an exact change the captain named in the captain's words, quoting them as evidence, wherever they reach it: the captain's message, one the captain sends while a turn runs, the captain's reply a crewmate relays, or a schedule the captain set (INF-751).
 The first mate declares that judgment with `on_words: true`; an omitted declaration proposes instead.
+A change to the approved hosting address (`origin`) or to where new work goes,
+the original project or the captain's fork (`contributionDestination`),
+always takes the card,
+even on exact words,
+so the captain sees the old and the new target before clicking (INF-5349).
 The exact-words judgment belongs to its tool guidance, not a host parser.
 Every other proposal, including an ordinary agent-card choice, reaches `ProjectChanges` (`src/core/workspace/projectChanges.ts`) and gets an app-written card showing the old and proposed values.
 Only that card's Apply change button applies the stored patch once; Not now declines the proposal without a change.

@@ -16,12 +16,12 @@
   "batchesPanelBatchName": "الدفعة #{number}",
   "batchesPanelBatchTitle": {
     "plural": "count",
-    "zero": "الدفعة #{number} · التغييرات: {count}",
-    "one": "الدفعة #{number} · التغييرات: {count}",
-    "two": "الدفعة #{number} · التغييرات: {count}",
-    "few": "الدفعة #{number} · التغييرات: {count}",
-    "many": "الدفعة #{number} · التغييرات: {count}",
-    "other": "الدفعة #{number} · التغييرات: {count}"
+    "zero": "الدفعة #{number}\u2003التغييرات: {count}",
+    "one": "الدفعة #{number}\u2003التغييرات: {count}",
+    "two": "الدفعة #{number}\u2003التغييرات: {count}",
+    "few": "الدفعة #{number}\u2003التغييرات: {count}",
+    "many": "الدفعة #{number}\u2003التغييرات: {count}",
+    "other": "الدفعة #{number}\u2003التغييرات: {count}"
   },
   "batchesPanelChangeClashesKey": "يتعارض مع {key}",
   "batchesPanelChangeClashesTrial": "يتعارض على التشغيل المبكر لـ #{number}",
@@ -67,7 +67,7 @@
   "batchesPanelCountQueued": "{count} بانتظار دورها في طابور CI",
   "batchesPanelCountQueuedFor": "بانتظار دوره في طابور CI منذ {duration}",
   "batchesPanelEmpty": "لا توجد دفعات في هذا المشروع",
-  "batchesPanelEndedTook": "{time} · استغرقت {took}",
+  "batchesPanelEndedTook": "{time}\u2003استغرقت {took}",
   "batchesPanelFix": "الإصلاح {keys}",
   "batchesPanelFixRunFailed": "فشلت الفحوصات مع الإصلاح {key} قبل اعتماده",
   "batchesPanelFixRunPassed": "نجحت الفحوصات مع الإصلاح {key} قبل اعتماده",
@@ -119,12 +119,12 @@
   "batchesPanelNewBatch": "دفعة جديدة",
   "batchesPanelNewBatchTitle": {
     "plural": "count",
-    "zero": "دفعة جديدة · التغييرات: {count}",
-    "one": "دفعة جديدة · التغييرات: {count}",
-    "two": "دفعة جديدة · التغييرات: {count}",
-    "few": "دفعة جديدة · التغييرات: {count}",
-    "many": "دفعة جديدة · التغييرات: {count}",
-    "other": "دفعة جديدة · التغييرات: {count}"
+    "zero": "دفعة جديدة\u2003التغييرات: {count}",
+    "one": "دفعة جديدة\u2003التغييرات: {count}",
+    "two": "دفعة جديدة\u2003التغييرات: {count}",
+    "few": "دفعة جديدة\u2003التغييرات: {count}",
+    "many": "دفعة جديدة\u2003التغييرات: {count}",
+    "other": "دفعة جديدة\u2003التغييرات: {count}"
   },
   "batchesPanelNext": "التالية {time}",
   "batchesPanelNextAfter": "بعد {key}",

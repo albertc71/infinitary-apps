@@ -45,6 +45,12 @@
       "launches": 1
     }
   },
+  "cards-capture": {
+    "iphone": {
+      "reads": 900,
+      "launches": 1
+    }
+  },
   "cards-form": {
     "iphone": {
       "reads": 614,
@@ -59,7 +65,13 @@
   },
   "cards-merge": {
     "iphone": {
-      "reads": 994,
+      "reads": 1151,
+      "launches": 1
+    }
+  },
+  "cards-stack": {
+    "iphone": {
+      "reads": 795,
       "launches": 2
     }
   },
@@ -71,11 +83,11 @@
   },
   "cards-drafts": {
     "iphone": {
-      "reads": 714,
+      "reads": 925,
       "launches": 2
     },
     "ipad": {
-      "reads": 697,
+      "reads": 887,
       "launches": 2
     }
   },

@@ -45,6 +45,7 @@ import { updatePauseLine } from "./crewUpdates";
 import { HeldWords } from "./heldWords";
 import { type BriefPart, briefText } from "./intentBrief";
 import { checkBackAskOnce } from "./jobWakes";
+import { noteQuestionsRead } from "./keepsOpen";
 import { outageFailedWake, type SameComputer } from "./outageWakes";
 import { commitLiveTurn } from "./personalCommit";
 import { dropOlderNotices, isPriorityNotice } from "./priorityNotice";
@@ -211,6 +212,13 @@ export class CrewTurns {
     images?: TurnImage[],
     options: { announce?: boolean; rows?: readonly InboxRow[]; lead?: string } = {},
   ): Promise<void> {
+    // Deliveries that waited for one reopened conversation each come here once it opens, and a
+    // client can go on by itself as it opens. A session refuses a second prompt, which would close
+    // the task as failed: these rows go back unspent, for the running turn or the one after it.
+    if (task.turn.running) {
+      this.core.options.inbox.reparkUndelivered(inboxIds);
+      return;
+    }
     // Use on (docs/subscriptions-tab.md) now leaves the project out of this account, or the crew's
     // approval mode its backend (`approvalLeftOut`): no turn; its rows go back unspent and the
     // lane's reopen binds an allowed account or model, or waits (`openResumed`).
@@ -1112,7 +1120,7 @@ export class CrewTurns {
           task.id,
           task.session?.sessionId,
           inFlight,
-          task.heardRows ?? new Set(),
+          task.heardRows ?? new Map(),
         );
         // A spent allowance is not asked again before its reset.
         released = this.core.options.inbox.holds.releaseAfterProviderFailure(
@@ -1325,6 +1333,8 @@ export class CrewTurns {
     const missing = tasks.together(() => {
       const reportEventId = recordEnd();
       let noted: number[] = [];
+      if (!providerError && !cutByUpdate && !cut)
+        noteQuestionsRead(this.core, task.id, consumed, paused !== undefined && !report);
       if (!providerError && !cutByUpdate && !cut && consumed.length) {
         // The ordered remote event lane supplies the same completed-turn
         // boundary. An interrupted, paused or failed turn proves no miss.

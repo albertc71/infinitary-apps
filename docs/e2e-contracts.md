@@ -141,7 +141,12 @@ A behavior a few journeys share across many turns is a scenario the journey name
 
 After a card script finishes sending synthetic gestures while focus is elsewhere, `frameGesturesDecided(page)` (`tests/e2e/frames.ts`) waits out the app's focus-grace frames before a journey checks that nothing opened or gives the frame focus with a real press.
 
-Chromium drops native clicks into a hidden window's sandboxed frames, so an e2e spec dispatches clicks in-frame with `clickInBody` (`tests/e2e/stack.ts`), which focuses the target before dispatching its click.
+Chromium drops native clicks into a hidden window's sandboxed frames,
+so an e2e spec dispatches clicks in-frame with `clickInBody` (`tests/e2e/stack.ts`),
+which focuses the target and presses Shift in its frame before dispatching its click.
+A card's page keeps what it stages in the unsent draft only once the browser itself says the person did something there (`src/shared/plugins/frameFormScript.ts`),
+which it never says of a dispatched event,
+so a journey that dispatches a click itself reads no staged setting back from the draft.
 The `e2e-frame-actions` lint follows frame locator chains and helpers and refuses native pointer actions; a journey whose subject is native input itself keeps a reason next to that action (`docs/testing.md`, "The lint").
 Such a native press, or a wheel turn, into the shown card right after the stage changed waits for `stageAtRest` (`tests/e2e/stack.ts`): as a stage move ends, Chromium can still aim a press by the window's earlier drawing and send it to the window's own page, on the frame's element, so the page inside never hears it.
 A card refuses its commands until its incoming move ends, so every journey key waits for `cardArrived` (`tests/e2e/cardArrival.ts`) on its own: `pressWindowKey`, `pressKey`, the keyboard of each page `launchApp` opens and every `locator.press` wait until nothing on the stage is leaving, the shown entry has drawn and nothing on it is moving.
@@ -162,7 +167,12 @@ A row's card takes that focus only once the Tasks panel's page has answered as w
 A journey's own `focus()` and a window key the app takes begin no press, so a journey that moves focus or presses a key after `pressRow` first waits for `shownEntry` to hold the focus, or the card's focus lands after the journey's and takes it away (`tests/e2e/card-leave.spec.ts`).
 A press that begins with its `pointerdown` keeps that focus, as the captain's does (`tests/e2e/row-press-card-appears.spec.ts`).
 In a serial file the next test's press is right after too, so a test that brings a card forward ends once it has appeared (`tests/e2e/record-controls.spec.ts`).
-`clickInBody` is a focus and a click, not a full pointer press: where the target acts on `pointerdown` as well, such as a Tasks row that closes its summary on `pointerdown` and opens its record on the click, the journey dispatches `pointerdown` before it (`tests/e2e/crew-hover.spec.ts`).
+`clickInBody` is a focus,
+a Shift press and a click,
+not a full pointer press:
+where the target acts on `pointerdown` as well,
+such as a Tasks row that closes its summary on `pointerdown` and opens its record on the click,
+the journey dispatches `pointerdown` before it (`tests/e2e/crew-hover.spec.ts`).
 A dispatched pointer event never moves Chromium's native pointer, so a journey keeps a target's entry and exit in one stream.
 After a native hover onto a key, a dispatched `pointerover` elsewhere leaves the native pointer on that key, and its next native hover sends only `pointermove`, never the `pointerover` that opens a summary; `tests/e2e/card-task-keys.spec.ts` dispatches both, and keeps one sliding journey for native entry across the frame boundary.
 Playwright emulates a focused window for the hidden window's main frame alone, and a card's or a panel's frame in a process of its own can then miss that focus: its `document.hasFocus()` stays false, so neither the shell nor the frame's script can put the keyboard in it.

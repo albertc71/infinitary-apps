@@ -6,6 +6,7 @@ import {
 } from "./authFailure";
 import { CLAUDE_ACCESS_REFUSED_LINE, type ClaudeAccessSource } from "./claudeAccess";
 import { type ReplyRefused, replyRefusedOf, replyRuleSaid } from "./customReplyRules";
+import { addressRefusalHost, refusedSignedOut } from "./gitRefusals";
 import { type HoldKind, holdNamedIn } from "./holds";
 import { formatTime } from "./i18n/format";
 import { englishOf, type Said, type SaidPart, said, saidPart } from "./i18n/said.ts";
@@ -202,6 +203,13 @@ const GIT_RULES: readonly WordedRule[] = [
       answered("50[234]").test(error),
     line: HOST_UNREACHED_LINE,
   },
+  // Before git's own line, which follows these words and reads as a refused sign-in.
+  {
+    test: (error) => addressRefusalHost(error) !== undefined,
+    line: (error) =>
+      saidPart("settleProblemAddressRefused", { host: addressRefusalHost(error) ?? "" }),
+  },
+  { test: refusedSignedOut, line: saidPart("settleProblemNotSignedIn") },
   {
     test: (error) =>
       /could not read (?:Username|Password) for '|Authentication failed for '|Permission denied \(publickey\)|gh auth login|HTTP 401: Bad credentials/.test(
@@ -521,8 +529,6 @@ const CUT_OFF_LINES: Record<CutOffClass, string> = {
   refused: PLAIN_PROBLEM_FALLBACK,
 };
 
-const WORD_RULES = RULES.filter((rule) => !rule.readsClass);
-
 /** The plain line for a raw error, or the fallback; a typed failure by its class. */
 export function plainProblem(error: string | undefined, typed?: TypedFailure): string {
   const line = plainProblemSaid(error, typed);
@@ -548,8 +554,9 @@ export function plainProblemSaid(
   if (typed?.cutOff) return CUT_OFF_LINES[typed.cutOff.class];
   const raw = error?.trim() ?? "";
   if (!raw) return PLAIN_PROBLEM_FALLBACK;
-  const rules = typed ? WORD_RULES : RULES;
-  const line = rules.find((rule) => rule.test(raw))?.line ?? PLAIN_PROBLEM_FALLBACK;
+  const line =
+    RULES.find((rule) => !(typed && rule.readsClass) && rule.test(raw))?.line ??
+    PLAIN_PROBLEM_FALLBACK;
   return typeof line === "function" ? line(raw) : line;
 }
 

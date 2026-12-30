@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { buildMenuSchema } from "../buildMenu";
 import { cardDraftChangedSchema, cardDraftChangeSchema, cardDraftsSchema } from "../cardDrafts";
 import {
   cardFilePieceSchema,
@@ -148,6 +149,20 @@ export const cardChannels = {
     reach: "views",
     request: z.tuple([z.string().min(1).max(256), z.string().min(1).max(256)]),
     response: reviewModelsSchema,
+  },
+  // The settings menu on a plan's approval (`build-menu.md`;
+  // docs/task-graph.md, "Settings picked at approval"): what it lists, with
+  // the models as the computer named last, the menu's pick, can serve them.
+  "inf:cards:build-menu": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([
+      z.string().min(1).max(256),
+      z.string().min(1).max(256),
+      z.string().min(1).max(256).nullable(),
+    ]),
+    response: buildMenuSchema,
   },
   // Each open card's unsent draft (`card-drafts.md`; docs/card-authoring.md,
   // "Unsent picks follow you"): a window reads every one at each welcome,

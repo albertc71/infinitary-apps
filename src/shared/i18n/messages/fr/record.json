@@ -430,6 +430,7 @@
     "many": "{count} de plus",
     "other": "{count} de plus"
   },
+  "recordFolderHoldsMount": "{folder} reste en place, car un disque ou un dossier y est peut-être encore monté.",
   "recordFromCommand": "{words} Depuis {command}.",
   "recordFromCommandStop": "{words}. Depuis {command}.",
   "recordFromPanel": "{words} Depuis le panneau {panel}.",
@@ -514,6 +515,8 @@
     "other": "connaissances : {count}"
   },
   "recordMoreValidation": "validation en direct",
+  "recordMountsStill": "un disque ou un dossier y est encore monté",
+  "recordMountsUnread": "l’app n’a pas pu déterminer si un disque ou un dossier y est monté",
   "recordMoveCancel": "Annuler le déplacement",
   "recordMoveCancelling": "Annulation du déplacement : elle reste sur {computer} dès que {computer} le confirme. Les messages qui lui sont adressés attendent jusque-là.",
   "recordMoveCancellingHere": "Annulation du déplacement : elle reste sur cet ordinateur dès que cet ordinateur le confirme. Les messages qui lui sont adressés attendent jusque-là.",
@@ -560,6 +563,7 @@
   "recordNoteAwayCopyBackSaved": "{computer} est de retour : il n’exécute plus cette tâche, et la copie de travail qu’elle y a laissée y reste ; ce qu’elle contenait de jamais fusionné est enregistré {here} sous {ref}",
   "recordNoteAwayCopyRemovedNothing": "La copie de travail que cette tâche a laissée sur {computer} y est supprimée ; elle ne contenait rien de jamais fusionné",
   "recordNoteAwayCopyRemovedSaved": "La copie de travail que cette tâche a laissée sur {computer} y est supprimée ; ce qu’elle contenait de jamais fusionné reste enregistré {here} sous {ref}",
+  "recordNoteCopyKeptMounts": "copie de travail conservée : {why}",
   "recordNoteCrewAnotherComputer": "un autre ordinateur",
   "recordNoteCrewAnsweredAskAgain": "a répondu « redemander » à {tool} pour l’équipier : l’appel restait sans réponse depuis {waited}",
   "recordNoteCrewAnsweringAgain": {
@@ -864,6 +868,7 @@
   "recordNoteTaskBacklogFirstmateWhy": "Votre second a remis cette tâche démarrée dans la réserve. Son travail est conservé, et elle attend votre feu vert. {why}",
   "recordNoteTaskBacklogYou": "Vous avez remis cette tâche démarrée dans la réserve. Son travail est conservé, et elle attend votre feu vert.",
   "recordNoteTaskBacklogYouWhy": "Vous avez remis cette tâche démarrée dans la réserve. Son travail est conservé, et elle attend votre feu vert. {why}",
+  "recordNoteTaskCachesMounts": "caches de build conservés : {why}",
   "recordNoteTaskCaptainStop": "Votre second a noté que vous avez demandé que cette tâche attende. Elle reste arrêtée jusqu’à ce qu’elle redémarre.",
   "recordNoteTaskConfirmationCorrected": "Le capitaine a corrigé la confirmation précédente. Cela n’annule pas le travail qui s’est déjà poursuivi.",
   "recordNoteTaskConversationFolded": "sa conversation a été repliée en un résumé",
@@ -919,6 +924,7 @@
   "recordNoteTaskLeftoverUnnamedProgramSurvived": "un programme ({pid}) tourne toujours",
   "recordNoteTaskLeftoversAtClose": "Restes à la fermeture : {part}.",
   "recordNoteTaskLeftoversAtCloseKept": "À la fermeture : {part}.",
+  "recordNoteTaskLeftoversMounts": "fichiers restants conservés : {why}",
   "recordNoteTaskLeftoversRemoved": {
     "plural": "count",
     "one": "fichiers restants supprimés : {count} chose laissée par son équipier, {size}",
@@ -958,7 +964,7 @@
   "recordNoteTaskUpdatedFrom": "mise à jour : {changes}, selon {direction}",
   "recordNoteTaskValidation": "Validation en direct : {kind}",
   "recordNoteTaskValidationAnswered": "Le capitaine a répondu à une demande de validation en direct",
-  "recordNoteTaskValidationConsent": "Validation en direct : {kind} · {consent}",
+  "recordNoteTaskValidationConsent": "Validation en direct : {kind}\u2003{consent}",
   "recordNoteTaskValidationDecision": "décision",
   "recordNoteTaskValidationEffectState": "état des effets",
   "recordNoteTaskValidationPlan": "plan",
@@ -1062,9 +1068,9 @@
   "recordShowCard": "Afficher la carte",
   "recordShowEarlier": {
     "plural": "count",
-    "one": "Afficher les précédentes · {count}",
-    "many": "Afficher les précédentes · {count}",
-    "other": "Afficher les précédentes · {count}"
+    "one": "Afficher les précédentes\u2003{count}",
+    "many": "Afficher les précédentes\u2003{count}",
+    "other": "Afficher les précédentes\u2003{count}"
   },
   "recordSourceGone": "Cette source historique n’est plus disponible.",
   "recordStart": "Démarrer",
@@ -1095,7 +1101,7 @@
   "recordToldCrewmate": "Vous avez dit à l’équipier : {words}",
   "recordToldCrewmateSomething": "Vous avez dit quelque chose à l’équipier.",
   "recordTryAgain": "Réessayer",
-  "recordUndated": "Sans date · {summary}",
+  "recordUndated": "Sans date\u2003{summary}",
   "recordUnlinkedBlockedBy": "n’est plus bloquée par « {title} »",
   "recordUnlinkedDiscoveredFrom": "« {title} » n’est plus une tâche de suivi",
   "recordUnlinkedRelated": "n’est plus liée à « {title} »",
@@ -1103,7 +1109,7 @@
   "recordUnreadable": "Cette fiche n’a pas pu être lue.",
   "recordUseConcept": "Concept",
   "recordUseCurrentRevision": "révision {revision} utilisée, l’actuelle",
-  "recordUseEarlierRevision": "révision {revision} utilisée · révision actuelle {current}",
+  "recordUseEarlierRevision": "révision {revision} utilisée, révision actuelle {current}",
   "recordUseFinding": "Constat",
   "recordUseRetired": "retiré depuis",
   "recordUsesMore": {

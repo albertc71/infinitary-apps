@@ -173,7 +173,6 @@
 .fm-shared-by {
   display: block;
   color: var(--settings-quiet-fg, var(--fg-3));
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
 

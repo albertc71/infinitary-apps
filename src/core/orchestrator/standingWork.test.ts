@@ -975,9 +975,9 @@ describe("work assigned to the first mate", () => {
     const waiter = idle(f, "w");
     f.tasks.graph.link("ruleoff", "w", "blocks", "firstmate");
     f.at(1 * HOUR);
-    expect(f.waits.unstartedWaits(waiter).map((task) => task.id)).toEqual(["ruleoff"]);
+    expect(f.waits.taskWaits.unstartedWaits(waiter).map((task) => task.id)).toEqual(["ruleoff"]);
     expect(f.tasks.starts.handToFirstmate("ruleoff", "firstmate")).toBe(true);
-    expect(f.waits.unstartedWaits(waiter)).toEqual([]);
+    expect(f.waits.taskWaits.unstartedWaits(waiter)).toEqual([]);
     f.at(4 * HOUR);
     expect(ends(f)).toEqual([["ruleoff", ["w"]]]);
   });

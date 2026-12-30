@@ -444,6 +444,7 @@
     "many": "ещё {count}",
     "other": "ещё {count}"
   },
+  "recordFolderHoldsMount": "{folder} остаётся на месте, потому что там ещё может быть смонтирован диск или папка.",
   "recordFromCommand": "{words} Через команду {command}.",
   "recordFromCommandStop": "{words}. Через команду {command}.",
   "recordFromPanel": "{words} С панели {panel}.",
@@ -531,6 +532,8 @@
     "other": "знания: {count}"
   },
   "recordMoreValidation": "проверка вживую",
+  "recordMountsStill": "там ещё смонтирован диск или папка",
+  "recordMountsUnread": "приложению не удалось определить, смонтирован ли там диск или папка",
   "recordMoveCancel": "Отменить перенос",
   "recordMoveCancelling": "Перенос отменяется: задача останется на компьютере {computer}, как только компьютер {computer} это подтвердит. Сообщения для неё подождут до тех пор.",
   "recordMoveCancellingHere": "Перенос отменяется: задача останется на этом компьютере, как только этот компьютер это подтвердит. Сообщения для неё подождут до тех пор.",
@@ -579,6 +582,7 @@
   "recordNoteAwayCopyBackSaved": "{computer} снова на связи: он больше не выполняет эту задачу, а оставленная там рабочая копия остаётся там; то, что в ней так и не было слито, сохранено {here} в {ref}",
   "recordNoteAwayCopyRemovedNothing": "Рабочая копия, которую эта задача оставила на {computer}, там удалена; в ней не было ничего неслитого",
   "recordNoteAwayCopyRemovedSaved": "Рабочая копия, которую эта задача оставила на {computer}, там удалена; то, что в ней так и не было слито, остаётся сохранённым {here} в {ref}",
+  "recordNoteCopyKeptMounts": "рабочая копия оставлена: {why}",
   "recordNoteCrewAnotherComputer": "другой компьютер",
   "recordNoteCrewAnsweredAskAgain": "приложение ответило на вызов {tool} члена экипажа: «спросите ещё раз», потому что ответа не было {waited}",
   "recordNoteCrewAnsweringAgain": {
@@ -890,6 +894,7 @@
   "recordNoteTaskBacklogFirstmateWhy": "Ваш старпом вернул эту запущенную задачу в бэклог. Её работа сохранена, и она ждёт вашего слова. {why}",
   "recordNoteTaskBacklogYou": "Вы вернули эту запущенную задачу в бэклог. Её работа сохранена, и она ждёт вашего слова.",
   "recordNoteTaskBacklogYouWhy": "Вы вернули эту запущенную задачу в бэклог. Её работа сохранена, и она ждёт вашего слова. {why}",
+  "recordNoteTaskCachesMounts": "кеши сборки оставлены: {why}",
   "recordNoteTaskCaptainStop": "Ваш старпом записал, что вы попросили эту задачу подождать. Она остаётся остановленной, пока её снова не запустят.",
   "recordNoteTaskConfirmationCorrected": "Капитан исправил прежнее подтверждение. Это не отменяет работу, которая уже продолжилась.",
   "recordNoteTaskConversationFolded": "его разговор свёрнут в краткое содержание",
@@ -947,6 +952,7 @@
   "recordNoteTaskLeftoverUnnamedProgramSurvived": "программа ({pid}) ещё работает",
   "recordNoteTaskLeftoversAtClose": "Остатки при закрытии: {part}.",
   "recordNoteTaskLeftoversAtCloseKept": "При закрытии: {part}.",
+  "recordNoteTaskLeftoversMounts": "оставшиеся файлы не удалены: {why}",
   "recordNoteTaskLeftoversRemoved": {
     "plural": "count",
     "one": "оставшиеся файлы удалены: {count} объект, оставленный членом экипажа, {size}",
@@ -988,7 +994,7 @@
   "recordNoteTaskUpdatedFrom": "обновлено: {changes}, по {direction}",
   "recordNoteTaskValidation": "Проверка вживую: {kind}",
   "recordNoteTaskValidationAnswered": "Капитан ответил на запрос проверки вживую",
-  "recordNoteTaskValidationConsent": "Проверка вживую: {kind} · {consent}",
+  "recordNoteTaskValidationConsent": "Проверка вживую: {kind}\u2003{consent}",
   "recordNoteTaskValidationDecision": "решение",
   "recordNoteTaskValidationEffectState": "состояние эффектов",
   "recordNoteTaskValidationPlan": "план",
@@ -1101,10 +1107,10 @@
   "recordShowCard": "Показать карточку",
   "recordShowEarlier": {
     "plural": "count",
-    "one": "Показать более ранние · {count}",
-    "few": "Показать более ранние · {count}",
-    "many": "Показать более ранние · {count}",
-    "other": "Показать более ранние · {count}"
+    "one": "Показать более ранние\u2003{count}",
+    "few": "Показать более ранние\u2003{count}",
+    "many": "Показать более ранние\u2003{count}",
+    "other": "Показать более ранние\u2003{count}"
   },
   "recordSourceGone": "Этот исторический источник больше недоступен.",
   "recordStart": "Запустить",
@@ -1135,7 +1141,7 @@
   "recordToldCrewmate": "Вы сказали члену экипажа: {words}",
   "recordToldCrewmateSomething": "Вы что-то сказали члену экипажа.",
   "recordTryAgain": "Попробовать снова",
-  "recordUndated": "Без даты · {summary}",
+  "recordUndated": "Без даты\u2003{summary}",
   "recordUnlinkedBlockedBy": "больше не заблокирована задачей «{title}»",
   "recordUnlinkedDiscoveredFrom": "задача «{title}» больше не считается последующей",
   "recordUnlinkedRelated": "больше не связана с задачей «{title}»",
@@ -1143,7 +1149,7 @@
   "recordUnreadable": "Не удалось прочитать этот журнал.",
   "recordUseConcept": "Понятие",
   "recordUseCurrentRevision": "использована редакция {revision}, текущая",
-  "recordUseEarlierRevision": "использована редакция {revision} · текущая редакция {current}",
+  "recordUseEarlierRevision": "использована редакция {revision}, текущая редакция {current}",
   "recordUseFinding": "Вывод",
   "recordUseRetired": "с тех пор отозвано",
   "recordUsesMore": {

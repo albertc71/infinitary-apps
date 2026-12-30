@@ -160,7 +160,7 @@ public enum PhoneRecord {
             || task.status == "open"
         let warning = reading.outOfReach || ["starting", "interrupted", "waiting"].contains(reading.mark) || task.startNotice != nil
         if !warning && represented { return reading.with(reason: reason) }
-        return reason.isEmpty ? reading : reading.with(reason: [reading.reason, reason].filter { !$0.isEmpty }.joined(separator: " · "))
+        return reason.isEmpty ? reading : reading.with(reason: [reading.reason, reason].filter { !$0.isEmpty }.joined(separator: PhoneWords.factGap))
     }
 
     static func checksWait(_ wait: PhoneTask.Wait) -> Bool { wait.kind == "checks" || wait.kind == "run" }
@@ -519,7 +519,7 @@ public enum PhoneRecord {
         let mode = task.policies?.delivery.value ?? task.delivery?.mode
         let care = task.policies?.rigor.value ?? task.rigor
         return [mode.map { deliveryNames[$0] ?? $0 }, care.map { PhoneMessages.phoneRecordDeliveryRigor(care: PhoneRecordWords.care[$0] ?? $0) }]
-            .compactMap(\.self).joined(separator: " · ")
+            .compactMap(\.self).joined(separator: PhoneWords.factGap)
     }
 
     public struct Fact: Equatable, Sendable {
@@ -567,7 +567,7 @@ public enum PhoneRecord {
                  policies.autonomy.value ? PhoneRecordWords.policyMergesOn : PhoneRecordWords.policyMergesOff, policies.autonomy.source)
             fact("care", PhoneMessages.phoneRecordFactRigor(), PhoneRecordWords.care[policies.rigor.value] ?? policies.rigor.value,
                  policies.rigor.source)
-        } else if !lands.isEmpty { fact("delivery", PhoneMessages.phoneRecordFactDelivery(), lands.joined(separator: " · ")) }
+        } else if !lands.isEmpty { fact("delivery", PhoneMessages.phoneRecordFactDelivery(), lands.joined(separator: PhoneWords.factGap)) }
         if let runsOn = task.runsOn {
             fact("runs-on", PhoneMessages.phoneRecordFactRunsOn(), runsOn.label, runsOn.source)
             if let reason = runsOn.reason { fact("computer-choice", PhoneMessages.phoneRecordFactComputerChoice(), reason) }
@@ -583,7 +583,7 @@ public enum PhoneRecord {
         let preview = [task.repo?.branch.flatMap { $0.isEmpty ? nil : PhoneMessages.phoneRecordMorePreviewBranch() },
                        task.runsOn?.reason != nil ? PhoneMessages.phoneRecordMorePreviewComputerChoice() : nil,
                        task.policies != nil || !lands.isEmpty ? PhoneMessages.phoneRecordMorePreviewDelivery() : nil]
-            .compactMap(\.self).joined(separator: " · ")
+            .compactMap(\.self).joined(separator: PhoneWords.factGap)
         return More(facts: facts, helper: helper.joined(separator: " "), preview: preview)
     }
 

@@ -1,4 +1,5 @@
 import { answerWaitWords } from "./cardLeave.ts";
+import { FACT_GAP } from "./factGap.ts";
 import { formatDate, formatTime } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import type { RequiredActionStatus } from "./requiredActions.ts";
@@ -342,7 +343,7 @@ export function waitRecordedTime(at: number, now: number): string {
 }
 
 export function taskStatusLabel(reading: TaskStatusReading): string {
-  return reading.reason ? `${reading.word} · ${reading.reason}` : reading.word;
+  return reading.reason ? `${reading.word}${FACT_GAP}${reading.reason}` : reading.word;
 }
 
 /**

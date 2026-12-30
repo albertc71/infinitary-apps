@@ -11,7 +11,11 @@ import { appTool, inSeatCommands, seatTool } from "../axi/appToolWords";
 import type { CiReadingFact } from "../orchestrator/ciFact";
 import type { LaneHold, SteerDelivery } from "../orchestrator/crewRuntime";
 import { crewHoldWays, type HoldRefusal, renderHold } from "../orchestrator/holds";
-import { answerKindRefusal, parseSpawnIntent, type SpawnIntent } from "../orchestrator/intentBrief";
+import {
+  parseSpawnIntent,
+  type SpawnIntent,
+  undeclaredWorkRefusal,
+} from "../orchestrator/intentBrief";
 import { formatServedLocalTime } from "../prompts/timeZone";
 import { openedField } from "../session/toolArgs";
 import { boundTool, stringEnum } from "../session/tools";
@@ -451,7 +455,7 @@ const SHAPE_FIELD_RULES = {
     "True for work continuing across turns until explicitly finished; its routine turns commit without waking you.",
   intelligence:
     "Low, medium or high; premium needs the captain's premium ask. To the captain a level is its difficulty: high Hard, medium Normal, low Simple, premium On demand.",
-  kind: "Declare kind: read-only answers use plan/retrieval/research/reproduce; changes use implement/fix/chore. The classifier sorts what you omit; review is host-owned.",
+  kind: "Declare kind: read-only answers use plan/retrieval/research/reproduce; changes use implement/fix/chore. Omit it only beside the read-only or operation constraint; review is host-owned.",
   delivery_ask:
     "Only when the user asked in words for this task to ship as a pull request or stay local. The repository default is unchanged.",
   basis: BASIS_DESCRIPTION,
@@ -869,12 +873,8 @@ export function createCrewTools(delegate: CrewDelegate) {
         ...(params.delivery_note !== undefined ? { delivery_note: params.delivery_note } : {}),
         ...(params.personal_ui ? { kind: "personal-ui" } : {}),
       });
-      const contradicts = answerKindRefusal(
-        intent,
-        shapeParams.kind,
-        shapeParams.in_folder === true,
-      );
-      if (contradicts) return { text: `${NOTHING_SPAWNED} ${contradicts}` };
+      const undeclared = undeclaredWorkRefusal(intent, shapeParams);
+      if (undeclared) return { text: `${NOTHING_SPAWNED} ${undeclared}` };
       let repairLine: string | undefined;
       const { taskId, crewmate, review, key, title } = await delegate.commission({
         title: handOverTitle(params.title),

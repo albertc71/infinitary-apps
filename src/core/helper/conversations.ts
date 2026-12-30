@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { UseOnLeftOut, usedOn } from "@shared/accountUseOn";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import * as m from "@shared/i18n/messages.generated";
+import { englishOf } from "@shared/i18n/said";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import { CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID, GROK_PROVIDER_ID } from "@shared/providers";
 import type { PlacedSpec } from "@shared/work";
@@ -14,11 +15,12 @@ import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/session";
 import { computerSizeStandIn } from "../browser/browserLimit";
 import { resolvePlacedClaudePolicyFixture } from "../claude/claudeAccess";
 import { claudeReportingDeps } from "../claude/claudeCostPolicy";
-import { claudePersonSetupDeps } from "../claude/claudeNetwork";
+import { claudePersonSetupDeps } from "../claude/claudePersonEnv";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { createClaudeSessionFactory } from "../claude/session";
 import { computerEnvironments } from "../environments/computerEnvironments";
 import { protectedPlaces } from "../files/fileReach";
+import { mountsSaid } from "../folderMounts";
 import { ForgeSignInStore } from "../forge";
 import { accountCommitNames } from "../forge/commitAs";
 import { captureLoginPath, hostEnv } from "../hostEnv";
@@ -641,6 +643,9 @@ export async function startConversations(options: {
     working: (task) => held.working(task) || jobs.hasRunningJobs(task),
     ...copies.restingFiles(),
     now: ticker.now,
+    staysMounted: (task, mounts) =>
+      // i18n-exempt: this computer's own log
+      log(`${task}'s marked caches stay: ${englishOf(mountsSaid(mounts))}`),
   });
   void restingTaskFiles.settle();
   // What a closed task's container left here, once the start's own work is done.

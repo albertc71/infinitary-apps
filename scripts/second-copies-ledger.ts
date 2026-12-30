@@ -91,8 +91,8 @@ export const LEDGER: Ledger = {
       stands("older", "a computer takes hand-over files and source files only where its contract lists the change that adds them", 2),
     ],
     "src/core/orchestrator/crewSessions.ts": [
-      stands("owns", "a crewmate's session, its folders, files and tools are made on the computer that runs the task, so the home takes the placed way for another computer", 16),
-      stands("older", "a crewmate is told of the app's own search tool only where its computer's contract has the change that adds it", 1),
+      stands("owns", "a crewmate's session, its folders, files and tools are made on the computer that runs the task, so the home takes the placed way for another computer", 15),
+      stands("older", "a crewmate is told of the app's own search tool, a story's sections and the written-out story only where its computer's contract has the change that adds each", 1),
       stands("link", "a moved task's new conversation is told what the crossing map leaves on the computer it left, which reads whether it left this Mac", 1),
       stands("older", "a computer sends Persistent only where its contract lists the change that adds it, so another computer's version is weighed before its conversation opens", 1),
     ],
@@ -107,6 +107,9 @@ export const LEDGER: Ledger = {
     ],
     "src/core/orchestrator/crewWebSearch.ts": [
       stands("older", "the routed web search and the provider search switch reach a computer only where its contract has the change that adds them, and a function asked before each search cannot cross the link", 1),
+    ],
+    "src/core/orchestrator/buildMenus.ts": [
+      stands("one record", "a plan's settings menu names the home by the window's word for it, and routes a project whose Runs on names no computer at the home", 2),
     ],
     "src/core/orchestrator/crewSteer.ts": [stands("older", "a computer takes a response expectation only where its contract lists the change that adds it", 1), stands("owns", "a file kept for a message is copied to the computer that runs the task", 1)],
     "src/core/orchestrator/crewSupervisor.ts": [
@@ -159,6 +162,9 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/moveTellings.ts": [stands("link", MOVES, 1)],
     "src/core/orchestrator/personalRead.ts": [stands("owns", "the personal workspace's version is read on the computer that holds it", 1)],
     "src/core/orchestrator/pictureHandover.ts": [stands("owns", FILES_THERE, 1)],
+    "src/core/orchestrator/planStarts.ts": [
+      stands("one record", "an approval that picked the home is told to the first mate as the computer it lives on, since the home's id has no name of its own", 1),
+    ],
     "src/core/orchestrator/promptContext.ts": [
       stands("older", "a computer takes the files command only where its contract lists the change that adds it, so a message to a task not yet opened is weighed with it only there", 1),
       stands("owns", "a computer that runs work reads its own account's model list as it sends a Persistent request, so the home weighs a time budget against its own list only for a task that runs here", 1),
@@ -423,6 +429,7 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/taskPlacement.ts": [
       stands("link", "placement chooses the computer a task runs on, and each step then reads whether it runs there", 16),
       stands("link", "a review button's model menu lists the models and level picks of the computer the review would run on", 3),
+      stands("link", "a plan's settings menu lists the models of the computer its builds would run on", 2),
     ],
     "src/core/tasks/closedTaskFiles.ts": [stands("owns", FILES_THERE, 2)],
     "src/core/workspace/projectSetups.ts": [stands("one record", RUNS_ON_NULL, 5)],
@@ -432,6 +439,7 @@ export const LEDGER: Ledger = {
   names: {
     "src/core/accounts/homeAccountCards.ts": [stands("owns", "a task on a computer that runs work has its account bound by that computer, which its session there reports", 2)],
     "src/core/browser/homeBrowsers.ts": [stands("link", HANDS_IN_ADAPTER, 3)],
+    "src/core/integrations/homeSavedOutsideData.ts": [stands("link", HANDS_IN_ADAPTER, 3)],
     "src/core/orchestrator/hoursEndHost.ts": [stands("one record", NULL_IS_HOME, 1)],
     "src/core/orchestrator/crewSupervisorOptions.ts": [merges("secrets-there", 1)],
     "src/core/orchestrator/homeChangeDelivery.ts": [stands("one record", BRANCH_HOME, 10), stands("link", HANDS_IN_ADAPTER, 1)],
@@ -497,7 +505,7 @@ export const LEDGER: Ledger = {
           stands("hold writer", "carry the proposed start gate into the new row and its event", 3),
         ],
         "src/core/orchestrator/reasoningHolds.ts": [stands("hold writer", "save the new allowance gate for the requested model level", 1)],
-        "src/core/orchestrator/starts.ts": [stands("hold wording", "describe the gate being cleared at dispatch", 2)],
+        "src/core/orchestrator/queuedStarts.ts": [stands("hold wording", "describe the gate being cleared at dispatch", 2)],
         "src/core/orchestrator/idleLadder.ts": [stands("hold writer", "compare the proposed captain gate before replacing the saved one", 1)],
         "src/core/orchestrator/idleTimedWaits.ts": [stands("hold wording", "name the expired timer in the wake", 2)],
         "src/core/tasks/taskService.ts": [stands("hold writer", "stamp a new row’s proposed start wait", 1)],

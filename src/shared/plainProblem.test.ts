@@ -96,6 +96,15 @@ describe("plainProblem", () => {
         "fatal: could not read Username for 'https://github.com': terminal prompts disabled",
         signIn,
       ],
+      // Outside issue #3221: the app is signed in, and only the address is refused.
+      [
+        "Infinitary does not sign in at this address. Use https://git.corp.example/OWNER/REPO, in lower case and with no user name, and remove any insteadOf rule in the git settings that changes it.\nfatal: could not read Password for 'https://someone@git.corp.example': terminal prompts disabled",
+        "the app does not sign in at this project's address - use https://git.corp.example/OWNER/REPO, in lower case and with no user name, and check that no rule in your git settings changes it",
+      ],
+      [
+        "Infinitary has no sign-in for github.com on this computer. Sign in to it in Infinitary, under Settings, Integrations.\nfatal: could not read Password for 'https://octo@github.com': terminal prompts disabled",
+        "the app is not signed in where the project lives - sign in under Settings, Projects, or keep the project on this computer",
+      ],
       [
         "remote: Invalid username or token.\nfatal: Authentication failed for 'https://github.com/o/r.git/'",
         signIn,

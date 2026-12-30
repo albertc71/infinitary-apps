@@ -155,7 +155,7 @@
   "projectsSetupWorkLead": "«Запустить» добавит {name} в ваши проекты, и член экипажа начнёт работу. Ничего не изменится, пока вы не нажмёте «Запустить».",
   "projectsSetupWorkLeadInto": "«Запустить» добавит репозиторий {name} в проект {project} (префикс задач {key}), и член экипажа начнёт работу. Ничего не изменится, пока вы не нажмёте «Запустить».",
   "projectsSetupWorkStart": "Запустить",
-  "projectsSetupWorkSuggested": "Предлагаемые настройки · {delivery} · {autonomy} · {care}",
+  "projectsSetupWorkSuggested": "Предлагаемые настройки\u2003{delivery}\u2003{autonomy}\u2003{care}",
   "projectsSetupWorkTitleClone": "{work} в клоне репозитория {name}?",
   "projectsSetupWorkTitleFolder": "{work} в папке {name}?",
   "projectsSetupWorkTitleNew": "{work} в новом проекте?",

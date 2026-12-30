@@ -93,9 +93,10 @@ Bitte ihn um einen, und er bringt dir eine Karte, zum Beispiel „Website-Veröf
 
 ## Eine Nutzung erlauben {#allow-a-use}
 
-Wenn ein Crewmitglied ein Geheimnis nutzen möchte, zeigt Infinitary eine Karte, zum Beispiel „App-Store-Connect-Schlüssel an python3 geben?“, mit der Aufgabe, die gefragt hat, über dem Titel.
+Wenn ein Crewmitglied ein Geheimnis nutzen möchte, zeigt Infinitary eine Karte, deren Titel die fragende Aufgabe nennt, zum Beispiel „‚Build ausliefern‘ die Nutzung von App-Store-Connect-Schlüssel erlauben?“.
 Die Karte sagt genau, was es erhalten würde:
 
+- **Warum gefragt wird**: warum du jetzt gefragt wirst, etwa weil diese Aufgabe das Geheimnis zum ersten Mal nutzt.
 - **Geheimnis**: jedes Geheimnis und der Name, unter dem das Programm es bekommt.
 - **Führt aus**: der genaue Befehl.
 - **Läuft in**: der eigene Container oder die eigene virtuelle Maschine der Aufgabe, wenn ihre Befehle [dort laufen](/de/projects/#working-copies).
@@ -115,7 +116,8 @@ Wähl dann:
   Es wird nur in Infinitary auf dem Computer angeboten, auf dem dein erster Offizier lebt.
 - **Nicht jetzt** lehnt ab, und der nächste Lauf fragt erneut.
 
-Eine Zeile über den Schaltflächen sagt, wie weit jede reicht.
+Die Erlaubnisse teilen sich einen Knopf zum **Erlauben**, der auf **Für diese Aufgabe erlauben** steht, wenn die Karte das anbietet; sein Pfeil öffnet die anderen ([Die Erlaubnis wählen](/de/cards-and-decisions/#choose-which-yes)).
+Die Zeile über dem Knopf sagt, wie weit die genannte reicht.
 
 Jedes Erlauben bittet dich zuerst um eine Bestätigung: auf einem Mac mit Touch ID oder deinem Passwort, unter Linux mit deinem Passwort und unter Windows mit Windows Hello oder deinem Windows-Passwort.
 Wo Windows Hello eingerichtet ist, fragt Windows nach deinem Gesicht, deinem Fingerabdruck oder deiner PIN statt nach deinem Passwort.
@@ -155,7 +157,7 @@ Die Verbindung behält eine eigene Kopie: **Ersetzen** aktualisiert sie auch dor
 
 Dein erster Offizier kann ein aufbewahrtes Geheimnis auch allem anderen in den Einstellungen geben, das einen Schlüssel braucht, sodass du ihn dort nie einfügen musst:
 
-- einem Dienst für die **Websuche**, Gemini unter **Live-Sprache**, einem Entscheidungsmodell und den **Nutzungsberichten**
+- einem Dienst für die **Websuche**, Gemini oder OpenAI unter **Live-Sprache**, einem Entscheidungsmodell und den **Nutzungsberichten**
 - dem Discord-Bot, deinem eigenen Google-Client und deiner eigenen App für einen MCP-Server
 - einem Code-Host wie GitLab und einer eigenen API
 

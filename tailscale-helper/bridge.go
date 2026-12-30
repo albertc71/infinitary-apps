@@ -211,6 +211,21 @@ func (b *Bridge) CertPair(ctx context.Context, domain string) (string, []byte, [
 	return target, certPEM, keyPEM, nil
 }
 
+// PermissionPage answers the page of Tailscale's own that turns on HTTPS
+// certificates for this device's network, or none where they are on already.
+// "serve" is the feature `tailscale serve` asks about, whose page turns on
+// what a certificate needs with one press.
+func (b *Bridge) PermissionPage(ctx context.Context) (string, error) {
+	answer, err := b.lc.QueryFeature(ctx, "serve")
+	if err != nil {
+		return "", err
+	}
+	if answer.Complete {
+		return "", nil
+	}
+	return answer.URL, nil
+}
+
 // Logout signs this device out of its Tailscale network and immediately starts
 // interactive login so a fresh sign-in link is emitted without toggling off/on.
 //

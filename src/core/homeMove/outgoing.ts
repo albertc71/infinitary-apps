@@ -170,6 +170,14 @@ export type OutgoingHost = {
    */
   keptJobs?: Pick<KeptJobs, "leave" | "stay">;
   /**
+   * Names the unresolved close reports recorded on one computer (null for
+   * this one) under another (`TaskService.moveLeftoverNotes`): at the stop
+   * those of this computer go under the entry `addMovedHome` made, whose
+   * work keeps their leftovers (`takeStopsLeftHere`), and a move that does
+   * not finish names them its own again.
+   */
+  moveLeftoverNotes?: (from: string | null, to: string | null) => void;
+  /**
    * What the window `addMovedHome` added keeps on once the first mate runs
    * at the destination (`MoveLeave`, `src/shared/firstMateRoles.ts`): named
    * to keep a copy when `run`, and its Can control off when not `control`.
@@ -924,6 +932,7 @@ export class OutgoingHomeMove {
       const ownName = await this.host.ownName();
       movedHome = this.host.addMovedHome(ownName, running.to);
       this.host.keptJobs?.leave(movedHome.deviceId);
+      this.host.moveLeftoverNotes?.(null, movedHome.deviceId);
       this.host.leaveBehind?.(movedHome.deviceId, running.leave);
       await this.host.sealSignIns?.().catch(() => {});
       if (typeof running.secrets === "object")
@@ -1212,7 +1221,7 @@ export class OutgoingHomeMove {
     }
   }
 
-  /** A move that did not finish: the entry `addMovedHome` made goes, and the kept jobs named under it are this computer's again. */
+  /** A move that did not finish: the entry `addMovedHome` made goes, and the kept jobs and close reports named under it are this computer's again. */
   private takeBackMovedHome(deviceId: string): void {
     // A list that cannot be written must not stop the rest of the undo,
     // which starts the first mate here again.
@@ -1221,6 +1230,13 @@ export class OutgoingHomeMove {
     } catch (caught) {
       console.warn(
         `[home-move] the kept jobs stay named under the entry this move made: ${String(caught)}`,
+      );
+    }
+    try {
+      this.host.moveLeftoverNotes?.(deviceId, null);
+    } catch (caught) {
+      console.warn(
+        `[home-move] the close reports stay named under the entry this move made: ${String(caught)}`,
       );
     }
     this.host.removeMovedHome(deviceId);

@@ -278,6 +278,20 @@ and each task's stops and keeps with the computer that registered them.
   the stops and keeps its work holds for a task come after the first mate's own for it (`docs/devices.md`,
   "The work already there"),
   so the task's close there runs or decides them.
+- What the old home's closes could not stop stays on it too:
+  no task's `leftovers.json` crosses (`staysWithComputer`, `src/core/homeMove/record.ts`),
+  and at the same step as the stops each task's list goes to its folder in the work's `first-mate-left`,
+  after what that folder keeps (`takeKept`, `src/core/tasks/leftBehind.ts`).
+  The work lists it as that computer's own (`LeftBehindHere`, "What a close leaves"),
+  though the task never ran in that work,
+  and a cleanup look there acts on it;
+  the folder goes once a look has cleared it.
+  At the stop,
+  each unresolved close report saved for the old home names the entry it made for itself (`TaskService.moveLeftoverNotes`),
+  so the memory warning names those leftovers under the old home,
+  and a move that does not finish names them its own again.
+  A first mate that comes back to that computer takes each list into its own task folders again,
+  and those reports with it (`bringFirstMateLeft`, `src/core/homeMove/handOver.ts`).
 
 A first mate that joins the work service a move left beside it (`docs/devices.md`,
 "Work a move left beside the first mate") hands that work over the same way,
@@ -306,6 +320,11 @@ before they arrive (`takeOverKept`, `src/core/standby/takeOverKept.ts`):
   never its command,
   and each keep.
   Nothing on the new home runs them.
+- Each task's `leftovers.json` goes,
+  since the old home's own record keeps it for its work when it returns (above, "A first mate's move"),
+  and each unresolved close report saved for the old home names its way back;
+  with no way back those reports leave the notices,
+  as its jobs leave the list.
 - The task's close on the new home names each of those stops as not run there,
   and records each keep as a job on the old home,
   kept until the task's close,
@@ -313,7 +332,8 @@ before they arrive (`takeOverKept`, `src/core/standby/takeOverKept.ts`):
   "A job the captain asked to keep").
 
 An old home that returns steps down (`docs/devices.md`,
-"An old home that returns") and takes each task's stops and keeps from its set-aside record into its own work, as after a move (`takeStopsLeftHere`).
+"An old home that returns") and takes each task's stops and keeps from its set-aside record into its own work, as after a move (`takeStopsLeftHere`),
+and so with what its closes could not stop.
 The new home closes each such task folder as one a task left there (`PlacedCopies.retireLeftover`),
 so the stops run there,
 and that close order's answer takes what the task's folder on the new home keeps for that computer off it (`PlacedCloses.closeThere`).

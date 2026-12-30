@@ -690,7 +690,7 @@ data class PhoneTask(
             if (startAttempt?.phase == "preparing" || startAttempt?.phase == "checking") return PhoneMessages.phoneWorkStateStarting()
             if (blockedBy.isNotEmpty()) return PhoneMessages.phoneWorkStateWaitingOnTask()
             // Working though no crewmate holds it, as the Mac's row and summary read a task handed to the first mate.
-            if (status == "open" && firstmate == "handed") return "${PhoneMessages.phoneWorkStateWorking()} · ${PhoneMessages.taskStatusWithFirstmate()}"
+            if (status == "open" && firstmate == "handed") return "${PhoneMessages.phoneWorkStateWorking()}${FACT_GAP}${PhoneMessages.taskStatusWithFirstmate()}"
             if (status == "open") return if (startPolicy == "on-request") PhoneMessages.phoneWorkStateBacklog() else PhoneMessages.phoneWorkStateQueued()
             return when (activity) {
                 "running" -> PhoneMessages.phoneWorkStateWorking()

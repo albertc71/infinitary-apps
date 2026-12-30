@@ -24,7 +24,7 @@
   "communityAwayOwn": "{computer} خارج المتناول. سيظهر ما أضفته وما صنعته عند عودته.",
   "communityAwayRead": "{computer} خارج المتناول. سيظهر ما يشاركه الآخرون عند عودته.",
   "communityBackTo": "العودة إلى {tab}",
-  "communityBy": "من {author} · v{version}",
+  "communityBy": "من {author}\u2003v{version}",
   "communityByAuthor": "من {author}",
   "communityCrewCare": "العناية",
   "communityCrewChanges": "مراجعات تغيير يمس {files}",

@@ -391,6 +391,30 @@ describe("the crewmate tool spec", () => {
     }
   });
 
+  // INF-22245's finding: one of the two was dropped without a word.
+  it("refuses a merge card given both the story and its retired form", async () => {
+    const media = scratchDir("infinitary-story-twice-");
+    const story = CALLS.prepare_change?.params.story as { title: string };
+    const params = {
+      id: "merge-fix",
+      story,
+      short_story: {
+        title: story.title,
+        why: "The receipt lost its date.",
+        changed: ["The receipt keeps its date."],
+        checked: [{ check: "Receipt test", result: "3 passed." }],
+        risk: Object.fromEntries(Object.keys(RISK).map((dimension) => [dimension, "low"])),
+        open: [],
+      },
+    };
+    const delegate = { ...crewmateToolDelegate(), picturesDir: media, cwd: media };
+    const tool = createCrewmateTools(delegate).find(({ name }) => name === "show_merge_card");
+    await expect(runPi(tool as PiTool, params)).rejects.toThrow(
+      "Give story or short_story, not both",
+    );
+    expect(delegate.calls).toEqual([]);
+  });
+
   // INF-19186, "lose no rule": a story with a malformed risk or required action is refused, naming
   // its field, before the host acts on it.
   it.each([

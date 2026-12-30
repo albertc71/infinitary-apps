@@ -491,7 +491,8 @@ function closingOf(
  * for - a premium ask, or a stronger-model retry's rung - is that ask's
  * wait (`requiresReasoningWait`), with the gate's cause when no allowance
  * reset can end it (`TaskGate.cause`); any other gate on queued work is one
- * Firstmate set with start_after. The captain's own gate says nothing here.
+ * Firstmate set with start_after, or a start time the captain's approval of
+ * its plan set. The captain's own gate says nothing here.
  */
 function holdOf(record: TaskRecord): TaskHold | undefined {
   const gate = liveGate(record);

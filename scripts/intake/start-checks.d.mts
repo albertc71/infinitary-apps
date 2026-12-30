@@ -6,8 +6,6 @@ export type SharedFacts = {
   toMain: boolean;
   accepted: boolean;
   draft: boolean;
-  /** Whether a batch or release of the project's own is on its way or running. */
-  busy: boolean;
   /** Other outside versions whose runs have not ended. */
   othersRunning: number;
   /** Whether one of those is the same author's. */
@@ -25,6 +23,8 @@ export type StartFacts = SharedFacts & {
   startedToday: number;
 };
 export type RerunFacts = SharedFacts & {
+  /** Whether a batch or release of the project's own is on its way or running. */
+  busy: boolean;
   askedForChanges: boolean;
   unfinished: boolean;
   conclusion: string | null;

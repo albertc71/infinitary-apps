@@ -16,7 +16,7 @@
   "batchesPanelBatchName": "일괄 끌어오기 요청 #{number}",
   "batchesPanelBatchTitle": {
     "plural": "count",
-    "other": "일괄 끌어오기 요청 #{number} · 변경 {count}개"
+    "other": "일괄 끌어오기 요청 #{number}\u2003변경 {count}개"
   },
   "batchesPanelChangeClashesKey": "{key}와(과) 충돌",
   "batchesPanelChangeClashesTrial": "#{number}의 조기 실행에서 충돌",
@@ -57,7 +57,7 @@
   "batchesPanelCountQueued": "CI 대기열에서 대기 중 {count}",
   "batchesPanelCountQueuedFor": "CI 대기열에서 {duration}째 대기 중",
   "batchesPanelEmpty": "이 프로젝트에 일괄 끌어오기 요청이 없어요",
-  "batchesPanelEndedTook": "{time} · {took} 걸림",
+  "batchesPanelEndedTook": "{time}\u2003{took} 걸림",
   "batchesPanelFix": "수정: {keys}",
   "batchesPanelFixRunFailed": "승인 전 수정 {key}을 포함한 검사 실패",
   "batchesPanelFixRunPassed": "승인 전 수정 {key}을 포함한 검사 통과",
@@ -99,7 +99,7 @@
   "batchesPanelNewBatch": "새 일괄 끌어오기 요청",
   "batchesPanelNewBatchTitle": {
     "plural": "count",
-    "other": "새 일괄 끌어오기 요청 · 변경 {count}개"
+    "other": "새 일괄 끌어오기 요청\u2003변경 {count}개"
   },
   "batchesPanelNext": "다음 {time}",
   "batchesPanelNextAfter": "{key} 다음",

@@ -11,7 +11,7 @@ import type { InsideFiles, SessionSpec, TaskShell } from "../session/session";
 import { type BoundTool, boundTool, type ToolOutput } from "../session/tools";
 import { CLAUDE_SEAT_TOOL_PREFIX } from "../storage/sessionReader";
 import { type AppToolGrant, answerAppToolOp } from "./appToolCalls";
-import { appToolAxi } from "./appToolCommands";
+import { appToolAxi, retiredFields } from "./appToolCommands";
 import {
   APP_TOOL_COMMANDS,
   type AppToolTable,
@@ -452,6 +452,7 @@ function heldAnswer(held: HeldCommands, cwd: string): Answerer {
         name: tool.name,
         description: tool.description,
         parameters: tool.parameters as unknown as Record<string, unknown>,
+        ...retiredFields(tool),
       }));
     const cli = appToolAxi(
       def.command,

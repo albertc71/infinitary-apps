@@ -110,7 +110,7 @@
   "projectsSetupWorkLead": "\"시작\"을 누르면 {name}을(를) 프로젝트에 추가하고 선원이 작업을 시작해요. \"시작\"을 누르기 전에는 아무것도 바뀌지 않아요.",
   "projectsSetupWorkLeadInto": "\"시작\"을 누르면 저장소 {name}을(를) {project}(키 {key})에 추가하고 선원이 작업을 시작해요. \"시작\"을 누르기 전에는 아무것도 바뀌지 않아요.",
   "projectsSetupWorkStart": "시작",
-  "projectsSetupWorkSuggested": "추천 설정 · {delivery} · {autonomy} · {care}",
+  "projectsSetupWorkSuggested": "추천 설정\u2003{delivery}\u2003{autonomy}\u2003{care}",
   "projectsSetupWorkTitleClone": "{name} 복제본에서 {work} 작업을 시작할까요?",
   "projectsSetupWorkTitleFolder": "{name}에서 {work} 작업을 시작할까요?",
   "projectsSetupWorkTitleNew": "새 프로젝트에서 {work} 작업을 시작할까요?",

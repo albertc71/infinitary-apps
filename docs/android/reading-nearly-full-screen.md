@@ -37,6 +37,7 @@ a window size change and the app coming back each bring them back.
 The words being read keep their place on screen while the edges move:
 as the top bar leaves or returns for reading the stage's top moves by its room (`HomeChrome.readingBar`,
 `topMoved`) and the side of the card that shows scrolls by as much,
+except that a returning bar pushes a camera and microphone row in sight down with it, so the row stays whole,
 while a turn,
 a keyboard or the bar's own step aside for a field on a phone on its side keeps the card's offset;
 only a finger's drag and its fling count as travel (`rememberReaderMoves`),

@@ -22,7 +22,7 @@
   "communityAwayOwn": "Компьютер {computer} вне досягаемости. То, что вы добавили и создали, появится, когда он снова будет на связи.",
   "communityAwayRead": "Компьютер {computer} вне досягаемости. То, чем делятся люди, появится, когда он снова будет на связи.",
   "communityBackTo": "Назад: {tab}",
-  "communityBy": "автор {author} · v{version}",
+  "communityBy": "автор {author}\u2003v{version}",
   "communityByAuthor": "автор {author}",
   "communityCrewCare": "Тщательность",
   "communityCrewChanges": "Ревью изменения в {files}",

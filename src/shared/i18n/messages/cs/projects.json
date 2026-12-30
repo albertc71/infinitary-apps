@@ -155,7 +155,7 @@
   "projectsSetupWorkLead": "„Spustit“ přidá {name} mezi vaše projekty a člen posádky začne pracovat. Nic se nezmění, dokud nekliknete na „Spustit“.",
   "projectsSetupWorkLeadInto": "„Spustit“ přidá repozitář {name} do projektu {project} (zkratka {key}) a člen posádky začne pracovat. Nic se nezmění, dokud nekliknete na „Spustit“.",
   "projectsSetupWorkStart": "Spustit",
-  "projectsSetupWorkSuggested": "Navržené nastavení · {delivery} · {autonomy} · {care}",
+  "projectsSetupWorkSuggested": "Navržené nastavení\u2003{delivery}\u2003{autonomy}\u2003{care}",
   "projectsSetupWorkTitleClone": "{work} v klonu repozitáře {name}?",
   "projectsSetupWorkTitleFolder": "{work} ve složce {name}?",
   "projectsSetupWorkTitleNew": "{work} v novém projektu?",

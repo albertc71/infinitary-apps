@@ -50,6 +50,7 @@ import type { AccountServeability } from "./idleLadder";
 import { blockedText, gateText } from "./intake";
 import type { PersonalBriefFacts } from "./intentBrief";
 import { crewJob } from "./jobWakes";
+import { type NewerMessages, newerMessagesOf } from "./keepsOpen";
 import { coveringApproval, keptMergeRestsNow } from "./mergeAuthorization";
 import { foldPriorityNotices, isPriorityNotice, withoutOlderNotices } from "./priorityNotice";
 import { candidateFrameBytes, overFrame, type Remark } from "./promptContext";
@@ -265,7 +266,12 @@ export class CrewFacts {
   private readonly lineSince = new Map<string, { hold: string; since: number }>();
   private readonly sendBounds = new Map<string, number>();
 
-  constructor(private readonly core: CrewCore) {}
+  /** The messages that keep an answered task open, for its cards. */
+  readonly newerMessages: NewerMessages;
+
+  constructor(private readonly core: CrewCore) {
+    this.newerMessages = newerMessagesOf(core);
+  }
 
   deliverableRows(taskId: string, now: number, through = Number.POSITIVE_INFINITY): InboxRow[] {
     // Beside the backlog's hold: a resting builder's notices go to its timeline, never to a turn.

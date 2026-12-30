@@ -517,29 +517,53 @@ export function deliverableFor(
     : "change";
 }
 
+/** What a filing says of its work beyond the intent's own constraints. */
+export type FiledShape = {
+  kind?: WorkKind;
+  in_folder?: boolean;
+  side_effect?: boolean;
+  doer?: string;
+  review_of?: string;
+};
+
 /**
- * Why the first mate's declared kind contradicts what the task delivers, or
- * undefined: an answer kind with neither the read-only nor the operation
- * constraint, nor work in the project's folder (`folder`, an operation as
- * `assertDeliverableConstraints` reads it), would start as a change, told to deliver what its kind says it
- * never ships (#401, INF-10746). Only create_task and spawn_crewmate ask it,
- * at the tool boundary: `deliverableFor` reads saved rows again at start,
- * and a row saved with an answer kind and no constraint keeps starting as
- * it did.
+ * Why a filing by the first mate does not say what it delivers, or
+ * undefined. Two cases would start as a change whose crewmate writes to its
+ * own project with no click:
+ *
+ * - an answer kind with neither the read-only nor the operation constraint,
+ *   nor work in the project's folder, an operation as
+ *   `assertDeliverableConstraints` reads it (#401, INF-10746);
+ * - no kind and no such mark, `unclear` being the reader's abstention rather
+ *   than a kind, where the goal's words may say to post nothing and nothing
+ *   typed does (#3364).
+ *
+ * A filing another typed fact settles needs no kind: a review, whose kind is
+ * the host's; an outside action, whose writes ask already; the first mate's
+ * own work, which no crewmate starts; and the captain's own panels, built in
+ * the personal workspace.
+ *
+ * Only create_task and spawn_crewmate ask it, at the tool boundary:
+ * `deliverableFor` reads saved rows again at start, and a row saved without
+ * a declaration keeps starting as it did.
  */
-export function answerKindRefusal(
-  intent: SpawnIntent,
-  kind: WorkKind | undefined,
-  folder = false,
-): string | undefined {
-  if (!isAnswerKind(kind) || folder) return undefined;
-  const declared = (intent.constraints ?? []).some(
+export function undeclaredWorkRefusal(intent: SpawnIntent, shape: FiledShape): string | undefined {
+  const marked = (intent.constraints ?? []).some(
     (constraint) => constraint.kind === "read-only" || constraint.kind === "operation",
   );
-  return declared
-    ? undefined
-    : // i18n-exempt: served only to the first mate's model at create_task and spawn_crewmate
-      `kind ${kind} is an answer, but no read-only constraint says so, so the task would start as a change that opens a pull request. Add the read-only constraint for work that finds something out and ships nothing, or give a change kind (implement, fix or chore) for work that ships a change.`;
+  if (marked || shape.in_folder) return undefined;
+  const { kind } = shape;
+  if (isAnswerKind(kind))
+    // i18n-exempt: served only to the first mate's model at create_task and spawn_crewmate
+    return `kind ${kind} is an answer, but no read-only constraint says so, so the task would start as a change that opens a pull request. Add the read-only constraint for work that finds something out and ships nothing, or give a change kind (implement, fix or chore) for work that ships a change.`;
+  const settled =
+    shape.review_of?.trim() ||
+    shape.side_effect ||
+    shape.doer === "firstmate" ||
+    intent.kind === "personal-ui";
+  if (settled || (kind && kind !== "unclear")) return undefined;
+  // i18n-exempt: served only to the first mate's model at create_task and spawn_crewmate
+  return "It names neither a kind nor the read-only or operation constraint, so it would start as a change that writes to its project without asking. Add the read-only constraint for work told to post or change nothing, the operation constraint for a named effect, or a change kind (implement, fix or chore) for work that ships a change, a parent of such work included.";
 }
 
 /** Contradictory typed declarations are refused before any task starts (INF-1430). */
@@ -674,7 +698,7 @@ export const ANSWER_MARK_WORDS = `Mark the card that is your answer answering on
  * Both shapes say which of its cards closes it (INF-1226): the captain's
  * choice on a card its crewmate declared `continues`, or one that asks a
  * permission (#3264), comes back to the crewmate, and a choice on any other
- * closes the task answered once no other card on it still asks
+ * closes the task answered once nothing on it still asks
  * (`DeclaredCloses.closeAnsweredTask`).
  */
 export function renderAnswerShapeSection(internalStep = false, kind?: WorkKind): string {

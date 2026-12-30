@@ -21,7 +21,7 @@ export function needsSecond(answer: unknown): boolean {
   return review !== null && review.handOver.length === 0 && review.verdict !== "hand-over";
 }
 
-type Listed = { picks: { index: number; number: number; key: string }[]; held: Decision[]; open: number[]; read: Read };
+type Listed = { trial?: boolean; picks: { index: number; number: number; key: string }[]; held: Decision[]; open: number[]; read: Read };
 
 const json = (file: string): unknown => (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null);
 
@@ -62,11 +62,13 @@ function main(): void {
     return;
   }
   if (step === "decide" && values.list && values.material && values.answers && values.out) {
-    const { decisions, read } = decideRun({ list: json(values.list) as Listed, material: values.material, answers: values.answers, ...(process.env.GITHUB_REPOSITORY ? { repo: process.env.GITHUB_REPOSITORY } : {}) });
+    const list = json(values.list) as Listed;
+    const { decisions, read } = decideRun({ list, material: values.material, answers: values.answers, ...(process.env.GITHUB_REPOSITORY ? { repo: process.env.GITHUB_REPOSITORY } : {}) });
     mkdirSync(values.out, { recursive: true });
     writeFileSync(join(values.out, "decisions.json"), `${JSON.stringify({ decisions }, null, 2)}\n`);
-    writeFileSync(join(values.out, "read.json"), JSON.stringify(read));
-    const posts = decisions.some((each) => !["crew", "unfinished"].includes(each.outcome));
+    // A trial answers versions people already answered: nothing it says is sent, or counts as read.
+    if (!list.trial) writeFileSync(join(values.out, "read.json"), JSON.stringify(read));
+    const posts = !list.trial && decisions.some((each) => !["crew", "unfinished"].includes(each.outcome));
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `posts=${posts}\n`);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summaryOf(decisions)}\n`);
     console.log(summaryOf(decisions));

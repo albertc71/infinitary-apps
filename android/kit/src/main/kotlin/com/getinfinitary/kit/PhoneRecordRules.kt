@@ -183,7 +183,7 @@ object PhoneRecord {
             task.status == "open"
         val warning = reading.outOfReach || reading.mark in listOf("starting", "interrupted", "waiting") || task.startNotice != null
         if (!warning && represented) return reading.with(reason)
-        return if (reason.isEmpty()) reading else reading.with(listOf(reading.reason, reason).filter { it.isNotEmpty() }.joinToString(" · "))
+        return if (reason.isEmpty()) reading else reading.with(listOf(reading.reason, reason).filter { it.isNotEmpty() }.joinToString(FACT_GAP))
     }
 
     internal fun checksWait(wait: PhoneTask.Wait): Boolean = wait.kind == "checks" || wait.kind == "run"
@@ -561,7 +561,7 @@ object PhoneRecord {
         return listOfNotNull(
             mode?.let { deliveryNames[it] ?: it },
             care?.let { PhoneMessages.phoneRecordDeliveryRigor(care = PhoneRecordWords.care[it] ?: it) },
-        ).joinToString(" · ")
+        ).joinToString(FACT_GAP)
     }
 
     data class Fact(
@@ -611,7 +611,7 @@ object PhoneRecord {
                 if (policies.autonomy.value) PhoneRecordWords.policyMergesOn else PhoneRecordWords.policyMergesOff, policies.autonomy.source)
             fact("care", PhoneMessages.phoneRecordFactRigor(), PhoneRecordWords.care[policies.rigor.value] ?: policies.rigor.value,
                 policies.rigor.source)
-        } else if (lands.isNotEmpty()) fact("delivery", PhoneMessages.phoneRecordFactDelivery(), lands.joinToString(" · "))
+        } else if (lands.isNotEmpty()) fact("delivery", PhoneMessages.phoneRecordFactDelivery(), lands.joinToString(FACT_GAP))
         task.runsOn?.let { runsOn ->
             fact("runs-on", PhoneMessages.phoneRecordFactRunsOn(), runsOn.label, runsOn.source)
             runsOn.reason?.let { fact("computer-choice", PhoneMessages.phoneRecordFactComputerChoice(), it) }
@@ -627,7 +627,7 @@ object PhoneRecord {
             task.repo?.branch?.let { if (it.isEmpty()) null else PhoneMessages.phoneRecordMorePreviewBranch() },
             if (task.runsOn?.reason != null) PhoneMessages.phoneRecordMorePreviewComputerChoice() else null,
             if (policies != null || lands.isNotEmpty()) PhoneMessages.phoneRecordMorePreviewDelivery() else null,
-        ).joinToString(" · ")
+        ).joinToString(FACT_GAP)
         return More(facts, helper.joinToString(" "), preview)
     }
 

@@ -8,10 +8,15 @@ import type { CaptainGives } from "@shared/tasks";
 import { cutText } from "@shared/textCut";
 import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import type { TaskToolsDelegate } from "../pi/taskTools";
-import { START_DIRECTION_REFUSED, START_DIRECTION_STARTED } from "../prompts/startDirection";
+import {
+  PRESS_ASKS_FIRST,
+  START_DIRECTION_REFUSED,
+  START_DIRECTION_STARTED,
+} from "../prompts/startDirection";
+import { formatServedLocalTime } from "../prompts/timeZone";
 import type { TaskRecord } from "../storage/taskRecords";
-import { tagWaitWords } from "../tasks/planChain";
-import { eventStartWait } from "../tasks/queueWait";
+import { pressAsksFirst, tagWaitWords } from "../tasks/planChain";
+import { eventStartWait, startTimeOf } from "../tasks/queueWait";
 import { addedWaitRefusal } from "../tasks/sideEffectMoment";
 import { TaskGraph, TaskGraphRefusal } from "../tasks/taskGraph";
 import { TaskMarkerRefusal } from "../tasks/taskMarkers";
@@ -279,6 +284,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             // INF-15301: a direction heard from the captain may set merging by
             // itself as the task starts; its merge card is still read to hold.
             if (record.status !== "open") throw new TaskGraphRefusal(START_DIRECTION_STARTED);
+            if (pressAsksFirst(tasks, record)) throw new TaskGraphRefusal(PRESS_ASKS_FIRST);
             const cited = supervisor.overrides.startDirection(
               {
                 taskId: record.id,
@@ -735,7 +741,13 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           const tag = TaskGraph.startsAtTag(task)
             ? [tagWaitWords(task.shape?.side_effect_tag)]
             : [];
-          const all = [...waits, ...outside, ...tag];
+          const time = startTimeOf(task);
+          const all = [
+            ...waits,
+            ...outside,
+            ...tag,
+            ...(time === undefined ? [] : [formatServedLocalTime(time)]),
+          ];
           const shows = [
             ...(waits.length
               ? [`${waits.join(", ")} ${waits.length > 1 ? "are" : "is"} done`]
@@ -773,7 +785,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
               `Still open on ${record.key}: ${started.standing.map((task) => `${task.key} "${task.title}"`).join(", ")}; drop any this chain replaces with ${seatTool("update_task")} drop.`,
             ]
           : [];
-        return `${started.again ? `${record.key} was already filed; nothing new was filed.` : `Filed ${record.key}'s approved plan in one write.`}\n${[...lines, ...left, ...unneeded, ...unwatched, ...carried, ...replaced, ...standing].join("\n")}\nFile and link none of these by hand, and put up no card for a step.`;
+        return `${started.again ? `${record.key} was already filed; nothing new was filed.` : `Filed ${record.key}'s approved plan in one write.`}\n${[...lines, ...(started.pressed ? [started.pressed] : []), ...left, ...unneeded, ...unwatched, ...carried, ...replaced, ...standing].join("\n")}\nFile and link none of these by hand, and put up no card for a step.`;
       }),
     withdrawMerge: (input) =>
       asText(() => {

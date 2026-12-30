@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { AllowWhy } from "@shared/allowMenu";
 import { savedScope } from "@shared/placeFacts";
 import {
   type IntegrationAsk,
@@ -48,6 +49,8 @@ export type AskedCall = {
    * its card offers Only this time alone (`IntegrationAsk.once`).
    */
   mode?: ModeKeep;
+  /** Why a task's call asks (`whyActionAsks`). */
+  why?: AllowWhy;
   /** The caller is an unsafe data reader's task (docs/agents-reach.md, "An unsafe data reader"). */
   reader: boolean;
   /** What a grant binds to (`IntegrationsService.signature`). */
@@ -186,6 +189,7 @@ export function askOf(call: AskedCall): IntegrationAsk {
     // A reader's card offers no Allow for the rest of this task.
     ...(call.scope ? { scope: savedScope(call.scope) } : {}),
     ...(call.always ? { always: call.always } : {}),
+    ...(call.why ? { why: call.why } : {}),
     ...(call.mode && "once" in call.mode ? { once: true as const } : {}),
     at: call.now(),
   };

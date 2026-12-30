@@ -2,8 +2,8 @@
 
 The reader is a Korean-speaking person who runs their own projects with an AI crew and has never opened a terminal.
 Sentences use 해요체, polite and warm without the stiffness of 합니다체, and labels, buttons and menu items are plain noun phrases (e.g. "설정 열기", "병합됨").
-The person is addressed as "선장님" when the first mate speaks to them, and "선장" alone in feed labels such as "선장 · …"; "your" is usually left out, as Korean does, and the person's own voice is "나" / "내".
-Korean uses Western punctuation: a period, comma, question mark and colon with no space before them, and "·" and "→" kept as in English.
+The person is addressed as "선장님" when the first mate speaks to them, and "선장" alone in feed labels such as "선장 …"; "your" is usually left out, as Korean does, and the person's own voice is "나" / "내".
+Korean uses Western punctuation: a period, comma, question mark and colon with no space before them, and "→" kept as in English.
 A number sits directly against its counter or unit with no space ("3개", "5분", "{count}줄"), but a measurement unit written in Latin letters keeps a space ("1.6 GB", "{kilobytes} KB").
 Particles after a filled value are avoided by word order, or written in the paired form "을(를)", "은(는)", "이(가)" where they cannot be avoided; "에", "에서" and "의" need no pair.
 
@@ -84,6 +84,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Crew actions | 선원들의 동작 | Settings → General's setting |
 | Crew use (a secret's label for Always allowed or Asks you) | 선원들의 사용 | |
 | crewmate | 선원 | One helper; "Crewmate" as a tab label is 선원 |
+| critic (the model a Critique press asks) | 비평자 | On its plan card's Critique block. |
 | critique (a plan's) | 비평 |  |
 | custom API | 사용자 지정 API | A connection to a model server the person adds themselves; macOS Korean says 사용자 지정 |
 | Decision / Note / Attention | 결정 / 알림 / 주의 | Card kinds |
@@ -185,6 +186,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Models board | 모델 보드 | The board of models under Intelligence in Settings |
 | Most added (an order of Community's Find) | 많이 추가된 순 | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | 마운트 | "마운트 한도" for FUSE's limit. |
+| mounted (a disk or folder, inside another folder) | 마운트되어 있는 | A disk or folder attached inside another folder. |
 | Move to a computer (the button on a task's record) | 컴퓨터로 옮기기 | Opens the picker beside 옮길 곳; its confirm button is 옮기기. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | 그것 없이 옮기기 | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Mute / Unmute (on a call) | 음소거 / 음소거 해제 | The call controls; 음소거됨 while muted. |
@@ -331,6 +333,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Waiting on you (board lane) | 선장님을 기다림 | |
 | warm working copy | 미리 준비된 작업 사본 |  |
 | watch (on a crewmate's change while its checks run) | 지켜보기 | "지켜보기가 끝나요". |
+| web address (where a browser opens the first mate) | 웹 주소 | Control from a web browser's panel; its words never say certificate, HTTPS or DNS. |
 | web search (Settings > Intelligence list) | 웹 검색 | Exa Free keeps its own name. |
 | where the project lives | 프로젝트가 있는 곳 | "the project's host" is 프로젝트 호스트 |
 | workflow run (GitHub Actions) | 워크플로 실행 | "워크플로 실행이 실패함"; the workflow itself is 워크플로. |

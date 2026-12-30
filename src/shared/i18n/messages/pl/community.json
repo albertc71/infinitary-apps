@@ -22,7 +22,7 @@
   "communityAwayOwn": "Komputer {computer} jest poza zasięgiem. To, co masz dodane i utworzone, pojawi się, gdy wróci.",
   "communityAwayRead": "Komputer {computer} jest poza zasięgiem. To, co udostępniają inni, pojawi się, gdy wróci.",
   "communityBackTo": "Wróć do: {tab}",
-  "communityBy": "od {author} · v{version}",
+  "communityBy": "od {author}\u2003v{version}",
   "communityByAuthor": "od {author}",
   "communityCrewCare": "Staranność",
   "communityCrewChanges": "Recenzje zmiany w {files}",

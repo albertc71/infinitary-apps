@@ -4,6 +4,7 @@ import { isDeepStrictEqual } from "node:util";
 import { isAuthFailureMessage } from "@shared/authFailure";
 import { CLAUDE_ACCESS_RENEW_WORDS, claudeAccessRefusedText } from "@shared/claudeAccess";
 import { isCustomApiProvider } from "@shared/customApi";
+import { FACT_GAP } from "@shared/factGap";
 import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
 import * as m from "@shared/i18n/messages.generated";
 import { saidLine } from "@shared/i18n/said";
@@ -1237,7 +1238,7 @@ export class FirstmateSeat {
     const resets = flagship?.savedResetsNow(accountId);
     if (!flagship || !resets) return "";
     const label = flagship.labelOf(accountId);
-    const account = label ? `${providerName} · ${label}` : providerName;
+    const account = label ? `${providerName}${FACT_GAP}${label}` : providerName;
     return ` ${savedResetsWords({ account, ...resets })}`;
   }
 

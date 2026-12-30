@@ -317,10 +317,10 @@ describe("crew secret uses that wait together share one card", () => {
     const b = await ask(f, w, "task-b", "b", ["/bin/bash", w.script, "--b"]);
     const card = f.up()[0];
     expect(card?.actions.map((action) => action.label)).toEqual([
+      SECRETS_WORDS.eachTask,
       SECRETS_WORDS.once,
       SECRETS_WORDS.deny,
       SECRETS_WORDS.always,
-      SECRETS_WORDS.eachTask,
     ]);
     await f.click(SECRETS_WORDS.eachTask, card, boxes([a.request, b.request]));
     for (const one of [a, b]) await f.ended(one.request);

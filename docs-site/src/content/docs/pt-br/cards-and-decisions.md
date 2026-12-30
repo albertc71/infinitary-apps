@@ -32,8 +32,8 @@ A parte do projeto, `WEB`, fica mais clara que o número, então você vê de re
 Aponte para a parte do projeto, ou chegue a ela com Tab, para ver o nome do projeto, quantas tarefas dele aguardam você, trabalham agora ou estão ociosas, e seus repositórios quando ele tem mais de um.
 Aponte para o número para ver o resumo da tarefa.
 Clicar em qualquer uma das partes, ou pressionar Enter nela, abre a tarefa.
-Uma chave de tarefa no texto de um cartão, na conversa dele ou no painel Atividade se divide do mesmo jeito, e suas partes funcionam do mesmo jeito.
-Um cartão que seu imediato escreve não nomeia nenhuma tarefa na linha de cima. Em vez disso, ele nomeia os projetos das tarefas em que age ou que menciona, como `APP · WEB · first mate`, e uma contagem como `+1` para os projetos além dos dois primeiros.
+Uma chave de tarefa no texto de um cartão, na conversa dele, nas palavras da conversa ou no painel Atividade se divide do mesmo jeito, e suas partes funcionam do mesmo jeito.
+Um cartão que seu imediato escreve não nomeia nenhuma tarefa na linha de cima. Em vez disso, ele nomeia os projetos das tarefas em que age ou que menciona, como `APP WEB first mate`, e uma contagem como `+1` para os projetos além dos dois primeiros.
 Aponte para um projeto, ou chegue a ele com Tab, para ver o resumo; clicar nele abre a tarefa daquele projeto.
 
 ## A lista {#the-list}
@@ -136,6 +136,10 @@ Quando o autor retira um cartão, ou o trabalho dele termina, antes de você res
 O cartão diz quantas escolhas não foram enviadas e mostra **Enviar minhas respostas** ao lado de **Fechar**.
 **Enviar minhas respostas** as envia ao autor em uma única resposta; **Fechar** exclui as escolhas não enviadas e envia o que você digitou como resposta.
 Você pode deixar esse cartão de lado sem perder nada disso, e um que você já tinha deixado de lado continua lá, marcado como encerrado.
+
+Se o autor fizer a mesma pergunta com as mesmas opções em um cartão novo enquanto o encerrado ainda estiver aí, o novo já começa com o que você tinha escolhido.
+Ele diz quantas escolhas foram trazidas, e **Limpar** as remove.
+O autor não fica sabendo, e nada é enviado até você pressionar um dos botões do cartão ou enviar uma resposta.
 
 ## Apontar para uma parte de um cartão {#pointing-at-part-of-a-card}
 
@@ -260,6 +264,8 @@ Durante o uso, a linha mostra o que está ligado e há quanto tempo, com **Parar
 Quando a linha não está à vista, a barra superior mostra isso, com um botão que para tudo.
 
 Tudo é desligado quando você escolhe **Parar**, quando fecha o cartão, o deixa de lado ou passa para outro, quando abre os Ajustes, quando a janela fica oculta e quando seu computador é bloqueado ou entra em repouso.
+No seu iPhone, iPad ou celular Android, tudo também é desligado quando você sai do app, bloqueia o celular ou recebe uma ligação telefônica.
+Em um celular Android no modo silencioso ou de vibração, uma ligação telefônica só desliga tudo quando você atende.
 Nada volta a ligar sozinho: na próxima vez, o cartão pede de novo.
 Uma ligação com seu imediato, ou o ditado, tira o microfone do cartão, e depois a linha oferece ligá-lo de novo.
 
@@ -271,7 +277,8 @@ A mesma pergunta pode aparecer quando você permite a câmera a um site no [nave
 Esse sim vale para todos os programas que o Infinitary inicia, então o Infinitary para o programa de um tripulante que abre a câmera ou o microfone e mostra o nome dele na Atividade da tarefa.
 Ele age logo depois que o programa os abre, não antes, e só em uma conta de administrador.
 
-Um cartão no seu celular, um cartão em um navegador, um cartão anterior e um cartão compartilhado como link não podem usar nenhum dos dois.
+Na primeira vez, seu celular também pergunta se o Infinitary pode usá-los.
+Um cartão em um navegador, um cartão anterior e um cartão compartilhado como link não podem usar nenhum dos dois.
 
 ## Compartilhar um cartão {#sharing-a-card}
 
@@ -328,6 +335,32 @@ Se a solicitação de pull da tarefa já existe como rascunho, **Enviar apenas p
 Mesmo após outro push, essa solicitação de pull espera que você clique para mesclar a versão atual.
 Indicar alguém em uma resposta solicita a revisão dessa pessoa, mas não marca o rascunho como pronto.
 
+## Escolher qual permissão dar {#choose-which-yes}
+
+Quando um pedido pode ser permitido por prazos diferentes, como só desta vez ou o resto de uma tarefa, o cartão tem um único botão **Permitir** com uma seta pequena.
+A seta abre um menu com as opções, a mais curta primeiro, cada uma com o que cobre e quando termina.
+Sua escolha muda as palavras do botão e a linha acima dos botões, e não executa nada até você apertar o botão.
+Ela vale só naquele cartão, e suas outras janelas também a mostram.
+Aperte Delete na seta para voltar à opção com que o cartão chegou.
+Nos apps para iPhone, iPad e Android, cada opção tem seu próprio botão.
+
+## Escolher ajustes ao aprovar um plano {#choose-settings-as-you-approve-a-plan}
+
+Quando um plano lista as tarefas que a aprovação vai iniciar, o botão principal tem uma pequena seta ao lado das palavras que abre um menu de ajustes para essas tarefas.
+Ele começa em **Ajustes habituais**: aperte o botão sem abrir o menu e as tarefas começam como sempre.
+
+- **Computador** escolhe onde elas rodam, quando você tem mais de um computador para o projeto.
+- **Início** segura as tarefas até o horário que você definir, a próxima vez que seu relógio marcar essa hora. Uma tarefa que também precisa de outro trabalho antes começa no mais tarde dos dois momentos.
+- **Modelo** escolhe o modelo em que elas rodam.
+- **Prioridade** coloca as tarefas à frente ou atrás das suas outras tarefas.
+- **Mesclagem** é **Mescla por conta própria**, quando as verificações de uma tarefa passam, ou **Pergunta antes**, mesmo onde uma regra sua deixaria mesclar.
+
+O que você escolhe aparece em uma linha acima dos botões e não inicia nada até você apertar o botão.
+Vale só para esse cartão, e suas outras janelas também mostram.
+O que você escrever para uma tarefa vale mais para essa tarefa.
+Escolha **Ajustes habituais**, ou aperte Delete na seta, para limpar tudo o que escolheu.
+Nos apps de iPhone, iPad e Android, o botão não tem seta e aprova com os ajustes habituais.
+
 ## Pedir uma crítica de um plano {#critique-a-plan}
 
 Um cartão de plano pronto para aprovar tem um botão **Criticar** à esquerda do botão principal.
@@ -335,7 +368,9 @@ Aperte para que um revisor independente leia o plano antes de você aprovar: ele
 Nada é aprovado nem fechado.
 O cartão sai da sua pilha na hora e o próximo aparece; a conversa dele e o feed dizem que a crítica começou, e a linha do planejador diz qual modelo está lendo o plano.
 O cartão volta quando a crítica chega e o planejador já respondeu a ela, ou na hora se a crítica não pôde rodar; mesmo assim você pode abri-lo antes pela linha ou pelo registro da tarefa, pela busca de comandos, por um telefone, numa chamada ou pedindo ao imediato, e aprovar.
-Uma linha de crítica no fim do cartão, logo acima dos botões, diz como está a crítica: conta os apontamentos por gravidade, e o planejador revisa o mesmo cartão: muda o plano onde concorda, pergunta a você onde só sua escolha decide e recolhe os apontamentos no cartão.
+O planejador revisa o mesmo cartão: muda o plano onde concorda, pergunta a você onde só sua escolha decide e recolhe no cartão o que fez com cada apontamento.
+O cartão então abre com o que a crítica encontrou: quantos problemas são graves e quantos são a considerar, cada um em uma frase, e se o plano foi revisado desde então.
+O que o revisor faria no lugar fica recolhido abaixo, e tudo continua em cada versão seguinte do cartão até você pressionar Criticar de novo.
 Depois que o plano muda, o botão passa a ser **Criticar de novo**.
 Decidir automaticamente e deslizar nunca apertam esse botão.
 

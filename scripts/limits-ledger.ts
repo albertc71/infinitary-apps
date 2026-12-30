@@ -18,6 +18,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the registry refuses a larger picture, so a record naming one is not its own; the panel shows its name in place of a picture",
     ),
   },
+  // The start of every batch's branch (docs/forge.md, "A project's batch branch name").
+  "src/shared/batchBranchName.ts": {
+    BATCH_BRANCH_NAME_MAX: outside(
+      "the field takes no more, since GitHub refuses a longer ref; the person or the first mate gives a shorter name",
+    ),
+  },
   // A shared panel's pictures, drawn from made-up answers (docs/listing-share.md, "A panel's pictures").
   "src/shared/panelPreview.ts": {
     PANEL_PREVIEW_MAX_CSS_HEIGHT: physical(
@@ -307,7 +313,20 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/main/frames/frameMounts.ts": {
     FRAME_MOUNT_CAP: physical("refused in words naming the cap: unmount one first"),
     CARD_MOUNT_CAP: physical("refused in words naming the cap: unmount one first"),
-    PANEL_MOUNT_CAP: physical("refused in words naming the cap: unmount one first"),
+    PANEL_MOUNT_CAP: record(
+      "sized from the computer's memory as its task browsers are, from 32 up to 256 panel mounts; a mount past the limit is refused in words naming the cap, and the next mounts once a panel is closed",
+    ),
+  },
+  "src/main/frames/panelMountLimit.ts": {
+    PANEL_MOUNT_MEMORY_BUDGET: record(
+      "each panel mount is a renderer process of its own carrying the panel library, budgeted 256 MiB; a mount past the limit is refused in words naming the cap, and the next mounts once a panel is closed",
+    ),
+    PANEL_MOUNTS_FLOOR: record(
+      "the least memory-sized limit on any computer, so both rails hold a full arrangement and every panel can draw",
+    ),
+    PANEL_MOUNTS_CEILING: record(
+      "the most memory-sized limit on any computer; a mount past it is refused in words naming the cap, and the next mounts once a panel is closed",
+    ),
   },
   "src/main/host/claudeKeychainTool.ts": {
     MAX_OUTPUT: physical("the read counts as incomplete or untrusted; the next refresh retries"),
@@ -318,6 +337,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   "src/main/host/linuxSecretCustody.ts": {
+    KEYRING_LIMIT_MS: physical(
+      "the operation ends as unavailable, a secret use asks again until the keyring answers, and Settings and the feed say it is not answering",
+    ),
     KEYRING_PROMPT_LIMIT_MS: physical("Unlock cancels the store's prompt and stops waiting on it, and the card offers Set up keyring again, whose next press opens a fresh prompt"),
   },
   "src/main/host/linuxPasswordStore.ts": {
@@ -362,6 +384,19 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
     OPEN_EXTERNAL_HREF_MAX: physical(
       "bounds the open-external request a window may send; a thread keeps a longer address as words to select and copy",
+    ),
+  },
+  // A sign-in's page and its browser's return cross between two computers
+  // (docs/view.md, "A sign-in that returns to the first mate's computer").
+  "src/shared/signInAddress.ts": {
+    SIGN_IN_ADDRESS_MAX: physical(
+      "bounds the request a loopback listener reads and passes on; a longer return is refused in words in the browser and on the form, and signing in on the first mate's own computer hands nothing over",
+    ),
+    SIGN_IN_ADDRESS_MAX_BEFORE: outside(
+      "what the versions already out take; a longer return is refused in words naming the computer to update",
+    ),
+    SIGN_IN_PAGE_MAX: physical(
+      "bounds the page address a window is sent; a longer one is not opened there, and the first mate's own computer can still sign in",
     ),
   },
   "src/shared/cardNotes.ts": {

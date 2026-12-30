@@ -345,7 +345,7 @@ struct PhoneTaskRecord: View {
         let fold = planEarlier ? nil : PhoneTaskFacts.foldPlan(plan.items, state: \.state)
         return row(PhoneMessages.phoneRecordProgress(), among: labels, id: "task-record-progress") {
             VStack(alignment: .leading, spacing: 6) {
-                Text(PhoneMessages.phoneRecordPlanCount(done: PhoneCardLinks.number(counts.done), total: PhoneCardLinks.number(counts.total))).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
+                Text(PhoneMessages.phoneRecordPlanCount(done: PhoneCardLinks.number(counts.done), total: PhoneCardLinks.number(counts.total))).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                 if let fold {
                     Button(PhoneMessages.phoneRecordShowEarlier(count: PhoneCardLinks.number(fold.folded.count))) { planEarlier = true }.buttonStyle(.plain)
                         .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).frame(minHeight: 44)
@@ -392,7 +392,7 @@ struct PhoneTaskRecord: View {
                 ForEach(task.cards ?? []) { card in
                     Button { show(card) } label: {
                         HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space3) {
-                            Text(card.kind == "note" ? PhoneMessages.phoneRecordCardNote() : PhoneMessages.phoneRecordCardDecision()).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
+                            Text(card.kind == "note" ? PhoneMessages.phoneRecordCardNote() : PhoneMessages.phoneRecordCardDecision()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                             Text(card.title).foregroundStyle(PhoneTheme.text).frame(maxWidth: .infinity, alignment: .leading)
                             Text(card.state == "open" ? (card.minimized == true ? PhoneMessages.phoneRecordCardAside() : PhoneMessages.phoneRecordCardOnStage())
                                  : PhoneMessages.phoneRecordCardEnded(age: PhoneTaskFacts.relativeAge(card.at, now: max(now, card.at)), ending: card.ending ?? PhoneMessages.phoneRecordCardClosed()))
@@ -525,8 +525,8 @@ struct PhoneTaskRecord: View {
                     if line.kind == "sent" && line.from != "captain" {
                         Text(line.from == "firstmate" ? PhoneRecordWords.crewFirstmate : PhoneRecordWords.crewApp).font(PhoneFont.caption)
                     }
-                    if line.sending { Text(PhoneMessages.phoneCommonSendingEllipsis()).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted).accessibilityIdentifier("crew-sending") }
-                    if let name = line.name { Text("\(name) · \(line.target ?? "")").font(PhoneFont.mono) }
+                    if line.sending { Text(PhoneMessages.phoneCommonSendingEllipsis()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted).accessibilityIdentifier("crew-sending") }
+                    if let name = line.name { Text("\(name)\(PhoneWords.factGap)\(line.target ?? "")").font(PhoneFont.mono) }
                     if line.kind == "brief" || line.kind == "report" {
                         DisclosureGroup(line.summary ?? (line.kind == "brief" ? PhoneRecordWords.crewBrief : PhoneMessages.phoneRecordReport())) { Text(line.words).textSelection(.enabled) }
                     } else {

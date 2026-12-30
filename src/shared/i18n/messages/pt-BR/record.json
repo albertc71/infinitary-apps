@@ -430,6 +430,7 @@
     "many": "mais {count}",
     "other": "mais {count}"
   },
+  "recordFolderHoldsMount": "{folder} fica onde está, porque ainda pode haver um disco ou uma pasta montados ali.",
   "recordFromCommand": "{words} Pelo {command}.",
   "recordFromCommandStop": "{words}. Pelo {command}.",
   "recordFromPanel": "{words} Pelo painel {panel}.",
@@ -514,6 +515,8 @@
     "other": "conhecimento {count}"
   },
   "recordMoreValidation": "validação ao vivo",
+  "recordMountsStill": "ainda há um disco ou uma pasta montados ali",
+  "recordMountsUnread": "o app não conseguiu saber se há um disco ou uma pasta montados ali",
   "recordMoveCancel": "Cancelar mudança",
   "recordMoveCancelling": "Cancelando a mudança: ela fica em {computer} quando {computer} confirmar. As mensagens para ela esperam até lá.",
   "recordMoveCancellingHere": "Cancelando a mudança: ela fica neste computador quando este computador confirmar. As mensagens para ela esperam até lá.",
@@ -560,6 +563,7 @@
   "recordNoteAwayCopyBackSaved": "{computer} voltou: parou de rodar esta tarefa, e a cópia de trabalho que ficou lá continua lá; o que ela tinha sem mesclar está salvo {here} em {ref}",
   "recordNoteAwayCopyRemovedNothing": "A cópia de trabalho que esta tarefa deixou em {computer} foi removida de lá; ela não tinha nada sem mesclar",
   "recordNoteAwayCopyRemovedSaved": "A cópia de trabalho que esta tarefa deixou em {computer} foi removida de lá; o que ela tinha sem mesclar continua salvo {here} em {ref}",
+  "recordNoteCopyKeptMounts": "cópia de trabalho mantida: {why}",
   "recordNoteCrewAnotherComputer": "outro computador",
   "recordNoteCrewAnsweredAskAgain": "respondeu a {tool} com “pergunte de novo” pelo tripulante: estava sem resposta havia {waited}",
   "recordNoteCrewAnsweringAgain": {
@@ -864,6 +868,7 @@
   "recordNoteTaskBacklogFirstmateWhy": "Seu imediato moveu esta tarefa iniciada de volta para o Backlog. O trabalho dela fica guardado, e ela aguarda sua palavra. {why}",
   "recordNoteTaskBacklogYou": "Você moveu esta tarefa iniciada de volta para o Backlog. O trabalho dela fica guardado, e ela aguarda sua palavra.",
   "recordNoteTaskBacklogYouWhy": "Você moveu esta tarefa iniciada de volta para o Backlog. O trabalho dela fica guardado, e ela aguarda sua palavra. {why}",
+  "recordNoteTaskCachesMounts": "caches de build mantidos: {why}",
   "recordNoteTaskCaptainStop": "Seu imediato registrou que você pediu para esta tarefa esperar. Ela continua parada até iniciar de novo.",
   "recordNoteTaskConfirmationCorrected": "O capitão corrigiu a confirmação anterior. Isso não desfaz o trabalho que já seguiu adiante.",
   "recordNoteTaskConversationFolded": "a conversa dela foi recolhida em um resumo",
@@ -919,6 +924,7 @@
   "recordNoteTaskLeftoverUnnamedProgramSurvived": "um programa ({pid}) continua rodando",
   "recordNoteTaskLeftoversAtClose": "Sobras no encerramento: {part}.",
   "recordNoteTaskLeftoversAtCloseKept": "No encerramento: {part}.",
+  "recordNoteTaskLeftoversMounts": "arquivos restantes mantidos: {why}",
   "recordNoteTaskLeftoversRemoved": {
     "plural": "count",
     "one": "arquivos restantes removidos: {count} coisa que o tripulante deixou, {size}",
@@ -958,7 +964,7 @@
   "recordNoteTaskUpdatedFrom": "atualizada: {changes}, segundo {direction}",
   "recordNoteTaskValidation": "Validação ao vivo: {kind}",
   "recordNoteTaskValidationAnswered": "O capitão respondeu a um pedido de validação ao vivo",
-  "recordNoteTaskValidationConsent": "Validação ao vivo: {kind} · {consent}",
+  "recordNoteTaskValidationConsent": "Validação ao vivo: {kind}\u2003{consent}",
   "recordNoteTaskValidationDecision": "decisão",
   "recordNoteTaskValidationEffectState": "estado do efeito",
   "recordNoteTaskValidationPlan": "plano",
@@ -1062,9 +1068,9 @@
   "recordShowCard": "Mostrar o cartão",
   "recordShowEarlier": {
     "plural": "count",
-    "one": "Mostrar anteriores · {count}",
-    "many": "Mostrar anteriores · {count}",
-    "other": "Mostrar anteriores · {count}"
+    "one": "Mostrar anteriores\u2003{count}",
+    "many": "Mostrar anteriores\u2003{count}",
+    "other": "Mostrar anteriores\u2003{count}"
   },
   "recordSourceGone": "Esta fonte histórica não está mais disponível.",
   "recordStart": "Iniciar",
@@ -1095,7 +1101,7 @@
   "recordToldCrewmate": "Você disse ao tripulante: {words}",
   "recordToldCrewmateSomething": "Você disse algo ao tripulante.",
   "recordTryAgain": "Tentar de novo",
-  "recordUndated": "Sem data · {summary}",
+  "recordUndated": "Sem data\u2003{summary}",
   "recordUnlinkedBlockedBy": "não está mais bloqueada por “{title}”",
   "recordUnlinkedDiscoveredFrom": "“{title}” não é mais uma tarefa derivada",
   "recordUnlinkedRelated": "não está mais relacionada a “{title}”",
@@ -1103,7 +1109,7 @@
   "recordUnreadable": "Não foi possível ler este registro.",
   "recordUseConcept": "Conceito",
   "recordUseCurrentRevision": "usou a versão {revision}, a atual",
-  "recordUseEarlierRevision": "usou a versão {revision} · versão atual {current}",
+  "recordUseEarlierRevision": "usou a versão {revision}, versão atual {current}",
   "recordUseFinding": "Constatação",
   "recordUseRetired": "desativado desde então",
   "recordUsesMore": {

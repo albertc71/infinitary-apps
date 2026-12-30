@@ -20,7 +20,7 @@
   "communityAwayOwn": "{computer} is out of reach. What you added and made shows once it is back.",
   "communityAwayRead": "{computer} is out of reach. What people share shows once it is back.",
   "communityBackTo": "Back to {tab}",
-  "communityBy": "by {author} · v{version}",
+  "communityBy": "by {author}\u2003v{version}",
   "communityByAuthor": "by {author}",
   "communityCrewCare": "Rigor",
   "communityCrewChanges": "Reviews of a change to {files}",

@@ -203,6 +203,7 @@ async function start(): Promise<void> {
       if (PAGE_PUSHES.has(channel as never)) return pages.heard(channel, payload, replayed);
       if (channel === "inf:browser:frame") return watches.show(payload);
       if (channel === "inf:call:live") return calls.heard(payload);
+      if (channel === "inf:call:now") calls.heardNow(payload);
       if (channel !== WINDOW_ASK_LIVE) {
         if (!replayedPointing(channel, payload, replayed)) push(channel, payload);
         return;

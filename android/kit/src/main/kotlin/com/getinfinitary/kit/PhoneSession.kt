@@ -59,6 +59,8 @@ class PhoneSession(
     private val tailscale: PhoneTailscaleRoute? = null,
     /** Milliseconds on a clock that counts on while the phone sleeps, as `now` does not: how old what a panel said is. */
     val awake: () -> Long = now,
+    /** What this run of the app says with each use event; none in the sample and in a session that only reads for alerts. */
+    run: PhoneRunFacts? = null,
 ) {
     /** Whether this is the sample rather than a joined computer. */
     val isSample: Boolean get() = sampleHome != null
@@ -244,9 +246,11 @@ class PhoneSession(
     val privateSites: StateFlow<List<String>> get() = sites.sites
     /** The computer answers its grouping, so the phone's Appearance offers its own choice. */
     val homeGroupsCrew: StateFlow<Boolean> get() = grouping.homeGroups
-    /** The computer takes the scene's settled level: it lists the Android device kinds and the event's change. */
-    private var homeTakesSceneLevel = false
-    private val usageWaiting = PhoneDiagnosticsQueue()
+    private val usage = PhoneSessionUsage(
+        appVersion, run, scope, wall,
+        inReach = { contact == PhoneReach.InReach && socket != null },
+        full = { _access.value == "full" },
+    ) { event -> invoke(PhoneDiagnosticEvent.request, changes = true, args = listOf(event)) }
 
     val inReach: Boolean get() = contact == PhoneReach.InReach
     val canChange: Boolean get() = contact == PhoneReach.InReach && _access.value == "full"
@@ -308,6 +312,10 @@ class PhoneSession(
     private var homePreviewsLinks = false
     private val _homeOffersCalls = MutableStateFlow(false)
     private var homeSaysCalls = false
+    /** The home tells every device which call is on (`call-on-another-device`). */
+    private var homeSaysCallNow = false
+    /** The pushes of that call heard so far: an answer that left before one is older than it, and is dropped. */
+    private var callNowPushes = 0
     /** The home keeps where a call's voice plays in its trace (`call-output`). */
     @Volatile private var homeTakesCallOutput = false
     /**
@@ -420,6 +428,7 @@ class PhoneSession(
         { _changeNotice.value = it },
         { _taps.tryEmit(Unit) },
         ::readTurn,
+        ::noteUsage,
     )
     private var syncedCards: List<PhoneCard> = emptyList()
     private var syncedThreads: Map<String, JsonElement> = emptyMap()
@@ -506,6 +515,7 @@ class PhoneSession(
         /** The first mate as the replayed pushes leave it. */
         var firstmate: PhoneFirstmateWords? = null
         var computers: List<PhoneComputerPresence>? = null
+        var callNow: PhoneCallNow? = null
         /** Board deltas not yet applied: a run on one base folds with one sort (`PhoneBoard.applying(run)`). */
         val deltas = mutableListOf<PhoneBoardDelta>()
         /** The replay's panel pushes, which each page then hears in one call. */
@@ -808,7 +818,14 @@ class PhoneSession(
             runCatching { _homeOffersCalls.value = ask(PhoneRequest.`callShown`)["shown"].flag }
                 .onFailure { if (it is CancellationException) throw it }
         }
+        if (value == PhoneReach.InReach && was != value && homeSaysCallNow) scope.launch { readCallNow() }
         if (value == PhoneReach.InReach && was != value && (homeSharesCards || homeCountsLinkInput)) scope.launch { readCardLinks() }
+    }
+
+    private suspend fun readCallNow() {
+        val heard = callNowPushes
+        val now = runCatching { PhoneCallNow.read(ask(PhoneRequest.`callNow`)) }.onFailure { if (it is CancellationException) throw it }.getOrNull()
+        if (now != null && heard == callNowPushes) call.heardNow(now)
     }
 
     /** Reads the computer's own update; a computer that does not answer it leaves nothing to read. */
@@ -950,7 +967,7 @@ class PhoneSession(
         drafts.readsReviewModels(PhoneContract.reviewModelMenu in changes)
         homeStampsFeed = PhoneContract.feedPushStamp in changes
         homeHearsShown = PhoneContract.catchUpShown in changes
-        homeTakesSceneLevel = PhoneContract.androidSystem in changes && PhoneContract.phoneSceneLevel in changes
+        usage.welcomed(changes)
         grouping.welcomed(PhoneContract.crewGrouping in changes)
         _homeTakesTailscale.value = PhoneContract.phoneTailscale in changes
         moveReach.homeKeepsGivenAddresses = PhoneContract.homeAddedAddresses in changes
@@ -966,6 +983,8 @@ class PhoneSession(
         homeSaysCalls = PhoneContract.callsOffered in changes && !isSample
         homeTakesCallOutput = PhoneContract.callOutput in changes && !isSample
         if (!homeSaysCalls) _homeOffersCalls.value = false
+        homeSaysCallNow = PhoneContract.callElsewhere in changes && !isSample
+        if (!homeSaysCallNow) call.heardNow(null)
         _homeTakesChoiceAttachments.value = PhoneContract.choiceAttachments in changes
         _homeWorksOwnThemes.value = PhoneContract.ownThemesWorked in changes
         homePreviewsRule = PhoneContract.automationPreviewRule in changes
@@ -1077,6 +1096,10 @@ class PhoneSession(
                 channel == "inf:browser:private-sites" && payload != null -> sites.heard(payload)
                 channel == "inf:card-link-input" && homeCountsLinkInput -> PhoneCardLinks.counts(payload)?.let { _cardLinkCounts.value = it }
                 channel == PhoneContract.firstmateTurn -> hear(holding) { it.heard(PhoneFirstmateTurn.read(payload["turn"])) }
+                channel == PhoneRequest.`callNow`.raw && homeSaysCallNow -> PhoneCallNow.read(payload)?.let { now ->
+                    callNowPushes += 1
+                    if (holding) held?.callNow = now else call.heardNow(now)
+                }
                 channel == "inf:computers:presence" && sceneObservations -> PhoneComputerPresence.list(payload)?.let { list ->
                     if (holding) held?.computers = list else _computers.value = list
                     if (!replayed && !holding) supersede(PhoneRequest.`computers`.raw)
@@ -1200,7 +1223,7 @@ class PhoneSession(
             readDrafts()
             grouping.reached()
             sites.reached()
-            handUsage()
+            usage.handOver()
             attention.sendOwedSightings()
             strip.reached()
             panels.reached()
@@ -1240,6 +1263,7 @@ class PhoneSession(
         held = null
         catchUp.firstmate?.let(::tell)
         catchUp.computers?.let { _computers.value = it }
+        catchUp.callNow?.let(call::heardNow)
         if (catchUp.cardsChanged) {
             if (drafts.cards(syncedCards)) readDrafts()
             attention.observeCards(syncedCards)
@@ -1554,25 +1578,10 @@ class PhoneSession(
      * Notes the level the crew scene settled at, `full`, `light` or `lean`, as one usage event from a phone of kind
      * `device`: it waits in memory until the computer is in reach, then is handed over once (docs/sharing.md).
      */
-    fun noteSceneLevel(level: String, device: PhoneDiagnosticDevice) {
-        val version = appVersion ?: return
-        if (removed || version.isEmpty()) return
-        usageWaiting.note(PhoneDiagnosticEvent.`sceneLevel`, device, level, wall())
-        handUsage()
-    }
+    fun noteSceneLevel(level: String, device: PhoneDiagnosticDevice) { if (!removed) usage.noteLevel(level, device) }
 
-    /**
-     * Hands every waiting event to a computer in reach. One that does not take them, or that this phone may only read
-     * from, is sent nothing and keeps nothing. A lost answer is never sent again.
-     */
-    private fun handUsage() {
-        val version = appVersion ?: return
-        if (contact != PhoneReach.InReach || socket == null) return
-        if (!homeTakesSceneLevel || _access.value != "full") { usageWaiting.drop(); return }
-        for (argument in usageWaiting.handOver(version)) {
-            scope.launch { runCatching { invoke(PhoneDiagnosticEvent.request, changes = true, args = listOf(argument)) } }
-        }
-    }
+    /** Notes one of the use events the iPhone's `noteUsage` does, which waits and goes as the scene's level does. */
+    fun noteUsage(event: PhoneDiagnosticEvent) { if (!removed) usage.note(event) }
 
     private suspend fun invoke(channel: String, changes: Boolean, args: List<JsonElement>, waits: Boolean = true): JsonElement {
         if (changes) return sendCall(channel, true, args, waits)
@@ -1619,7 +1628,7 @@ class PhoneSession(
         waitingReads.wake()
         moving.drain()
         syncedCards = emptyList(); syncedThreads = emptyMap(); ledger.clear(); restorers.clear()
-        syncedBoard = null; asks.clear()
+        syncedBoard = null; asks.clear(); call.heardNow(null)
         attention.clear()
         _cards.value = emptyList(); _threads.value = emptyMap(); _pastCards.value = emptyList(); _taskBoard.value = null; _computers.value = emptyList(); _intents.value = emptyList(); _feed.value = null; _lastTurn.value = null; syncedTurn = null; _firstRun.value = null
         strip.clear()

@@ -762,7 +762,7 @@ describe("CrewSupervisor", () => {
           holds: ["waits", "checks"],
           until: "version",
         });
-        await vi.waitFor(() => expect(strip()).toContain("the waits · the checks"));
+        await vi.waitFor(() => expect(strip()).toContain("the waits\u2003the checks"));
         expect(strip()).toContain(
           'title="Your words pass the waits and the checks for this version: &quot;Merge it past the waits; I tried it myself.&quot;"',
         );

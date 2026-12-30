@@ -202,7 +202,7 @@ jobs:
           pattern: play-sample-*
           merge-multiple: true
           path: packaging/play-store
-      - name: Check the localized words and all 180 pictures
+      - name: Check the localized words and every picture
         run: node scripts/android-release.ts check-listing packaging/play-store --move
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

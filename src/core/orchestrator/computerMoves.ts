@@ -51,6 +51,7 @@ import { conversationOf } from "../session/tokenFile";
 import type { TaskRecord } from "../storage/taskRecords";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { TaskService } from "../tasks/taskService";
+import { provisionTaskTemp } from "../tasks/taskTemp";
 import { installSaid } from "../workspace/installText";
 import type { LandingRefusal } from "../workspace/landingRehearsal";
 import { defaultTaskBranch } from "../workspace/taskBranches";
@@ -811,6 +812,9 @@ export class ComputerMoves {
           preparedPublicationRemote(record),
           { moving: out.branch },
         );
+        // Marked before its handed files arrive: a temporary folder that already
+        // holds files is never taken as the app's, so the close would leave it.
+        provisionTaskTemp(join(this.options.paths.crewmatesDir, taskId));
         // Its folders here are already the ones a move off a computer out of reach carries.
         await this.prepareReturnedFiles(taskId, async () => {
           if (away) return;

@@ -1,3 +1,4 @@
+import type { UnremovedMounts } from "@shared/folderMounts";
 import { said } from "@shared/i18n/said";
 import type { TaskService } from "../tasks/taskService";
 import { type KeptWork, keptWorkSaid } from "../workspace/workspaceService";
@@ -10,12 +11,14 @@ export type CopyCloseRecord = Pick<TaskService, "get" | "note"> & {
 
 /**
  * Why a closed task's working copy is still there: its work could not be
- * saved, so nothing was deleted, or its work is saved and the copy itself
- * could not be removed.
+ * saved, so nothing was deleted, its work is saved and the copy itself could
+ * not be removed, or something is, or may be, mounted in it.
  */
 export type StayingCopy = {
-  why: "unsaved" | "not-removed";
+  why: "unsaved" | "not-removed" | "mounts";
   reason: string;
+  /** With `mounts`, whether the computer's mounts were read. */
+  mounts?: UnremovedMounts;
   /** The computer that runs work holding it, as Devices names it; absent for the home's own. */
   computer?: string;
   /** The copy's folder, on the home. */
@@ -25,7 +28,7 @@ export type StayingCopy = {
 export type ClosedCopy =
   | { outcome: "removed" }
   /** It stays as it was, and `reason` says why; the record still names it. */
-  | { outcome: "kept"; reason: string }
+  | { outcome: "kept"; reason: string; mounts?: UnremovedMounts }
   /** The record no longer names a copy: another close removed it meanwhile. */
   | { outcome: "none" };
 
@@ -34,9 +37,9 @@ export type ClosedCopy =
  * `retire`) wherever it is, and the task record follows the same way on
  * every computer: removed, with a quiet note naming what was saved first, or
  * kept, which `stays` tells (`tellCopyStays`). `discard`, the person's own
- * discard, removes a copy the rule kept. `there` names the computer that runs
- * work holding it, which the note names and whose placement ends with its
- * copy.
+ * discard, removes a copy the rule kept, and is refused by one something is
+ * mounted in. `there` names the computer that runs work holding it, which the
+ * note names and whose placement ends with its copy.
  */
 export async function retireClosedCopy(
   tasks: CopyCloseRecord,
@@ -63,12 +66,13 @@ export async function retireClosedCopy(
     }
     // Git was awaited: a concurrent close may have removed it meanwhile.
     if (tasks.get(taskId)?.workspaceState !== "present") return { outcome: "none" };
+    const mounts = retired.outcome === "kept" ? retired.mounts : undefined;
     options.stays?.({
-      why: "unsaved",
+      ...(mounts ? { why: "mounts", mounts } : { why: "unsaved" }),
       reason,
       ...(options.there ? { computer: options.there.name } : {}),
     });
-    return { outcome: "kept", reason };
+    return { outcome: "kept", reason, ...(mounts ? { mounts } : {}) };
   }
   releaseThere(tasks, taskId, options.there);
   const record = tasks.get(taskId);

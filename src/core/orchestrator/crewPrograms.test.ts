@@ -750,7 +750,7 @@ describe("programs (INF-799 piece 2)", () => {
       const held = h.tasks.get(part.id) as TaskRecord;
       expect(held.shape?.placement_wait?.said).toEqual(fact);
       const tile = inLanguage("de", () => queueWaitOf(held, [], []));
-      expect(tile?.line).toMatch(new RegExp(`^${german.replace(/[.]/g, "\\.")} · seit `));
+      expect(tile?.line).toMatch(new RegExp(`^${german.replace(/[.]/g, "\\.")}\\u2003seit `));
       expect(tile?.said).toEqual(fact);
       const note = h.events.findLast(
         (event) => event.type === "firstmate_note" && event.taskId === part.id,

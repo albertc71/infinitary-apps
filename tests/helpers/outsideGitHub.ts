@@ -152,6 +152,16 @@ export function addPull(
 export const say = (world: World, number: number, body: string, user = MAINTAINER, type = "User") =>
   world.comments[number]?.push({ user: { login: user, type }, body, created_at: iso(world.now) });
 
+/** The last line of the comment the crew writes before it pushes an update to the author's branch. */
+export const updateMark = (from: string, to: string) =>
+  `<!-- infinitary-crew-update v1 from=${from} to=${to} -->`;
+
+/** The crew brings a pull request up to date with main, as docs/outside-intake.md, "Carrying it to the merge", says. */
+export function bringUpToDate(world: World, pull: Pull, sha: string) {
+  say(world, pull.number, `Brought up to date with main.\n\n${updateMark(pull.head.sha, sha)}`);
+  addVersion(world, pull, sha);
+}
+
 type Asked = Record<string, unknown>;
 /** A comment as GraphQL answers `query`: only the fields it names, with a bot's login cut short. */
 const answerTo = (query: string) => (comment: Comment) =>
@@ -301,6 +311,7 @@ export function outsideGitHub(
             .map((pull) => ({
               number: pull.number,
               headRefOid: pull.head.sha,
+              headRepository: pull.head.repo && { nameWithOwner: pull.head.repo.full_name },
               comments: { nodes: (world.comments[pull.number] ?? []).map(answerTo(query)) },
             })),
           pageInfo: { hasNextPage: false, endCursor: null },

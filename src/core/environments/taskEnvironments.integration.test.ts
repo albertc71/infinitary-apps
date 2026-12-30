@@ -180,9 +180,13 @@ describe.skipIf(process.platform === "win32")("a task's container", () => {
     const crossed = (lines.at(-1) ?? "").trim().split(" ").sort();
     expect(crossed).toEqual(["GIT_AUTHOR_NAME", "GIT_CONFIG_PARAMETERS", "GIT_TERMINAL_PROMPT"]);
     const { out } = await run(enter, "git config --get-regexp 'url|credential'", one.cwd);
-    expect(out).toBe(
-      `url.http://127.0.0.1:${relayPort}/forge/github.com/.insteadof https://github.com/\n`,
-    );
+    const routed = `url.http://127.0.0.1:${relayPort}/forge/github.com/.insteadof`;
+    expect(out.trim().split("\n")).toEqual([
+      `${routed} https://github.com/`,
+      `${routed} http://github.com/`,
+      `${routed} https://www.github.com/`,
+      `${routed} http://www.github.com/`,
+    ]);
   });
 
   it("is found again after the app restarts, and is replaced once it has gone", async () => {

@@ -75,15 +75,18 @@ describe("the workflow that reviews outside pull requests", () => {
     );
     expect(writes).toEqual(["post issues: write", "post pull-requests: write"]);
     expect(workflow.permissions).toEqual({ contents: "read" });
-    const runs = (ref: string, posts: string, result = "success") =>
+    const runs = (ref: string, posts: string, result = "success", versions = "") =>
       workflowValue(workflow.jobs.post!.if!, {
         github: { ref },
+        inputs: { versions },
         needs: { decide: { result, outputs: { posts } } },
       });
     expect(runs("refs/heads/main", "true")).toBe(true);
     expect(runs("refs/heads/try", "true")).toBe(false);
     expect(runs("refs/heads/main", "false")).toBe(false);
     expect(runs("refs/heads/main", "true", "failure")).toBe(false);
+    // A trial posts nothing: INF-20447's goal, "run the trial on main, posting nothing".
+    expect(runs("refs/heads/main", "true", "success", "50@…")).toBe(false);
   });
 
   it("names the plan's token only in the two agent steps, in jobs of the intake environment", () => {

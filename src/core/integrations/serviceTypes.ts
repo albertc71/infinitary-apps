@@ -212,6 +212,8 @@ export type IntegrationListen = {
   name: string;
   event: string;
   label: string;
+  /** The connection's kind (`IntegrationBinding.kind`). */
+  kind: string;
   /** How often the app looks, in the tick's minutes. */
   every: number;
   /** `IntegrationEventSpec.shared`. */

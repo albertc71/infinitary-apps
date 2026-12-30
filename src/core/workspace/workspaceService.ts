@@ -4,6 +4,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { mkdir, rm } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
+import type { UnremovedMounts } from "@shared/folderMounts";
 import type { FolderRefreshRefusal } from "@shared/folderRefresh";
 import type { KnownForgeHost } from "@shared/forge";
 import * as m from "@shared/i18n/messages.generated";
@@ -14,11 +15,12 @@ import { COMMITS_UNDER_READ, type SinceRead } from "@shared/work";
 import type { OwnEarlierAt } from "@shared/workCopies";
 import { retireCopy } from "../computers/copies";
 import { homeCopies } from "../computers/homeCopies";
+import { FolderHoldsMount, refuseMounts } from "../folderMounts";
 import { hostEnv } from "../hostEnv";
 import type { AppPaths } from "../paths";
 import { processRoots } from "../placed/processRoots";
 import { projectFolderChanges } from "../projectFiles/readFolder";
-import { removeUnlocking, renameUnlocking } from "../removePastRefusals";
+import { renameUnlocking } from "../removePastRefusals";
 import { atUtilityQos } from "../utilityQos";
 import {
   defaultBranchName,
@@ -29,6 +31,7 @@ import {
 } from "./changeReading";
 import { CLONE_SETTINGS_FOLDER } from "./cloneSettings";
 import { DefaultRepo } from "./defaultRepo";
+import { deleteTree, removeInPlace } from "./deleteTree";
 import {
   git,
   gitFailure,
@@ -216,12 +219,12 @@ export {
 
 /**
  * A retired worktree: removed, with the work it held saved first when any
- * never landed - or, the one exception, left in place because that save
- * failed and removing it would have thrown the work away.
+ * never landed - or left in place, because that save failed and removing it
+ * would have thrown the work away, or because of its `mounts`.
  */
 export type WorktreeRetirement =
   | { outcome: "removed"; kept: KeptWork | null }
-  | { outcome: "kept"; reason: string };
+  | { outcome: "kept"; reason: string; mounts?: UnremovedMounts };
 
 /**
  * Where a repair works while its project's folder is missing (INF-572): the
@@ -1050,10 +1053,10 @@ export class WorkspaceService {
    * needed; it never decides whether the tree goes, because a squash-merged
    * pull request reads as unlanded to ancestry forever.
    *
-   * The one exception: when the save itself fails, or the tree holds work
-   * the save does not (`retireCopy`, the rule every computer's copies go
-   * by), the tree stays exactly as it was and the outcome says why - never
-   * a removal on a guess.
+   * The exceptions: when the save itself fails, the tree holds work the
+   * save does not, or something is mounted in it (`retireCopy`, the rule
+   * every computer's copies go by), the tree stays exactly as it was and
+   * the outcome says why - never a removal on a guess.
    */
   async retireTaskWorktree(
     workspace: TaskWorkspace,
@@ -1071,6 +1074,10 @@ export class WorkspaceService {
         ? retired.reason
         : // i18n-exempt: a reason for the log and the caller's own record, never drawn
           "nowhere to keep its work";
+    if (retired.outcome === "kept" && retired.mounts) {
+      console.warn(`[workspace] kept ${workspace.cwd}: ${reason}`);
+      return { outcome: "kept", reason, mounts: retired.mounts };
+    }
     console.warn(`[workspace] kept ${workspace.cwd}: its work could not be saved: ${reason}`);
     return { outcome: "kept", reason };
   }
@@ -1179,10 +1186,13 @@ export class WorkspaceService {
   /**
    * Removes a directory under the worktrees area only when it is empty -
    * the stale path a failed `worktree add` can leave. Answers whether it
-   * is gone.
+   * is gone. One something is mounted in is refused (`FolderHoldsMount`):
+   * a disk mounted on a working copy hides its checkout, so it reads here
+   * as empty or as no working copy at all.
    */
   async removeEmptyWorktreeDir(name: string): Promise<boolean> {
     const dir = join(this.paths.worktreesDir, name);
+    await refuseMounts(dir);
     try {
       if (readdirSync(dir).length > 0) return false;
       await rm(dir, { recursive: true, force: true });
@@ -1201,7 +1211,9 @@ export class WorkspaceService {
    * with `node_modules`, tens of thousands of files and many seconds of
    * disk and CPU - happens in the background below the UI, so a settle
    * never waits on it (character-jank scout, fm3000-character-anim-jank-s1).
-   * A tree the rename cannot move is removed in place, as before.
+   * A tree the rename cannot move is removed in place, as before. One
+   * something is mounted in is refused before anything of it changes
+   * (`FolderHoldsMount`).
    * `keepBranch` removes only the tree: the branch is the copy this Mac
    * holds of a task that runs on another computer (docs/helper.md,
    * "Moving a task off a computer that is out of reach").
@@ -1215,6 +1227,7 @@ export class WorkspaceService {
     // directory: there is no worktree, and the fallback below would delete
     // that folder with everything in it (INF-585).
     if (!workspace.cwd || holds(workspace.cwd, workspace.repoDir)) return;
+    await refuseMounts(workspace.cwd);
     // Optional metadata cleanup must not prevent retirement when the project moved or vanished.
     await releaseTaskRemote(workspace.repoDir, workspace.branch).catch((error: unknown) => {
       console.warn("[workspace] task remote cleanup was unavailable:", gitFailure(error));
@@ -1343,7 +1356,9 @@ export class WorkspaceService {
       await mkdir(this.paths.worktreeTrashDir, { recursive: true });
       await renameUnlocking(cwd, target);
       return target;
-    } catch {
+    } catch (caught) {
+      // The in-place route would empty what is mounted.
+      if (caught instanceof FolderHoldsMount) throw caught;
       return null;
     }
   }
@@ -1396,26 +1411,6 @@ export class WorkspaceService {
     this.deletions.add(deletion);
     return deletion;
   }
-}
-
-/**
- * `rm -rf` below the UI (../utilityQos.ts), which goes on past what refuses,
- * then in process for what it left and where there is no `rm`.
- */
-export async function deleteTree(dir: string): Promise<unknown[]> {
-  const command = atUtilityQos("rm", ["-rf", dir]);
-  try {
-    await execFileAsync(command.file, command.args);
-    return [];
-  } catch {
-    return removeUnlocking(dir);
-  }
-}
-
-/** Deletes a folder where it stands, read-only folders in it included, or throws what refuses. */
-async function removeInPlace(dir: string): Promise<void> {
-  const refusals = await removeUnlocking(dir);
-  if (refusals.length > 0) throw refusals[0];
 }
 
 /** What `rehearseMovingWorktree` reads: a refusal, a branch tip to read where `head` is, or nothing that refuses. */

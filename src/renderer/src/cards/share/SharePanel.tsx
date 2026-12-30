@@ -10,6 +10,7 @@ import {
   type ShareLook,
   type SharePreview,
 } from "@shared/cardLinks";
+import { FACT_GAP } from "@shared/factGap";
 import { currentLanguage } from "@shared/i18n/current";
 import { formatDate, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -384,8 +385,9 @@ export function SharePanel({ cardId, onClose }: { cardId: string; onClose: () =>
                     <span style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>
                       {detail.kind === "key" && detail.text !== undefined
                         ? m.cardShareKindNamed()
-                        : KIND_WORDS[detail.kind]()}{" "}
-                      · {m.cardShareDetailCount({ count: detail.count })}
+                        : KIND_WORDS[detail.kind]()}
+                      {FACT_GAP}
+                      {m.cardShareDetailCount({ count: detail.count })}
                     </span>
                     <span
                       className="inf-mono"

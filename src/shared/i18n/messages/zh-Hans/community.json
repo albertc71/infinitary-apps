@@ -19,7 +19,7 @@
   "communityAwayOwn": "{computer} 无法连接。它恢复连接后，会显示你添加和制作的内容。",
   "communityAwayRead": "{computer} 无法连接。它恢复连接后，会显示大家分享的内容。",
   "communityBackTo": "返回{tab}",
-  "communityBy": "作者 {author} · v{version}",
+  "communityBy": "作者 {author}\u2003v{version}",
   "communityByAuthor": "作者 {author}",
   "communityCrewCare": "把关",
   "communityCrewChanges": "对 {files} 的更改所做的审查",

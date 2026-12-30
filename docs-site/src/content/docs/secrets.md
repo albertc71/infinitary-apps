@@ -93,9 +93,10 @@ Ask it for one, and it brings you a card, such as "Open Website deployment in Se
 
 ## Allow a use
 
-When a crewmate wants to use a secret, Infinitary puts up a card, such as "Give the App Store Connect key to python3?", with the task that asked above the title.
+When a crewmate wants to use a secret, Infinitary puts up a card titled with the task that asks, such as "Let “Ship the build” use the App Store Connect key?".
 The card says exactly what would receive it:
 
+- **Why it asks**: why you are asked now, such as this task's first use of the secret.
 - **Secret**: each secret, and the name the program gets it under.
 - **Runs**: the exact command.
 - **Runs inside**: the task's own container or virtual machine, when its commands [run in one](/projects/#working-copies).
@@ -115,7 +116,8 @@ Then choose:
   It is offered only in Infinitary on the computer where your first mate lives.
 - **Not now** refuses, and the next run asks again.
 
-A line above the buttons says how far each one reaches.
+The choices that allow share one **Allow** button, which starts on **Allow for this task** when the card offers it; its arrow opens the others ([Choose which yes](/cards-and-decisions/#choose-which-yes)).
+The line above the button says how far the one it names reaches.
 
 Each allow asks you to confirm first: on a Mac with Touch ID or your password, on Linux with your password, and on Windows with Windows Hello or your Windows password.
 Where Windows Hello is set up, Windows asks for your face, fingerprint or PIN in place of your password.
@@ -155,7 +157,7 @@ The connection keeps its own copy: **Replace** updates it there too, while **For
 
 Your first mate can also give a kept secret to anything else in Settings that takes a key, so you never paste it there:
 
-- a **Web search** service, Gemini under **Live voice**, a decision model and **Usage reporting**
+- a **Web search** service, Gemini or OpenAI under **Live voice**, a decision model and **Usage reporting**
 - the Discord bot, your own Google client and your own app for an MCP server
 - a code host, such as GitLab, and a custom API
 

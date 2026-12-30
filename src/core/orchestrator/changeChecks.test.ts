@@ -1160,7 +1160,7 @@ describe("a neutral check by each host's own rule (INF-4552)", () => {
     const delivery = tasks.get("ab12cd34")?.delivery;
     expect(checkSnapshotSummary(delivery!.checks!)).toMatchObject({
       overall: "green",
-      words: "8 passed · 1 neutral",
+      words: "8 passed\u20031 neutral",
     });
     expect((await service.merges.merge("ab12cd34")).ok).toBe(true);
     expect(fake.calls.filter((call) => call.startsWith("putIn"))).toHaveLength(1);
@@ -1184,7 +1184,7 @@ describe("a neutral check by each host's own rule (INF-4552)", () => {
     expect(delivery?.ciWatch).toBeUndefined();
     expect(checkSnapshotSummary(delivery!.checks!)).toMatchObject({
       overall: "pending",
-      words: "1 passed · 1 waiting to be started",
+      words: "1 passed\u20031 waiting to be started",
     });
     expect(service.checks.reading("ab12cd34")?.overall).toBe("pending");
 

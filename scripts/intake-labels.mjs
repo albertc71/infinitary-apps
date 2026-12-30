@@ -51,7 +51,7 @@ export const REQUIRED = Object.freeze([
  * update to the author's own branch (docs/outside-intake.md, "Carrying it
  * to the merge"): the version the update starts from and the version it pushes.
  */
-const UPDATE_MARK = /<!-- infinitary-crew-update v1 from=([0-9a-f]{40}) to=([0-9a-f]{40}) -->/g;
+const UPDATE_MARK = /^<!-- infinitary-crew-update v1 from=([0-9a-f]{40}) to=([0-9a-f]{40}) -->$/;
 /** GitHub's collaborator permissions that can write to the project. */
 export const WRITERS = new Set(["admin", "write"]);
 /** At most this many updates in a row, so a cycle of marks ends. */
@@ -60,18 +60,16 @@ const MOST_UPDATES = 20;
 /** The hidden last line of a review's comment that passes one exact version (docs/outside-intake.md, "Check starts"). */
 export const passMark = (sha) => `<!-- infinitary-review-pass v1 sha=${sha} -->`;
 
-/** The version a comment passes, or null. The mark counts only alone on the last line, so a comment quoting one passes nothing. */
-export function readPass(body) {
-  const last = String(body ?? "").trimEnd().split("\n").at(-1);
-  return /^<!-- infinitary-review-pass v1 sha=([0-9a-f]{40}) -->$/.exec(last)?.[1] ?? null;
-}
+/** Where a pass and an update mark count, alone: both let a stranger's code run, so a comment quoting one must do nothing. */
+const lastLine = (body) => String(body ?? "").trimEnd().split("\n").at(-1);
 
-/** Every update a comment's marks name, as `{from, to}` pairs. */
+/** The version a comment passes, or null. */
+export const readPass = (body) => /^<!-- infinitary-review-pass v1 sha=([0-9a-f]{40}) -->$/.exec(lastLine(body))?.[1] ?? null;
+
+/** The update a comment's mark names, as a list of one `{from, to}` pair or none. */
 export function readUpdates(body) {
-  return [...String(body ?? "").matchAll(UPDATE_MARK)].map((match) => ({
-    from: match[1],
-    to: match[2],
-  }));
+  const [, from, to] = UPDATE_MARK.exec(lastLine(body)) ?? [];
+  return from ? [{ from, to }] : [];
 }
 
 /**
@@ -80,16 +78,17 @@ export function readUpdates(body) {
  * from its `from` to its `to`, and the updates are followed back from `head`
  * at most MOST_UPDATES deep. Commit authorship is never read: a contributor
  * can write any name on a commit, but cannot write a comment as an account
- * that can write.
+ * that can write. `canWrite` judges a comment's `user` in place of GitHub's
+ * permission alone.
  */
-export async function crewUpdatedFrom({ github, owner, repo, comments, head }) {
+export async function crewUpdatedFrom({ github, owner, repo, comments, head, canWrite }) {
   const marked = comments
-    .map((comment) => ({ login: comment.user?.login, updates: readUpdates(comment.body) }))
-    .filter((each) => each.login && each.updates.length > 0);
+    .map((comment) => ({ user: comment.user, updates: readUpdates(comment.body) }))
+    .filter((each) => each.user?.login && each.updates.length > 0);
   // Most pull requests carry no update; asking GitHub who can write waits for one that does.
   if (!marked.some((each) => each.updates.some((update) => update.to === head))) return [];
   const writes = new Map();
-  const canWrite = async (login) => {
+  canWrite ??= async ({ login }) => {
     if (!writes.has(login)) {
       const { data } = await github.rest.repos.getCollaboratorPermissionLevel({
         owner,
@@ -102,7 +101,7 @@ export async function crewUpdatedFrom({ github, owner, repo, comments, head }) {
   };
   const into = new Map();
   for (const each of marked) {
-    if (!(await canWrite(each.login))) continue;
+    if (!(await canWrite(each.user))) continue;
     for (const update of each.updates) into.set(update.to, [...(into.get(update.to) ?? []), update.from]);
   }
   const found = [];

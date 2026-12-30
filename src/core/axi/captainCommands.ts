@@ -1516,7 +1516,7 @@ async function home(connection: CaptainConnection): Promise<Record<string, unkno
   const rests = WORKING_RESTS.flatMap((rest) => {
     const resting = (lanes.get("working") ?? []).filter((one) => workingRestOf(one) === rest);
     return resting.length > 0
-      ? [` · ${resting.length} ${inLanguage("en", () => WORKING_REST_TITLES[rest])}`]
+      ? [` · ${resting.length} ${inLanguage("en", () => WORKING_REST_TITLES[rest]).toLowerCase()}`]
       : [];
   }).join("");
   const working = moving.slice(0, 10);

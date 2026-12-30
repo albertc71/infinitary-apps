@@ -91,9 +91,19 @@ const isolatedUnit = [
   // Reads as a Mac by mocking @core/platform, which a shared worker may
   // already hold through another file's import.
   "src/main/reset/atStart.test.ts",
+  // Each reads as a Mac by mocking the platform module, which the modules it
+  // loads first would keep for every later file of a shared worker.
+  "src/main/host/electronKeychain.test.ts",
+  "src/main/presence.test.ts",
   // Runs as Windows with its saved Path stood in for by mocking ./platform and
   // ./windowsSavedPath, which a shared worker may already hold through hostEnv.
   "src/core/hostEnv.windowsSavedPath.test.ts",
+  // Stands in for a computer something is mounted on by mocking ./platform,
+  // ./plainFs and node:child_process, which a shared worker may already hold.
+  "src/core/folderMounts.bounded.test.ts",
+  // Stands in for a computer something is mounted on by mocking ../platform and
+  // ../plainFs, which later files of a shared worker would keep.
+  "src/core/reset/finish.test.ts",
   // Counts the resolver's walks by mocking ../claude/claudeTranscript, which a
   // shared worker may already hold through the resolver's other importers.
   "src/core/observe/transcriptSource.test.ts",
@@ -127,6 +137,9 @@ const isolatedUnit = [
   "src/main/view/adminSteps.test.ts",
   // Writes half a step-log line and fails, as on a full disk, by mocking node:fs.
   "src/core/homeMove/handOverJournal.test.ts",
+  // Holds a probe's time limit by mocking node:timers, which a shared worker may
+  // already hold unmocked through diskVolumes.ts's other importers.
+  "src/core/placed/diskVolumes.test.ts",
   // Holds a memory reading's append by mocking node:fs/promises, which a
   // shared worker may already hold through the freeze recorder's importers.
   "src/core/freeze/memoryRecorder.stop.test.ts",

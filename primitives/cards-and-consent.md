@@ -164,7 +164,49 @@ unless a yes runs it with no reviewer (`IntegrationBinding.insteadOfAsking`;
 `docs/integrations.md`,
 "The rules").
 A task's typed yeses carry to the same work: a takeover or retry along `sameWorkLineage` reads them, a follow-up does not.
-Its rules are checked over every case in [`cover.bounded.test.ts`](../src/core/yeses/cover.bounded.test.ts), [`mode.bounded.test.ts`](../src/core/yeses/mode.bounded.test.ts), [`oneCard.bounded.test.ts`](../src/core/forge/providers/github/oneCard.bounded.test.ts), [`sentOnce.bounded.test.ts`](../src/core/yeses/sentOnce.bounded.test.ts) and [`lastingYes.bounded.test.ts`](../src/core/yeses/lastingYes.bounded.test.ts).
+Its rules are checked over every case in [`cover.bounded.test.ts`](../src/core/yeses/cover.bounded.test.ts),
+[`mode.bounded.test.ts`](../src/core/yeses/mode.bounded.test.ts),
+[`oneCard.bounded.test.ts`](../src/core/forge/providers/github/oneCard.bounded.test.ts),
+[`sentOnce.bounded.test.ts`](../src/core/yeses/sentOnce.bounded.test.ts),
+[`lastingYes.bounded.test.ts`](../src/core/yeses/lastingYes.bounded.test.ts),
+[`answerKindWrites.bounded.test.ts`](../src/core/yeses/answerKindWrites.bounded.test.ts) and,
+for the reviews and critiques the app starts,
+[`hostReviewWrites.bounded.test.ts`](../src/core/orchestrator/hostReviewWrites.bounded.test.ts).
+
+## One Allow button with a menu
+
+Two or more yeses to the same ask that differ only in how far they reach draw as one Allow button with a menu,
+the shape a review button's model menu and a plan approval's settings menu have (`MenuSplit`;
+`docs/task-graph.md`,
+"Settings picked at approval").
+Each yes stays its own card action,
+with its own id,
+effect and checks;
+the host names its kind and its words in one typed field,
+`CardAction.yes` ([`src/shared/allowMenu.ts`](../src/shared/allowMenu.ts)),
+and an agent's card that sets it is refused.
+`allowMenu` is the one reading of those actions: the button's words, the line above the footer and the press all come from it, so they name the same yes.
+
+- **Rows** run from the narrowest yes to the widest, each with one line on what it covers and when it ends; a separator comes before those that last until the person ends them.
+- **The start** is the card's default action; a card gives the start by where it puts its default, never in the window.
+- **A pick starts nothing.**
+  It changes the button's words and the one line above the footer,
+  belongs to that card alone,
+  and is part of its unsent draft,
+  so every window shows it ([`docs/card-authoring.md`](../docs/card-authoring.md),
+  "Unsent picks follow you").
+  Delete on the chevron goes back to the start, and so does a revision that no longer offers the pick.
+- **The press** sends the picked action's own id with the offer it was drawn from; `CardActions` refuses one from an older drawing as `action-changed`, whatever the card offers now.
+- **A yes left out** by a setting, a policy or the computer the card is read on stays as a dim row with why (`without`); any other yes the card cannot offer has no row.
+- **One yes** draws as a plain button, with the same line above it only where a dim row stands beside it.
+- **Older windows and the phone apps** read the same actions as separate buttons, with the body's own lines on their reach; a window that draws the menu hides those lines (`ALLOW_LINES_HIDDEN`).
+
+A merge, an action gate's question, a crewmate's own consent card, a site sign-in and a place's own question keep their buttons: their choices differ in what happens, not in how long one yes lasts.
+[`allowMenu.bounded.test.ts`](../src/core/orchestrator/allowMenu.bounded.test.ts) runs every set of the three kinds Only this time, For this task and Always, with no dim row,
+each start,
+pick and revision, through the real press:
+it gives the yes the button names,
+and never one the current card does not offer.
 
 ## Compositions
 

@@ -34,7 +34,8 @@ name: ci
 # checks' release notes check, install and pnpm check after finding that
 # version, measured from it, and skips every other step: the batch's own run
 # checks it with every change beside it once it joins (docs/testing.md, "A
-# pushed branch"). A pull request runs the same jobs on its merge commit:
+# pushed branch"). A request for the branch check runs the typecheck there
+# too. A pull request runs the same jobs on its merge commit:
 # another person's, or a task's own from before it.
 # A batch pull request skips them, since batch-pull-request.yml runs the swept
 # batch on that version.
@@ -123,7 +124,8 @@ env:
 # The branch check's four jobs run on every pushed task branch and pull
 # request, including release notes, and on a branch built on a batch's or a
 # practice version each stops after its base step, except that the code
-# checks still read its release note, install and run pnpm check. A request
+# checks still read its release note, install and run pnpm check, and on a
+# request the typecheck. A request
 # runs the code checks and the build; one that names branch_check runs the
 # branch check as a push of its branch does, and is what a diagnostic branch
 # asks for when it needs it.
@@ -285,7 +287,8 @@ jobs:
       # moved on, or a practice version the batch line told it to rebuild on
       # (INF-8389), and names it as the step's `batch` output. Every later
       # step but the code checks' job order step, setup, release notes check,
-      # install and pnpm check skips on it: the batch's own run checks the branch with every
+      # install, pnpm check and, on a request, typecheck skips on it: the
+      # batch's own run checks the branch with every
       # change beside it once it joins, its phone contract flag included
       # (batch-checks.yml's notes job; docs/testing.md, "A pushed branch"). A
       # branch that also
@@ -388,8 +391,13 @@ jobs:
         id: reach-parts
         if: ${{ steps.base.outputs.reused == '' && (github.event_name != 'workflow_dispatch' || inputs.branch_check) && steps.base.outputs.batch == '' }}
         run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --later-parts
+      # On a batch's or practice version a push leaves the typecheck to the
+      # batch, and a request for the branch check runs it: only that request
+      # tells pnpm check below the version, so the version's stale generated
+      # files leave no failed check beside the typecheck
+      # (docs/testing/stale-generated-files.md, "The typecheck on a version").
       - run: pnpm typecheck
-        if: ${{ steps.base.outputs.reused == '' && steps.base.outputs.batch == '' }}
+        if: ${{ steps.base.outputs.reused == '' && (steps.base.outputs.batch == '' || github.event_name == 'workflow_dispatch') }}
       # In a session of its own, as every step here that runs tests: GitHub's
       # hosted machine keeps its runner in one process group with every step,
       # so a test that hangs up, stops or kills its own group would take the

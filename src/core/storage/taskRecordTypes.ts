@@ -493,9 +493,14 @@ export type QueueApprovalRemoval = Pick<MergeAuthorization, "target" | "review">
  * A plan card's critique (#426, docs/delivery-rigor.md "Critiquing a plan").
  * `shown` is the plan card up now and its version, a digest of what the
  * planner wrote on it; `run` is the newest critique and the version it read.
+ * `drawnOn` is the card its block is on and the version there now: the plan
+ * card up, and still that card once a later version is no ready plan, such
+ * as one that asks a question. A record from before it was kept has none,
+ * and its card is `shown`.
  */
 export type PlanCritique = {
   shown?: { cardId: string; version: string };
+  drawnOn?: { cardId: string; version: string };
   run?: PlanCritiqueRun;
 };
 
@@ -507,8 +512,12 @@ export type PlanCritiqueRun = {
   reviewId?: string;
   /** The model the critique runs on, by its label. */
   model?: string;
-  /** Findings by seriousness, once its verdict is in. */
+  /** Findings by seriousness, once its verdict is in; all a run from before `findings` kept. */
   counts?: { serious: number; worthRaising: number };
+  /** What it raised, whole, once its verdict is in, which the card's Critique block draws from. */
+  findings?: import("@shared/planCritique").PlanCritiqueFinding[];
+  /** The version the card was at when the verdict landed: a later one was revised after it. */
+  toldVersion?: string;
   /**
    * Why it did not run: no model could take it, the model picked on the
    * button cannot take it now (`miss` says why), it stopped before reporting,
@@ -533,7 +542,7 @@ export type PlanCritiqueRun = {
 };
 
 /** What a second read's run keeps, a critique's or an advice's (`secondReads.ts`). */
-export type SecondReadRun = Omit<PlanCritiqueRun, "cardId" | "counts">;
+export type SecondReadRun = Omit<PlanCritiqueRun, "cardId" | "counts" | "findings" | "toldVersion">;
 
 /**
  * One Review finding card's advice (docs/delivery-rigor.md, "Advising on

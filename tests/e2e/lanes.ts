@@ -58,6 +58,7 @@ export const APPLICATION_SUITES = [
   "computer-work-hours-row.spec.ts",
   "continued-merge.spec.ts",
   "conversation-new-card.spec.ts",
+  "build-menu.spec.ts",
   "crew-review-window.spec.ts",
   "discord-events-hold.spec.ts",
   "firstmate-card-reach.spec.ts",

@@ -697,11 +697,14 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // The Android app's Play release (docs/android.md, "Releases on Google Play"): the upload key and Play's
     // service account never reach the fleet, and its tag job's token alone may write.
     "android-release.yml:resolve",
+    // It holds an Actions write token, to start the source's own Android check.
+    "android-release.yml:fix-lane",
     "android-release.yml:bundle",
     "android-release.yml:upload",
     "android-release.yml:internal",
     "android-release.yml:tag",
     "android-release.yml:move",
+    "android-release.yml:step",
     "android-play-pictures.yml:build",
     "android-play-pictures.yml:capture",
     "android-play-pictures.yml:listing",
@@ -784,6 +787,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // The check images' Android SDK fill, hosted like the emulator that restores it.
     "check-images.yml:android-sdk",
     "android.yml:journeys",
+    "android.yml:older-android",
     // The release launch check, which the Android check and the Play release call: its emulator needs the hosted
     // image's KVM, and the release runs it on the signed bundle off the fleet.
     "android-release-launch.yml:build",
@@ -875,7 +879,14 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "intake-shadow.yml:draft",
     "intake-shadow.yml:check",
     "intake-shadow.yml:judge",
+    "intake-shadow.yml:close",
     "intake-shadow.yml:gate",
+    "intake-shadow.yml:keep-digests",
+    "intake-closing.yml:list",
+    "intake-closing.yml:read",
+    "intake-closing.yml:close",
+    "intake-closing.yml:gate",
+    "intake-closing.yml:keep",
     "intake-shadow.yml:keep-cursor",
     // The registry's jobs, which read strangers' submissions, some beside the
     // review's sign-in or a write token (docs/public-ci.md, "The registry").

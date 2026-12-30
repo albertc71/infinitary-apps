@@ -230,6 +230,7 @@ Un proyecto que solo se aloja en la computadora donde vive tu primer oficial ofr
 Cuando un cambio está listo, su tripulante te trae una tarjeta de fusión.
 El botón de la tarjeta dice lo que hace, como **Fusionar la solicitud de incorporación de cambios**, **Fusionar la rama** o **Fusionar en el próximo lote**.
 Si las comprobaciones todavía están en curso, el botón dice **Fusionar cuando se superen las comprobaciones**, e Infinitary fusiona cuando se superen.
+En GitHub, para una solicitud de incorporación de cambios cuentan las ejecuciones de flujos de trabajo que inició ella misma y las que inició una inserción en su propia rama; una ejecución iniciada a mano o según un horario ni frena su fusión ni la permite.
 
 En un proyecto con solicitudes de incorporación de cambios por lotes, el panel **Lotes** te deja llevar sus lotes a mano, y tu primer oficial hace lo mismo cuando se lo pides.
 **Empezar ahora** empieza el lote en espera antes de que termine la espera entre lotes.

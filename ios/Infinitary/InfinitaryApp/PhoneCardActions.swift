@@ -237,6 +237,7 @@ extension PhoneCardPane {
         host.onQuestioned = { step in if shown { followQuestion(step) } }
         // INF-3110: a card beside the shown one keeps its body out of accessibility, which a hidden view above it cannot do.
         host.aside = !shown; factsHost?.aside = !shown
+        host.capture?.pane(front: shown && visible && !card.isPast && card.value["ended"] == .null)
         // INF-4353: a body the row kept loaded beside the shown card drew with no pane listening, so its drawing never
         // came to tell it how the notes stand, and its frame took no Annotate. The pane tells it now; a body still
         // loading hears it when it draws.

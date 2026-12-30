@@ -18,6 +18,7 @@ import type { LiveRunFacts } from "../placed/graphicsRunNotice";
 import type { SecretAnswerFacts, SecretUseConsent } from "../secrets/requesters";
 import type { EndedUseReceipt } from "../secrets/requests";
 import { LOCAL_MACHINE_ID, type ModelSession, type SessionEvent } from "../session/session";
+import { FROM_FIRSTMATE } from "../storage/inboxStore";
 import { withoutOutsideWords } from "../storage/outsideDataScrub";
 import type { TaskRecord } from "../storage/taskRecords";
 import { entryNote, inputNote } from "../tasks/crewTranscript";
@@ -1073,7 +1074,13 @@ export class CrewSteer {
         message = renderWake(durable);
         notice = "";
       }
-      if (response?.mode !== "expected") return this.enqueueSteer(taskId, durable);
+      // A card's outcome steered as the first mate's is no message of theirs.
+      if (response?.mode !== "expected")
+        return this.enqueueSteer(
+          taskId,
+          durable,
+          given.actor === "firstmate" && given.via !== "card",
+        );
       const requested = this.core.options.inbox.requestResponse(
         taskId,
         renderWake(body),
@@ -1301,12 +1308,15 @@ export class CrewSteer {
 
   /**
    * A steer's durable row. A host steer that goes out once per fact (the
-   * check watch's) records its name with the row (`enqueueSteerOnce`).
+   * check watch's) records its name with the row (`enqueueSteerOnce`), and
+   * so does one the app sends for the first mate (a kept direction): that is
+   * no question of theirs, so it never carries their mark.
    */
-  private enqueueSteer(taskId: string, body: WakeBody): number {
+  private enqueueSteer(taskId: string, body: WakeBody, fromFirstmate: boolean): number {
+    const { inbox } = this.core.options;
     return typeof body !== "string" && body.once !== undefined
-      ? this.core.options.inbox.enqueueSteerOnce(taskId, { ...body, once: body.once })
-      : this.core.options.inbox.enqueue(taskId, body);
+      ? inbox.enqueueSteerOnce(taskId, { ...body, once: body.once })
+      : inbox.enqueue(taskId, body, undefined, fromFirstmate ? FROM_FIRSTMATE : undefined);
   }
 
   /**
@@ -1367,8 +1377,8 @@ export class CrewSteer {
     const input = candidates.length === 1 ? candidates[0] : undefined;
     if (!input) return;
     task.turn.noteHeard(input);
-    task.heardRows ??= new Set();
-    for (const row of input.rows) task.heardRows.add(row);
+    task.heardRows ??= new Map();
+    for (const row of input.rows) task.heardRows.set(row, this.core.now());
     markNoticesRead(this.core.options.inbox, input.rows);
     input.taken?.();
     // A prompt an earlier run handed has no words here: its read places it by its entry alone, and

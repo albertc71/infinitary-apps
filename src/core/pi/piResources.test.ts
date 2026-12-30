@@ -338,7 +338,7 @@ describe("the plan-to-build handoff reaches every agent that acts on it", () => 
     const facts = [
       "Save and defer keeps the agreed plan for later, starts nothing, and authorizes no build",
       "reuses the plan's planned successor, or else files one with create_task, on request",
-      'titled "Build the saved plan: …", with the plan as basis, the implement constraint',
+      'titled "Build the saved plan: …", with the plan as basis, kind implement, the implement constraint',
       "never a second, and with no card or reminder",
       "Abandon files nothing.",
       "The captain's Start on a saved build, or their words to build it, authorizes it",

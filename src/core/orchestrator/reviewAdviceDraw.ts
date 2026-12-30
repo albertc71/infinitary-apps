@@ -8,6 +8,7 @@ import { ADVICE_BLOCK, ADVICE_LINE } from "@shared/quietRevision";
 import { CARD_CHOICE_QUESTION, REVIEW_ADVICE_ACTION } from "@shared/reviewAdvice";
 import type { ReviewAdvice, ReviewAdviceRun } from "../storage/taskRecordTypes";
 import {
+  asSentence,
   type OutcomeBlock,
   type OutcomeRow,
   outcomeBlock,
@@ -393,12 +394,6 @@ function finishedBlock(
     },
   };
 }
-
-/** A model's words with their full stop, since the app's own sentence follows them. */
-const asSentence = (words: string): string => {
-  const text = words.trim();
-  return text && !/[.!?。！？…]$/.test(text) ? `${text}.` : text;
-};
 
 /** What advice with no verdict says: who is reading, or why it did not run. */
 const unfinishedWords = (run: ReviewAdviceRun): Parameters<typeof unfinishedFact>[1] => ({

@@ -402,6 +402,7 @@
     "plural": "count",
     "other": "ほか{count}件"
   },
+  "recordFolderHoldsMount": "{folder} はそのまま残します。ディスクまたはフォルダがまだマウントされている可能性があるためです。",
   "recordFromCommand": "{words}（{command} から）",
   "recordFromCommandStop": "{words}（{command} から）",
   "recordFromPanel": "{words}（{panel} パネルから）",
@@ -480,6 +481,8 @@
     "other": "ナレッジ{count}件"
   },
   "recordMoreValidation": "実地検証",
+  "recordMountsStill": "ディスクまたはフォルダがまだそこにマウントされています",
+  "recordMountsUnread": "そこにディスクまたはフォルダがマウントされているかどうかをアプリが確認できませんでした",
   "recordMoveCancel": "移動をキャンセル",
   "recordMoveCancelling": "移動を取り消しています。{computer} が確認すると {computer} に残ります。それまでメッセージは待機します。",
   "recordMoveCancellingHere": "移動を取り消しています。このコンピューターが確認すると、このコンピューターに残ります。それまでメッセージは待機します。",
@@ -522,6 +525,7 @@
   "recordNoteAwayCopyBackSaved": "{computer} が戻りました：このタスクの実行は止まり、そこに残した作業コピーはそのまま残ります。まだマージされていなかった内容は{here} {ref} に保存されています",
   "recordNoteAwayCopyRemovedNothing": "このタスクが {computer} に残した作業コピーはそこで削除されました。まだマージされていない内容はありませんでした",
   "recordNoteAwayCopyRemovedSaved": "このタスクが {computer} に残した作業コピーはそこで削除されました。まだマージされていなかった内容は{here} {ref} に保存されたままです",
+  "recordNoteCopyKeptMounts": "作業コピーを残しました：{why}",
   "recordNoteCrewAnotherComputer": "別のコンピューター",
   "recordNoteCrewAnsweredAskAgain": "乗組員に代わって {tool} に「もう一度尋ねてください」と応答しました：{waited} の間、応答がありませんでした",
   "recordNoteCrewAnsweringAgain": {
@@ -812,6 +816,7 @@
   "recordNoteTaskBacklogFirstmateWhy": "一等航海士が、開始済みのこのタスクをバックログに戻しました。作業は保存されており、あなたの指示を待ちます。{why}",
   "recordNoteTaskBacklogYou": "あなたが、開始済みのこのタスクをバックログに戻しました。作業は保存されており、あなたの指示を待ちます。",
   "recordNoteTaskBacklogYouWhy": "あなたが、開始済みのこのタスクをバックログに戻しました。作業は保存されており、あなたの指示を待ちます。{why}",
+  "recordNoteTaskCachesMounts": "ビルドキャッシュを残しました：{why}",
   "recordNoteTaskCaptainStop": "このタスクを待たせるようあなたが頼んだことを、一等航海士が記録しました。再び開始するまで停止したままです。",
   "recordNoteTaskConfirmationCorrected": "あなたが以前の確認を訂正しました。すでに進んだ作業は元に戻りません。",
   "recordNoteTaskConversationFolded": "会話を要約にまとめました",
@@ -863,6 +868,7 @@
   "recordNoteTaskLeftoverUnnamedProgramSurvived": "プログラム（{pid}）はまだ実行中です",
   "recordNoteTaskLeftoversAtClose": "終了時の残りもの：{part}。",
   "recordNoteTaskLeftoversAtCloseKept": "終了時：{part}。",
+  "recordNoteTaskLeftoversMounts": "残りのファイルを残しました：{why}",
   "recordNoteTaskLeftoversRemoved": {
     "plural": "count",
     "other": "残りのファイルを削除しました：乗組員が残した{count}件、{size}"
@@ -898,7 +904,7 @@
   "recordNoteTaskUpdatedFrom": "更新：{changes}（{direction} による）",
   "recordNoteTaskValidation": "実地検証：{kind}",
   "recordNoteTaskValidationAnswered": "あなたが実地検証の依頼に回答しました",
-  "recordNoteTaskValidationConsent": "実地検証：{kind} · {consent}",
+  "recordNoteTaskValidationConsent": "実地検証：{kind}\u2003{consent}",
   "recordNoteTaskValidationDecision": "判断",
   "recordNoteTaskValidationEffectState": "効果の状態",
   "recordNoteTaskValidationPlan": "計画",
@@ -984,7 +990,7 @@
   "recordShowCard": "カードを表示",
   "recordShowEarlier": {
     "plural": "count",
-    "other": "以前の項目を表示 · {count}"
+    "other": "以前の項目を表示\u2003{count}"
   },
   "recordSourceGone": "この過去の出典はもう利用できません。",
   "recordStart": "開始",
@@ -1015,7 +1021,7 @@
   "recordToldCrewmate": "乗組員に伝えました：{words}",
   "recordToldCrewmateSomething": "乗組員に何かを伝えました。",
   "recordTryAgain": "もう一度試す",
-  "recordUndated": "日付なし · {summary}",
+  "recordUndated": "日付なし\u2003{summary}",
   "recordUnlinkedBlockedBy": "「{title}」の待ちを解除",
   "recordUnlinkedDiscoveredFrom": "「{title}」はフォローアップではなくなりました",
   "recordUnlinkedRelated": "「{title}」との関連を解除",
@@ -1023,7 +1029,7 @@
   "recordUnreadable": "この記録を読み取れませんでした。",
   "recordUseConcept": "概念",
   "recordUseCurrentRevision": "改訂{revision}を使用（現在の改訂）",
-  "recordUseEarlierRevision": "改訂{revision}を使用 · 現在は改訂{current}",
+  "recordUseEarlierRevision": "改訂{revision}を使用、現在は改訂{current}",
   "recordUseFinding": "知見",
   "recordUseRetired": "その後廃止",
   "recordUsesMore": {

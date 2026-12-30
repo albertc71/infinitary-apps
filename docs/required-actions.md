@@ -324,7 +324,7 @@ beside Queued while a wait holds its card,
 "… after …" an event or "… once this work is done:
 …",
 and beside Waiting on you once put off with nothing set,
-"Put off · nothing is set to bring its card back";
+"Put off nothing is set to bring its card back";
 an older home sends no way back and keeps "Waiting for prerequisites".
 The wait clears to the same card: no second step and no automation rule.
 

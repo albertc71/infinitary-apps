@@ -322,6 +322,8 @@ export class PlacedSession implements ModelSession {
         (error: unknown) => {
           if (this.prompts.get(orderId) !== asked) return;
           this.prompts.delete(orderId);
+          // Refused with no turn begun there: no model read it, so a close hands its rows back.
+          this.unreadPrompt = asked.turn === undefined;
           reject(error instanceof Error ? error : new Error(String(error)));
         },
       );

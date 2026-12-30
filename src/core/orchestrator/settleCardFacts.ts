@@ -40,6 +40,7 @@ import {
   runningForSaid,
 } from "@shared/checksSpan";
 import { type FactDotState, factDotSvg } from "@shared/factDot";
+import { FACT_GAP } from "@shared/factGap";
 import { sameRequestLink } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
 import { overrideCellSaid, overrideRestSaid, standingOverride } from "@shared/holds";
@@ -657,7 +658,7 @@ export class SettleFacts {
             : countsSaid;
       const age =
         span?.finishedAt != null
-          ? `<span class="inf-foot-age"> · ${saidMark(checksFinishedAgoSaid(span.finishedAt, now))}</span>`
+          ? `<span class="inf-foot-age">${FACT_GAP}${saidMark(checksFinishedAgoSaid(span.finishedAt, now))}</span>`
           : "";
       const alone = STANDALONE_CHECK_WORDS.has(word);
       // On rest the counts and how long the checks took lead, unless the
@@ -933,11 +934,11 @@ export class SettleFacts {
         link ? `<a href="${link}">${label}</a>` : label,
         undefined,
         draft
-          ? ` · ${saidMark(said("settleChangeDraft"))}`
+          ? `${FACT_GAP}${saidMark(said("settleChangeDraft"))}`
           : // A pull request opened before the task's delivery moved to
             // local-only: the local merge closes it (`landTaskOnce`).
             !opensPullRequest(delivery) && factsDelivery?.prNumber !== undefined
-            ? ` · ${saidMark(said("settleChangeClosesOnMerge"))}`
+            ? `${FACT_GAP}${saidMark(said("settleChangeClosesOnMerge"))}`
             : "",
       );
     }
@@ -954,12 +955,12 @@ export class SettleFacts {
       ref(
         "lines",
         made
-          ? `${changeLinesShortWords(lines.added, lines.deleted)} · ${saidMark(said("settleLinesGenerated", { lines: changeLinesShortWords(made.added, made.deleted) }))}`
+          ? `${changeLinesShortWords(lines.added, lines.deleted)}${FACT_GAP}${saidMark(said("settleLinesGenerated", { lines: changeLinesShortWords(made.added, made.deleted) }))}`
           : changeLinesShortWords(lines.added, lines.deleted),
         made
           ? [
               changeLinesSaid(lines.added, lines.deleted),
-              "·",
+              FACT_GAP,
               said("settleLinesGeneratedRest", {
                 lines: changeLinesSaid(made.added, made.deleted),
               }),
@@ -1609,7 +1610,7 @@ function neverRanThere(names: readonly string[], identity: string): string {
   if (names.length <= CHECK_ROWS && names.every((name) => short.get(name) === name))
     return ` ${saidMark(BATCH_CHECK_SAID.neverRan(names))}`;
   const kinds = checkKinds(names, short).map(({ kind, members }) => {
-    const many = members.length > 1 ? ` · ${members.length}` : "";
+    const many = members.length > 1 ? `${FACT_GAP}${members.length}` : "";
     const row = `${escapeCardText(kind)}${many}`;
     if (members.every(({ name }) => name === kind)) return `<li>${row}</li>`;
     const whole = members.map(({ name }) => `<li>${escapeCardText(name)}</li>`).join("");
@@ -1644,7 +1645,7 @@ const RISK_SAID = {
 
 /**
  * A review's verdict on rest, with the version it read and its risk where
- * they are known, `Passed 0123456 · risk low`, ending its sentence when
+ * they are known, `Passed 0123456  risk low`, ending its sentence when
  * more follows it (`more`).
  */
 function reviewRestSaid(

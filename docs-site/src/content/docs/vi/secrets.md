@@ -93,9 +93,10 @@ Nếu bạn nhờ nó lấy một giá trị, nó sẽ mang đến cho bạn m�
 
 ## Cho phép một lần dùng {#allow-a-use}
 
-Khi một thủy thủ muốn dùng một bí mật, Infinitary đưa ra một thẻ, chẳng hạn “Cấp khóa App Store Connect cho python3?”, với tác vụ đã yêu cầu ở phía trên tiêu đề.
+Khi một thủy thủ muốn dùng một bí mật, Infinitary đưa ra một thẻ có tiêu đề nêu tác vụ yêu cầu, chẳng hạn “Cho phép ‘Phát hành bản dựng’ dùng khóa App Store Connect?”.
 Thẻ cho biết chính xác cái gì sẽ nhận được bí mật:
 
+- **Vì sao hỏi**: vì sao bạn được hỏi lúc này, chẳng hạn đây là lần đầu tác vụ này dùng bí mật đó.
 - **Bí mật**: từng bí mật, và tên mà chương trình nhận nó.
 - **Chạy**: lệnh chính xác.
 - **Chạy trong**: container hoặc máy ảo riêng của tác vụ, khi các lệnh của tác vụ [chạy trong đó](/vi/projects/#working-copies).
@@ -115,7 +116,8 @@ Sau đó hãy chọn:
   Nút này chỉ có trong Infinitary trên máy tính nơi thuyền phó của bạn ở.
 - **Để sau** từ chối, và lần chạy tiếp theo sẽ hỏi lại.
 
-Một dòng phía trên các nút cho biết mỗi nút có phạm vi đến đâu.
+Các lựa chọn cho phép nằm chung trong một nút **Cho phép**, bắt đầu ở **Cho phép trong tác vụ này** khi thẻ có lựa chọn đó; mũi tên của nút mở các lựa chọn khác ([Chọn kiểu cho phép](/vi/cards-and-decisions/#choose-which-yes)).
+Dòng phía trên nút cho biết lựa chọn đang ghi trên nút có phạm vi đến đâu.
 
 Mỗi lần cho phép đều yêu cầu bạn xác nhận trước: trên Mac bằng Touch ID hoặc mật khẩu của bạn, trên Linux bằng mật khẩu của bạn, và trên Windows bằng Windows Hello hoặc mật khẩu Windows của bạn.
 Ở nơi đã thiết lập Windows Hello, Windows hỏi khuôn mặt, vân tay hoặc mã PIN của bạn thay cho mật khẩu.
@@ -155,7 +157,7 @@ Kết nối giữ bản sao riêng: **Thay thế** cũng cập nhật bản sao 
 
 Thuyền phó cũng có thể cấp một bí mật đã giữ cho mọi mục khác trong Cài đặt cần khóa, nên bạn không bao giờ phải dán khóa vào đó:
 
-- một dịch vụ **Tìm kiếm trên web**, Gemini trong **Giọng nói trực tiếp**, một mô hình quyết định và **Báo cáo sử dụng**
+- một dịch vụ **Tìm kiếm trên web**, Gemini hoặc OpenAI trong **Giọng nói trực tiếp**, một mô hình quyết định và **Báo cáo sử dụng**
 - bot Discord, ứng dụng khách Google của riêng bạn và ứng dụng của riêng bạn cho một máy chủ MCP
 - một máy chủ mã nguồn, như GitLab, và một API tùy chỉnh
 

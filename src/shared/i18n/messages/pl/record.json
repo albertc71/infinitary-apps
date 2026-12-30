@@ -444,6 +444,7 @@
     "many": "jeszcze {count}",
     "other": "jeszcze {count}"
   },
+  "recordFolderHoldsMount": "{folder} pozostaje na miejscu, bo może tam być jeszcze zamontowany dysk lub folder.",
   "recordFromCommand": "{words} Przez polecenie {command}.",
   "recordFromCommandStop": "{words}. Przez polecenie {command}.",
   "recordFromPanel": "{words} Z panelu {panel}.",
@@ -531,6 +532,8 @@
     "other": "wiedza {count}"
   },
   "recordMoreValidation": "sprawdzenie na żywo",
+  "recordMountsStill": "jest tam jeszcze zamontowany dysk lub folder",
+  "recordMountsUnread": "aplikacja nie mogła ustalić, czy jest tam zamontowany dysk lub folder",
   "recordMoveCancel": "Anuluj przeniesienie",
   "recordMoveCancelling": "Anulowanie przeniesienia: zadanie zostaje na komputerze {computer}, gdy tylko {computer} to potwierdzi. Do tego czasu wiadomości do niego czekają.",
   "recordMoveCancellingHere": "Anulowanie przeniesienia: zadanie zostaje na tym komputerze, gdy tylko ten komputer to potwierdzi. Do tego czasu wiadomości do niego czekają.",
@@ -579,6 +582,7 @@
   "recordNoteAwayCopyBackSaved": "{computer} wrócił: nie wykonuje już tego zadania, a pozostawiona tam kopia robocza zostaje na miejscu; to, czego w niej nigdy nie scalono, zapisano {here} w {ref}",
   "recordNoteAwayCopyRemovedNothing": "Kopia robocza, którą to zadanie zostawiło na {computer}, została tam usunięta; nie było w niej nic niescalonego",
   "recordNoteAwayCopyRemovedSaved": "Kopia robocza, którą to zadanie zostawiło na {computer}, została tam usunięta; to, czego w niej nigdy nie scalono, pozostaje zapisane {here} w {ref}",
+  "recordNoteCopyKeptMounts": "zachowano kopię roboczą: {why}",
   "recordNoteCrewAnotherComputer": "inny komputer",
   "recordNoteCrewAnsweredAskAgain": "na wywołanie {tool} odpowiedziano członkowi załogi „zapytaj ponownie”: przez {waited} nie było odpowiedzi",
   "recordNoteCrewAnsweringAgain": {
@@ -890,6 +894,7 @@
   "recordNoteTaskBacklogFirstmateWhy": "Twój pierwszy oficer przeniósł to uruchomione zadanie z powrotem do backlogu. Jego praca jest zachowana, a zadanie czeka na twoje polecenie. {why}",
   "recordNoteTaskBacklogYou": "Uruchomione zadanie przeniesione przez ciebie z powrotem do backlogu. Jego praca jest zachowana, a zadanie czeka na twoje polecenie.",
   "recordNoteTaskBacklogYouWhy": "Uruchomione zadanie przeniesione przez ciebie z powrotem do backlogu. Jego praca jest zachowana, a zadanie czeka na twoje polecenie. {why}",
+  "recordNoteTaskCachesMounts": "zachowano pamięci podręczne kompilacji: {why}",
   "recordNoteTaskCaptainStop": "Twój pierwszy oficer zapisał twoją prośbę, aby to zadanie poczekało. Pozostaje zatrzymane, dopóki nie zostanie ponownie uruchomione.",
   "recordNoteTaskConfirmationCorrected": "Twoja poprawka wcześniejszego potwierdzenia. Nie cofa ona pracy, która już poszła dalej.",
   "recordNoteTaskConversationFolded": "rozmowę zwinięto do podsumowania",
@@ -947,6 +952,7 @@
   "recordNoteTaskLeftoverUnnamedProgramSurvived": "program ({pid}) nadal działa",
   "recordNoteTaskLeftoversAtClose": "Pozostałości przy zamknięciu: {part}.",
   "recordNoteTaskLeftoversAtCloseKept": "Przy zamknięciu: {part}.",
+  "recordNoteTaskLeftoversMounts": "zachowano pozostałe pliki: {why}",
   "recordNoteTaskLeftoversRemoved": {
     "plural": "count",
     "one": "usunięto pozostałe pliki: {count} rzecz pozostawiona przez członka załogi, {size}",
@@ -988,7 +994,7 @@
   "recordNoteTaskUpdatedFrom": "zaktualizowano: {changes}, zgodnie z {direction}",
   "recordNoteTaskValidation": "Sprawdzenie na żywo: {kind}",
   "recordNoteTaskValidationAnswered": "Twoja odpowiedź na prośbę o sprawdzenie na żywo",
-  "recordNoteTaskValidationConsent": "Sprawdzenie na żywo: {kind} · {consent}",
+  "recordNoteTaskValidationConsent": "Sprawdzenie na żywo: {kind}\u2003{consent}",
   "recordNoteTaskValidationDecision": "decyzja",
   "recordNoteTaskValidationEffectState": "stan efektów",
   "recordNoteTaskValidationPlan": "plan",
@@ -1101,10 +1107,10 @@
   "recordShowCard": "Pokaż kartę",
   "recordShowEarlier": {
     "plural": "count",
-    "one": "Pokaż wcześniejsze · {count}",
-    "few": "Pokaż wcześniejsze · {count}",
-    "many": "Pokaż wcześniejsze · {count}",
-    "other": "Pokaż wcześniejsze · {count}"
+    "one": "Pokaż wcześniejsze\u2003{count}",
+    "few": "Pokaż wcześniejsze\u2003{count}",
+    "many": "Pokaż wcześniejsze\u2003{count}",
+    "other": "Pokaż wcześniejsze\u2003{count}"
   },
   "recordSourceGone": "To historyczne źródło nie jest już dostępne.",
   "recordStart": "Uruchom",
@@ -1135,7 +1141,7 @@
   "recordToldCrewmate": "Twoja wiadomość do członka załogi: {words}",
   "recordToldCrewmateSomething": "Twoja wiadomość do członka załogi.",
   "recordTryAgain": "Spróbuj ponownie",
-  "recordUndated": "Bez daty · {summary}",
+  "recordUndated": "Bez daty\u2003{summary}",
   "recordUnlinkedBlockedBy": "nie jest już zablokowane przez zadanie „{title}”",
   "recordUnlinkedDiscoveredFrom": "zadanie „{title}” nie jest już zadaniem pochodnym",
   "recordUnlinkedRelated": "nie jest już powiązane z zadaniem „{title}”",
@@ -1143,7 +1149,7 @@
   "recordUnreadable": "Nie udało się odczytać tego wpisu.",
   "recordUseConcept": "Pojęcie",
   "recordUseCurrentRevision": "użyto rewizji {revision}, aktualnej",
-  "recordUseEarlierRevision": "użyto rewizji {revision} · aktualna rewizja {current}",
+  "recordUseEarlierRevision": "użyto rewizji {revision}, aktualna rewizja {current}",
   "recordUseFinding": "Ustalenie",
   "recordUseRetired": "od tego czasu wycofane",
   "recordUsesMore": {

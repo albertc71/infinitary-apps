@@ -150,7 +150,7 @@ Một quy tắc áp dụng cho các tác vụ thuộc mọi dự án trên máy 
 Một trình duyệt dùng một trang đã đăng nhập chỉ mở trang đó và các trang đăng nhập mà nó đã đi qua; mọi trang khác mở ở trạng thái chưa đăng nhập.
 Một tác vụ giữ các trang đã đăng nhập mà nó được dùng khi trình duyệt của nó tự dừng hoặc ứng dụng khởi động lại, cho đến khi bạn nhấn **Dừng trình duyệt** hoặc tác vụ đóng.
 Khi bạn đăng nhập vì bất kỳ lý do nào khác, chẳng hạn sau khi tự nhấn **Tiếp quản**, việc đăng nhập thường chỉ kéo dài cho đến khi trình duyệt đó dừng.
-Dòng dưới trang cho biết trường hợp nào, chẳng hạn “tạm thời · giữ những gì bạn đã đăng nhập cho đến khi trình duyệt dừng”.
+Dòng dưới trang cho biết trường hợp nào, chẳng hạn “tạm thời giữ những gì bạn đã đăng nhập cho đến khi trình duyệt dừng”.
 
 Mỗi máy tính giữ các đăng nhập riêng, và không đăng nhập nào được sao chép sang máy tính khác hay vào một tệp.
 Chúng nằm trong hồ sơ trình duyệt của máy tính đó, không nằm trong kho lưu trữ được bảo vệ, nên chúng an toàn đúng bằng mức an toàn của tài khoản đăng nhập và ổ đĩa của chính máy tính đó.

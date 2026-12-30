@@ -5,6 +5,7 @@ import { onTestFinished } from "vitest";
 import { taskBrowserLimit } from "../../src/core/browser/browserLimit";
 import type { ConnectionGuardOptions } from "../../src/core/browser/connectionGuard";
 import type { BrowserNode } from "../../src/core/browser/outline";
+import type { ProjectServer } from "../../src/core/browser/projectServer";
 import {
   type BrowserReturned,
   type BrowserSlotFree,
@@ -406,6 +407,8 @@ export function harness(
     installedOnly?: TaskBrowsersOptions["installedOnly"];
     /** The organization's rules for the browser (docs/task-browser.md, "An organization's rules"); none when absent. */
     rules?: TaskBrowsersOptions["rules"];
+    /** Whether an administrator turned task browsers off (docs/task-browser.md, "When an administrator turns task browsers off"); on when absent. */
+    disabled?: TaskBrowsersOptions["disabled"];
     /** Why no installed browser opens, as the host refuses an open that may use only one; one opens when absent. */
     installedRefusal?: HostEngineRefused;
     /** Which engine the host says draws each browser's first page; none when absent. */
@@ -517,6 +520,7 @@ export function harness(
     ...(options.privateSites ? { privateSites: options.privateSites } : {}),
     ...(options.installedOnly ? { installedOnly: options.installedOnly } : {}),
     ...(options.rules ? { rules: options.rules } : {}),
+    ...(options.disabled ? { disabled: options.disabled } : {}),
     ...(options.audit ? { audit: options.audit } : {}),
     ...(options.auditing ? { auditing: options.auditing } : {}),
     guard: async (guardOptions) => {
@@ -600,4 +604,30 @@ export function openPopup(opener: FakePage, url: string): FakePage | undefined {
   page.current = url;
   popup.opened(page);
   return page;
+}
+
+/**
+ * Project folders served as the real server does (`serveProjectFolder`,
+ * src/core/browser/projectServer.ts): each on a loopback port of its own,
+ * with whether it was closed. One `refuse` says yes to is not served.
+ */
+export function folderServers(refuse: () => boolean = () => false) {
+  const served: { folder: string; origin: string; closed: boolean }[] = [];
+  const serve = async (folder: string): Promise<ProjectServer> => {
+    if (refuse()) throw new Error("no port to listen on");
+    const record = {
+      folder,
+      origin: `http://127.0.0.1:${41_000 + served.length}`,
+      closed: false,
+    };
+    served.push(record);
+    return {
+      folder,
+      origin: record.origin,
+      close: () => {
+        record.closed = true;
+      },
+    };
+  };
+  return { served, serve };
 }

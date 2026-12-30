@@ -25,7 +25,7 @@ The rest holds for all three:
 - When the generators change nothing, nothing runs again, so a failure that comes now and then is not hidden.
 - A branch measured from where it left `main` still fails on a stale file.
 - A check one of the tests starts writes nothing, since the tests beside it read the same files.
-- A plain `ci.yml` request names no version, so its `pnpm check` still fails on one: read its typecheck, and the branch check for the rest.
+- A plain `ci.yml` request names no version, so its `pnpm check` still fails on one: ask for the typecheck as below.
 - An error the first try annotated stays on the run's page, though the job passed.
 
 The generators read the review records since the branch left `main`, but the test jobs take `main`'s ref and the history away before their tests.
@@ -33,6 +33,18 @@ So the base step keeps that commit in the ref `refs/infinitary/left-main` on a b
 and the second try gives the generators both back, then takes them away again before a test runs.
 
 Journeys, the critical path and the Windows-only tests get no second try: the first two run an app already built with the stale file.
+
+## The typecheck on a version
+
+Repo rule: a push of a branch built on such a version leaves the typecheck to the batch.
+A rebuild that owes one ([A conflict repair's gate](../testing.md#a-conflict-repairs-gate)) makes one request, on its own branch once its branch check has ended:
+`POST /repos/{owner}/{repo}/actions/workflows/ci.yml/dispatches` with `{"ref":"<branch>","inputs":{"branch_check":"true"}}`.
+Its code checks run the typecheck beside the steps the push ran.
+They know the version, so their `pnpm check` gets its second try and a stale file leaves no failed check.
+The typecheck itself gets none, since no stale file read so far failed it (INF-21572, INF-21596).
+Made on another branch at the same commit, such as a `tmp/` one, the request runs every step instead ("A pushed branch" in `docs/testing.md`).
+
+## In a rebuild's own commit
 
 A change rebuilt on such a version leaves a file `.gitattributes` marks `linguist-generated` as the version holds it, in a clash too, even when its own sources change what it holds.
 Running its script there would put the other changes' output in its commit, and reverting that commit alone would then leave `main` out of step.
@@ -42,4 +54,6 @@ Any other generated file is regenerated with its script, as on `main`.
 A file carries that mark only when the batch can write it again, since the mark is what lets a combine keep a stale copy.
 The workflow stand-ins are not marked: the batch's push signs in with its run's token, which GitHub lets change no workflow file ([The job order stand-ins](job-order.md)).
 
-Why only after a failure: the generators take about 40 seconds, and of 90 branch checks read on Dec 27, 2026, 28 ran on such a version and none of those failed.
+## Why only after a failure
+
+The generators take about 40 seconds, and of 90 branch checks read on Dec 27, 2026, 28 ran on such a version and none of those failed.

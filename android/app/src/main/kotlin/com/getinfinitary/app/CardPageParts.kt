@@ -68,7 +68,7 @@ internal fun CardHead(card: PhoneCard, keyboardNow: () -> Boolean, keyboardDown:
                 verticalAlignment = Alignment.CenterVertically) {
                 theirs?.let { CardTheirsChip(it, Modifier.weight(1f, fill = false)) }
                 card.firstmateModelChip?.let { label ->
-                    Text(label, style = PhoneFonts.micro, color = palette.secondary, modifier = Modifier
+                    Text(label, style = PhoneFonts.caption, color = palette.secondary, modifier = Modifier
                         .border(1.dp, palette.line, RoundedCornerShape(50))
                         .padding(horizontal = 6.dp, vertical = 2.dp).testTag("card-model"))
                 }
@@ -156,9 +156,12 @@ internal fun ReadsCard(session: PhoneSession, card: PhoneCard, shown: Boolean, i
     LaunchedEffect(read, inReach, card.currentUpdateId) { if (read && inReach) session.markSeen(card) }
 }
 
-/** Feeds Home's chrome the face's scroll while the face is [reading] on the bottom row, and keeps its words in place. */
+/**
+ * Feeds Home's chrome the face's scroll while the face is [reading] on the bottom row, and keeps its words in place through
+ * each move of the bar that [follows] takes.
+ */
 @Composable
-internal fun TellsChromeScroll(chrome: HomeChrome?, reading: Boolean, scroll: ScrollState, density: Float) {
+internal fun TellsChromeScroll(chrome: HomeChrome?, reading: Boolean, scroll: ScrollState, density: Float, follows: (by: Float) -> Boolean) {
     val readerMoves = rememberReaderMoves(scroll)
     val landing = remember(scroll) { mutableStateOf(false) }
     fun HomeChrome.reads(moves: Boolean) = scrolled(scroll.value / density.toDouble(), scroll.maxValue / density.toDouble(), span.toDouble(), moves)
@@ -199,6 +202,6 @@ internal fun TellsChromeScroll(chrome: HomeChrome?, reading: Boolean, scroll: Sc
     // their place while the edges move.
     LaunchedEffect(scroll, reading, chrome) {
         if (!reading || chrome == null) return@LaunchedEffect
-        chrome.holdWords(scroll, density)
+        chrome.holdWords(scroll, density, follows)
     }
 }

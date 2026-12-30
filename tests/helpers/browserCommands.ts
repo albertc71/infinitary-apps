@@ -1,6 +1,6 @@
 import { availableParallelism, loadavg } from "node:os";
 import { basename, join } from "node:path";
-import type { CDPSession, Frame, Page } from "@playwright/test";
+import type { CDPSession, Disposable, Frame, Page } from "@playwright/test";
 import type { WriteAsk } from "@shared/writeAsk";
 import type { BrowserCommand, TestProject } from "vitest/node";
 import type { readerApprovalCard as ReaderApprovalCard } from "../../src/core/orchestrator/forgeApprovalCard";
@@ -29,7 +29,8 @@ import { pageGuardReads } from "./pageGuardReads";
  * own user events (docs/testing.md, "The browser layer"): the media a
  * person's Mac sets (Reduced motion, Reduce transparency), applied to the whole page as the
  * window's Chromium applies the system setting, a reading inside a
- * sandboxed frame the page cannot script, the page's cookies cleared, its
+ * sandboxed frame the page cannot script, frames that start without a web
+ * interface an older engine lacks, the page's cookies cleared, its
  * garbage collected, the answers of a home seeded for the test's story, and
  * the journeys' own Playwright helpers read on a plain page
  * (`journeyHelperPages.ts`), and the beat of the page's load clock.
@@ -109,6 +110,27 @@ const evaluateInFrame: BrowserCommand<
   // The function arrives as its source, so the frame evaluates a call of it.
   return found.evaluate(`(${source})(${JSON.stringify(argument ?? null)})`);
 };
+
+/**
+ * Starts every document the page loads from now on, its frames' included,
+ * without the web interfaces named, as an older engine such as Android's
+ * System WebView has them, or with every interface again with `null`. A frame
+ * the page already drew keeps what it started with.
+ */
+const startFramesWithout: BrowserCommand<[interfaces: string[] | null]> = async (
+  { page },
+  interfaces,
+) => {
+  await lackingInterfaces.get(page)?.dispose();
+  lackingInterfaces.delete(page);
+  if (interfaces === null) return;
+  const lacking = await page.addInitScript((names) => {
+    for (const name of names) Reflect.deleteProperty(globalThis, name);
+  }, interfaces);
+  lackingInterfaces.set(page, lacking);
+};
+
+const lackingInterfaces = new WeakMap<Page, Disposable>();
 
 /** The DevTools session each page's finger went down through, until that finger lifts. */
 const fingers = new WeakMap<Page, CDPSession>();
@@ -683,6 +705,7 @@ export const browserCommands = {
   emulateReducedMotion,
   emulateReducedTransparency,
   evaluateInFrame,
+  startFramesWithout,
   holdTouchInFrame,
   pressTouchInFrame,
   releaseTouch,

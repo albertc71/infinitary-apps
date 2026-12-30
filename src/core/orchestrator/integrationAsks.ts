@@ -206,7 +206,12 @@ export class IntegrationAsks {
     const revise = this.up(cardId);
     // Every ask on a host card's own row is that card's, and only they have an asker of their own.
     const host = listed.some((ask) => ask.kind === "integration" && ask.by !== undefined);
-    const owner = { id: taskId, title: task.title };
+    const owner = {
+      id: taskId,
+      title: task.title,
+      shortTitle: task.shortTitle,
+      key: task.key,
+    };
     const reader = task.shape?.unsafe_data_reader === true;
     const first = listed[0];
     const chain = this.live(chainOf(task, first));
@@ -907,7 +912,9 @@ function pagesOf(chain: readonly WriteAsk[]): Map<string, WriteAsk[]> {
 /** Whether a redrawn card reads and acts as the one up: its words and its buttons. */
 function sameDrawing(open: Card, next: Card): boolean {
   const buttons = (card: Card) =>
-    JSON.stringify(card.actions.map((action) => [action.label, action.variant, action.default]));
+    JSON.stringify(
+      card.actions.map((action) => [action.label, action.variant, action.default, action.yes]),
+    );
   return open.body === next.body && buttons(open) === buttons(next);
 }
 

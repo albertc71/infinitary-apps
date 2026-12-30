@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { keepCarriedProxy } from "@core/helper/carriedProxy";
 import { runCli } from "@core/helper/cli";
 import { APP_FRAME_SCHEME } from "@shared/csp";
 import { afterEach, expect, it, vi } from "vitest";
@@ -83,7 +84,7 @@ import { frameScheme } from "./frames/frameScheme";
 import { startOwnDisplay } from "./ownDisplay";
 import { installMainProcessErrorHandlers } from "./processErrors";
 import { STOP_SIGNALS } from "./stopSignals";
-import { prepareWorkMode, runWorkMode } from "./work";
+import { prepareWorkMode, runWorkMode, takeUpWorkProxy } from "./work";
 import { workContext } from "./workContext";
 
 /**
@@ -273,6 +274,31 @@ it.each([
   expect(await prepareWorkMode([command])).toBe(true);
   expect(startOwnDisplay).not.toHaveBeenCalled();
   expect(workContext).not.toHaveBeenCalled();
+});
+
+/**
+ * infinitary-labs/infinitary-apps#2149: a joined computer's service starts its work
+ * with none of the environment the join had, so the work takes up the proxy
+ * kept in the work folder. A run a person starts keeps its own terminal's.
+ */
+it.each([
+  { args: ["run", "--background"], uses: "http://proxy.example.com:8080" },
+  { args: ["run"], uses: "http://terminal.example.com:3128" },
+])("the work mode started as $args uses the proxy $uses", async ({ args, uses }) => {
+  platform.current = "linux";
+  const dataDir = scratchDir("infinitary-work-proxy-");
+  await keepCarriedProxy(dataDir, { HTTPS_PROXY: "http://proxy.example.com:8080" });
+  const context = vi.mocked(workContext)();
+  vi.mocked(workContext).mockReturnValueOnce({ ...context, place: { ...context.place, dataDir } });
+  for (const name of ["NO_PROXY", "no_proxy"]) vi.stubEnv(name, "");
+  vi.stubEnv("HTTPS_PROXY", "http://terminal.example.com:3128");
+  try {
+    await takeUpWorkProxy(args);
+    expect(process.env.HTTPS_PROXY).toBe(uses);
+  } finally {
+    vi.mocked(workContext).mockReset().mockReturnValue(context);
+    vi.unstubAllEnvs();
+  }
 });
 
 /**

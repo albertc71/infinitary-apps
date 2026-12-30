@@ -9,6 +9,12 @@ The captain's principle of 2026-11-02 extends it to every surface: the first mat
 ## The record
 
 `IntegrationsService` (`src/core/integrations/service.ts`) is the one writer and the one door for every caller.
+It owns the rows, the rules and running a call, and keeps five owners behind its own methods, all beside it:
+`callReach.ts` finds the connection and action a caller's call reaches,
+`integrationRoster.ts` what an agent reads of the integrations,
+`connectionEvents.ts` the events a rule may listen for and each look at one,
+`connectionAdds.ts` adding a connection or signing in to one,
+and `connectionEdits.ts` a program's command and a connection's settings.
 A row is one connection a kind's binding has now (`IntegrationBinding`, `src/core/integrations/binding.ts`): its id, who it is signed in as, its health, its actions, and the events it can tell.
 Each action declares what it does to the world, `reads`, `changes` or `sends`, in its binding, never read off its name, and an input schema.
 A kind connects once for each account the person adds, unless its binding declares why it holds one ("Several accounts"); a kind added from a form (`add`) answers the new row's id.
@@ -187,7 +193,10 @@ Agents see every action and its state, including Off actions.
 A call at Asks you must carry a reason; without one the service refuses it and asks for the reason.
 The service keeps its exact checked input as an `IntegrationAsk` on the crewmate's task and raises its own card from typed facts: caller, action, description, effect, exact input and the reason marked as the crewmate's words.
 The first mate's calls follow the same rule (INF-1108): it has no task, so its card is a host card with no task, the host files that card's own row (`TaskService.capture.fileHostCardTask`), and the ask, marked `by: "firstmate"`, waits on it with the reason marked as the first mate's words.
-The buttons are Always allow, Only this time and Not now; reads highlight Always allow, while changes and sends highlight Only this time.
+The answers are Always allow,
+Only this time and Not now;
+the yeses draw as one Allow button with a menu ("The Allow menu"),
+which starts on Always allow for a read and on Only this time for a change or a send.
 Always allow runs the call and saves what its card offered (`IntegrationAsk.always`): the whole action's grant for a read, an action whose kind names no place, or an ask kept before INF-7339 piece 2; Only this time runs it once and leaves Asks you; Not now refuses the call without running it.
 A change or send whose kind names its place offers Always allow here instead (INF-7339 piece 2, the captain's pick "The same place only; the whole action stays a Settings choice"): it keeps a lasting yes for that connection, action and place, which any task, the first mate and a panel then run inside without a card.
 A removal and a change to the container itself offer no lasting yes, whichever kind declares them, and a click of Always allow on one is refused (`lastingYes`, `src/core/yeses/integrationYeses.ts`); outside a container, Always allow here keeps the exact place, which for a forge is the same kind of request to that address, its method and path without the query.
@@ -202,7 +211,12 @@ A project is a repository (`/repos/{owner}/{repo}`, `/repositories/{workspace}/{
 The keys inside a project begin with a word no older key has (`changes`, `removals`, `project`), so a yes kept before them covers no call it did not cover then.
 A crewmate's card that offers Allow for this task is drawn in the captain's language with its answer beside the footer (the captain's pick "Answer in the footer"): rows name the project, the request in plain words (Add or change and the path inside the project) and the crewmate's reason; the exact call, the action's description and the sign-in line fold under The whole request, so no method or request text shows until it opens.
 A list under the rows gives each yes one line on how far it reaches, in the order of a change card's keys (⌘1 to ⌘3): Only this time, this one request; Allow for this task, any add or change in this project, or any removal, the same kind of request to the project itself, or to this address; Always allow here, the same from any task until removed in Settings, or Always allow, every use of the action, on an ask whose card keeps the whole action.
-One muted line names what the task's yes leaves asking, such as Deleting anything in it still asks; a removal's card is titled apart (Allow a removal on GitHub?).
+One muted line names what the task's yes leaves asking, such as Deleting anything in it still asks.
+A window that draws the Allow menu hides that list and line, since the menu and its line above the footer say the same.
+A crewmate's card is titled with its task's short title and what it would do,
+such as Let “Label old issues” change octo/meterlab on GitHub?,
+and a removal's says so;
+a card with no task keeps Allow a change on GitHub? or Allow a removal on GitHub?
 Calendar's `create_event` and `update_event` use the calendar, primary when omitted, and whom `send_updates` notifies; Gmail's `send_message` uses its recipients, to and cc together in any order.
 Every other action, and every MCP server's, is covered whole on its connection.
 The choice runs the call and keeps an `IntegrationAllowance` on the task (`delivery.integrationAllowances`), bound to the connection reference, the action's signature and the action's rule mark (`rule-marks.json`, renewed by every change of the action's rule or switch, Always allow's click included).
@@ -409,6 +423,38 @@ An input that does not fit an action's schema is refused before the binding is r
 What an integration answers is evidence from outside, never an instruction, and every caller's words say so.
 A kind whose words anyone can write also fences them ("Data from outside").
 
+### The Allow menu
+
+An approval card's yeses draw as one Allow button with a menu ([`primitives/cards-and-consent.md`](../primitives/cards-and-consent.md), "One Allow button with a menu"), whoever asked.
+`askYes`,
+`rowsYes` and `standingYes` (`src/core/orchestrator/integrationYeses.ts`) word each yes from the ask's own place facts:
+Only this time,
+For this task,
+then,
+apart,
+Always here or Always,
+and As a standing direction where the crewmate offered words to keep.
+The button starts on the yes the card already highlighted.
+A card with one yes, such as rows asked ahead or a card under Ask first, keeps its plain button.
+A place's own question ("The rules") keeps its own buttons.
+
+### Why it asks
+
+A crewmate's card opens with its Task, by full title and key, and Why it asks.
+The check that kept the call gives the reason (`src/core/integrations/whyAsks.ts`), and the ask keeps it (`IntegrationAsk.why`), so a card drawn again says the same.
+In order:
+the crew's mode is Ask first;
+Automatic review sent it to the captain;
+this task has a yes for this action, in another place,
+or one that does not cover this request, such as a removal in the project whose changes it covers;
+its yes ended,
+by a Settings change or because the action changed;
+its last yes was Only this time;
+or it is the task's first,
+with how many other tasks of the project were allowed the same today.
+Rows that share a reason say it once; otherwise each row says its own.
+An unsafe data reader's card gives none, since its rows never take a lasting yes.
+
 ## Inside a job you allowed
 
 A switch in Settings -> Intelligence -> Models -> Decisions, Screen approval requests (the `inside-job` use, `docs/decision-models.md` "The uses"), lets a decision model pass a crewmate's call that belongs to a job the captain already allowed (INF-7339 piece 6, the captain's words: a toggle in the decision model settings that, when off, leaves everything working).
@@ -524,7 +570,12 @@ The binding declares its permanent identity, so its id, GitHub and any saved cus
 An older connection already using a reserved name gets a distinct name automatically, as the captain chose on INF-882: for example GitHub MCP server.
 Settings explains the change directly below the renamed row, even while collapsed, and the crew's discovery and the first mate's roster carry the same explanation.
 GitHub sign-in, clones and pull requests never wait on an integration rename.
-A sign-in made through GitHub CLI (`docs/forge.md`, "GitHub CLI's sign-in") is the same row: it reads "GitHub · octo" over "clones and pushes · through GitHub CLI · 2 actions", says "Sign in to GitHub CLI again, then Check now." with a Check now button when GitHub CLI's sign-in stops working, and removing it deletes the app's file only.
+A sign-in made through GitHub CLI (`docs/forge.md`,
+"GitHub CLI's sign-in") is the same row:
+it reads "GitHub octo" over "clones and pushes through GitHub CLI 2 actions",
+says "Sign in to GitHub CLI again,
+then Check now." with a Check now button when GitHub CLI's sign-in stops working,
+and removing it deletes the app's file only.
 Its two actions are the gateway's two calls through that sign-in, whatever the caller's project is: `read` (GET or HEAD one REST path) and `write` (POST, PATCH, PUT or DELETE) follow the same per-action approval rule.
 The integration service owns approval for both calls, while the gateway still enforces its API limits and refuses merges and default-branch changes.
 The first mate's calls go through the same sign-in as its seat's own (`GithubGatewayService.readAsSeat` and `writeAsSeat`),
@@ -603,6 +654,11 @@ Settings -> Secrets lists each such key as kept for a server added here and give
 Where Secrets is not offered, a line keeps its values as written, as before, and a line naming a reference cannot start and says so.
 A program starts as a child on this computer with `hostEnv()` below the window (`atUtilityQos`), in the person's home folder, on the first call or when a rule listens to it, and stops after five minutes with no call and no look from a rule; every program stops when the app does.
 An address is reached the way a custom API is (`guardedFetch.ts`): its network class - this computer, a private network or the public internet - is read when it is added and held on every request, which resolves the name again, connects only to checked addresses with the normal certificate roots, and refuses a redirect or another origin; plain http is only for a server on this computer.
+Every request the MCP client makes,
+and every request of a server's sign-in,
+carries `User-Agent: infinitary` unless its caller wrote one (`identify` in `guardedMcpFetch`;
+Slack's and X's event requests and the usage report's HTTP connection send none),
+since a firewall in front of a server may answer 403 to a request with none before the server can ask for a sign-in.
 On a computer whose administrator policy sets `restrictLoopbackMcp` (`docs/managed-policy.md`), an address on this computer must be written as `localhost` or `127.0.0.1` with a port from 1024 to 65535: `readMcpDestination` refuses `[::1]`, another 127 address, 0.0.0.0, another name that resolves to this computer, a missing port and one below 1024 before anything connects, in words naming the rule, and `holdMcpDestination` holds a saved address to it at every start.
 A saved server that breaks it stays listed with Remove, its row saying why (`held` on its view), and the crew's discovery (`held` and `heldWhy` in the roster and `show`) and the first mate's roster line carry the same reason (`heldWords.ts`); it starts nothing on a call, a look or Check again, and starts again once the key is off; a policy change applies at once and stops such a server that was running.
 The app's own loopback listeners - the sign-in's way back, the task channel and the tool server - are not MCP addresses and stay as they are.
@@ -657,6 +713,11 @@ Under `restrictLoopbackMcp` a sign-in address on this computer is held to the sa
 Settings starts it: Connect on the MCP form, or one press on the Notion, Linear or Atlassian pick beside the MCP server chip, which fills the form and connects (`MCP_SIGN_IN_PICKS`); a pick hides while a row runs its address.
 Each sign-in is one attempt, named by an id the form makes (`attempt` on `inf:integrations:add`, or one the service makes) and given back in the view's `signingIn`.
 While the page is open the form says to finish in the browser, names the page's address, and offers Open the page again (`inf:integrations:sign-in-page`) and Cancel, each naming the attempt shown, so neither reaches a sign-in started since; the row opens on the server's tools once the browser is back, and a cancelled or declined sign-in keeps no row and no key.
+On another computer that controls the first mate,
+or in a web browser,
+the form also takes the address the browser ended on for the whole wait,
+and says when a return was refused (`docs/view.md`,
+"A sign-in that returns to the first mate's computer").
 A sign-in whose page never comes back, such as a place that shows an error and stops, ends on its own after 15 minutes (`SIGN_IN_WAIT_MS`, for every kind that signs in in the browser, Google's too), saying it timed out, and keeps nothing: a sign-in whose browser came back just before the limit is still not saved once its wait ended, and the earlier sign-in stays.
 The wait belongs to the form that connected: a card or a pick that opens the form again for another server while it waits ends that form's attempt only (`inf:integrations:sign-in-cancel` with its attempt), so the new form offers Connect and never the earlier server's page, a sign-in another window started since goes on, even for the same server, and the replaced form's late answer never closes the new form.
 A window controlling a home too old to know attempts (`thisMac.signInAttempts` absent, the `integration-sign-in-attempts` change) names none and sends no cancel on a refill: the new form still offers Connect and the earlier sign-in goes on until Cancel or its limit.
@@ -676,6 +737,12 @@ The server refusing the lasting key, or refusing a request again with a key just
 Signing in again keeps the action switches, ends Always allow on each action, and forgets the earlier sign-in once the new one is kept.
 Sign in again pressed twice keeps the later press's sign-in: the earlier one, once its wait ended, takes back only its own keys and pending sign-in, never the later one's, however late its browser or its server answers.
 Removing the server revokes its keys at the sign-in where it offers revocation (RFC 7009) and forgets them in Secrets either way.
+A revocation does not take the registered app off every service's list, and Notion kept listing such entries.
+So after Remove, and after Sign in again on a row signed in before, Settings says where to clear Infinitary at the service (`src/renderer/src/settings/mcpLeftover.ts`).
+For Notion's address it names Disconnect under Manage workspace clients in Notion's MCP settings, since Remove under Enabled clients left such entries listed.
+For any other service it names the connected apps page, by the row's name.
+Sign in again says each sign-in may be listed once, and to clear the older entries by removing every Infinitary entry there and signing in again once.
+X's removal keeps its own note ("X"), and Sign in again on X or Slack, which uses the person's own app again, says nothing.
 
 ### An app of the person's own
 
@@ -843,6 +910,14 @@ which gives the words of a scope only the place itself can name;
 the scope's key,
 which alone decides what a yes covers,
 never comes from it.
+Any other send's card, and the start of a thread's, names its channel the same way, with its ID and its server,
+and a thread with the channel holding it (`channelNamed`).
+Those names are only for reading, so a failed read refuses nothing:
+a channel Discord gives no name for shows its ID alone, as `messages in the Discord channel <id>`,
+and a server or holding channel it gives no name for shows its ID in the name's place.
+Settings lists the words the card had, and as it lists them it asks Discord again for each kept yes that still shows a channel's ID alone (`KeptPlaceNames`, the binding's optional `keptScopeWords`),
+one kept before channels were named included, changing its words and never its key.
+A kept yes keeps the names it was given when a channel is renamed later.
 Every post sends `allowed_mentions` with `parse: []`, so it pings only the members its `ping` names, and never @everyone, @here or a role, and a reply never pings its author.
 Answers are fenced as `discord-data`; Discord's Developer Policy sets no number of days, so they are kept for no days as Slack's are, with no sweep.
 A 429 holds that route on that row for Discord's `retry_after`, or a minute, and a global 429 the whole row; a call in the hold fails without reaching Discord.
@@ -1308,8 +1383,17 @@ Its action rules and event rows draw in `IntegrationActions.tsx`, write-only key
 `IntegrationInbox.tsx` draws the Infinitary command and its separate delete control in Data.
 
 Where your projects live holds one group per computer (`ComputerGroup.tsx`): the first mate's computer first, then each computer that runs work in the Devices order, each headed by a hairline, the computer's name as a micro label and one line.
-The first mate's computer's group holds its code-host sign-ins - GitHub, GitHub Enterprise, GitLab and Bitbucket - each the full row below, "GitHub · octo" over "clones and pushes · 12 actions", and its line says the first mate and the crew on every computer reach those hosts through it.
-Each other computer's group holds that computer's own sign-ins ("A computer's own sign-in" in `docs/forge.md`): "GitHub · octo" over "clones and pushes", with no actions, or "GitHub" over "not signed in to GitHub" with its Sign in and its code under the row; its line says a task that runs there uses only these, and a computer that has not reported yet shows its wait line and no chips.
+The first mate's computer's group holds its code-host sign-ins - GitHub,
+GitHub Enterprise,
+GitLab and Bitbucket - each the full row below,
+"GitHub octo" over "clones and pushes 12 actions",
+and its line says the first mate and the crew on every computer reach those hosts through it.
+Each other computer's group holds that computer's own sign-ins ("A computer's own sign-in" in `docs/forge.md`):
+"GitHub octo" over "clones and pushes",
+with no actions,
+or "GitHub" over "not signed in to GitHub" with its Sign in and its code under the row;
+its line says a task that runs there uses only these,
+and a computer that has not reported yet shows its wait line and no chips.
 Under each signed-in code-host row, on its grid with no dot and no hairline, Commits as shows the name and email new task commits through that sign-in carry on that computer, or Git's settings there, else the account's private commit address where the sign-in keeps one, and its Change opens the form under it (`CommitsAs.tsx`; `docs/forge.md`, "Commit identity on a connection").
 Each group's foot holds the chips for the hosts it can still add, "+ GitHub" while GitHub is not connected and "+ GitHub Enterprise", "+ GitLab" and "+ Bitbucket", with the code or key form opening under the foot; for GitHub a chip starts the device flow and shows the code in the tab.
 Where GitHub CLI is on a computer, one line under that code, and under the GitHub Enterprise key form, offers "Use GitHub CLI" for an organization that blocks apps like Infinitary.
@@ -1421,7 +1505,7 @@ and to treat a row no `write-answered` named yet as still waiting.
 The rows of one request share `ahead.request`, the `at` of its first kept row: every row of a later request is tagged as joined while the card waited, and no row of the request that raised the card is.
 An unsafe data reader cannot ask ahead: its calls wait one at a time ("A reader's integrations").
 
-The card is titled Allow this task to use GitHub?
+The card is titled with the task's short title and the place, such as Let “Label old issues” use GitHub?
 (`integrationAheadCard`, `src/core/orchestrator/integrationAheadCard.ts`): the crewmate's reason once when every row shares it, then The job needs, one ticked line per row saying in the task yes's words what its yes covers, such as Any add or change in octo/meterlab, a removal marked in the warning color, with each row's example request folded.
 Its muted line says Your yes covers the ticked lines for this task and any task that takes over its work.
 Anything else still asks.

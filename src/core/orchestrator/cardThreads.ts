@@ -83,6 +83,7 @@ import type { WakeCard } from "./reportWakes";
 import { requiredActionCard, requiredActionProvenance } from "./requiredActionCard";
 import { openReviewQuestions } from "./reviewCard";
 import { revisionLine } from "./revisionLine";
+import { requestNames, waitingRequestsOn } from "./validationQuestion";
 
 /**
  * A card's thread and every write on someone else's card
@@ -1522,6 +1523,11 @@ export class CardThreads {
     }
     if (raw.taskId && raw.taskId !== card.taskId) {
       return "a contribution keeps the card on its own task; drop task_id.";
+    }
+    const waiting = waitingRequestsOn(task, card.id);
+    if (waiting.length > 0) {
+      // i18n-exempt: a refusal served only to the writer's model, never shown to a person
+      return `it asks the captain about ${requestNames(waiting)}, unanswered, and its buttons answer only the version its author bound to that, so a revision by anyone else would leave it with none that work. Write on its thread instead, as a reply alone without expected_revision, or leave the revision to the card's author.`;
     }
     const effect = [...card.actions, ...raw.actions].find((action) => action.effect);
     if (effect || takesTaskFacts(card)) {

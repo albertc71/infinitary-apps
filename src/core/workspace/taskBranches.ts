@@ -1,5 +1,5 @@
 import { existsSync, realpathSync } from "node:fs";
-import { BATCH_BRANCH_PREFIX } from "@shared/batches";
+import { BATCH_BRANCH_PREFIX, batchBranchName } from "@shared/batchBranchName";
 import { type SaidPart, saidPart } from "@shared/i18n/said";
 import { SaidError } from "@shared/i18n/saidError";
 import { defaultBranchName, isAncestor, resolveCommit } from "./changeReading";
@@ -73,7 +73,7 @@ export function branchSlug(text: string): string {
  * Why git would refuse `name` as a branch, in words, or undefined when it
  * takes it: the rules of `git check-ref-format --branch`.
  */
-function gitRefusal(name: string): string | undefined {
+export function gitRefusal(name: string): string | undefined {
   if (!name) return "is empty";
   if (name === "HEAD") return "is HEAD";
   if (name.startsWith("-")) return "starts with a hyphen";
@@ -92,16 +92,25 @@ function gitRefusal(name: string): string | undefined {
 
 /**
  * Filing checks Git syntax and reserves `fm/task-` names, `infinitary-batch`
- * and its descendants. Ownership and collisions need the destination at start.
+ * and its descendants, and the same under the project's own batch branch name.
+ * Ownership and collisions need the destination at start.
  */
-export function branchNameRefusal(name: string): string | undefined {
+export function branchNameRefusal(
+  name: string,
+  project?: { batchBranch?: string },
+): string | undefined {
   const refused = gitRefusal(name);
   if (refused) return `The branch name "${name}" ${refused}; git takes no such branch name.`;
   if (name.startsWith(TASK_BRANCH_PREFIX))
     // i18n-exempt: the agent receives this refusal when filing a branch or declaring a rebuild.
     return `The branch name "${name}" starts with ${TASK_BRANCH_PREFIX}, which the app keeps for existing tasks.`;
-  if (name === BATCH_BRANCH_PREFIX.slice(0, -1) || name.startsWith(BATCH_BRANCH_PREFIX))
-    return `The branch name "${name}" starts with ${BATCH_BRANCH_PREFIX}, which the app keeps for its batches.`;
+  for (const batches of [BATCH_BRANCH_PREFIX, batchBranchName(project ?? {})]) {
+    if (name.startsWith(batches))
+      return `The branch name "${name}" starts with ${batches}, which the app keeps for its batches.`;
+    if (batches.startsWith(`${name}/`))
+      // i18n-exempt: the agent receives this refusal when filing a branch or declaring a rebuild.
+      return `The branch name "${name}" would keep Git from making the ${batches} branches the app keeps for its batches.`;
+  }
   return undefined;
 }
 

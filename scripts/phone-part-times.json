@@ -67,7 +67,10 @@
     "iphone": 54295
   },
   "cards-merge": {
-    "iphone": 181119
+    "iphone": 263088
+  },
+  "cards-stack": {
+    "iphone": 224987
   },
   "cards-form": {
     "iphone": 219196
@@ -114,6 +117,9 @@
   },
   "cards-copy": {
     "iphone": 60000
+  },
+  "cards-capture": {
+    "iphone": 180000
   },
   "sent-rows": {
     "iphone": 240000

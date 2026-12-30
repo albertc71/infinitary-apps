@@ -14,6 +14,7 @@ import {
   type PastedText,
 } from "@shared/composer";
 import { endedLineWords } from "@shared/endedCard";
+import { FACT_GAP } from "@shared/factGap";
 import { formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { wordedLine } from "@shared/i18n/said";
@@ -150,7 +151,7 @@ function WhoCell({ who, color }: { who: CardMessageWho; color: string }) {
       data-thread-who-sizes={Object.values(WHO)
         .map((each) => each.label)
         .join("\n")}
-      style={{ fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)", color, paddingTop: 1 }}
+      style={{ fontFamily: "var(--font-ui)", fontSize: "var(--text-sm)", color, paddingTop: 1 }}
     >
       {WHO[who].label}
     </span>
@@ -1289,7 +1290,7 @@ function WorkingRow({ entrance, doing }: { entrance: boolean; doing?: string | u
         color: "var(--fg-3)",
       }}
     >
-      <span style={{ fontFamily: "var(--font-mono)", flex: "none" }}>{m.cardThreadWorking()}</span>
+      <span style={{ fontFamily: "var(--font-ui)", flex: "none" }}>{m.cardThreadWorking()}</span>
       {doing && (
         <span
           data-thread-doing=""
@@ -1543,7 +1544,10 @@ function SettingsRowView({ row }: { row: SettingsRow }) {
       <dd>
         {row.value}
         {row.state && (
-          <span data-thread-settings-state=""> · {SETTING_STATE_WORDS[row.state]()}</span>
+          <span data-thread-settings-state="">
+            {FACT_GAP}
+            {SETTING_STATE_WORDS[row.state]()}
+          </span>
         )}
       </dd>
     </>
@@ -1576,8 +1580,8 @@ export function ThreadSegments({
         border: "1px solid var(--line-1)",
         borderRadius: "var(--radius-s)",
         overflow: "hidden",
-        fontFamily: "var(--font-mono)",
-        fontSize: "var(--text-xs)",
+        fontFamily: "var(--font-ui)",
+        fontSize: "var(--text-sm)",
         flexShrink: 0,
       }}
     >

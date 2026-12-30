@@ -16,9 +16,9 @@
   "batchesPanelBatchName": "Lot #{number}",
   "batchesPanelBatchTitle": {
     "plural": "count",
-    "one": "Lot #{number} · {count} modification",
-    "many": "Lot #{number} · {count} modifications",
-    "other": "Lot #{number} · {count} modifications"
+    "one": "Lot #{number}\u2003{count} modification",
+    "many": "Lot #{number}\u2003{count} modifications",
+    "other": "Lot #{number}\u2003{count} modifications"
   },
   "batchesPanelChangeClashesKey": "En conflit avec {key}",
   "batchesPanelChangeClashesTrial": "En conflit sur l’exécution anticipée de #{number}",
@@ -61,7 +61,7 @@
   "batchesPanelCountQueued": "{count} en attente dans la file de sa CI",
   "batchesPanelCountQueuedFor": "en attente dans la file de sa CI depuis {duration}",
   "batchesPanelEmpty": "Aucun lot dans ce projet",
-  "batchesPanelEndedTook": "{time} · a duré {took}",
+  "batchesPanelEndedTook": "{time}\u2003a duré {took}",
   "batchesPanelFix": "correctif {keys}",
   "batchesPanelFixRunFailed": "vérifications avec le correctif {key} échouées avant son approbation",
   "batchesPanelFixRunPassed": "vérifications avec le correctif {key} réussies avant son approbation",
@@ -107,9 +107,9 @@
   "batchesPanelNewBatch": "Nouveau lot",
   "batchesPanelNewBatchTitle": {
     "plural": "count",
-    "one": "Nouveau lot · {count} modification",
-    "many": "Nouveau lot · {count} modifications",
-    "other": "Nouveau lot · {count} modifications"
+    "one": "Nouveau lot\u2003{count} modification",
+    "many": "Nouveau lot\u2003{count} modifications",
+    "other": "Nouveau lot\u2003{count} modifications"
   },
   "batchesPanelNext": "prochain à {time}",
   "batchesPanelNextAfter": "après {key}",
@@ -273,7 +273,7 @@
     "many": "{count} en attente",
     "other": "{count} en attente"
   },
-  "batchesPanelWaitingHeading": "en attente",
+  "batchesPanelWaitingHeading": "En attente",
   "batchesPanelWaitsForWords": "attend {key} depuis {duration}",
   "batchesPanelWhoApprove": "{key} a préparé un correctif. Approuvez-le pour fusionner ce lot.",
   "batchesPanelWhoCard": "{key} a besoin de votre réponse pour continuer.",

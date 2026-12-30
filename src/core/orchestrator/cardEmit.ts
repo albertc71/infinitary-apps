@@ -519,6 +519,7 @@ export class CardEmits {
         });
       });
       if (staged) this.stack.stage.hold(updated, { shown: staged });
+      else if (onStage(updated)) this.stack.carried.revised(updated);
       this.stack.cards.set(resolved, updated);
       // A crewmate's revision of a card the captain put aside brings it back
       // when that crewmate's turn ends, never mid-turn (INF-926).
@@ -586,8 +587,13 @@ export class CardEmits {
       context.author === "crewmate" ? { ...built, awaiting: "close-out" } : built,
     );
     const card = stamped.card;
+    // Read before the write below, which ends an ended card of this id and its draft.
+    const found = this.stack.carried.find(card);
     this.host.cardStore.transaction(() => {
       this.stack.evidence.write(stamped, { basis: "emitted", source: "tool", cause: "emit" });
+      // The first mate's card is up at once; a crewmate's takes its picks as it arrives (`CardRelease`).
+      if (context.author === "firstmate") this.stack.carried.give(card, found);
+      else this.stack.carried.open(card, found);
     });
     this.stack.cards.set(id, card);
     this.stack.placed(card);
@@ -789,6 +795,7 @@ export function buildEmittedCard(
         ...(action.care ? { care: action.care } : {}),
         ...(action.critique ? { critique: true as const } : {}),
         ...(action.advise ? { advise: true as const } : {}),
+        ...(action.builds ? { builds: true as const } : {}),
         ...(action.until ? { until: action.until } : {}),
       };
     });

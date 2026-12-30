@@ -390,7 +390,25 @@ It checks, in order:
 8. The feed offers it as published: Try again saves the running turn, the command ends, the installer replaces the copy (the journey keeps every process of the hand-over it sees meanwhile), and the new copy's window opens through the Start menu entry, the hand-over ends once it sees that window, and the window starts the command again, which carries the turn on once more.
 9. Opened again, the new copy names the newer version on the same channel, with the same task, now finished by the resumed turn, setting and sign-in, the same Task Scheduler entry, the channel saved as the alpha job chose it, with no version, or in the stable job as the hand-over wrote it, with the newer version, one removal entry for this person, and no installer left in the data folder.
 
-A second test runs the hand-over itself (`windowsHandOverScript`) for the ways back the journey cannot reach, with a program it compiles standing in for the installer (recording its arguments and exiting as told) and a data folder of its own, with a space and an apostrophe in its name, opened with `--user-data-dir`, beside a window of the installed copy it opens on another folder, which every step finds still running: a disposable process still running after a wait shortened to seconds gets nothing installed, its channel marker put back and the copy opened on that folder once the process ends; a finished update runs the installer without `--force-run`, ends that folder's window and opens the copy there again; and an installer that stops beside a copy that starts but never shows a window, or a copy without its app, and a finished installer for the person's own folder that opens no window, each get the message naming the download page, which opens once the message is answered.
+A second test runs the hand-over itself (`windowsHandOverScript`) for the ways back the journey cannot reach,
+with a program it compiles standing in for the installer (recording its arguments and exiting as told) and a data folder of its own,
+with a space and an apostrophe in its name,
+opened with `--user-data-dir`,
+beside a window of the installed copy it opens on another folder,
+which every step finds still running:
+an update let go while the hand-over waits,
+or once it gave up,
+installs and opens nothing when a disposable process it waits for ends,
+and leaves the channel marker as it is;
+a disposable process still running after a wait shortened to seconds gets nothing installed,
+its channel marker put back and the copy opened on that folder once the process ends;
+a finished update runs the installer without `--force-run`,
+ends that folder's window and opens the copy there again;
+and an installer that stops beside a copy that starts but never shows a window,
+or a copy without its app,
+and a finished installer for the person's own folder that opens no window,
+each get the message naming the download page,
+which opens once the message is answered.
 It stops every process it started when it ends, and keeps the hand-overs' error output.
 
 Then `tests/windows/windows-work-copy.spec.ts` runs on the version the update left installed, for a Windows PC's own copy (`docs/helper.md`, "A Windows PC's own copy").

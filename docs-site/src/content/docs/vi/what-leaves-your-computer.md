@@ -17,6 +17,20 @@ Với Amazon Bedrock được gửi qua địa chỉ của tổ chức bạn, d�
 
 Thông tin đăng nhập của bạn ở lại trên máy tính của bạn.
 
+## Những gì Claude Code tự gửi {#what-claude-code-sends-on-its-own}
+
+Với công việc chạy bằng Claude, chính Claude Code cũng gửi báo cáo về cách nó hoạt động, trừ khi bạn tắt chúng: số liệu sử dụng tới Anthropic và các dịch vụ ghi nhật ký của công ty khác, còn báo cáo lỗi tới dịch vụ theo dõi lỗi của một công ty khác.
+Trước khi đọc một trang web, Claude cũng gửi cho Anthropic tên của trang đó để đối chiếu với danh sách các trang không an toàn.
+Những gì bạn đã tắt cho Claude Code vẫn tắt trong Infinitary, dù bạn đặt trong tệp cài đặt `~/.claude/settings.json` hay trong shell của bạn: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` và các công tắc khác mà [trang về việc sử dụng dữ liệu của Claude Code](https://code.claude.com/docs/en/data-usage) liệt kê.
+Bước kiểm tra trang này tắt khi tệp đặt `skipWebFetchPreflight` thành `true`.
+Thay đổi trong tệp có hiệu lực vào lần tiếp theo Claude khởi động, còn thay đổi trong shell có hiệu lực vào lần tiếp theo Infinitary khởi động.
+Tệp là nơi chắc chắn nhất để đặt công tắc: Infinitary chỉ hỏi shell của bạn một lần khi khởi động, và nếu shell mất hơn ba giây để trả lời, các công tắc trong đó có thể bị bỏ sót.
+Mỗi máy tính chạy công việc làm theo lựa chọn trên chính máy tính đó.
+Infinitary vẫn hiển thị chi phí công việc của Claude: Claude Code chỉ báo chi phí đó cho Infinitary trên cùng máy tính, không gửi đi nơi nào khác.
+Khi đặt `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, Claude Code cũng báo cho Infinitary ít hơn: một mô hình mà Anthropic chỉ cung cấp cho tài khoản của bạn có thể không có trong danh sách mô hình, và hạn mức Claude của bạn có thể chưa được đọc khi không có ai ngồi trước máy Mac.
+
+Với Antigravity, các thủy thủ của bạn làm theo lựa chọn **Enable Telemetry** được lưu cùng tài khoản Google của bạn.
+
 ## Những lần thủy thủ đoàn tìm kiếm trên web {#web-searches-your-crew-makes}
 
 Khi thủy thủ tìm kiếm trên web, những từ họ tìm kiếm rời khỏi máy, tới một nguồn bạn cho phép dưới **Tìm kiếm trên web** trong Cài đặt → **Trí tuệ**, kèm khóa API của bạn khi nguồn đó là một dịch vụ bạn đã thêm.
@@ -167,7 +181,7 @@ Mỗi máy tính có phím đọc chính tả, công tắc và mô hình giọng
 
 ## Thẻ dùng camera hoặc micro của bạn {#a-card-that-uses-your-camera-or-microphone}
 
-Những gì thẻ thấy hoặc nghe qua camera hoặc micro bạn đã cho phép vẫn ở trên máy tính đó cho đến khi bạn nhấn vào thứ gì đó trong thẻ.
+Những gì thẻ thấy hoặc nghe qua camera hoặc micro bạn đã cho phép vẫn ở trên máy tính hoặc điện thoại đó cho đến khi bạn nhấn vào thứ gì đó trong thẻ.
 Một lần nhấn có thể gửi đi một phần nhỏ trong đó cùng với câu trả lời của bạn, chẳng hạn điểm số, một chuyển động hoặc một khoảnh khắc âm thanh.
 Phần đó đến thuyền phó hoặc thủy thủ đã viết thẻ, và vì thế đến nhà cung cấp mà họ dùng để suy nghĩ.
 Xem [Thẻ dùng camera hoặc micro của bạn](/vi/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).
@@ -184,6 +198,7 @@ Cuộc gọi từ điện thoại hoặc máy tính bảng của bạn gửi gi�
 Infinitary giữ những lời đã nghe và đã nói dưới dạng chữ trên máy tính của bạn, và không bao giờ giữ âm thanh.
 Trên các bản alpha, nó cũng giữ trong một tuần một ghi chú về 20 giây đầu của mỗi cuộc gọi, để tìm vì sao cuộc gọi mở đầu bị cắt: mỗi phần mười giây to đến đâu và mỗi bên nói lúc nào, kèm số từ, nhưng không bao giờ giữ lời nói hay âm thanh.
 Khóa Gemini ở lại trên máy tính của bạn, trong [Bí mật](/vi/secrets/), và Infinitary chỉ gửi khóa đến Google, để liệt kê các mô hình trực tiếp của Google và mở từng cuộc gọi.
+Khóa OpenAI bạn thêm trong Giọng nói trực tiếp cũng ở lại đó, và chỉ được gửi đến OpenAI, để kiểm tra khóa và mở từng cuộc gọi.
 
 ## Chẩn đoán, công tắc duy nhất gửi đến chúng tôi {#diagnostics-the-one-switch-that-sends-to-us}
 
@@ -202,7 +217,7 @@ Chẩn đoán gửi các sự kiện sử dụng ẩn danh:
 - việc bạn chia sẻ một thẻ bằng **Tạo liên kết**, không kèm gì của thẻ hay liên kết,
 - và, từ iPhone, iPad hoặc điện thoại Android bạn đã thêm, việc mở ứng dụng, việc thiết lập, một tin nhắn được gửi và một thẻ được trả lời.
 
-Điện thoại Android còn gửi mức chất lượng mà cảnh thủy thủ đoàn đã ổn định: đầy đủ, nhẹ hoặc tiết kiệm.
+Điện thoại Android còn gửi phiên bản Android, lần chạy trước của ứng dụng đã kết thúc thế nào, chẳng hạn bình thường hay do sự cố, và mức chất lượng mà cảnh thủy thủ đoàn đã ổn định: đầy đủ, nhẹ hoặc tiết kiệm.
 Mỗi sự kiện mang phiên bản ứng dụng và một ID cài đặt ngẫu nhiên.
 ID này không gắn với bất cứ điều gì về bạn hay máy tính của bạn, và được thay mới mỗi khi Chẩn đoán được tắt rồi bật lại.
 Không có chữ nào bạn viết, không có tên và không có đường dẫn nào được gửi: không bao giờ có cuộc trò chuyện, mã nguồn hay thẻ.
