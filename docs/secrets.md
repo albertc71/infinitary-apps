@@ -1517,7 +1517,7 @@ Every window that shows Secrets, Settings → Devices included, reads the view a
 What the view reads from the keyring, files or programs runs once (`pageFacts.ts`, `sharedRead.ts`): one read at a time, and callers during it share the next, never one begun before they asked.
 A change to the secrets or decisions themselves makes a running read out of date, and the next ask starts its own instead of waiting behind it.
 A read that a change overtakes reads again at most twice, because each change also asks every page to read again, and on a busy home a read that waits for a quiet moment might never end.
-A read that met a silent store, as Secrets opened or later, neither opens nor asks it again when a change overtakes it, so Settings shows the silence after one wait.
+A read that met a silent store, as Secrets opened or later, neither opens nor asks it again when a change overtakes it, so that read shows the silence after one wait.
 The next ask, or a recovery that replaced the home, opens it again.
 Settings → Devices reads the view once for all its rows (`OpenSecretsForRows`), while each row keeps its own pending switch, error and kept question.
 
