@@ -227,7 +227,7 @@ function connectWork(grant: DeviceGrant, take: () => unknown) {
 function orders(connection: ConnectionClient, words: string) {
   return connection.asked
     .filter(({ channel }) => channel === "inf:session:prompt")
-    .map(({ args }) => args[0] as { orderId: string; text: string })
+    .map(({ args }) => (args as [{ orderId: string; text: string }])[0])
     .filter(({ text }) => text.includes(words))
     .map(({ orderId }) => orderId);
 }
