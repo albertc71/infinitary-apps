@@ -154,7 +154,7 @@ internal fun ThreadCue(messages: List<JsonElement>, working: Boolean, unread: In
                 contentDescription = label
                 stateDescription = computerWait ?: state
             }
-            .padding(horizontal = PhoneTheme.space4),
+            .padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2),
         horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically,
     ) {
         if (computerWait == null) Text(PhoneCardWords.threadWho[who] ?: who, style = PhoneFonts.mono, color = whoColor(who))

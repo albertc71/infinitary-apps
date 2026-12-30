@@ -223,11 +223,13 @@ function connectWork(grant: DeviceGrant, take: () => unknown) {
   });
 }
 
-/** How many times the work computer was handed these words. */
-function handed(connection: ConnectionClient, words: string) {
-  return connection.asked.filter(
-    ({ channel, args }) => channel === "inf:session:prompt" && JSON.stringify(args).includes(words),
-  ).length;
+/** The id of each order that handed the work computer these words: it does an order it already has only once. */
+function orders(connection: ConnectionClient, words: string) {
+  return connection.asked
+    .filter(({ channel }) => channel === "inf:session:prompt")
+    .map(({ args }) => args[0] as { orderId: string; text: string })
+    .filter(({ text }) => text.includes(words))
+    .map(({ orderId }) => orderId);
 }
 
 test("a reply to a crewmate on an out-of-reach computer says what it is waiting for", async () => {
@@ -293,7 +295,7 @@ test("a reply handed to a computer that has just gone says it waits once the app
     try {
       await reach(page).toBe("in-reach");
       const thread = await replyUnder(page, "survey-notes", reply);
-      await expect.poll(() => handed(asleep, reply)).toBe(1);
+      await expect.poll(() => orders(asleep, reply)).toEqual([expect.stringMatching(/./)]);
       await expect(thread.locator("[data-thread-working]")).toBeVisible();
       await expect(thread.locator(computerWait)).toHaveCount(0);
     } finally {
@@ -301,15 +303,15 @@ test("a reply handed to a computer that has just gone says it waits once the app
     }
     await reach(page).toBe("out-of-reach");
     const thread = cardThread(page, "survey-notes");
-    await regionShot(thread, test.info().outputPath("early-thread.png"));
     await expect(thread.locator(computerWait)).toHaveText(held);
     await expect(thread.locator("[data-thread-working]")).toHaveCount(0);
+    await regionShot(thread, test.info().outputPath("early-thread.png"));
 
     const awake = await connectWork(grant, () => ({ turn: 1 }));
     try {
       await reach(page).toBe("in-reach");
       await expect(thread.locator(computerWait)).toHaveCount(0);
-      await expect.poll(() => handed(awake, reply)).toBe(1);
+      await expect.poll(() => orders(awake, reply)).toEqual(orders(asleep, reply));
     } finally {
       await awake.close();
     }
