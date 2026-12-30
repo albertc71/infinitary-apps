@@ -1421,6 +1421,27 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       path === "src/core/homeMove/outgoingRecord.ts" || path === "src/core/homeMove/outgoingRun.ts",
     readers: ["src/core/homeMove/packs.test.ts", "src/core/homeMove/resume.test.ts"],
   },
+  // The Ready list's tests drive both homes through tests/helpers/homeMoveHarness.ts, so what the
+  // move's two sides import is a third import away, as the mark a move leaves on the old home is
+  // from homeMove.test.ts (docs/testing/home-move-reach.md).
+  {
+    owns: (path, root) =>
+      ["src/core/homeMove/outgoing.ts", "src/core/homeMove/arriving.ts"].some((side) =>
+        moduleImports(root, side).has(path),
+      ),
+    readers: ["src/core/homeMove/homeMove.test.ts", "src/core/homeMove/readyList.test.ts"],
+  },
+  // A destination that starts again reads its programs for the git a stopped app left copying, and
+  // that read is a third import away from the tests of an arrive cut short.
+  {
+    owns: (path, root) => moduleImports(root, "src/core/homeMove/copyingGit.ts").has(path),
+    readers: ["src/core/homeMove/arriveOutcome.test.ts"],
+  },
+  // How that read and the git of a move start depends on the system, further away still.
+  {
+    owns: (path) => path === "src/core/platform.ts",
+    readers: ["src/core/homeMove/arriveOutcome.test.ts", "src/core/homeMove/readyList.test.ts"],
+  },
   // The integration service's own tests and the ended sign-in tests build the service
   // through the folder's index.ts, which more than TWO_HOP_IMPORTER_CAP tests import.
   {

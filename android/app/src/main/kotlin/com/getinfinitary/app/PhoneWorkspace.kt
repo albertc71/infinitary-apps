@@ -251,7 +251,8 @@ fun PhoneWorkspace(
         if (runCatching { keys.requestFocus() }.isFailure) focusManager.clearFocus()
     }
     // A phone left on the table during a call stays awake, as it does on a phone call with the loudspeaker on.
-    DisposableEffect(call.on) { view.keepScreenOn = call.on; onDispose { view.keepScreenOn = false } }
+    val capturing = PhoneCaptures.running
+    DisposableEffect(call.on, capturing != null) { view.keepScreenOn = call.on || capturing != null; onDispose { view.keepScreenOn = false } }
     // Filter opened from the keys starts on its checked row, for the arrows to move from; opened by a tap it does not.
     var filterFromKeys by remember { mutableStateOf(false) }
     fun openFilter(fromKeys: Boolean) { filterFromKeys = fromKeys; sheet = PhoneSheet.Filter }
@@ -637,6 +638,7 @@ fun PhoneWorkspace(
         // Open task in a crewmate's summary: the sidebar's record on a wide window, else the record over Home.
         // A card's task key opens its record where Home opens one from the scene; an asked line's card comes forward on Home.
         // A record in the panel's place restores a maximized card, so the record shows beside it.
+        PhoneCapturesInWorkspace(covered = overScene != null)
         fun openFromScene(id: String) { if (wide) { rail = PhoneTab.Tasks; record = id; if (maximizedChoice) foldPrefs.maximize(false) } else sceneRecord = id }
         // The same object for as long as the workspace shows, since every card's page reads it.
         val openScene by rememberUpdatedState<(String) -> Unit> { id -> openFromScene(id) }
@@ -682,6 +684,11 @@ fun PhoneWorkspace(
                 // The sample says so on the same line, with Leave the sample beside it.
                 if (session.isSample) SampleLine(home::leaveSample) else ReachLine(session, reach) { sheet = PhoneSheet.Computer }
                 FocusRow(session, focus) { openFilter(fromKeys = false) }
+            }
+            // A card's camera or microphone always shows somewhere: here while its own row does not, under the top bar or without one.
+            capturing?.let { capture ->
+                val on = capture.on
+                if (on != null && !capture.rowSeen) CardCaptureChip(capture, on, Modifier.align(Alignment.CenterHorizontally).padding(vertical = 4.dp))
             }
             val panelShown = if (wide) !folded && !maximized else shown != PhoneTab.Home
             val sizeControl = if (wide && homeStage.isNotEmpty()) CardSizeControl(maximized) { foldPrefs.maximize(!maximized) } else null

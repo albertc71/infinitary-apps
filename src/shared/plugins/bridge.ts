@@ -185,6 +185,9 @@ export type FramePrivacy = {
 /** The attribute a document born hiding personal details carries (`FrameDocumentParts.private`, `FRAME_PRIVATE_SCRIPT`). */
 export const FRAME_PRIVATE_ATTRIBUTE = "data-inf-private";
 
+/** The attribute of a document whose early camera and microphone calls wait for the host's word (`FrameDocumentParts.asksEarly`). */
+export const FRAME_ASKS_EARLY_ATTRIBUTE = "data-inf-asks-early";
+
 /**
  * Where a frame's document carries the words of the Copy button the bridge
  * draws on a block of text to take out (./frameCopyScript.ts), in its own
@@ -953,6 +956,7 @@ export type HostMessage =
    * `sound`: the host plays a sound clip in the card's strip, so the bridge draws its Listen button.
    * `addresses`: the document is a card's body, whose addresses written as words the bridge links (INF-7045).
    * `capture`: the host answers the web's camera and microphone calls (docs/live-prototype-security.md, "Camera and microphone").
+   * `captureSound`: sound a capturing card starts asks the host first (./frameCaptureScript.ts).
    */
   | {
       fm: typeof FRAME_BRIDGE_VERSION;
@@ -963,6 +967,7 @@ export type HostMessage =
       sound?: true;
       addresses?: true;
       capture?: true;
+      captureSound?: true;
     }
   /**
    * What the document may use of the camera and microphone changed, or the

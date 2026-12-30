@@ -2732,7 +2732,7 @@ A profile keeps devices out while it is on and blocks every incoming connection,
 Windows asks its person when this app first listens and writes a rule from their answer, so the warning names the profiles the answer left closed.
 Settings -> Devices then says "To let them in, run this once in PowerShell as an administrator:" over one line that lets the profile's rules apply where it blocked every incoming connection, removes the rule that blocks this app where one does, and adds one that allows this app's program at the port on those profiles (`windowsFirewallWay`, `src/shared/homeAddresses.ts`).
 It stands in the open link or command panel while one for another computer is open, and otherwise under the ways box; the command for another user on this computer never takes it, since that user dials loopback.
-What it says of browsers stands in the panel of Control from a web browser while its link at the Tailscale app's name is open, and otherwise under the ways box, so the tab names each port once.
+What it says of browsers stands in the panel of Control from a web browser while it shows an address at the Tailscale app's name, and otherwise under the ways box, so the tab names each port once.
 A link at the built-in device's name carries no such line, since it names no port here.
 A server with no window says it from `<app> link`: under a link it prints the same two lines and the way, read the same way on Linux and Windows (`docs/run.md`, "A link by command").
 A Mac never looks: macOS asks its person before its firewall keeps Infinitary out.
@@ -2985,7 +2985,7 @@ Asked to connect a Mac, or to remove one, the first mate calls `app_change`, and
 | --- | --- | --- |
 | `device-invite { name? }` | "Connect your MacBook Air": "Make a link here, then paste it into Infinitary on your MacBook Air." and "It works once, for ten minutes. Only your click can make it, so I never see it." | Make a link, beside Not now |
 | `device-invite { name?, how: "command" }` | "Add your Mac mini by a command": "Make the command here, then run it once in Terminal on your Mac mini." and "It works once, for ten minutes. Only your click can make it, so I never see it." | Make the command, beside Not now |
-| `device-invite { how: "phone" }` | "Connect your phone": the Devices lead for a phone and "Open Devices here. If no phone has joined yet, it first shows a code to get Infinitary from the App Store, then the code to scan inside Infinitary on your phone. That link works once, for ten minutes. Only your click can make it, so I never see it." | Show the code, beside Not now: the phone panel opens at Get the app, or at Join, which makes the link, when a phone is already listed (`docs/ios.md`, "Joining and trust") |
+| `device-invite { how: "phone" }` | "Connect your phone": the Devices lead for a phone and "Open Devices here. If no phone has joined yet, it first shows a code to get Infinitary from the App Store or Google Play, then the code to scan inside Infinitary on your phone. That link works once, for ten minutes. Only your click can make it, so I never see it." | Show the code, beside Not now: the phone panel opens at Get the app, or at Join, which makes the link, when a phone is already listed (`docs/ios.md`, "Joining and trust") |
 | `device-invite { how: "another-user" }` | "Run work as another user on this computer": "Its work then runs as that user, with sign-ins of its own, and cannot control your first mate.", "That user, like every user on this computer, can read files in your home folder, outside private folders such as Desktop and Documents." and "Make the user in System Settings first. Then make the command here, and run it once as that user." | Make the command, beside Not now |
 | `device-invite { name?, how: "address" }`, with no address | "Add your Mac mini by its address" (or "Add a computer by its address"): "I set it up from this computer over SSH, with your own SSH key, and keep it updated." and "Open the form here, then type its address or pick it from the computers on this network." | Open the form, beside Not now |
 | `device-invite { how: "address", address }` | "Add the computer at sam@mini.local": "Your first mate stays on this computer, and the computer at sam@mini.local runs work for it. Once it is added, I can move your first mate there instead.", "I set it up over SSH, with your own SSH key. Nothing needs to be open on it.", for an address with no account name "This address names no account, so I sign in with your user name on this computer. If your account there has another name, tell me first.", and "Only your click can add a computer, so I ask first." | Add it, beside Not now |
@@ -3147,8 +3147,15 @@ A link that expires with nothing paired stops the listener.
   SQLite and git:
   the record,
   a task's key and every branch crossing,
-  a commit asked again answered once,
-  the destination's own record set aside,
+  the destination's own record set aside and named on the Ready list,
+  the move's first step said before `start` answers and before anything crosses,
+  no sign-in file crossing,
+  the new home's sign-in cards raised only for what is missing there,
+  a conversation that grew after the stop's walk arriving as it crossed,
+  and a cancel before it,
+  while a task crosses and part-way through a project,
+  which sends none of that project's later pieces.
+- `src/core/homeMove/readyList.test.ts`:
   the Ready list's version,
   task,
   sign-in,
@@ -3157,17 +3164,20 @@ A link that expires with nothing paired stops the listener.
   integrations (a host's own sign-in,
   such as GitHub's,
   named once),
-  uncommitted-project,
-  own-record and out-of-reach gaps with the blocking ones refusing a start,
-  the move's first step said before `start` answers and before anything crosses,
-  a computer that cannot take the move asked nothing,
-  no sign-in file crossing,
-  the new home's sign-in cards raised only for what is missing there,
+  self-update,
+  local server program,
+  uncommitted-project and out-of-reach gaps with the blocking ones refusing a start,
+  the list in the old home's language,
+  and a computer that cannot take the move asked nothing.
+- `src/core/homeMove/arriveOutcome.test.ts`:
+  an arrive that is cut short,
+  refused or never answered,
+  on either side:
+  a commit asked again answered once,
   a failure after the stop restarting here,
-  a conversation that grew after the stop's walk arriving as it crossed,
-  and a cancel before it,
-  while a task crosses and part-way through a project,
-  which sends none of that project's later pieces.
+  a restart of either computer mid-arrive settled once,
+  an abandon asked until the destination drops the move and refused once the first mate arrived,
+  and starting here again offered only once the destination stayed out of reach.
 - `src/core/homeMove/copyingGit.test.ts`:
   a real destination app killed while git clones or fetches a project,
   in a move and in a takeover,
@@ -3374,7 +3384,9 @@ naming those facts in its first reply even when a crewmate checks the rest.
 
 The computer app can join the person's Tailscale network as its own device (`infinitary-<computer>`) via a bundled Go helper (`tailscale-helper/`, `tsnet`, BSD-3-Clause) shipped outside `app.asar` beside bundled git (`Contents/Resources/tailscale/`) and started through `hostEnv()`.
 It is off by default, keeps private state and its shared `enabled.json` on/off store under `userData/tailscale` (mode `0700`), and compiles out Tailscale log upload (`ts_omit_logtail`).
-Turning it on in Settings → Devices (or through the first mate's `device-tailscale` consent card) opens sign-in on Tailscale's own page, never with a typed key.
+Turning it on in Settings → Devices (also with Sign in to Tailscale in Control from a web browser,
+or through the first mate's `device-tailscale` consent card) opens sign-in on Tailscale's own page,
+never with a typed key.
 Until Tailscale gives the page's link, its row reads "Waiting for Tailscale's sign-in page…": Tailscale reaches its control service first, and keeps trying on its own when it cannot.
 Once a try fails, Tailscale raises its login-state health warning with the error, which the helper carries on its status line (`loginError`, read from the IPN bus's health state) and the status as `error`, a field a computer on an older version already reads; the row then reads "This computer could not reach Tailscale's sign-in service.", shows Tailscale's own words under What Tailscale said, and offers Try again, which turns it on again so the helper starts over and tries at once.
 A link or Running drops the error, since Tailscale keeps its last one after a later try brings a link; a control service that takes the connection and never answers raises no error, so its row keeps waiting.
@@ -3397,6 +3409,7 @@ pairing links,
 `TailscaleService.getCertificate()` fetches the device's HTTPS certificate when HTTPS certificates are enabled on the tailnet (the browser door serves it at the device's port 443,
 [the browser door](browser-door.md),
 "At the built-in Tailscale device"),
+`TailscaleService.permissionPage()` names Tailscale's page that enables them where they are not,
 and Settings → Devices shows the account,
 device name,
 key expiry date,

@@ -80,6 +80,8 @@ export type AppToolsDelegate = {
   installedKeys?: () => KeymapSnapshot | null;
   /** The runbooks, which `runbooks.crew` and a runbook's `firstmate.guide` read; absent reads that none are connected. */
   runbooks?: ReadHost["runbooks"];
+  /** Measures a computer's low disk by open task, which `computers.largest-tasks` reads. */
+  lowDiskTasks?: ReadHost["lowDiskTasks"];
 };
 
 /** A direction change's value, as the delegate's checks read it. */

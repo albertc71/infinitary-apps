@@ -48,6 +48,12 @@
     "one": "{project}: {label} is held because {count} check did not pass. Changes approved meanwhile wait for it.",
     "other": "{project}: {label} is held because {count} checks did not pass. Changes approved meanwhile wait for it."
   },
+  "feedBatchHeldNotStarted": "{project}: {label} is held because {check} did not run on its newly named branch.",
+  "feedBatchHeldNotStartedMany": {
+    "plural": "count",
+    "one": "{project}: {label} is held because {count} check did not run on its newly named branch.",
+    "other": "{project}: {label} is held because {count} checks did not run on its newly named branch."
+  },
   "feedBatchHeldRefused": "{project}: {label} is held because the merge was refused where the project lives: {detail}",
   "feedBatchHeldRemoved": "{project}: {label} is held because the merge was refused where the project lives: {place} removed the pull request from its merge queue without merging it; its page there says why.",
   "feedBatchHeldRemovedHost": "{project}: {label} is held because the merge was refused where the project lives: the project's host removed the pull request from its merge queue without merging it; its page there says why.",

@@ -12,11 +12,12 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   // The approved plan for what an adviser concluded (docs/delivery-rigor.md,
-  // "Advising on review findings"): the reason is in view, at most 30 words.
+  // "Advising on review findings"): the reason is in view, at most 30 words. A
+  // critic's finding on a plan card keeps the same length.
   "src/core/orchestrator/outcomeBlock.ts": {
     REASON_WORDS_MAX: {
       rests: "consent",
-      way: "an adviser's longer reason shows its first sentence on the card, and the rest opens under Why, and what it checked",
+      way: "an adviser's longer reason, or a critic's longer finding, shows its first sentence on the card, and the rest opens in the block's fold",
     },
   },
   // A folder read macOS holds for a person's answer on a Mac nobody sits at may
@@ -194,6 +195,9 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/placed/diskWarning.ts": {
     ONSET_DIAGNOSIS_LIMIT: record("tell the first warning even if a volume stops returning diagnosis"),
     MAX_SAMPLE_GAP: record("a gap longer than ordinary fresh resource observations restarts the confirmed quiet stretch"),
+  },
+  "src/core/placed/taskSpace.ts": {
+    TASK_SPACE_LIMIT_MS: physical("stop measuring tasks' folders on a slow disk; the tasks measured so far are named and the rest counted as unmeasured"),
   },
   "src/core/placed/diskVolumes.ts": {
     VOLUME_PROVEN_LIMIT: physical("bound the threads blocked volumes can hold; one thread reads each volume"),

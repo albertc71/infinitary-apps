@@ -264,6 +264,8 @@ Khi đang dùng, hàng này cho biết thứ gì đang bật và đã bật bao 
 Khi không nhìn thấy hàng này, thanh trên cùng hiện thông tin đó, với một nút để dừng.
 
 Camera và micro tắt khi bạn chọn **Dừng**, khi bạn đóng thẻ, gác thẻ sang một bên hoặc chuyển sang thẻ khác, khi bạn mở Cài đặt, khi cửa sổ bị ẩn, và khi máy tính của bạn khóa hoặc ngủ.
+Trên iPhone, iPad hoặc điện thoại Android, chúng cũng tắt khi bạn rời ứng dụng, khóa điện thoại hoặc có cuộc gọi điện thoại đến.
+Trên điện thoại Android đang để im lặng hoặc rung, cuộc gọi điện thoại chỉ tắt chúng khi bạn trả lời.
 Chúng không bao giờ tự bật lại: lần sau, thẻ lại hỏi.
 Cuộc gọi với thuyền phó của bạn, hoặc đọc chính tả, lấy micro khỏi thẻ, và sau đó hàng này cho bạn bật lại.
 
@@ -275,7 +277,8 @@ Câu hỏi này cũng có thể hiện ra khi bạn cho phép một trang web d�
 Sự đồng ý đó áp dụng cho mọi chương trình Infinitary khởi chạy, nên Infinitary dừng chương trình của thủy thủ mở camera hoặc micro và nêu tên chương trình đó trong Hoạt động của tác vụ.
 Việc này diễn ra ngay sau khi chương trình mở thiết bị, không phải trước đó, và chỉ trên tài khoản quản trị viên.
 
-Thẻ trên điện thoại của bạn, thẻ trong trình duyệt, thẻ đã qua và thẻ được chia sẻ dưới dạng liên kết không dùng được cả hai.
+Lần đầu, điện thoại của bạn cũng hỏi xem Infinitary có được dùng chúng không.
+Thẻ trong trình duyệt, thẻ đã qua và thẻ được chia sẻ dưới dạng liên kết không dùng được cả hai.
 
 ## Chia sẻ thẻ {#sharing-a-card}
 
@@ -348,7 +351,9 @@ Nhấn nút để một người đánh giá độc lập đọc kế hoạch tr
 Không gì được duyệt hay đóng.
 Thẻ rời khỏi chồng thẻ của bạn ngay và thẻ tiếp theo hiện lên; luồng của thẻ và bảng tin cho biết phản biện đã bắt đầu, và dòng của người lập kế hoạch cho biết mô hình nào đang đọc kế hoạch.
 Thẻ quay lại khi phản biện đã có và người lập kế hoạch đã trả lời nó, hoặc quay lại ngay nếu phản biện không chạy được; bạn vẫn có thể mở thẻ sớm từ dòng hoặc hồ sơ của tác vụ, từ tìm kiếm lệnh, từ điện thoại, trong cuộc gọi hoặc bằng cách nhờ thuyền phó, và duyệt.
-Một dòng phản biện ở cuối thẻ, ngay trên các nút, cho biết phản biện đang thế nào: nó đếm các phát hiện theo mức nghiêm trọng, và người lập kế hoạch sửa chính thẻ đó: đổi kế hoạch ở chỗ đồng ý, hỏi bạn ở chỗ chỉ lựa chọn của bạn mới quyết được, và gộp các phát hiện vào thẻ.
+Người lập kế hoạch sửa chính thẻ đó: đổi kế hoạch ở chỗ đồng ý, hỏi bạn ở chỗ chỉ lựa chọn của bạn mới quyết được, và gộp vào thẻ những gì đã làm với từng phát hiện.
+Khi đó thẻ mở đầu bằng những gì phản biện tìm thấy: bao nhiêu vấn đề nghiêm trọng và bao nhiêu vấn đề nên cân nhắc, mỗi vấn đề một câu, và kế hoạch đã được sửa từ đó hay chưa.
+Cách làm mà người phản biện đề xuất thay thế được thu gọn bên dưới, và tất cả ở lại trên mọi phiên bản sau của thẻ cho đến khi bạn nhấn Phản biện lần nữa.
 Sau khi kế hoạch thay đổi, nút đổi thành **Phản biện lại**.
 Tự động quyết định và vuốt không bao giờ nhấn nút này.
 

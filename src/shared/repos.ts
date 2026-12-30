@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BATCH_BRANCH_NAME_MAX } from "./batchBranchName";
 import { batchAsksSchema, batchRecordSchema } from "./batches";
 import { contributionDestinationSchema, contributionRouteSchema } from "./contributions";
 import { contributorDisclosureSchema } from "./contributorDisclosure";
@@ -365,6 +366,9 @@ export function repoHostFrom(where: { kind: ForgeKind; host: string | null }): R
 /** A project's batch gap in whole minutes (`RepoView.batchGap`). */
 export const batchGapSchema = z.number().int().positive();
 
+/** A project's batch branch name (`RepoView.batchBranch`), judged by the home before it is kept. */
+export const batchBranchSchema = z.string().trim().min(1).max(BATCH_BRANCH_NAME_MAX);
+
 export const repoPolicyPatchSchema = z
   .object({
     contributionDestination: contributionDestinationSchema.optional(),
@@ -409,6 +413,12 @@ export const repoPolicyPatchSchema = z
      */
     batchGap: batchGapSchema.nullable().optional(),
     /**
+     * Settings → Projects' Batch branch name, for a batched project (docs/forge.md, "A
+     * project's batch branch name"): what the branch of its next batch starts with. Null, or
+     * the app's own `infinitary-batch/`, follows the app.
+     */
+    batchBranch: batchBranchSchema.nullable().optional(),
+    /**
      * Settings → Projects' Disclose AI assistance (docs/forge.md, "Disclosing AI
      * assistance"): the line that opens what the crew posts to an
      * outside contributor, an empty string to post none, or null for the
@@ -442,7 +452,7 @@ export const repoPolicyPatchSchema = z
   .refine((patch) => Object.values(patch).some((value) => value !== undefined), {
     // i18n-exempt: a tool answer served to the first mate
     message:
-      "pass delivery, autonomy, decisionCards, mergeNotes, runsIn, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, forgeAccount, or several",
+      "pass delivery, autonomy, decisionCards, mergeNotes, runsIn, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, batchBranch, contributorDisclosure, reviewGate, workingBranch, forgeAccount, or several",
   });
 export type RepoPolicyPatch = z.infer<typeof repoPolicyPatchSchema>;
 
@@ -609,6 +619,11 @@ export const repoViewSchema = z.object({
    * soon as a change is approved. A held batch's repair never waits for it.
    */
   batchGap: batchGapSchema.optional(),
+  /**
+   * What the branch of the project's next batch starts with (docs/forge.md, "A project's batch
+   * branch name"); absent, the app's own `infinitary-batch/`. An open batch keeps its branch.
+   */
+  batchBranch: batchBranchSchema.optional(),
   /**
    * The project's own line opening what the crew posts to an outside
    * contributor, or an empty string for none (docs/forge.md, "Disclosing AI

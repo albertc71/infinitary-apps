@@ -101,9 +101,9 @@ function batchesAt(at: Host) {
     taskNote: () => {},
     rebuild: () => {},
     practice: true,
-    branchName: () => {
+    branchCode: () => {
       formed += 1;
-      return `infinitary-batch/${formed}`;
+      return String(formed);
     },
     combine: async (input) => {
       now += 31_000;

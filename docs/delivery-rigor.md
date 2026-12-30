@@ -556,8 +556,15 @@ the send-away's end and the close are one owner's,
 `src/core/orchestrator/secondReads.ts`,
 which Advise shares;
 each keeps its own record,
-line and verdict.
-Opening the card early, from its task's row or record, command search, a phone, the call's voice or the first mate's `show-card` (`docs/card-threads.md`, "A plan card away for its critique"), brings it back for good with its running line, and its choices answer it as usual.
+block and verdict.
+Opening the card early,
+from its task's row or record,
+command search,
+a phone,
+the call's voice or the first mate's `show-card` (`docs/card-threads.md`,
+"A plan card away for its critique"),
+brings it back for good with its running block,
+and its choices answer it as usual.
 The app critiques no plan on its own: a critique starts only from the press, or from `review_of` naming the planning task (below).
 The critique is a review child of the planner, `kind_source: host:plan-critique` (`IntakeReviews.commissionCritique`, `src/core/orchestrator/intakeReviews.ts`), working in a fresh copy of the default branch, never the planner's.
 Its brief carries the captain's words, the plan card handed over whole as a file on whichever computer the critique runs, the card's thread, the words sent with the press, the planner's report and the planner's task, whose record names its evidence folder, and never the planner's session.
@@ -571,21 +578,28 @@ which reads how it started and the words sent with the press,
 then the usual review route,
 which prefers another provider than the planner's (R9);
 a premium model only when the captain names one.
-The critique and its findings never wait on allowance: with no model to take it, nothing starts and the card's line says so.
+The critique and its findings never wait on allowance: with no model to take it, nothing starts and the card says so.
 
 The critique's one report carries a typed verdict, its task's result shape (`PLAN_CRITIQUE_VERDICT_SCHEMA` in `src/shared/planCritique.ts`): clear, findings or blocked, at most three findings, each serious or worth raising, each naming a part or a section of the card, its way (the planner can change the plan, or only the captain's choice settles it) and its evidence.
-The host records the counts on the planner, sends the findings to the planner once in a `plan-critique-findings` notice and closes the critique; no second critique reads the planner's answer.
+The host keeps the findings on the planner's record, sends them to the planner once in a `plan-critique-findings` notice and closes the critique; no second critique reads the planner's answer.
 The planner changes the plan where it agrees, asks the captain a real tradeoff with both views, says why where it disagrees, and revises the same card with a folded Critique findings section.
 The code-review machinery leaves the critique out, as it does a repair assessment (`isHostAssessment`).
 
-The card carries one Critique line once the captain pressed it,
-in the app's words:
-running with the model,
-done with the model and the counts by seriousness,
-done on an earlier version,
-or not run and why,
-naming the picked model when it was one that could not take the run.
-The line sits at the body's end, just above the reply field and buttons, behind a state dot (`factDot`): running, ok for a critique with no serious finding, warn for serious findings or one that did not run, and idle for one that read an earlier version; the card bundle both phones share draws its style.
+Once the captain pressed Critique,
+the card opens with one Critique block,
+above everything its planner wrote (`drawnWithCritique` in `src/core/orchestrator/planCritiqueDraw.ts`,
+drawn by `outcomeBlock.ts`).
+Its headline names the model and says how many problems it found serious and how many worth raising, that it found none, that it is still reading or that the critique did not run.
+Each finding is a row in the critic's own words, serious ones first; a sentence of more than 30 words shows its first sentence, and the fold holds the rest with what the critic would do instead.
+A last line says whether the plan is still the version the critique read,
+changed while the critic was reading it,
+or was revised after it (`toldVersion` on the run keeps the version the card was at when the verdict landed).
+The headline comes from the findings, never from the critic's word: clear beside a finding reads as findings (`planCritiqueVerdictOf`).
+The findings stay on the planner's record until the next Critique press,
+so every later version of that card shows them,
+one that asks a question or offers no Critique included (`drawnOn` beside `shown`).
+A critique kept before its findings were shows its counts alone.
+Its state dot (`factDot`) is running while the critic reads, ok when nothing was raised, and warn for any finding or a critique that did not run; the card bundle both phones share draws its style.
 The host redraws it with the button through `refreshPlanCard` on the press, the start, the verdict and the critique's close.
 The host sends the findings to an idle planner as a steer that starts its turn, and to a running one into that turn.
 The critic's words and its answer shape are scored by the evaluation kept in `tests/plan-critique-eval/`, so a later wording is scored the same way.
@@ -724,7 +738,7 @@ It holds on that card only.
 The press sends it as `reviewModel` on the action's value (`review-model-menu` contract change).
 A named model runs as named, with no reviewer question; a level routes at that level, where a standing direction may still prefer a model.
 A picked model the menu no longer lists as able to take the run starts nothing:
-the Critique line or the Advice block says it did not run on that model and why,
+the Critique or the Advice block says it did not run on that model and why,
 and Review carefully undoes the press as any start it cannot carry out.
 On iPhone, iPad and Android the same three buttons carry the chevron,
 and holding the button's words opens the menu too;

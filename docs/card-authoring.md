@@ -1077,7 +1077,7 @@ and every other network path fail under the frame policy.
 - A script may use the camera and microphone with a website's own calls,
   `navigator.mediaDevices.getUserMedia`,
   `enumerateDevices` and `navigator.permissions.query`,
-  while its card is open in a desktop window (`docs/live-prototype-security.md`,
+  while its card is open in a desktop window or on an iPhone, iPad or Android phone (`docs/live-prototype-security.md`,
   "Camera and microphone").
   The stream works with a `<video>`, `MediaRecorder`, Web Audio or a script's own tracker.
   Ask from a press on the card's own button, with words saying what it is for: the app then draws a row above the card with Allow and Not now, and Stop while it runs.
@@ -1086,7 +1086,14 @@ and every other network path fail under the frame policy.
   on a closed card or where the system refuses Infinitary the device,
   and `NotFoundError` where the computer has none,
   so ask for each device apart where the card can do with one.
-  On a phone `navigator.mediaDevices` can be missing altogether, so check for it before the call; a web link runs no scripts.
+  An app from before cards could use them has no `navigator.mediaDevices` on an iPhone, so check for it before the call; a web link runs no scripts.
+  On a phone,
+  `facingMode` picks the front or back camera,
+  and leaving the app,
+  locking the phone or a phone call ends the capture;
+  on an Android phone set to silent or vibrate,
+  the call ends it once it is answered.
+  While a device is on, play sounds with Web Audio: on Android an `<audio>` element still waits for a press.
   Listen for `ended`, `mute` and `unmute`: the card leaving the front ends the capture, and a call or dictation mutes the microphone.
   Once a device was allowed, each `inf.action`, copy and draft needs a press of its own, and only links the card came with open, so send what was captured from a button.
 - The card must still read without its script: the frame renders the markup first, and a script that fails leaves only the markup.
@@ -2142,7 +2149,7 @@ The visual rules are the design skill's (`components/cards/ResponseCard.prompt.m
   Two parts match when their markup does - tag names, attributes in any order, text with whitespace collapsed - as a multiset, so a part that only moved is not new.
   The name of a host picture copy (a fresh random name on every call),
   the host's fact strip and follow-up rows,
-  a plan card's Critique line and button,
+  a plan card's Critique block and button,
   and a Review finding card's Advice block and Advise button (`docs/delivery-rigor.md`,
   "Critiquing a plan" and "Advising on review findings") are ignored.
 - **What the captain sees.**

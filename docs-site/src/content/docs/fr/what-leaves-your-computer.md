@@ -181,7 +181,7 @@ Chaque ordinateur a sa propre touche de dictée, son propre interrupteur et son 
 
 ## Une carte qui utilise votre caméra ou votre micro {#a-card-that-uses-your-camera-or-microphone}
 
-Ce qu’une carte voit ou entend par une caméra ou un micro que vous avez autorisé reste sur cet ordinateur jusqu’à ce que vous appuyiez sur un élément de la carte.
+Ce qu’une carte voit ou entend par une caméra ou un micro que vous avez autorisé reste sur cet ordinateur ou ce téléphone jusqu’à ce que vous appuyiez sur un élément de la carte.
 Cet appui peut en envoyer une petite partie avec votre réponse, comme un score, un mouvement ou un instant de son.
 Elle va à votre second ou à l’équipier qui a écrit la carte, et donc au fournisseur avec lequel ils réfléchissent.
 Voir [Une carte qui utilise votre caméra ou votre micro](/fr/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).

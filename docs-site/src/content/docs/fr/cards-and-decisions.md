@@ -264,6 +264,8 @@ Pendant l'utilisation, la ligne montre ce qui est activé et depuis combien de t
 Quand la ligne n'est pas visible, la barre du haut l'indique, avec un bouton qui arrête tout.
 
 Tout se coupe quand vous choisissez **Arrêter**, quand vous fermez la carte, la mettez de côté ou passez à une autre, quand vous ouvrez les Réglages, quand la fenêtre est masquée, et quand votre ordinateur se verrouille ou se met en veille.
+Sur votre iPhone, iPad ou téléphone Android, tout se coupe aussi quand vous quittez l'app, verrouillez le téléphone ou recevez un appel téléphonique.
+Sur un téléphone Android en mode silencieux ou vibreur, un appel téléphonique ne coupe tout qu'une fois que vous y répondez.
 Rien ne se réactive tout seul : la fois suivante, la carte demande à nouveau.
 Un appel avec votre second, ou la dictée, prend le micro à la carte, et ensuite la ligne propose de le réactiver.
 
@@ -275,7 +277,8 @@ La même question peut apparaître quand vous autorisez la caméra à un site we
 Ce oui vaut pour tous les programmes que lance Infinitary : Infinitary arrête donc le programme d’un équipier qui ouvre la caméra ou le micro et le nomme dans l’Activité de la tâche.
 Il agit juste après l’ouverture, pas avant, et seulement sur un compte administrateur.
 
-Une carte sur votre téléphone, une carte dans un navigateur, une carte passée et une carte partagée sous forme de lien ne peuvent utiliser ni l'un ni l'autre.
+La première fois, votre téléphone demande aussi si Infinitary peut les utiliser.
+Une carte dans un navigateur, une carte passée et une carte partagée sous forme de lien ne peuvent utiliser ni l'un ni l'autre.
 
 ## Partager une carte {#sharing-a-card}
 
@@ -348,7 +351,9 @@ Appuie dessus pour qu’un relecteur indépendant lise le plan avant que tu l’
 Rien n’est approuvé ni fermé.
 La carte quitte ta pile tout de suite et la suivante apparaît ; son fil et le flux disent que la critique a commencé, et la ligne du planificateur dit quel modèle lit le plan.
 La carte revient une fois la critique arrivée et le planificateur y a répondu, ou tout de suite si la critique n’a pas pu se faire ; tu peux quand même l’ouvrir plus tôt depuis la ligne ou la fiche de sa tâche, depuis la recherche de commandes, depuis un téléphone, pendant un appel ou en le demandant au second, et l’approuver.
-Une ligne Critique en bas de la carte, juste au-dessus de ses boutons, dit où en est la critique : elle compte ses remarques selon leur gravité, et le planificateur révise la même carte : il change le plan là où il est d’accord, te demande là où seul ton choix tranche, et replie les remarques dans la carte.
+Le planificateur révise la même carte : il change le plan là où il est d’accord, te demande là où seul ton choix tranche, et replie dans la carte ce qu’il a fait de chaque remarque.
+La carte s’ouvre alors sur ce que la critique a trouvé : combien de problèmes sont graves et combien sont à considérer, chacun en une phrase, et si le plan a été révisé depuis.
+Ce que le relecteur ferait à la place est replié en dessous, et tout reste sur chaque version suivante de la carte jusqu’à ce que tu appuies de nouveau sur Critiquer.
 Une fois le plan changé, le bouton devient **Critiquer à nouveau**.
 Décider automatiquement et le balayage ne l’appuient jamais.
 

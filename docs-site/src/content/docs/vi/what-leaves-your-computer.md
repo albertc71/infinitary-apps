@@ -181,7 +181,7 @@ Mỗi máy tính có phím đọc chính tả, công tắc và mô hình giọng
 
 ## Thẻ dùng camera hoặc micro của bạn {#a-card-that-uses-your-camera-or-microphone}
 
-Những gì thẻ thấy hoặc nghe qua camera hoặc micro bạn đã cho phép vẫn ở trên máy tính đó cho đến khi bạn nhấn vào thứ gì đó trong thẻ.
+Những gì thẻ thấy hoặc nghe qua camera hoặc micro bạn đã cho phép vẫn ở trên máy tính hoặc điện thoại đó cho đến khi bạn nhấn vào thứ gì đó trong thẻ.
 Một lần nhấn có thể gửi đi một phần nhỏ trong đó cùng với câu trả lời của bạn, chẳng hạn điểm số, một chuyển động hoặc một khoảnh khắc âm thanh.
 Phần đó đến thuyền phó hoặc thủy thủ đã viết thẻ, và vì thế đến nhà cung cấp mà họ dùng để suy nghĩ.
 Xem [Thẻ dùng camera hoặc micro của bạn](/vi/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).

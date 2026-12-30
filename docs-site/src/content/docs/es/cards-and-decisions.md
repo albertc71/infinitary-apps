@@ -264,6 +264,8 @@ Mientras está en uso, la fila muestra qué está activado y desde hace cuánto,
 Cuando la fila no está a la vista, lo muestra la barra superior, con un botón que lo detiene.
 
 Se desactiva cuando eliges **Detener**, cuando cierras la tarjeta, la apartas o pasas a otra, cuando abres Configuración, cuando la ventana se oculta y cuando tu computadora se bloquea o entra en reposo.
+En tu iPhone, iPad o teléfono Android también se desactiva cuando sales de la app, bloqueas el teléfono o recibes una llamada telefónica.
+En un teléfono Android en silencio o en vibración, una llamada telefónica solo lo desactiva cuando la contestas.
 Nunca se vuelve a activar por sí solo: la próxima vez, la tarjeta vuelve a pedirlo.
 Una llamada con tu primer oficial, o el dictado, le quita el micrófono a la tarjeta, y después la fila ofrece activarlo de nuevo.
 
@@ -275,7 +277,8 @@ La misma pregunta puede aparecer cuando permites la cámara a un sitio web en el
 Ese sí vale para todos los programas que inicia Infinitary, así que Infinitary detiene el programa de un tripulante que abre la cámara o el micrófono y lo nombra en la Actividad de la tarea.
 Actúa justo después de que el programa los abre, no antes, y solo en una cuenta de administrador.
 
-Una tarjeta en tu teléfono, una tarjeta en un navegador, una tarjeta anterior y una tarjeta compartida como enlace no pueden usar ninguno de los dos.
+La primera vez, tu teléfono también pregunta si Infinitary puede usarlos.
+Una tarjeta en un navegador, una tarjeta anterior y una tarjeta compartida como enlace no pueden usar ninguno de los dos.
 
 ## Compartir una tarjeta {#sharing-a-card}
 
@@ -348,7 +351,9 @@ Púlsalo para que un revisor independiente lea el plan antes de aprobarlo: lee l
 No se aprueba ni se cierra nada.
 La tarjeta sale de tu pila al instante y sube la siguiente; su hilo y el feed dicen que la crítica empezó, y la fila del planificador dice qué modelo está leyendo el plan.
 La tarjeta vuelve cuando la crítica llega y el planificador la ha respondido, o al instante si la crítica no pudo hacerse; aun así puedes abrirla antes desde la fila o el registro de su tarea, desde la búsqueda de comandos, desde un teléfono, en una llamada o pidiéndoselo al primer oficial, y aprobarla.
-Una línea de crítica al final de la tarjeta, justo encima de sus botones, dice cómo va la crítica: cuenta sus hallazgos según su gravedad, y el planificador revisa la misma tarjeta: cambia el plan donde está de acuerdo, te pregunta donde solo tu elección lo decide y pliega los hallazgos en la tarjeta.
+El planificador revisa la misma tarjeta: cambia el plan donde está de acuerdo, te pregunta donde solo tu elección lo decide y pliega en la tarjeta lo que hizo con cada hallazgo.
+La tarjeta empieza entonces con lo que encontró la crítica: cuántos problemas son graves y cuántos son para considerar, cada uno en una frase, y si el plan se revisó desde entonces.
+Lo que haría el revisor en su lugar queda plegado debajo, y todo sigue en cada versión posterior de la tarjeta hasta que vuelvas a pulsar Criticar.
 Después de que el plan cambie, el botón dice **Criticar de nuevo**.
 Decidir automáticamente y deslizar nunca lo pulsan.
 

@@ -39,6 +39,7 @@ import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.PhoneVoiceSection
 import com.getinfinitary.kit.bool
 import com.getinfinitary.kit.get
+import com.getinfinitary.kit.isNull
 import com.getinfinitary.kit.list
 import com.getinfinitary.kit.numeric
 import com.getinfinitary.kit.text
@@ -189,6 +190,13 @@ class CardBody(
      * in a window on the screen is counted, so a card paged away from or an app in the background is never stopped.
      */
     var front = false
+        set(value) { field = value; capture?.pane(value && !ended) }
+    private var ended = !card.value["ended"].isNull
+    /**
+     * The body's camera and microphone, which only a waiting card's own body may ask for: never a past or ended card, a
+     * cover or a status line (docs/live-prototype-security.md, "Camera and microphone").
+     */
+    val capture: CardCapture? = if (covering == null && !strip && !card.isPast && !ended) CardCapture(card.id, this) else null
     /** A cover's last place, handed back before the page could mount (a body drawn again after a turn), for the mount to pass on. */
     private var handedBack: PhoneCardPlace? = null
     /** The card takes notes and shows, so the selection's menu offers Annotate (INF-3296's phone piece). */
@@ -220,6 +228,9 @@ class CardBody(
 
     init {
         webViewClient = Client()
+        webChromeClient = CardChrome { capture }
+        onLift = { capture?.pressed() }
+        onKeyOrClick = { capture?.pressed() }
         check(WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) { "This System WebView cannot host a card" }
         WebViewCompat.addWebMessageListener(this, BRIDGE, setOf(ORIGIN)) { _, message, _, isMainFrame, reply ->
             // The opaque frame never reaches native code, even if a WebView gave it the listener.
@@ -265,8 +276,19 @@ class CardBody(
     override fun onTouchEvent(event: MotionEvent): Boolean =
         touches.route(event, keep = { parent?.requestDisallowInterceptTouchEvent(true) }) { super.onTouchEvent(it) }
 
+    override fun onAttachedToWindow() { super.onAttachedToWindow(); capture?.look() }
+    override fun onDetachedFromWindow() { super.onDetachedFromWindow(); capture?.look() }
+
+    /** Takes the page away at once, with the devices it had open: the card then says its body stopped, with Retry. */
+    fun cut() {
+        stop()
+        close()
+    }
+
     fun close() {
+        if (closed) return
         closed = true
+        capture?.gone()
         hearing?.let(session::stopHearingReads)
         hearing = null
         annotating = null
@@ -282,6 +304,7 @@ class CardBody(
 
     /** Parks the body out of sight: it keeps running and drawing, and its card page hears nothing until `rebind`. */
     fun park() {
+        front = false
         events = Parked
     }
 
@@ -346,8 +369,10 @@ class CardBody(
             fields["marks"] = card.value["changes"]["marks"]?.takeUnless { it is JsonNull } ?: JsonArray(emptyList())
         } else if (covering != null) fields["expanded"] = covering.json
         if (shared && covering == null && !strip) fields["votes"] = JsonPrimitive(true)
+        capture?.let { fields["capture"] = PhoneJson.obj("offers" to JsonPrimitive(true), "used" to JsonPrimitive(it.used)) }
         fields += granted
         hearReads()
+        capture?.pageLoaded()
         evaluateJavascript("window.phoneCard.mount(${PhoneJson.write(JsonObject(fields))})", null)
         mounted = true
         voteInput?.let { evaluateJavascript("window.phoneCard?.votes(${PhoneJson.write(it)})", null) }
@@ -382,6 +407,8 @@ class CardBody(
      * whose body keeps what it drew.
      */
     fun declare(next: PhoneCard) {
+        ended = next.isPast || !next.value["ended"].isNull
+        front = front
         val reads = grants(next)
         if (closed || reads == granted) return
         granted = reads
@@ -512,6 +539,8 @@ class CardBody(
         override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean = inner.onCreateActionMode(mode, menu).also { if (it) offer(menu) }
         override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean = inner.onPrepareActionMode(mode, menu) or offer(menu)
         override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
+            // Paste writes into the page from the menu's own window, with neither a lift nor a key on this view.
+            onKeyOrClick?.invoke()
             if (item.itemId != ANNOTATE_ITEM) return inner.onActionItemClicked(mode, item)
             // The menu stays until the frame has read the selection: closing it first would clear the words.
             annotating = mode
@@ -556,7 +585,13 @@ class CardBody(
             if (error == null) fields["value"] = value ?: JsonPrimitive(true) else fields["error"] = JsonPrimitive(error)
             reply.postMessage(PhoneJson.write(JsonObject(fields)))
         }
-        when (payload["type"].text) {
+        val type = payload["type"].text
+        if (type != null && (type == "press" || type.startsWith("capture-"))) {
+            val capture = capture ?: return answer(JsonPrimitive(false))
+            reads.launch { answer(capture.answer(type, payload)) }
+            return
+        }
+        when (type) {
             "answers" -> {
                 payload["reading"]?.let { reading -> lastReading = reading; events.answers(reading) }
                 answer(null)

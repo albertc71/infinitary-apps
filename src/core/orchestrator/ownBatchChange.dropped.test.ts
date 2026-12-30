@@ -56,7 +56,7 @@ function crewHome(where: Parameters<typeof home>[0] = {}) {
     leftovers: async () => {
       deleting?.asked.happened();
       await deleting?.answered.comes;
-      return [];
+      return { removed: [], gone: [] };
     },
   });
   // The working copy has the pushed version checked out; changePublication's tests own

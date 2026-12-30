@@ -7,7 +7,12 @@ import {
   browserPushSubscriptionSchema,
   notificationsHereSchema,
 } from "../browserPush";
-import { browserIdSchema, browserInviteSchema, browsersViewSchema } from "../browsers";
+import {
+  browserIdSchema,
+  browserInviteSchema,
+  browsersViewSchema,
+  browserTailscalePermissionSchema,
+} from "../browsers";
 import {
   customApiAddressSchema,
   customApiConnectInputSchema,
@@ -1170,14 +1175,23 @@ export const deviceChannels = {
     request: z.tuple([browserIdSchema]),
     response: okSchema,
   },
-  // Get the certificate: the captain's press after the public-logs notice,
-  // which asks the Tailscale app on this computer for its HTTPS certificate.
+  // Get my address: the captain's press beside the line that anyone can find the name,
+  // which asks Tailscale on this computer for its HTTPS certificate.
   "inf:browsers:tailscale-certificate": {
     effect: "change",
     surface: "core",
     reach: "views",
     request: z.tuple([]),
     response: browsersViewSchema,
+  },
+  // Open Tailscale: the page of Tailscale's own that allows this computer's network such a
+  // certificate, asked of Tailscale and changing nothing.
+  "inf:browsers:tailscale-permission": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: browserTailscalePermissionSchema,
   },
   // The card bodies and panels a paired browser mounts, which the door serves it under the key
   // its welcome named (docs/browser-door.md, "Frames").

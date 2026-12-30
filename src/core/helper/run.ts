@@ -21,6 +21,7 @@ import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/prov
 import { someRemoteAllowed } from "@shared/remoteAccess";
 import {
   DISK_ORDER,
+  DISK_TASKS_ORDER,
   FSEVENTSD_AUTO_OFF_ORDER,
   FSEVENTSD_RESTART_ORDER,
   RESOURCE_ORDER,
@@ -1163,6 +1164,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       if (channel === DISK_ORDER) {
         const [receipt] = resourceOrders[DISK_ORDER].request.parse(args);
         return resources.readDisk(receipt);
+      }
+      if (channel === DISK_TASKS_ORDER) {
+        const [request] = resourceOrders[DISK_TASKS_ORDER].request.parse(args);
+        return resources.readTaskSpace(request);
       }
       if (channel === FSEVENTSD_RESTART_ORDER) {
         const [expected, turnOn] = resourceOrders[FSEVENTSD_RESTART_ORDER].request.parse(args);

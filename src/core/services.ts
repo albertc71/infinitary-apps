@@ -94,6 +94,7 @@ import { startHomeAutomaticPlacement } from "./placed/homeAutomaticPlacement";
 import { startHomeComputerWatches } from "./placed/homeComputerWatches";
 import { servePlacedToCrew } from "./placed/homePlacedCrew";
 import { startHomePlacedSessions } from "./placed/homePlacedSessions";
+import type { LowDiskTasks } from "./placed/lowDiskTasks";
 import type { PlacedBrowsers } from "./placed/placedBrowsers";
 import { removeInterruptedReturns } from "./placed/recordCopy";
 import { startHomePlugins } from "./plugins/homePlugins";
@@ -335,6 +336,15 @@ async function buildServices(
     now: ticker.now,
     readFacts: (read) => readTaskFacts(read),
   });
+  // A project's batch branch name takes no name one of its tasks' branches has.
+  repos.knowTaskBranches((repoId) =>
+    tasks
+      .listLive()
+      .filter((task) => task.repoId === repoId)
+      .flatMap(
+        (task) => [task.branch, task.shape?.branch].filter((branch) => !!branch) as string[],
+      ),
+  );
   attachHomeProjectGit(gitRoute, tasks, repos);
   // Before the crew below can open any Antigravity program.
   await clearHomeSignIns(paths, tasks);
@@ -1242,6 +1252,7 @@ async function buildServices(
   const tagging = startTaskTagger({ ...decisionUses, broadcastEvent });
   const unsentWords = host.unsentWords ?? new UnsentWords();
   const updateChecker = startHomeUpdateChecker({ host, supervisor, policy, words: unsentWords });
+  let lowDiskTasks: LowDiskTasks | undefined;
   // The first mate's allowance line names every computer's accounts; the port is built after it.
   const firstmate = startHomeFirstmate({
     step,
@@ -1262,6 +1273,7 @@ async function buildServices(
     settings,
     onCaptainTurnAccepted: () => onCaptainTurnAccepted(),
     sayOnCall: (askId, words) => sayOnCall(askId, words),
+    lowDiskTasks: async (computerId) => lowDiskTasks?.now(computerId),
     forges,
     integrations,
     secrets,
@@ -1358,7 +1370,7 @@ async function buildServices(
     ...terminalStepsUse,
     tell: (wake) => firstmate.notifyOp(wake, "agent"),
   });
-  const { fileEvents, freezeRecorder } = startHomeComputerWatches({
+  const watches = startHomeComputerWatches({
     host,
     paths,
     standIns,
@@ -1378,6 +1390,8 @@ async function buildServices(
     broadcastEvent,
     notifyFirstmate: (wake, origin) => notifyFirstmate(wake, origin),
   });
+  const { fileEvents, freezeRecorder } = watches;
+  lowDiskTasks = watches.lowDiskTasks;
   holdSeat = (accountId) => firstmate.holdSeatFor(accountId);
   if (!options.paused) {
     scheduler.start(ticker);

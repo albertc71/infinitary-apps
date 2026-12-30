@@ -264,6 +264,8 @@ While it runs, the row shows what is on and for how long, with **Stop** and, whe
 When the row is out of sight, the top bar shows it, with a button that stops it.
 
 It turns off when you pick **Stop**, when you close the card, put it aside or move to another one, when you open Settings, when the window is hidden, and when your computer locks or sleeps.
+On your iPhone, iPad or Android phone it also turns off when you leave the app, lock your phone or get a phone call.
+On an Android phone set to silent or vibrate, a phone call turns it off only once you answer.
 It never turns back on by itself: the next time, the card asks again.
 A call with your first mate, or dictation, takes the microphone from the card, and afterwards the row offers to turn it on again.
 
@@ -275,7 +277,8 @@ A website you allow the camera in the [crew's browser](/the-crews-browser/) can 
 That yes covers every program Infinitary starts, so Infinitary stops a crewmate's program that opens the camera or microphone and names it in the task's Activity.
 It acts just after the program opened it, not before, and only on an administrator account.
 
-A card on your phone, a card in a web browser, a past card and a card shared as a link can use neither.
+The first time, your phone also asks whether Infinitary may use them.
+A card in a web browser, a past card and a card shared as a link can use neither.
 
 ## Sharing a card
 
@@ -348,7 +351,9 @@ Press it to have an independent reviewer read the plan before you approve it: it
 Nothing is approved or closed.
 The card leaves your stack at once and the next card comes up; its thread and the feed say the critique started, and the planner's row says which model is reading the plan.
 The card comes back once the critique is in and the planner has answered it, or at once if the critique could not run; you can still open it early from its task's row or record, from command search, on a phone, on a call or by asking the first mate, and approve it.
-A Critique line at the end of the card, just above its buttons, says how the critique stands: it counts the findings by how serious they are, and the planner revises the same card: it changes the plan where it agrees, asks you where only your choice settles it, and folds the findings into the card.
+The planner revises the same card: it changes the plan where it agrees, asks you where only your choice settles it, and folds what it did about each finding into the card.
+The card then opens with what the critique found: how many problems are serious and how many worth raising, each in one sentence, and whether the plan was revised since.
+What the reviewer would do instead is folded under them, and all of it stays on every later version of the card until you press Critique again.
 After the plan changes, the button reads **Critique again**.
 Decide automatically and swiping never press it.
 

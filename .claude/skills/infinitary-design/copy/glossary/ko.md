@@ -84,6 +84,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Crew actions | 선원들의 동작 | Settings → General's setting |
 | Crew use (a secret's label for Always allowed or Asks you) | 선원들의 사용 | |
 | crewmate | 선원 | One helper; "Crewmate" as a tab label is 선원 |
+| critic (the model a Critique press asks) | 비평자 | On its plan card's Critique block. |
 | critique (a plan's) | 비평 |  |
 | custom API | 사용자 지정 API | A connection to a model server the person adds themselves; macOS Korean says 사용자 지정 |
 | Decision / Note / Attention | 결정 / 알림 / 주의 | Card kinds |
@@ -332,6 +333,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Waiting on you (board lane) | 선장님을 기다림 | |
 | warm working copy | 미리 준비된 작업 사본 |  |
 | watch (on a crewmate's change while its checks run) | 지켜보기 | "지켜보기가 끝나요". |
+| web address (where a browser opens the first mate) | 웹 주소 | Control from a web browser's panel; its words never say certificate, HTTPS or DNS. |
 | web search (Settings > Intelligence list) | 웹 검색 | Exa Free keeps its own name. |
 | where the project lives | 프로젝트가 있는 곳 | "the project's host" is 프로젝트 호스트 |
 | workflow run (GitHub Actions) | 워크플로 실행 | "워크플로 실행이 실패함"; the workflow itself is 워크플로. |

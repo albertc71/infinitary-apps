@@ -264,6 +264,8 @@ Durante o uso, a linha mostra o que está ligado e há quanto tempo, com **Parar
 Quando a linha não está à vista, a barra superior mostra isso, com um botão que para tudo.
 
 Tudo é desligado quando você escolhe **Parar**, quando fecha o cartão, o deixa de lado ou passa para outro, quando abre os Ajustes, quando a janela fica oculta e quando seu computador é bloqueado ou entra em repouso.
+No seu iPhone, iPad ou celular Android, tudo também é desligado quando você sai do app, bloqueia o celular ou recebe uma ligação telefônica.
+Em um celular Android no modo silencioso ou de vibração, uma ligação telefônica só desliga tudo quando você atende.
 Nada volta a ligar sozinho: na próxima vez, o cartão pede de novo.
 Uma ligação com seu imediato, ou o ditado, tira o microfone do cartão, e depois a linha oferece ligá-lo de novo.
 
@@ -275,7 +277,8 @@ A mesma pergunta pode aparecer quando você permite a câmera a um site no [nave
 Esse sim vale para todos os programas que o Infinitary inicia, então o Infinitary para o programa de um tripulante que abre a câmera ou o microfone e mostra o nome dele na Atividade da tarefa.
 Ele age logo depois que o programa os abre, não antes, e só em uma conta de administrador.
 
-Um cartão no seu celular, um cartão em um navegador, um cartão anterior e um cartão compartilhado como link não podem usar nenhum dos dois.
+Na primeira vez, seu celular também pergunta se o Infinitary pode usá-los.
+Um cartão em um navegador, um cartão anterior e um cartão compartilhado como link não podem usar nenhum dos dois.
 
 ## Compartilhar um cartão {#sharing-a-card}
 
@@ -348,7 +351,9 @@ Aperte para que um revisor independente leia o plano antes de você aprovar: ele
 Nada é aprovado nem fechado.
 O cartão sai da sua pilha na hora e o próximo aparece; a conversa dele e o feed dizem que a crítica começou, e a linha do planejador diz qual modelo está lendo o plano.
 O cartão volta quando a crítica chega e o planejador já respondeu a ela, ou na hora se a crítica não pôde rodar; mesmo assim você pode abri-lo antes pela linha ou pelo registro da tarefa, pela busca de comandos, por um telefone, numa chamada ou pedindo ao imediato, e aprovar.
-Uma linha de crítica no fim do cartão, logo acima dos botões, diz como está a crítica: conta os apontamentos por gravidade, e o planejador revisa o mesmo cartão: muda o plano onde concorda, pergunta a você onde só sua escolha decide e recolhe os apontamentos no cartão.
+O planejador revisa o mesmo cartão: muda o plano onde concorda, pergunta a você onde só sua escolha decide e recolhe no cartão o que fez com cada apontamento.
+O cartão então abre com o que a crítica encontrou: quantos problemas são graves e quantos são a considerar, cada um em uma frase, e se o plano foi revisado desde então.
+O que o revisor faria no lugar fica recolhido abaixo, e tudo continua em cada versão seguinte do cartão até você pressionar Criticar de novo.
 Depois que o plano muda, o botão passa a ser **Criticar de novo**.
 Decidir automaticamente e deslizar nunca apertam esse botão.
 

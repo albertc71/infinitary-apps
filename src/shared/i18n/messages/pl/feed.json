@@ -56,6 +56,14 @@
     "many": "{project}: pakiet {label} jest wstrzymany, ponieważ {count} kontroli nie zostało zaliczonych. Zmiany zatwierdzone w tym czasie czekają na niego.",
     "other": "{project}: pakiet {label} jest wstrzymany, ponieważ {count} kontroli nie zostało zaliczonych. Zmiany zatwierdzone w tym czasie czekają na niego."
   },
+  "feedBatchHeldNotStarted": "{project}: pakiet {label} jest wstrzymany, bo na jego gałęzi o nowej nazwie nie uruchomiło się: {check}.",
+  "feedBatchHeldNotStartedMany": {
+    "plural": "count",
+    "one": "{project}: pakiet {label} jest wstrzymany, bo na jego gałęzi o nowej nazwie nie uruchomiła się {count} kontrola.",
+    "few": "{project}: pakiet {label} jest wstrzymany, bo na jego gałęzi o nowej nazwie nie uruchomiły się {count} kontrole.",
+    "many": "{project}: pakiet {label} jest wstrzymany, bo na jego gałęzi o nowej nazwie nie uruchomiło się {count} kontroli.",
+    "other": "{project}: pakiet {label} jest wstrzymany, bo na jego gałęzi o nowej nazwie nie uruchomiło się {count} kontroli."
+  },
   "feedBatchHeldRefused": "{project}: pakiet {label} jest wstrzymany, bo scalenia odmówiono tam, gdzie znajduje się projekt: {detail}",
   "feedBatchHeldRemoved": "{project}: pakiet {label} jest wstrzymany, bo scalenia odmówiono tam, gdzie znajduje się projekt: pull request został usunięty z kolejki scalania ({place}) bez scalenia go; przyczynę podaje jego strona w tym miejscu.",
   "feedBatchHeldRemovedHost": "{project}: pakiet {label} jest wstrzymany, bo scalenia odmówiono tam, gdzie znajduje się projekt: hosting projektu usunął pull request ze swojej kolejki scalania bez scalenia go; przyczynę podaje jego strona w tym miejscu.",

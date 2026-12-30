@@ -67,7 +67,7 @@ import type { WorkShape } from "@shared/routingPolicy";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
 import { signInPlace } from "@shared/signIns";
 import { branchWorkGoesInto } from "@shared/workingBranch";
-import { afterEach, beforeEach, type Mock, vi } from "vitest";
+import { afterEach, beforeEach, type Mock, onTestFinished, vi } from "vitest";
 import { completionCardBody } from "./completionCard";
 import { freshDatabase as openInMemoryDatabase } from "./database";
 import { type FakeSession, type FakeSessionOptions, fakeBinding, fakeSession } from "./fakeSession";
@@ -277,6 +277,22 @@ export function readSteers(crewmate: FakeCrewmate): void {
     });
 }
 
+/**
+ * Holds the end of the case until every close this supervisor began has saved and parked its
+ * working copy. The record reads closed before the copy is retired, and the park makes the warm
+ * pool's folder under the app folder: one still running when the file's scratch folders are
+ * removed makes the app folder again, and the run's temp check fails on it. Each step can start
+ * the next, a retire its park and a park its deletion, so they are waited for in that order.
+ */
+function closesEndWithTheCase(supervisor: CrewSupervisor, workspace: WorkspaceService): void {
+  if (!(workspace instanceof RealWorkspaceService)) return;
+  onTestFinished(async () => {
+    await supervisor.settling.closing.workspacesRetired();
+    await workspace.poolSettled();
+    await workspace.deletionsSettled();
+  });
+}
+
 export function reboot(
   over: RebootOver,
   open: (spec: SessionSpec) => Promise<ModelSession>,
@@ -301,6 +317,7 @@ export function reboot(
     heldPartSince: (taskId, since) => new DecisionStore(over.db).heldPartSince(taskId, since),
     ...given,
   });
+  closesEndWithTheCase(supervisor, over.workspace);
   return supervisor;
 }
 
@@ -923,6 +940,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     giveBackCardDraft: (cardId, lifecycle, draft) =>
       void cardDrafts.giveBack(cardId, lifecycle, draft),
   });
+  closesEndWithTheCase(supervisor, realWorkspace ?? workspace);
   const hooks: FirstmateHooks = {
     notifyOp: (wake, origin, ref) => {
       const line = served(wake);

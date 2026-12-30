@@ -44,6 +44,11 @@
     "plural": "count",
     "other": "{project}：{count}件のチェックが合格しなかったため、{label} は保留中です。その間に承認された変更は、これを待ちます。"
   },
+  "feedBatchHeldNotStarted": "{project}：新しい名前のブランチで {check} が実行されなかったため、{label} は保留中です。",
+  "feedBatchHeldNotStartedMany": {
+    "plural": "count",
+    "other": "{project}：新しい名前のブランチで{count}件のチェックが実行されなかったため、{label} は保留中です。"
+  },
   "feedBatchHeldRefused": "{project}：プロジェクトの保管先でマージが拒否されたため、{label} は保留中です：{detail}",
   "feedBatchHeldRemoved": "{project}：プロジェクトの保管先でマージが拒否されたため、{label} は保留中です：{place} がプルリクエストをマージせずにマージキューから外しました。理由はそこのページにあります。",
   "feedBatchHeldRemovedHost": "{project}：プロジェクトの保管先でマージが拒否されたため、{label} は保留中です：プロジェクトのホストがプルリクエストをマージせずにマージキューから外しました。理由はそこのページにあります。",

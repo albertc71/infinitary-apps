@@ -149,7 +149,7 @@ Inside the frame it exposes `window.inf` and nothing more:
 A card's camera and microphone are no verb of `inf`:
 the bridge answers the web's own `navigator.mediaDevices` and `navigator.permissions` calls with its `capture` request,
 on a mount whose host offers it (`FrameMountSpec.capture`),
-which only an open card's is;
+which only an open card's is, in a desktop window or a phone app;
 a panel's own calls are refused as before (`docs/live-prototype-security.md`,
 "Camera and microphone").
 Every verb is request/response with a correlation id (`FrameRequest` / `HostMessage`), so a later verb is an addition to the same envelope.

@@ -89,6 +89,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | crew section (a runbook's guidance for crewmates) | section de l’équipage | Feminine. |
 | Crew use (a secret's label for Always allowed or Asks you) | Utilisation par l’équipage | |
 | crewmate | équipier | Masculine; shorter than "membre d’équipage" and natural for one member of a crew. |
+| critic (the model a Critique press asks) | critique (le critique) | On its plan card's Critique block. |
 | critique (a plan's) | critique |  |
 | custom API | API personnalisée | Feminine: "une API personnalisée". |
 | Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | Cartes de décision / Me demander / Proposer les choix par défaut / Décider automatiquement | |
@@ -335,6 +336,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | waiting on others (sub-line under Working) | en attente d'autres personnes | |
 | warm working copy | copie de travail déjà prête |  |
 | watch (on a crewmate's change while its checks run) | suivi, suivre | "Le changement est suivi", "le suivi prend fin". |
+| web address (where a browser opens the first mate) | adresse web | Control from a web browser's panel; its words never say certificate, HTTPS or DNS. |
 | web search (Settings > Intelligence list) | recherche web | Exa Free keeps its own name. |
 | where the project lives | là où le projet est hébergé | |
 | window wash | voile de la fenêtre | The theme color laid over the blurred background. |

@@ -45,6 +45,12 @@
       "launches": 1
     }
   },
+  "cards-capture": {
+    "iphone": {
+      "reads": 900,
+      "launches": 1
+    }
+  },
   "cards-form": {
     "iphone": {
       "reads": 614,

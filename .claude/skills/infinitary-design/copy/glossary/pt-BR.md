@@ -85,6 +85,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Crew use (a secret's label for Always allowed or Asks you) | Uso pela tripulação | |
 | crew's browser (a task's own browser) | navegador da tripulação | |
 | crewmate | tripulante | Masculine by default ("o tripulante"). |
+| critic (the model a Critique press asks) | crítico | On its plan card's Critique block. |
 | critique (a plan's) | crítica |  |
 | custom API | API personalizada | Feminine: "uma API personalizada". |
 | Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | Cartões de decisão / Me perguntar / Recomendar padrões / Decidir automaticamente | |
@@ -324,6 +325,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | waiting on others (sub-line under Working) | aguardando outras pessoas | |
 | warm working copy | cópia de trabalho já preparada |  |
 | watch (on a crewmate's change while its checks run) | acompanhamento, acompanhar | "A mudança é acompanhada", "o acompanhamento termina". |
+| web address (where a browser opens the first mate) | endereço web | Control from a web browser's panel; its words never say certificate, HTTPS or DNS. |
 | web search (Settings > Intelligence list) | pesquisa na web | Exa Free keeps its own name. |
 | where the project lives | onde o projeto fica | "o host do projeto" where the English says the project's host. |
 | window wash | véu da janela | The theme color laid over the blurred background. |

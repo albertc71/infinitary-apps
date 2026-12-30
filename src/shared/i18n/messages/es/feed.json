@@ -52,6 +52,13 @@
     "many": "{project}: {label} está retenido porque {count} comprobaciones no se superaron. Los cambios aprobados mientras tanto lo esperan.",
     "other": "{project}: {label} está retenido porque {count} comprobaciones no se superaron. Los cambios aprobados mientras tanto lo esperan."
   },
+  "feedBatchHeldNotStarted": "{project}: {label} está retenido porque {check} no se ejecutó en su rama con el nombre nuevo.",
+  "feedBatchHeldNotStartedMany": {
+    "plural": "count",
+    "one": "{project}: {label} está retenido porque {count} comprobación no se ejecutó en su rama con el nombre nuevo.",
+    "many": "{project}: {label} está retenido porque {count} comprobaciones no se ejecutaron en su rama con el nombre nuevo.",
+    "other": "{project}: {label} está retenido porque {count} comprobaciones no se ejecutaron en su rama con el nombre nuevo."
+  },
   "feedBatchHeldRefused": "{project}: {label} está retenido porque la fusión se rechazó donde se aloja el proyecto: {detail}",
   "feedBatchHeldRemoved": "{project}: {label} está retenido porque la fusión se rechazó donde se aloja el proyecto: {place} quitó la solicitud de incorporación de cambios de su cola de fusión sin fusionarla; su página allí explica por qué.",
   "feedBatchHeldRemovedHost": "{project}: {label} está retenido porque la fusión se rechazó donde se aloja el proyecto: el sitio que aloja el proyecto quitó la solicitud de incorporación de cambios de su cola de fusión sin fusionarla; su página allí explica por qué.",

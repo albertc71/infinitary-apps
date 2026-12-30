@@ -181,7 +181,7 @@ Cada computadora tiene su propia tecla de dictado, su propio interruptor y su pr
 
 ## Una tarjeta que usa tu cámara o tu micrófono {#a-card-that-uses-your-camera-or-microphone}
 
-Lo que una tarjeta ve u oye con una cámara o un micrófono que permitiste se queda en esa computadora hasta que presionas algo en la tarjeta.
+Lo que una tarjeta ve u oye con una cámara o un micrófono que permitiste se queda en esa computadora o ese teléfono hasta que presionas algo en la tarjeta.
 Al presionar, puede enviarse un poco de eso como parte de tu respuesta, como una puntuación, un movimiento o un momento de sonido.
 Va a tu primer oficial o al tripulante que escribió la tarjeta, y por tanto al proveedor a través del que piensan.
 Consulta [Una tarjeta que usa tu cámara o tu micrófono](/es/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).

@@ -32,6 +32,11 @@ class PhoneApp : Application() {
     /** This phone's one Secrets approval key, which every computer it joined enrolls on its own. */
     val approvalKeys by lazy { KeystoreApprovalKeys(this, approvalPrompt) }
 
+    override fun getSystemService(name: String): Any? {
+        if (name == AUDIO_SERVICE) PageSound.fetched()
+        return super.getSystemService(name)
+    }
+
     override fun onCreate() {
         super.onCreate()
         // Before anything else here can fail, so a crash while the app starts is still counted against this build.

@@ -181,7 +181,7 @@ Cada computador tem sua própria tecla de ditado, seu próprio botão para ativ�
 
 ## Um cartão que usa sua câmera ou seu microfone {#a-card-that-uses-your-camera-or-microphone}
 
-O que um cartão vê ou ouve por uma câmera ou um microfone que você permitiu fica naquele computador até você pressionar algo no cartão.
+O que um cartão vê ou ouve por uma câmera ou um microfone que você permitiu fica naquele computador ou celular até você pressionar algo no cartão.
 Ao pressionar, um pouco disso pode ser enviado como parte da sua resposta, como uma pontuação, um movimento ou um instante de som.
 Isso vai para o seu imediato ou para o tripulante que escreveu o cartão e, portanto, para o provedor por meio do qual eles pensam.
 Veja [Um cartão que usa sua câmera ou seu microfone](/pt-br/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).

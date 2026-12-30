@@ -114,18 +114,23 @@ Una computadora que solo controla a tu primer oficial necesita un enlace nuevo p
 Un navegador que vinculas muestra la misma ventana que Infinitary, con tus tarjetas, tareas y conversación.
 Controla a tu primer oficial como lo hace otra computadora.
 
-1. En la computadora donde vive tu primer oficial, abre Configuración → **Dispositivos**.
+1. En Infinitary, abre Configuración → **Dispositivos**.
 2. En **Navegadores**, presiona **Controlar desde un navegador web**.
-3. En esa computadora, presiona **Abrir**, o copia el enlace en una versión actual de Chrome, Edge, Firefox o Safari ahí.
-   En otro dispositivo de tu red de Tailscale, escanea el código o abre el segundo enlace.
+3. Si te lo pide, presiona **Iniciar sesión en Tailscale** e inicia sesión o crea una cuenta en la página que se abre.
+   Tailscale le da a la computadora donde vive tu primer oficial una dirección web que solo tus propios dispositivos pueden abrir.
+4. Si te lo pide, presiona **Abrir Tailscale** y permite ahí las direcciones web seguras.
+   Esto se hace una sola vez.
+5. Cuando aparezca tu dirección, escanea su código con tu teléfono o ábrela en una versión actual de Chrome, Edge, Firefox o Safari en cualquiera de tus dispositivos.
 
-Cada enlace funciona una vez, durante diez minutos.
-El navegador guarda una clave que nunca sale de él, así que no vuelve a necesitar un enlace.
+Si la app de Tailscale ya está en marcha en esa computadora, presiona **Obtener mi dirección** en lugar de iniciar sesión.
+Un teléfono o una computadora que no pueda abrir la dirección también necesita la app de Tailscale, con la misma cuenta.
 
-Para abrirlo desde otro dispositivo, activa **Tailscale integrado** en Configuración → **Dispositivos** en la computadora donde vive tu primer oficial, o ejecuta allí la app de Tailscale, y activa MagicDNS y HTTPS en los ajustes de DNS de Tailscale.
-Luego presiona **Obtener el certificado**.
-El certificado de Tailscale pone el nombre de esa computadora en registros públicos de certificados, que cualquiera puede leer.
-Mientras Tailscale integrado está activado, el segundo enlace usa su propio nombre, que empieza por `infinitary-`.
+Para usar un navegador en la computadora donde vive tu primer oficial, presiona ahí **Abrir**, al final del mismo panel.
+Para eso no hace falta Tailscale.
+
+Cada dirección funciona una vez, durante diez minutos.
+El navegador guarda una clave que nunca sale de él, así que no necesita una dirección nueva.
+Cualquiera puede encontrar el nombre de tu dirección en listas públicas, pero no abre nada sin un enlace tuyo.
 
 En un teléfono, o en cualquier ventana de navegador de menos de 960 píxeles de ancho, ves las pantallas de Infinitary en el iPhone: **Inicio**, **Tareas**, **Actividad** y **Paneles**, con Configuración arriba.
 Desliza una tarjeta para ver la siguiente.
@@ -280,6 +285,7 @@ Se muda al final de su turno, su ejecución conserva su lugar en la cola, y la *
 
 Actividad avisa una vez si un disco se va a llenar en dos horas o tiene menos de 20 GiB libres, incluso cuando la tripulación no está trabajando.
 Tu primer oficial avisa al tripulante cuya tarea escribe el archivo o te pregunta si la tripulación no puede intervenir.
+Antes de ofrecerte una limpieza, también pide a los tripulantes cuyas tareas abiertas ocupan más espacio en ese disco que eliminen sus propios archivos que puedan volver a crear; Infinitary no elimina nada por su cuenta.
 Una advertencia no impide que se inicien tareas nuevas.
 Mientras el disco que guarda el trabajo de una tarea tenga menos de 10 GiB libres, su computadora, si tiene activado el Programador de recursos del sistema, ejecuta una sola ejecución pesada a la vez en ese disco, como una instalación, una compilación o una comprobación, para que un disco pequeño también termine su trabajo; las que ya están en marcha siguen.
 El registro de la tarea muestra una ejecución que espera su turno como en espera de espacio en disco, con el espacio libre, y empieza sola en cuanto termina la ejecución anterior o el disco tiene más.

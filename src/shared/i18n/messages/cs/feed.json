@@ -56,6 +56,14 @@
     "many": "{project}: dávka {label} je zadržena, protože neprošlo {count} kontroly. Změny schválené mezitím na ni čekají.",
     "other": "{project}: dávka {label} je zadržena, protože neprošlo {count} kontrol. Změny schválené mezitím na ni čekají."
   },
+  "feedBatchHeldNotStarted": "{project}: dávka {label} je zadržena, protože na její nově pojmenované větvi neproběhlo: {check}.",
+  "feedBatchHeldNotStartedMany": {
+    "plural": "count",
+    "one": "{project}: dávka {label} je zadržena, protože na její nově pojmenované větvi neproběhla {count} kontrola.",
+    "few": "{project}: dávka {label} je zadržena, protože na její nově pojmenované větvi neproběhly {count} kontroly.",
+    "many": "{project}: dávka {label} je zadržena, protože na její nově pojmenované větvi neproběhlo {count} kontroly.",
+    "other": "{project}: dávka {label} je zadržena, protože na její nově pojmenované větvi neproběhlo {count} kontrol."
+  },
   "feedBatchHeldRefused": "{project}: dávka {label} je zadržena, protože hostitel projektu sloučení odmítl: {detail}",
   "feedBatchHeldRemoved": "{project}: dávka {label} je zadržena, protože sloučení bylo odmítnuto: služba {place} odebrala pull request ze své fronty sloučení, aniž by ho sloučila; důvod uvádí jeho stránka tamtéž.",
   "feedBatchHeldRemovedHost": "{project}: dávka {label} je zadržena, protože sloučení bylo odmítnuto: hostitel projektu odebral pull request ze své fronty sloučení, aniž by ho sloučil; důvod uvádí jeho stránka tamtéž.",

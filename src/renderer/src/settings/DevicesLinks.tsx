@@ -13,7 +13,7 @@ import {
 } from "@shared/devices";
 import { formatDate, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { phoneAppStores } from "@shared/sitePages";
+import { GET_APP_PAGE } from "@shared/sitePages";
 import { TAILSCALE_CONSOLE_DNS_URL, type TailscaleStatus } from "@shared/tailscale";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { Button, focusWithRing, Switch } from "../design";
@@ -687,7 +687,7 @@ function PhonePanel({
       <div role="tabpanel" id={id} aria-labelledby={`${id}-${step}`}>
         {panel.state === "app" ? (
           <>
-            <PhoneStores />
+            <PhoneGetApp />
             <div className="fm-devices-panel-foot">
               {/* The step above it asks for the same link. */}
               <Button
@@ -718,45 +718,12 @@ function PhonePanel({
   );
 }
 
-/** The name under each store's code: a product name in every language. */
-// i18n-exempt: store product names, written the same in every language
-const STORE_NAMES = { "app-store": "App Store", "google-play": "Google Play" } as const;
-
-/**
- * Get the app's codes, one per store that lists Infinitary (`phoneAppStores`):
- * the App Store's alone says it in the step's sentence, and with Google Play
- * beside it each code carries its store's name.
- */
-export function PhoneStores({
-  stores = phoneAppStores(),
-}: {
-  stores?: ReturnType<typeof phoneAppStores>;
-}) {
-  if (stores.length === 1)
-    return (
-      <>
-        <div className="fm-devices-panel-say">{m.settingsDevicesPanelPhoneAppScan()}</div>
-        <PhoneCode link={stores[0]?.page ?? ""} label={m.settingsDevicesPhoneAppCodeLabel()} />
-      </>
-    );
+/** Get the app's one code, whose page sends each phone to its own store (`GET_APP_PAGE`). */
+export function PhoneGetApp() {
   return (
     <>
-      <div className="fm-devices-panel-say">{m.settingsDevicesPanelPhoneAppScanStores()}</div>
-      <div className="fm-devices-stores">
-        {stores.map(({ store, page }) => (
-          <figure key={store} className="fm-devices-store" data-phone-store={store}>
-            <PhoneCode
-              link={page}
-              label={
-                store === "app-store"
-                  ? m.settingsDevicesPhoneAppCodeLabel()
-                  : m.settingsDevicesPhonePlayCodeLabel()
-              }
-            />
-            <figcaption>{STORE_NAMES[store]}</figcaption>
-          </figure>
-        ))}
-      </div>
+      <div className="fm-devices-panel-say">{m.settingsDevicesPanelPhoneAppScan()}</div>
+      <PhoneCode link={GET_APP_PAGE} label={m.settingsDevicesPhoneAppCodeLabel()} />
     </>
   );
 }

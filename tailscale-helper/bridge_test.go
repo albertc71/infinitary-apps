@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
@@ -14,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"tailscale.com/client/local"
 	"tailscale.com/tailcfg"
 	"tailscale.com/tstest/integration"
 	"tailscale.com/tstest/integration/testcontrol"
@@ -263,6 +265,49 @@ func TestBridgeForwardingDialAndTokenAuth(t *testing.T) {
 		}
 	}
 	acceptWG.Wait()
+}
+
+// localAPI answers a bridge's Tailscale client in place of its own device, whose
+// test control server has no feature page to give.
+type localAPI func(*http.Request) string
+
+func (api localAPI) RoundTrip(req *http.Request) (*http.Response, error) {
+	return &http.Response{
+		StatusCode: http.StatusOK,
+		Header:     http.Header{"Content-Type": {"application/json"}},
+		Body:       io.NopCloser(strings.NewReader(api(req))),
+		Request:    req,
+	}, nil
+}
+
+// From the person's ask to be just given an address (docs/browser-door.md, "The
+// steps to an address"): the page that allows one is Tailscale's own for this
+// device's network, and there is none to open where it is allowed already.
+func TestPermissionPage(t *testing.T) {
+	const page = "https://login.tailscale.com/f/serve?node=nQ8vJ2kL4mCNTRL"
+	for _, tc := range []struct{ name, answer, want string }{
+		{"not allowed yet", `{"Text":"Serve is not enabled on your tailnet.\nTo enable, visit:\n","URL":"` + page + `","ShouldWait":true}`, page},
+		{"allowed already", `{"Complete":true}`, ""},
+		{"allowed already, with a page beside it", `{"Complete":true,"URL":"` + page + `"}`, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var asked string
+			b := &Bridge{lc: &local.Client{OmitAuth: true, Transport: localAPI(func(req *http.Request) string {
+				asked = req.Method + " " + req.URL.RequestURI()
+				return tc.answer
+			})}}
+			got, err := b.PermissionPage(context.Background())
+			if err != nil {
+				t.Fatalf("PermissionPage: %v", err)
+			}
+			if got != tc.want {
+				t.Errorf("page %q, want %q", got, tc.want)
+			}
+			if want := "POST /localapi/v0/query-feature?feature=serve"; asked != want {
+				t.Errorf("asked %q, want %q", asked, want)
+			}
+		})
+	}
 }
 
 // proxyRequest writes one request line on a bridge's local dial proxy and reads its answer.

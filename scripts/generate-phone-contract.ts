@@ -385,7 +385,7 @@ try {
   const { CONNECTION_PORT } = await runner.import<typeof import("../src/shared/connection.ts")>(join(REPO_ROOT, "src/shared/connection.ts"));
   const { TAKE_BACK_WINDOW_MS } = await runner.import<typeof import("../src/shared/takeBack.ts")>(join(REPO_ROOT, "src/shared/takeBack.ts"));
   const { PHONE_PUSH_RELAY } = await runner.import<typeof import("../src/shared/phonePush.ts")>(join(REPO_ROOT, "src/shared/phonePush.ts"));
-  const { PRIVACY_POLICY_PAGE, DOWNLOADS_PAGE, APP_STORE_PAGE, GOOGLE_PLAY_PAGE } = await runner.import<typeof import("../src/shared/sitePages.ts")>(join(REPO_ROOT, "src/shared/sitePages.ts"));
+  const { PRIVACY_POLICY_PAGE, DOWNLOADS_PAGE, APP_STORE_PAGE, GOOGLE_PLAY_PAGE, GET_APP_PAGE } = await runner.import<typeof import("../src/shared/sitePages.ts")>(join(REPO_ROOT, "src/shared/sitePages.ts"));
   // The phones read Activity again on the home's stamp, so no event type list is generated for them.
   const { FEED_PUSH_STAMP: feedPushStampChange } = await runner.import<typeof import("../src/shared/feed.ts")>(join(REPO_ROOT, "src/shared/feed.ts"));
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${feedPushStampChange}.md`))) throw new Error(`No contract change ${feedPushStampChange}`);
@@ -493,7 +493,8 @@ public enum PhoneContract {
     public static let privacyPolicyPage = ${JSON.stringify(PRIVACY_POLICY_PAGE)}
     public static let downloadsPage = ${JSON.stringify(DOWNLOADS_PAGE)}
     public static let appStorePage = ${JSON.stringify(APP_STORE_PAGE)}
-    public static let googlePlayPage: String? = ${GOOGLE_PLAY_PAGE === null ? "nil" : JSON.stringify(GOOGLE_PLAY_PAGE)}
+    public static let googlePlayPage = ${JSON.stringify(GOOGLE_PLAY_PAGE)}
+    public static let getAppPage = ${JSON.stringify(GET_APP_PAGE)}
     public static let messagesWhileReading = ${JSON.stringify(MESSAGES_WHILE_READING)}
     public static let homeUpdate = ${JSON.stringify(HOME_UPDATE)}
     public static let homeUpdateFolded = ${HOME_UPDATE_FOLDED}
@@ -807,9 +808,9 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
       phoneTailscale: PHONE_TAILSCALE_CHANGE, homeMoveReachPhone: homeMoveReachPhoneChange, homeAddedAddresses: homeAddedAddressesChange,
       pushRelay: PHONE_PUSH_RELAY,
       privacyPolicyPage: PRIVACY_POLICY_PAGE, downloadsPage: DOWNLOADS_PAGE, appStorePage: APP_STORE_PAGE,
+      googlePlayPage: GOOGLE_PLAY_PAGE, getAppPage: GET_APP_PAGE,
       messagesWhileReading: MESSAGES_WHILE_READING, homeUpdate: HOME_UPDATE, homeUpdateChecks: HOME_UPDATE_CHECKS,
     }).map(([name, value]) => ktConst(name, value)),
-    `    val googlePlayPage: String? = ${GOOGLE_PLAY_PAGE === null ? "null" : JSON.stringify(GOOGLE_PLAY_PAGE)}`,
     ktConst("homeUpdateFolded", HOME_UPDATE_FOLDED),
     ...Object.entries(browserFacts).map(([name, value]) => ktConst(name, value)),
     ktConst("homeUpdateSaveMinutes", UPDATE_SAVE_LIMIT_MS / 60_000),

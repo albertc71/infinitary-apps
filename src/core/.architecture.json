@@ -1355,7 +1355,7 @@
     {
       "from": "placed",
       "to": "workspace",
-      "why": "copies working copies in git bundles"
+      "why": "copies working copies in git bundles, and reads what each folder alone holds on a Mac disk"
     },
     {
       "from": "plugins",
@@ -4297,7 +4297,7 @@
         {
           "from": "checking",
           "to": "held",
-          "why": "a check fails or a rule where it lives blocks it",
+          "why": "a check fails, a rule where it lives blocks it, or a workflow or check of the last batch does not run on the first one under another branch name",
           "by": "batches"
         },
         {

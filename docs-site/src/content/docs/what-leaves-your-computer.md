@@ -181,7 +181,7 @@ Each computer has its own dictation key, switch and speech model.
 
 ## A card that uses your camera or microphone
 
-What a card sees or hears through a camera or microphone you allowed stays on that computer until you press something in the card.
+What a card sees or hears through a camera or microphone you allowed stays on that computer or phone until you press something in the card.
 A press can send a little of it as part of your answer, such as a score, a movement or a moment of sound.
 It goes to your first mate or the crewmate who wrote the card, and so to the provider they think through.
 See [A card that uses your camera or microphone](/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).

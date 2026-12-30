@@ -431,7 +431,7 @@ It reads GitHub only through `infinitary-forge-axi read` in its shell, each read
 | `pushes-N` | `/repos/{owner}/{repo}/actions/workflows/check-file-flag.yml/runs?created=%3E%3DSINCE&per_page=100&page=N`, until a page holds fewer than 100 | `workflow_runs.head_sha`, `workflow_runs.created_at` |
 | `permission-LOGIN` | `/repos/{owner}/{repo}/collaborators/{login}/permission` for each login whose author association could hold write access, and each person other than its author who closed an item, once every item and comment page is saved | `permission` |
 | `discord-N` | `/repos/{owner}/{repo}/issues?labels=from-discord&creator=LOGIN&state=all&sort=updated&direction=desc&per_page=20&page=N`, only when a saved item is by that account and carries the label, until each such item is found ("Filed from Discord"); the script keeps only the Discord mark | `number`, `body`, `user.login`, `labels.name`, `pull_request.url` |
-| `discordcomment-ID` | `/repos/{owner}/{repo}/issues/comments/{id}` for that account's newest comments on such an issue, back to its newest reply; the script keeps only whether each carries over a Discord person's words | `body` |
+| `discordcomment-ID` | `/repos/{owner}/{repo}/issues/comments/{id}` for that account's newest comments on an issue with the label `from-discord`, whoever filed it, back to its newest reply; the script keeps only whether each carries over a Discord person's words | `body` |
 | `botcomment-ID` | `/repos/{owner}/{repo}/issues/comments/{id}` for each comment of the workflow's bot that can change the list, once every permission is saved, since a task's GitHub reads are limited: one on an open issue the list does not leave out anyway ("What a round lists"), newer than the issue's newest reply from an account that can write, and not under `needs reproduce`, `needs maintainer` or `pr-welcome`, where that bot's comments count as replies unread; the script keeps only whether it opens with the crewmate line | `body` |
 | `handoff-run`, `handoff-artifact`, `handoff-index` | while GitHub's side hands over, the successful runs of `intake-handoff.yml` on `main`, the artifacts by its name, and the `index.json` of the newest one those runs made, by creation time, which holds numbers, labels, times and file names alone ("The hand-off") | `workflow_runs.id`; `artifacts.id`, `artifacts.expired`, `artifacts.created_at`, `artifacts.workflow_run.id` |
 | `turns-run`, `turns-artifact`, `turns-index` | the finished timed runs of `whose-turn.yml` on `main` (a failed one included, since a run that passed over an item GitHub refused fails with the rest of its index saved), the artifacts by its name, and the `turns.json` of the newest one those runs made, which holds numbers, turns, versions and times alone ("Whose turn it is") | the same |
@@ -1027,13 +1027,14 @@ An issue is from Discord only when all of these hold:
 - it carries the label `from-discord`;
 - its description holds exactly one Discord mark, `<!-- infinitary-discord v1 thread=ID … -->`.
 
-The label or a mark on anyone else's issue, or on any pull request, changes nothing.
+The label or a mark on anyone else's issue, or on any pull request, changes nothing about whose it is.
+On every issue and pull request, a comment by that account that holds one Discord mark carries over a person's words, never a crew reply, and a triage mark in it does nothing.
+So the note a post leaves on someone's own issue is never the first reply they are owed.
 On an issue from Discord:
 
 - **Its author** is the person in the thread the mark names.
   They have no account here, so a digest calls them `discord-thread-ID`; two issues of one thread are one person's.
-- **A comment by that account that holds one Discord mark** carries over a person's words, never a crew reply, and a triage mark in it does nothing.
-  From the issue's own thread they are the author's words: they answer a request, start the reminder's count again and are owed a reply.
+- **A comment that carries words over** from the issue's own thread holds the author's words: they answer a request, start the reminder's count again and are owed a reply.
   From another thread they are another outside person's.
 - **Any other comment by that account** is the crew's reply, and its edits, renames and reopenings are not the author's.
 - **A reply mentions no account.**

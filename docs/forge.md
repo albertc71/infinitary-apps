@@ -80,7 +80,15 @@ Rules and settings from a repository's own `.infinitary` files are still read fr
 ## A task's own branch
 
 The first mate's `create_task`, `spawn_crewmate` and `update_task`, before the start, take `into`: the branch one task starts from and its change goes into, kept with the task's other asks.
-The call refuses, in words naming why, a branch that is not where the project lives (on origin, or in the folder of a project kept on this computer), one under `infinitary-batch/`, the task's own branch, a task with no project, and any task on the personal workspace; a refused call files and changes nothing.
+The call refuses,
+in words naming why,
+a branch that is not where the project lives (on origin,
+or in the folder of a project kept on this computer),
+one of the project's batch branches (`isBatchBranch`),
+the task's own branch,
+a task with no project,
+and any task on the personal workspace;
+a refused call files and changes nothing.
 A branch that is already the project's own keeps nothing, so the task follows its project.
 Without a checker wired to the tool, `into` is refused rather than kept unchecked, and an unstarted task naming one cannot move to another repository or project until `into` is cleared, nor set `into` in the same update as such a move, since `into` is checked only in the repository the task is in; started work that names one keeps its repository.
 `branch_from` still sets only where the work starts.
@@ -132,7 +140,22 @@ The answer and the task's timeline say so, and the answer carries a fresh readin
 A task whose work merges locally (local-only delivery) declares a rebuild the same way, read in the project's folder alone with no forge or sign-in: its answer carries no reading, since such work has no checks, and says to prepare its story for the new branch, which its merge card and local merge then follow.
 No branch is pushed, renamed or deleted: the old branch stays where the project lives and, unmarked, as an ordinary branch in the working copy's repository, which no close or cleanup of the task's deletes.
 
-The declaration is refused in words, moving nothing, for a branch that is not checked out, the task's own branch, a name git refuses or one under `infinitary-batch/`, a branch the host keeps tasks from writing to (the host's default branch, the project's working branch and the branch the task or any other open task of the project goes into; for work that merges locally, the branch its local merge lands in and the default branch git names in the project's folder stand in for the host's), another task's saved branch, while another pull request is the task's current change, while the task's own pull request is open (push the rebuilt work to its branch instead; one closed without merging refuses nothing), while the captain's merge approval or a Careful approval stands, and when the working copy's repository could not take the new branch, naming why.
+The declaration is refused in words,
+moving nothing,
+for a branch that is not checked out,
+the task's own branch,
+a name git refuses or one the project's batches take (`branchNameRefusal`),
+a branch the host keeps tasks from writing to (the host's default branch,
+the project's working branch and the branch the task or any other open task of the project goes into;
+for work that merges locally,
+the branch its local merge lands in and the default branch git names in the project's folder stand in for the host's),
+another task's saved branch,
+while another pull request is the task's current change,
+while the task's own pull request is open (push the rebuilt work to its branch instead;
+one closed without merging refuses nothing),
+while the captain's merge approval or a Careful approval stands,
+and when the working copy's repository could not take the new branch,
+naming why.
 Every read the declaration waits on comes before its checks, and its checks run again after the repository's record moved, with nothing in between them and the write.
 A check that refuses then, or a move that failed partway, puts the repository's record back on the old branch while the new one stays checked out (`adoptTaskBranch` with `restore`, which acts only where the new branch took the task's mark); an undo that fails is named in the refusal in place of "Nothing moved".
 Each order carries its own id, so the same move asked again, after an undo or a move back, reaches the computer again.
@@ -2575,7 +2598,9 @@ leaves the change out only when the list does not hold it,
 and otherwise fetches it once more before the pass fails (`fetchedCommit`,
 `src/core/batches/stackReplay.ts`).
 What a waiting change sits on and the commit a project's checks added on a batch are read the same way (`headHere`, `generatedOnTop`).
-The combined version is pushed with a lease to a branch the app owns, `infinitary-batch/<id>` (`BATCH_BRANCH_PREFIX`), and opened as one pull request with the captain's sign-in.
+The combined version is pushed with a lease to a branch the app owns,
+`infinitary-batch/<id>` or one under the project's own name ("A project's batch branch name"),
+and opened as one pull request with the captain's sign-in.
 A batch of one carries its change's own title and story, so it reads as that change's pull request would.
 So confirming a story on the pushed branch counts it, the words around it included, against the host's limit on a description, as a pull request of the change's own is counted before publishing, and refuses one the limit cannot hold (`ChangePresentations.confirmBranch`).
 A batch of several is titled in the app's plain words, `merge N approved changes`, with no convention added (`batchTitle`), and its description holds each change's story under its title (`ChangePresentations.batchRegion`).
@@ -2645,9 +2670,20 @@ Start now, Pause and Resume are answered before their turn comes: each is saved 
 A pass that takes a minute or longer logs one line with the time each of its phases took, all its starts added up and the phases it left for a write named `restarted` (`passPhases`).
 The order rules are checked over every sequence of up to six events in `turns.bounded.test.ts` and `turns.reads.bounded.test.ts`.
 On `Batches` itself, `batches.offers.bounded.test.ts` and `batches.serial.test.ts` check them.
-Checks all passed or skipped, with the host reading the pull request as mergeable, merge it; a reading where no check ran, none at all or only skipped ones, counts as passed only on a host that runs no checks, or in a project recorded as running none a minute after the batch's push ("A project with no checks"); a member's declaration for its own branch never counts for the batch.
+Checks all passed or skipped,
+with the host reading the pull request as mergeable,
+merge it,
+but for a check only skipped on the first batch under another branch name ("A project's batch branch name");
+a reading where no check ran,
+none at all or only skipped ones,
+counts as passed only on a host that runs no checks,
+or in a project recorded as running none a minute after the batch's push ("A project with no checks");
+a member's declaration for its own branch never counts for the batch.
 A held batch's early run reads its run's commit by the same rule, from that run's push.
-On GitHub the batch's checks are the runs its pull request and the push of its own branch started, so a project can check a batch by either, telling it by the branch's `infinitary-batch/` prefix (`GitHubChecks.scopeWorkflows`).
+On GitHub the batch's checks are the runs its pull request and the push of its own branch started,
+so a project can check a batch by either,
+telling it by how the branch's name starts (`GitHubChecks.scopeWorkflows`).
+The app itself reads a change as a batch by its record (`ForgeChange.batch`), whatever its branch is named.
 A version missing a workflow the project's last finished batch ran stays pending for a while after its push ("A batch's own workflows").
 A pull request the host reads as behind or conflicting is combined again onto the default branch as it is now.
 The merge keeps one commit per change (`mergeWayFor`, `src/shared/batches.ts`); a batch holding an outside pull request takes a merge commit ("An outside pull request in a batch").
@@ -2838,13 +2874,23 @@ Evidence: `src/core/batches/combine.outside.test.ts` (real git with a pull reque
 
 A host can register a batch version's workflow runs at different moments: GitHub starts a pull request's `pull_request_target` runs at once, but its `pull_request` runs only once it has computed the pull request's test merge, which took 92 seconds for a batch of 27 changes.
 A reading of the fast runs alone, all passed, would otherwise read green and merge the batch before its own checks ran.
-So the project's batch record keeps the workflows its last finished batch reading ran, each by the host's id for it and the event that started it (`BatchRecord.workflows`, `workflowsRan` in `src/core/batches/workflows.ts`): a reading counts as finished when it is complete, readable and has nothing pending, and only a host whose checks name their workflows, GitHub's, keeps any.
+So the project's batch record keeps the workflows its last finished batch reading ran,
+each by the host's id for it and the event that started it,
+with the names of its checks that reading only skipped (`BatchRecord.workflows`,
+`workflowsRan` in `src/core/batches/workflows.ts`):
+a reading counts as finished when it is complete,
+readable and has nothing pending while its pull request does not conflict,
+since GitHub starts no workflow on one that does,
+and only a host whose checks name their workflows,
+GitHub's,
+keeps any.
 A later batch version whose reading lacks a run of one of them reads a pending row named `<workflow> (not started)` for it (`awaitingWorkflows` in `src/core/forge/awaitedWorkflows.ts`),
 as does a held batch's early run,
 until that workflow's run is on the version or `WORKFLOWS_WAIT_MS`,
 ten minutes,
 has passed since the version's push.
 After that wait the version is read without it, since a workflow whose paths or branches leave a batch out never registers, and an absent run looks the same until then.
+Only the first batch under another branch name holds for it instead ("A project's batch branch name").
 A version the app pushed again over a generated commit waits from that push ("A generated commit").
 
 ### A generated commit
@@ -3867,6 +3913,59 @@ The captain's Pause holds the line past the gap until Resume, and Start now form
 
 Evidence: `src/core/batches/line.test.ts` and `batches.test.ts` ("the batch gap"), and the journey `tests/e2e/batch-gap.spec.ts`, which sets it by keys.
 
+### A project's batch branch name
+
+Settings → Projects shows Batch branch name on every batched project's page,
+under When a batch starts,
+and the first mate sets it through its project settings (`batchBranch` on `app_change project-settings` and `inf:repos:configure`).
+It is the text the branch of each new batch starts with, `infinitary-batch/` until a person writes another, such as `acme/batch-`.
+The app adds eight letters and digits that make each branch its own (`newBranch`, `Batches`), and the page shows the whole name the next batch gets as the person types.
+It is the project's `batchBranch` (`RepoView`,
+the `batch_branch` column),
+and `RepoRegistry` is its only writer;
+an empty field or `infinitary-batch/` itself keeps nothing,
+so the project follows the app.
+
+**A batch keeps the branch it opened with.**
+Its branch is the one on its record (`OpenBatch.branch`), however often the name changes while it is open, held or rebuilt, and across a restart.
+The next batch takes the name the project has as it forms.
+A batch's checks, comments and cleanup go by the record, never by the name's pattern, so a batch under any earlier name is read to its end ("Leftover batch branches").
+
+**A name that leaves no room for a batch's branch is refused** in words beside the field, and nothing is saved (`src/core/workspace/batchBranchCheck.ts`).
+It is refused when:
+
+- Git takes no branch that starts with it;
+- it starts with `inf/` or `fm/task-`, which the crew's own branches take, or is itself the start of one, as `inf` is;
+- a branch where the project lives, or one of a task still open there, is a parent of it, since Git keeps no branch under another;
+- such a branch starts with it,
+  unless it reads as a batch's under that same name or this home's record names it as a batch's (`isBatchBranch`),
+  so `acme/batch-` can become `acme/` while a batch is open;
+- the branches where the project lives cannot be read.
+
+The other way round, a task's written branch is refused when it starts with the project's batch branch name or is a parent of it (`branchNameRefusal`).
+A teammate can still make a branch under the name later, and the app leaves it alone.
+
+**A check that starts only on the old name needs the new one added.**
+The page says so while another name is typed and not saved yet.
+On GitHub, where a workflow the last finished batch ran has not started on the first batch under another name after the ten-minute wait ("A batch's own workflows"),
+that workflow counts as failed,
+so the batch holds rather than merges unchecked, naming the workflow, the branch and the name before it (`BatchRecord.workflowsOn`, `BatchHold.notStarted`).
+So does a check of such a workflow that this batch only skips and the last finished one did not, at once and by the check's own name:
+a `pull_request` workflow has no trigger on the pull request's own branch, so a rule on that name sits in a job's `if`, and GitHub reports the job skipped, which counts as passed anywhere else.
+Which condition skipped it is not in the reading, so a check that rightly skips, for the paths a batch changes, holds that one batch too.
+Beside a failed check of the same workflow it is held by name but no rule is suspected, since GitHub skips the jobs that need a failed one.
+The feed's line and Settings name the one that did not run, and only count several, which the checks fold in Settings lists as not passed, never as failed.
+Either is answered as any hold is,
+and whoever repairs it is told that a rule on the old name is the likely cause,
+and to declare the version passed where its changes rightly leave a check out (`notStartedCause`).
+A host whose checks name no workflow, as GitLab's and Bitbucket's do not, gives nothing to compare, so nothing holds there.
+
+Evidence:
+`src/core/batches/batchBranchName.test.ts` (an open batch across every order of name changes, holds and restarts; the hold for a workflow that never starts and for a check that is only skipped),
+`src/core/workspace/batchBranchCheck.test.ts` (the refusals, against real git),
+and the journey `tests/e2e/batch-branch-name.spec.ts`,
+which sets the name by keys.
+
 ### The Batches panel
 
 The Batched pull requests runbook carries a panel of its own, Batches, in its folder `resources/runbooks/batches/panel/` (`"panels": ["panel"]` in its `runbook.json`), shown on the right rail while the runbook is on ("Built-in panels" in `docs/runbooks.md`).
@@ -4162,7 +4261,9 @@ one the app closed on),
 
 A batch's branch is deleted when the batch ends, so one no batch names was left by a push whose record was lost.
 Once an hour,
-a project's pass lists the host's `infinitary-batch/` branches and removes each one this home's records do not name (`branchesNamed`),
+a project's pass lists the host's `infinitary-batch/` branches,
+and by its whole name each branch this home saved under a name of the project's own (`BatchRecord.ownBranches`),
+and removes each one this home's records do not name as a batch's (`branchesNamed`),
 with no open pull request and whose version was combined at least a day ago (`removeLeftovers`,
 `src/core/batches/leftovers.ts`).
 The day keeps a branch another person's Infinitary pushed to the same project moments before it opens its pull request,
@@ -4170,7 +4271,18 @@ and the deletion names the version it listed,
 so a branch that moved meanwhile stays.
 Each removal is one log line, and a look that fails ends nothing: the next hour looks again.
 
-Evidence: `src/core/batches/leftovers.test.ts`, on a real bare repository.
+A project's own batch branch name is plain words that a teammate's branch may start with too,
+so the app never looks for branches by it.
+It saves each branch's name and the address it goes to in the same write as its push (`withOwnBranch`),
+so a branch pushed under any name the project once had is still found after the name changed.
+A saved name leaves the list once its branch is removed,
+or once the host has had no such branch for a day after it was saved, when a push cut on its way can no longer land.
+Until then the list keeps a record saved that holds nothing else (`RepoRegistry.recordBatch`).
+
+Evidence:
+`src/core/batches/leftovers.test.ts`,
+on a real bare repository: every mix of the facts a removal rests on, under the app's name and under a project's own;
+`src/core/batches/batchBranchName.git.test.ts`: a batch whose deletion the host refused, up to the look that removes its branch.
 
 ### Batch controls
 

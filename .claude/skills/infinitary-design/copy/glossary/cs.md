@@ -107,6 +107,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | crew section (a runbook's guidance for crewmates) | oddíl pro posádku | Masculine, plural "oddíly pro posádku"; listed among a runbook's changed parts. |
 | Crew use (a secret's label for Always allowed or Asks you) | Použití posádkou | |
 | crewmate | člen posádky | Masculine; "jeho člen posádky". |
+| critic (the model a Critique press asks) | kritik | On its plan card's Critique block. |
 | critique (a plan's) | kritika | Feminine: "kritika plánu". |
 | custom API | vlastní API | A connection to a model server the person adds; "Přidat vlastní API". |
 | decision / note (card kinds) | rozhodnutí / oznámení | "Oznámení" keeps the card kind apart from a "připomínka". |
@@ -379,6 +380,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | Waiting on you (board lane) | Čeká na vás | |
 | warm working copy | připravená pracovní kopie | |
 | watch (on a crewmate's change while its checks run) | sledování, sledovat | "Sledování končí". |
+| web address (where a browser opens the first mate) | webová adresa | Control from a web browser's panel; its words never say certificate, HTTPS or DNS. |
 | web search (Settings > Intelligence list) | vyhledávání na webu | Exa Free keeps its own name. |
 | welcome screen | uvítací obrazovka | |
 | where the project lives | kde projekt sídlí | |

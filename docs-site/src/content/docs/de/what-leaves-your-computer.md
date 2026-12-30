@@ -181,7 +181,7 @@ Jeder Computer hat seine eigene Diktattaste, seinen eigenen Schalter und sein ei
 
 ## Eine Karte, die deine Kamera oder dein Mikrofon verwendet {#a-card-that-uses-your-camera-or-microphone}
 
-Was eine Karte über eine Kamera oder ein Mikrofon sieht oder hört, die du erlaubt hast, bleibt auf diesem Computer, bis du etwas in der Karte drückst.
+Was eine Karte über eine Kamera oder ein Mikrofon sieht oder hört, die du erlaubt hast, bleibt auf diesem Computer oder Telefon, bis du etwas in der Karte drückst.
 Ein Druck kann ein wenig davon als Teil deiner Antwort senden, etwa einen Punktestand, eine Bewegung oder einen Moment Ton.
 Es geht an deinen ersten Offizier oder das Crewmitglied, das die Karte geschrieben hat, und damit an den Anbieter, über den sie denken.
 Siehe [Eine Karte, die deine Kamera oder dein Mikrofon verwendet](/de/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).

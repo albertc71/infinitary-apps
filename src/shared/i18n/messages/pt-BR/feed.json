@@ -52,6 +52,13 @@
     "many": "{project}: {label} está retido porque {count} verificações não passaram. As alterações aprovadas enquanto isso esperam por ele.",
     "other": "{project}: {label} está retido porque {count} verificações não passaram. As alterações aprovadas enquanto isso esperam por ele."
   },
+  "feedBatchHeldNotStarted": "{project}: {label} está retido porque {check} não foi executado no branch com o novo nome.",
+  "feedBatchHeldNotStartedMany": {
+    "plural": "count",
+    "one": "{project}: {label} está retido porque {count} verificação não foi executada no branch com o novo nome.",
+    "many": "{project}: {label} está retido porque {count} verificações não foram executadas no branch com o novo nome.",
+    "other": "{project}: {label} está retido porque {count} verificações não foram executadas no branch com o novo nome."
+  },
   "feedBatchHeldRefused": "{project}: {label} está retido porque a mesclagem foi recusada onde o projeto fica: {detail}",
   "feedBatchHeldRemoved": "{project}: {label} está retido porque a mesclagem foi recusada onde o projeto fica: o {place} tirou a solicitação de pull da fila de mesclagem sem mesclá-la; a página dela lá diz por quê.",
   "feedBatchHeldRemovedHost": "{project}: {label} está retido porque a mesclagem foi recusada onde o projeto fica: o host do projeto tirou a solicitação de pull da fila de mesclagem sem mesclá-la; a página dela lá diz por quê.",

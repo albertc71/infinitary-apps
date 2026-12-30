@@ -383,6 +383,7 @@ struct PhoneCards<Content: View>: View {
         .clipShape(PhoneCardRowClip(room: PhoneTheme.space4))
         .overlay(alignment: .topLeading) {
             if let probe = PhoneCardRowProbe.shared {
+                let _ = probe.bodiesMade
                 PhoneCardRowProbeReading(probe: probe, beside: bodies.drawn(rowCards.filter { $0.slot != 0 }.map(\.card)), row: row)
             }
         }

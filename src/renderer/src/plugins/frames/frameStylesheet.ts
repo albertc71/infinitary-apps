@@ -42,6 +42,9 @@ export function hasAppRelativeFontUrl(css: string): boolean {
   return css.includes(FONT_ASSET_PREFIX);
 }
 
+/** The block a second read of a card opens it with: an adviser's on a finding card, a critic's on a plan card. */
+const OUTCOME_BLOCK = ":is(.inf-review-advice-block, .inf-plan-critique-block)";
+
 export const FRAME_BASE_STYLE = `
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -504,30 +507,30 @@ export const FRAME_BASE_STYLE = `
   .inf-plan-parts .inf-plan-careful { margin-top: var(--space-1); font-size: var(--text-sm); color: var(--fg-2); }
   .inf-plan-parts .inf-plan-careful-why { padding-inline-start: calc(13px + var(--space-2)); color: var(--fg-3); }
   .inf-fact-dot { vertical-align: -1px; margin-inline-end: var(--space-1); }
-  /* A plan card's Critique line (critiqueLine), the body's last line, just above its reply field and buttons. */
+  /* The Critique line of a plan card saved before the Critique block: the body's last line. */
   .inf-plan-critique { max-width: none; margin: var(--space-4) 0 0; padding-block-start: var(--space-2); border-block-start: 1px solid var(--line-1); font-size: var(--text-sm); color: var(--fg-2); }
-  /* What an adviser concluded (outcomeBlock), opening the card: the headline leads, and everything under it lines up with its words. Orange marks a difference to weigh, not an error. */
-  .inf-review-advice-block { --inf-outcome-dot: 14px; container-type: inline-size; margin: 0 0 var(--space-3); padding: var(--space-3); border: 1px solid var(--line-2); border-radius: var(--radius-m); background: var(--bg-1); }
-  .inf-review-advice-block[data-state="warn"] { border-color: var(--warn); }
-  .inf-review-advice-block > * + * { margin: var(--space-2) 0 0; margin-inline-start: calc(var(--inf-outcome-dot) + var(--space-2)); }
+  /* What an adviser or a critic concluded (outcomeBlock), opening the card: the headline leads, and everything under it lines up with its words. Orange marks something to weigh, not an error. */
+  ${OUTCOME_BLOCK} { --inf-outcome-dot: 14px; container-type: inline-size; margin: 0 0 var(--space-3); padding: var(--space-3); border: 1px solid var(--line-2); border-radius: var(--radius-m); background: var(--bg-1); }
+  ${OUTCOME_BLOCK}[data-state="warn"] { border-color: var(--warn); }
+  ${OUTCOME_BLOCK} > * + * { margin: var(--space-2) 0 0; margin-inline-start: calc(var(--inf-outcome-dot) + var(--space-2)); }
   [data-inf-outcome-head] { display: flex; gap: var(--space-2); font-size: var(--text-md); font-weight: 600; line-height: 1.35; color: var(--fg-1); }
   [data-inf-outcome-head] > svg { flex: none; width: var(--inf-outcome-dot); height: var(--inf-outcome-dot); margin: calc((1lh - var(--inf-outcome-dot)) / 2) 0 0; }
-  .inf-review-advice-block dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px var(--space-3); }
-  .inf-review-advice-block dl > div { display: contents; }
-  .inf-review-advice-block dt { font-size: var(--text-sm); line-height: calc(var(--text-base) * var(--leading-body)); color: var(--fg-3); }
-  .inf-review-advice-block dd { margin: 0; color: var(--fg-1); }
-  .inf-review-advice-block dd p { margin: 2px 0 var(--space-1); color: var(--fg-2); }
-  .inf-review-advice-block > .inf-muted { font-size: var(--text-sm); }
-  .inf-review-advice-block details { padding: 0; border: 0; background: none; font-size: var(--text-sm); }
-  .inf-review-advice-block summary { padding: 0; font-weight: 500; color: var(--fg-2); }
-  .inf-review-advice-block details > :not(summary) { margin: var(--space-2) 0 0; }
-  .inf-review-advice-block [data-inf-outcome-part] { font-weight: 500; color: var(--fg-1); }
+  ${OUTCOME_BLOCK} dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px var(--space-3); }
+  ${OUTCOME_BLOCK} dl > div { display: contents; }
+  ${OUTCOME_BLOCK} dt { font-size: var(--text-sm); line-height: calc(var(--text-base) * var(--leading-body)); color: var(--fg-3); }
+  ${OUTCOME_BLOCK} dd { margin: 0; color: var(--fg-1); }
+  ${OUTCOME_BLOCK} dd p { margin: 2px 0 var(--space-1); color: var(--fg-2); }
+  ${OUTCOME_BLOCK} > .inf-muted { font-size: var(--text-sm); }
+  ${OUTCOME_BLOCK} details { padding: 0; border: 0; background: none; font-size: var(--text-sm); }
+  ${OUTCOME_BLOCK} summary { padding: 0; font-weight: 500; color: var(--fg-2); }
+  ${OUTCOME_BLOCK} details > :not(summary) { margin: var(--space-2) 0 0; }
+  ${OUTCOME_BLOCK} [data-inf-outcome-part] { font-weight: 500; color: var(--fg-1); }
   @container (max-width: 420px) {
-    .inf-review-advice-block > * + * { margin-inline-start: 0; }
-    .inf-review-advice-block :is(dl, dl > div) { display: block; }
-    .inf-review-advice-block dl > div + div { margin-top: var(--space-1); }
-    .inf-review-advice-block :is(dt, dd) { display: inline; }
-    .inf-review-advice-block dt { margin-inline-end: var(--space-2); }
+    ${OUTCOME_BLOCK} > * + * { margin-inline-start: 0; }
+    ${OUTCOME_BLOCK} :is(dl, dl > div) { display: block; }
+    ${OUTCOME_BLOCK} dl > div + div { margin-top: var(--space-1); }
+    ${OUTCOME_BLOCK} :is(dt, dd) { display: inline; }
+    ${OUTCOME_BLOCK} dt { margin-inline-end: var(--space-2); }
   }
   /* The rounds a cap counts, after a cell's words (factRoundsSvg), and the word held once the cap stands. */
   .inf-fact-rounds { vertical-align: -1px; margin-inline-start: var(--space-2); }

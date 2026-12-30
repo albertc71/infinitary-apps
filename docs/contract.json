@@ -5272,6 +5272,28 @@
                         },
                         "firstFailed": {
                           "type": "string"
+                        },
+                        "notStarted": {
+                          "type": "object",
+                          "properties": {
+                            "checks": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "branch": {
+                              "type": "string"
+                            },
+                            "before": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "checks",
+                            "branch",
+                            "before"
+                          ]
                         }
                       },
                       "required": [
@@ -6930,12 +6952,50 @@
                       },
                       "name": {
                         "type": "string"
+                      },
+                      "skipped": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       }
                     },
                     "required": [
                       "workflow",
                       "event",
                       "name"
+                    ]
+                  }
+                },
+                "workflowsOn": {
+                  "type": "string"
+                },
+                "ownBranches": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "branch": {
+                        "type": "string"
+                      },
+                      "origin": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "at": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "branch",
+                      "origin",
+                      "at"
                     ]
                   }
                 },
@@ -7807,6 +7867,11 @@
               "type": "integer",
               "exclusiveMinimum": 0,
               "maximum": 9007199254740991
+            },
+            "batchBranch": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 236
             },
             "contributorDisclosure": {
               "type": "string",
@@ -8879,6 +8944,28 @@
                           },
                           "firstFailed": {
                             "type": "string"
+                          },
+                          "notStarted": {
+                            "type": "object",
+                            "properties": {
+                              "checks": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "branch": {
+                                "type": "string"
+                              },
+                              "before": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "checks",
+                              "branch",
+                              "before"
+                            ]
                           }
                         },
                         "required": [
@@ -10537,12 +10624,50 @@
                         },
                         "name": {
                           "type": "string"
+                        },
+                        "skipped": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
                         }
                       },
                       "required": [
                         "workflow",
                         "event",
                         "name"
+                      ]
+                    }
+                  },
+                  "workflowsOn": {
+                    "type": "string"
+                  },
+                  "ownBranches": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "branch": {
+                          "type": "string"
+                        },
+                        "origin": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "at": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "branch",
+                        "origin",
+                        "at"
                       ]
                     }
                   },
@@ -11415,6 +11540,11 @@
                 "exclusiveMinimum": 0,
                 "maximum": 9007199254740991
               },
+              "batchBranch": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 236
+              },
               "contributorDisclosure": {
                 "type": "string",
                 "maxLength": 300
@@ -12102,6 +12232,18 @@
                     "type": "integer",
                     "exclusiveMinimum": 0,
                     "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "batchBranch": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 236
                   },
                   {
                     "type": "null"
@@ -12894,6 +13036,28 @@
                       },
                       "firstFailed": {
                         "type": "string"
+                      },
+                      "notStarted": {
+                        "type": "object",
+                        "properties": {
+                          "checks": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "branch": {
+                            "type": "string"
+                          },
+                          "before": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "checks",
+                          "branch",
+                          "before"
+                        ]
                       }
                     },
                     "required": [
@@ -14552,12 +14716,50 @@
                     },
                     "name": {
                       "type": "string"
+                    },
+                    "skipped": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   },
                   "required": [
                     "workflow",
                     "event",
                     "name"
+                  ]
+                }
+              },
+              "workflowsOn": {
+                "type": "string"
+              },
+              "ownBranches": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "branch": {
+                      "type": "string"
+                    },
+                    "origin": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "at": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "branch",
+                    "origin",
+                    "at"
                   ]
                 }
               },
@@ -15429,6 +15631,11 @@
             "type": "integer",
             "exclusiveMinimum": 0,
             "maximum": 9007199254740991
+          },
+          "batchBranch": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 236
           },
           "contributorDisclosure": {
             "type": "string",
@@ -16369,6 +16576,28 @@
                       },
                       "firstFailed": {
                         "type": "string"
+                      },
+                      "notStarted": {
+                        "type": "object",
+                        "properties": {
+                          "checks": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "branch": {
+                            "type": "string"
+                          },
+                          "before": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "checks",
+                          "branch",
+                          "before"
+                        ]
                       }
                     },
                     "required": [
@@ -18027,12 +18256,50 @@
                     },
                     "name": {
                       "type": "string"
+                    },
+                    "skipped": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   },
                   "required": [
                     "workflow",
                     "event",
                     "name"
+                  ]
+                }
+              },
+              "workflowsOn": {
+                "type": "string"
+              },
+              "ownBranches": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "branch": {
+                      "type": "string"
+                    },
+                    "origin": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "at": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "branch",
+                    "origin",
+                    "at"
                   ]
                 }
               },
@@ -18904,6 +19171,11 @@
             "type": "integer",
             "exclusiveMinimum": 0,
             "maximum": 9007199254740991
+          },
+          "batchBranch": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 236
           },
           "contributorDisclosure": {
             "type": "string",
@@ -33050,6 +33322,28 @@
                       },
                       "firstFailed": {
                         "type": "string"
+                      },
+                      "notStarted": {
+                        "type": "object",
+                        "properties": {
+                          "checks": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "branch": {
+                            "type": "string"
+                          },
+                          "before": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "checks",
+                          "branch",
+                          "before"
+                        ]
                       }
                     },
                     "required": [
@@ -34708,12 +35002,50 @@
                     },
                     "name": {
                       "type": "string"
+                    },
+                    "skipped": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   },
                   "required": [
                     "workflow",
                     "event",
                     "name"
+                  ]
+                }
+              },
+              "workflowsOn": {
+                "type": "string"
+              },
+              "ownBranches": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "branch": {
+                      "type": "string"
+                    },
+                    "origin": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "at": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "branch",
+                    "origin",
+                    "at"
                   ]
                 }
               },
@@ -35585,6 +35917,11 @@
             "type": "integer",
             "exclusiveMinimum": 0,
             "maximum": 9007199254740991
+          },
+          "batchBranch": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 236
           },
           "contributorDisclosure": {
             "type": "string",
@@ -42436,6 +42773,28 @@
           "browsers",
           "tailscale",
           "allowed"
+        ]
+      }
+    },
+    "inf:browsers:tailscale-permission": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri"
+          }
+        },
+        "required": [
+          "page"
         ]
       }
     },
@@ -258883,6 +259242,132 @@
                 "sequence",
                 "disk"
               ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "inf:computer:disk-tasks": {
+        "effect": "read",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "epoch": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "volumes": {
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                }
+              },
+              "required": [
+                "epoch",
+                "volumes"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "anyOf": [
+            {
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "volumeId": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "unshared",
+                      "allocated",
+                      "logical"
+                    ]
+                  },
+                  "unmeasuredTasks": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "tasks": {
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "taskId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "ownBytes": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "folders": {
+                          "minItems": 1,
+                          "maxItems": 3,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "root": {
+                                "type": "string",
+                                "enum": [
+                                  "working-copy",
+                                  "temp",
+                                  "evidence"
+                                ]
+                              },
+                              "ownBytes": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "root",
+                              "ownBytes"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "taskId",
+                        "ownBytes",
+                        "folders"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "volumeId",
+                  "basis",
+                  "unmeasuredTasks",
+                  "tasks"
+                ]
+              }
             },
             {
               "type": "null"

@@ -22,6 +22,7 @@ export const DESKTOP_SUITES = [
   "automation-times.spec.ts",
   "background-start-ended.spec.ts",
   "basis-placement.spec.ts",
+  "batch-branch-name.spec.ts",
   "batch-fit-before-checks.spec.ts",
   "batch-gap.spec.ts",
   "batch-gate.spec.ts",

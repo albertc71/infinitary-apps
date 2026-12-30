@@ -66,7 +66,7 @@ A mono line too long for the row wraps between its parts; only a part wider than
 Out of reach, the status reads "out of reach since 14:02"; a user who has not logged in since a restart reads "not logged in since this computer restarted" (`RunsOn.prompt.md` has their feed lines).
 A phone or a Mac that only controls reads "seen just now" while it answers.
 The box's foot is the `ConnectChips` row shape: the micro label `ADD` and three chips, "+ A computer", "+ A phone" and "+ Running as another user".
-A phone opens the two-step scan-code panel described in `PhoneView.prompt.md`: a code for the App Store listing, beside one for Google Play once Infinitary is listed there, then the pairing code.
+A phone opens the two-step scan-code panel described in `PhoneView.prompt.md`: one code that gets the app on any phone, then the pairing code.
 Every build shows all three chips, installed and development alike.
 
 **The row** (INF-5506's approved plan: "the calmest row, and each of these actions takes one more click to reach").
@@ -609,11 +609,34 @@ A Linux home says the same of the browser door's port while the door serves the 
   To let them in, run this once in a terminal:" over one command that opens both, such as `sudo ufw allow 47623,47624/tcp` or `sudo firewall-cmd --permanent --add-port=47623/tcp --add-port=47624/tcp && sudo firewall-cmd --reload`; NixOS's line lists both ports, `[ 47623 47624 ]`.
 
 It stands in the open link or command panel while one for another computer is open, under the panel's line, since that is when the person adds one; otherwise under the Address row.
-While the link Control from a web browser makes at the Tailscale app's name is open, what it says of browsers stands in that panel, between the code and the link, and the line under the Address row keeps to the connection's port, so each port is named once.
+While Control from a web browser shows an address at the Tailscale app's name, what it says of browsers stands in that panel, between the code and the address, and the line under the Address row keeps to the connection's port, so each port is named once.
 A link at the built-in Tailscale device names no port here, so its panel carries no such line.
 A command for another user on this computer never takes it: that user dials this computer itself, which no firewall stops.
 Once the firewall lets devices in, or is turned off, the line goes the next time the tab reads where devices find this computer.
 A Mac never shows it: macOS asks its person before a firewall keeps Infinitary out.
+
+**Control from a web browser** (the captain's ask, 2026-12-29: "JUST GIVE ME THAT ADDRESS!", with a QR code for a phone).
+The panel under its button leads to one web address, one step at a time: one `--text-sm` line, one filled small button where there is something to press, and a ghost "Cancel".
+Its micro label is "Your web address" at every step.
+- No Tailscale yet: "Tailscale gives this computer a web address that only your own devices can open.
+  Sign in, or create an account there, to get it.", then "The address starts with infinitary-studio and ends with your Tailscale network's name.
+  Anyone can find it in public lists, but it opens nothing without a link from you.", with "Sign in to Tailscale".
+- Before Tailscale answers: "Starting Tailscale…", then "Opening Tailscale's sign-in page…" once it asks for a sign-in, with no button but Cancel.
+- While its page is open: "Finish signing in on the page that opened.
+  Your address then appears here by itself.", with "Open the page again".
+- One permission left: "One thing left: allow secure web addresses in Tailscale.
+  Your address then appears here by itself.", with "Open Tailscale".
+- An address ready to make: "Your address will be studio-mac.tail4f2a9c.ts.net.", then "Anyone can find this name in public lists, but it opens nothing without a link from you.", with "Get my address".
+- Being made: "Making your address.
+  This can take a minute or two.", with no button but Cancel.
+- The address: "Scan the code with your phone, or open this address in a browser on any of your devices." over the code (`PhoneCode`), the address in mono with "Copy link", the line for a device that cannot open it, and "works once · 9:41 left" with a ghost "Stop it".
+
+Time left and "Stop it" stand only beside an address: before one, nothing has started.
+The panel's words name what the person gets or does, and never a certificate, HTTPS, DNS or a port.
+A step that needs no press goes on by itself, and a step that failed says what happened in `--warn` with "Try again".
+On the first mate's own computer a last row under a hairline reads "Or use a browser on this computer, which needs no setup." with a secondary "Open" and a ghost "Copy link"; its localhost link is never written out.
+While another program is in its way the row says so instead, with one secondary "Try again" that turns into "Open".
+In a window on another computer that row is gone, and every line names the first mate's computer.
 
 **Asking the first mate.**
 Each card's button is the captain's own click on the card's chrome; it opens this tab and acts on arrival, the way a sign-in action opens Integrations and starts that sign-in.

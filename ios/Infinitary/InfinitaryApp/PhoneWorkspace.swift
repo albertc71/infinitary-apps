@@ -833,6 +833,12 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
     private func tab(_ tab: PhoneTab, @ViewBuilder content: () -> some View) -> some View {
         content()
             .safeAreaInset(edge: .top, spacing: 0) {
+                // A card's camera or microphone always shows somewhere: here while its own row does not, the top bar or none.
+                if shown == tab, let capture = PhoneCaptures.shared.running, let on = capture.on, !capture.rowSeen {
+                    CardCaptureChip(capture: capture, on: on).padding(.vertical, 4)
+                }
+            }
+            .safeAreaInset(edge: .top, spacing: 0) {
                 // The focused project's row and the sample's line belong to the top bar, and step aside with it.
                 if !(lineStepsAside && shown == tab) { VStack(spacing: 0) {
                     if callCovered {

@@ -419,7 +419,7 @@ async function main() {
   if (command === "internal") {
     say(await confirmInternal(call, versionCode));
     // Play offers no API for the pre-launch report, so the summary says where it is read.
-    return say(`Play's pre-launch report for version code ${versionCode} is in Play Console, Test and release, Pre-launch report; it appears within about an hour of the upload.`);
+    return say(`Play's pre-launch report for version code ${versionCode} is in Play Console, Test and release, Pre-launch report, when Google makes one; a missing report is not a pass.`);
   }
   if (command === "move") {
     const mode = env.MODE;

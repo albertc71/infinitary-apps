@@ -44,6 +44,11 @@
     "plural": "count",
     "other": "{project}：{count} 項檢查沒有通過，{label} 已暫緩。期間核准的變更會等它。"
   },
+  "feedBatchHeldNotStarted": "{project}：{check} 沒有在使用新名稱的分支上執行，{label} 已暫緩。",
+  "feedBatchHeldNotStartedMany": {
+    "plural": "count",
+    "other": "{project}：{count} 項檢查沒有在使用新名稱的分支上執行，{label} 已暫緩。"
+  },
   "feedBatchHeldRefused": "{project}：合併在專案所在處遭到拒絕，{label} 已暫緩：{detail}",
   "feedBatchHeldRemoved": "{project}：合併在專案所在處遭到拒絕，{label} 已暫緩：{place} 沒有合併就把 pull request 移出合併佇列；原因見那裡的頁面。",
   "feedBatchHeldRemovedHost": "{project}：合併在專案所在處遭到拒絕，{label} 已暫緩：專案的主機沒有合併就把 pull request 移出合併佇列；原因見那裡的頁面。",

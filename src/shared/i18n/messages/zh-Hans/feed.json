@@ -44,6 +44,11 @@
     "plural": "count",
     "other": "{project}：{count} 项检查没有通过，{label} 已暂缓。期间批准的改动会等它。"
   },
+  "feedBatchHeldNotStarted": "{project}：{check} 没有在使用新名字的分支上运行，{label} 已暂缓。",
+  "feedBatchHeldNotStartedMany": {
+    "plural": "count",
+    "other": "{project}：{count} 项检查没有在使用新名字的分支上运行，{label} 已暂缓。"
+  },
   "feedBatchHeldRefused": "{project}：合并在项目托管处被拒绝，{label} 已暂缓：{detail}",
   "feedBatchHeldRemoved": "{project}：合并在项目托管处被拒绝，{label} 已暂缓：{place} 未合并就把拉取请求移出了合并队列；原因见那里的页面。",
   "feedBatchHeldRemovedHost": "{project}：合并在项目托管处被拒绝，{label} 已暂缓：项目的托管平台未合并就把拉取请求移出了合并队列；原因见那里的页面。",

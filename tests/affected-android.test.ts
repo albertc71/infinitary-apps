@@ -157,6 +157,7 @@ describe("a change to the Settings words bundle", () => {
       "push",
       "widget",
       "shortcuts",
+      "cards-capture",
       "cards-swipe",
       "panels",
       "big-home",

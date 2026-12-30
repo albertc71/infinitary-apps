@@ -433,6 +433,8 @@ The main process's own commands, the size keys, are never refused by the page.
   from any view,
   and is refused while none has.
   Allow counts only from a key or press in the window, so nothing else that runs a window command can turn a device on.
+- On the iPhone and iPad, Allow, Refuse and Stop the card's camera and microphone are View menu commands with no key.
+  On Android the row's and the chip's buttons are reached with Tab and pressed with Enter or Space.
 - `settings.open`, Open Settings, is the gear's own step; it refuses in Settings.
   The app menu's Settings… item shows its key and tells the page the same command when clicked.
 - `settings.keyboard`, Open Keyboard settings, opens Settings at its Keyboard tab, with the caret in the tab's search; it works from Settings too.
@@ -657,6 +659,8 @@ A list is one Tab stop, and the arrows move through it, as lists do on a Mac.
   and Enter or Space removes that browser;
   focus then goes to the next row's Remove,
   or to **Control from a web browser** after the last row (`BrowsersSection.tsx`).
+  In that button's panel, focus is on the shown step's one press, so Enter leads from step to step and at the address copies it;
+  a step with nothing to press takes focus itself, never Cancel, and Cancel or Stop it puts focus back on the button (`WebAddressPanel.tsx`).
 - The phone panel's step row under Settings -> Devices' + A phone, Get the app then Join (`docs/ios.md`, "Joining and trust"), is one tablist and one Tab stop, the current step: ← and → (mirrored in a right-to-left language), ↑ and ↓, Home and End move to the other step and show it, with focus following (`PhoneSteps` in `src/renderer/src/settings/DevicesLinks.tsx`).
 - The computers nearby under the first launch's address fields, Join by its address and Another computer's "Set me up on another computer" (`docs/first-launch.md`, "Setting it up from here"), keep the same keys; the setup's seven steps are words, not stops; its key line puts focus on Cancel, so Enter never says yes to a key unread, and each other question and stop puts focus on its first button, so Enter answers it and Tab reaches Ask again, Set it up with commands and Back.
 - Settings → Panels' rows (`src/renderer/src/settings/PanelsTab.tsx`, INF-2344) are one stop, the row last focused or else the first: ↑ and ↓ move between rows across the four groups, Home and End to the ends (`rowStep`); ⌥ with an arrow moves the row's panel one place in the saved layout, ↑ and ↓ through its rail as one column and ← and → to the middle of the same group on the other rail, with focus staying on the row (`stepPanel`, `panelStepOf`); Space hides or shows the panel and Enter collapses or expands it.

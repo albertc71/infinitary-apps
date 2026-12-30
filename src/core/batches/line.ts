@@ -150,7 +150,7 @@ export type Standing =
    */
   | ({ state: "failed"; number?: number; url?: string | null } & Pick<
       BatchHold,
-      "checks" | "notRun" | "firstFailed"
+      "checks" | "notRun" | "firstFailed" | "notStarted"
     >)
   /**
    * Left out; `ahead` names the task of the unmerged change ahead it clashes
@@ -350,12 +350,13 @@ export function sentBackOf(record: BatchRecord, taskId: string): BatchSendBack[]
 /** The checks a failed place names, with what its hold or early run knows of how they ended. */
 function failedThere(
   checks: string[],
-  { notRun, firstFailed }: Pick<BatchHold, "notRun" | "firstFailed">,
-): Pick<BatchHold, "checks" | "notRun" | "firstFailed"> {
+  { notRun, firstFailed, notStarted }: Pick<BatchHold, "notRun" | "firstFailed" | "notStarted">,
+): Pick<BatchHold, "checks" | "notRun" | "firstFailed" | "notStarted"> {
   return {
     checks,
     ...(notRun ? { notRun } : {}),
     ...(firstFailed !== undefined ? { firstFailed } : {}),
+    ...(notStarted ? { notStarted } : {}),
   };
 }
 

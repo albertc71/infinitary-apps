@@ -48,6 +48,12 @@
     "one": "{project}: {label} ist angehalten, weil {count} Überprüfung nicht bestanden hat. Inzwischen bestätigte Änderungen warten darauf.",
     "other": "{project}: {label} ist angehalten, weil {count} Überprüfungen nicht bestanden haben. Inzwischen bestätigte Änderungen warten darauf."
   },
+  "feedBatchHeldNotStarted": "{project}: {label} ist angehalten, weil {check} auf dem neu benannten Branch nicht gelaufen ist.",
+  "feedBatchHeldNotStartedMany": {
+    "plural": "count",
+    "one": "{project}: {label} ist angehalten, weil {count} Überprüfung auf dem neu benannten Branch nicht gelaufen ist.",
+    "other": "{project}: {label} ist angehalten, weil {count} Überprüfungen auf dem neu benannten Branch nicht gelaufen sind."
+  },
   "feedBatchHeldRefused": "{project}: {label} ist angehalten, weil das Zusammenführen dort, wo das Projekt liegt, abgelehnt wurde: {detail}",
   "feedBatchHeldRemoved": "{project}: {label} ist angehalten, weil das Zusammenführen dort, wo das Projekt liegt, abgelehnt wurde: {place} hat den Pull Request aus seiner Merge-Warteschlange genommen, ohne ihn zusammenzuführen; seine Seite dort sagt, warum.",
   "feedBatchHeldRemovedHost": "{project}: {label} ist angehalten, weil das Zusammenführen dort, wo das Projekt liegt, abgelehnt wurde: Der Host des Projekts hat den Pull Request aus seiner Merge-Warteschlange genommen, ohne ihn zusammenzuführen; seine Seite dort sagt, warum.",

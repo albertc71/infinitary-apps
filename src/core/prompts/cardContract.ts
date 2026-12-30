@@ -168,7 +168,7 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
   // INF-17658: the captain asked for cards that use the camera and microphone
   // as a website does; an author who does not know it can never offers one.
   composing(
-    "In a card open in a desktop window a script may call getUserMedia as a website does; the app asks the captain. Call it from a labeled button's press, handle a refusal and the tracks' ended, mute and unmute, and send what was captured only from a press.",
+    "In a card open in a desktop window or on a phone a script may call getUserMedia as a website does; the app asks the captain. Call it from a labeled button's press, handle a refusal and the tracks' ended, mute and unmute, and send what was captured only from a press.",
   ),
   'A <button data-inf-draft="words"> starts the captain\'s message with its words on their press.',
   // Outside request #501 (INF-11793's plan, part block-copy): a drafted email the

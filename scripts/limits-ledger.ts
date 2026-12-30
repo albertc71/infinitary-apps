@@ -18,6 +18,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the registry refuses a larger picture, so a record naming one is not its own; the panel shows its name in place of a picture",
     ),
   },
+  // The start of every batch's branch (docs/forge.md, "A project's batch branch name").
+  "src/shared/batchBranchName.ts": {
+    BATCH_BRANCH_NAME_MAX: outside(
+      "the field takes no more, since GitHub refuses a longer ref; the person or the first mate gives a shorter name",
+    ),
+  },
   // A shared panel's pictures, drawn from made-up answers (docs/listing-share.md, "A panel's pictures").
   "src/shared/panelPreview.ts": {
     PANEL_PREVIEW_MAX_CSS_HEIGHT: physical(

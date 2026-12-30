@@ -16,7 +16,12 @@ extension PhoneCall {
             audio = PhoneCallSound()
             #endif
         }
-        Task { await start(card: card) }
+        Task {
+            // One owner at a time: a card's microphone is off before the call's opens.
+            await PhoneCaptures.shared.call(true)
+            await start(card: card)
+            if !on { await PhoneCaptures.shared.call(false) }
+        }
     }
 }
 
@@ -152,8 +157,11 @@ struct PhoneCallInWorkspace: ViewModifier {
             .background { PhoneCallKeys(call: call, start: start, endElsewhere: endElsewhere).frame(width: 0, height: 0) }
             .onChange(of: context.cardInFront) { _, card in call.show(card: card) }
             // A phone left on the table during a call stays awake, as it does on a phone call with the loudspeaker on.
-            .onChange(of: call.on) { _, on in UIApplication.shared.isIdleTimerDisabled = on }
-            .onDisappear { UIApplication.shared.isIdleTimerDisabled = false; call.mover = nil }
+            .onChange(of: call.on) { _, on in
+                PhoneCaptures.shared.onCall = on
+                if !on { Task { await PhoneCaptures.shared.call(false) } }
+            }
+            .onDisappear { PhoneCaptures.shared.onCall = false; call.mover = nil }
     }
 }
 

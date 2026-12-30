@@ -90,7 +90,7 @@ internal fun rememberPhoneCallDial(session: PhoneSession, card: () -> String?): 
             session.call.audio = phoneCallSound(context.applicationContext) {
                 microphoneOn(context) || CompletableDeferred<Boolean>().also { asked = it; microphone.launch(Manifest.permission.RECORD_AUDIO) }.await()
             }
-            session.call.start(inFront())
+            PhoneCaptures.dial(session.call) { session.call.start(inFront()) }
         }
     }
 }

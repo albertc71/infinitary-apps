@@ -221,6 +221,10 @@
   border-top: 1px solid var(--line-1);
 }
 
+.fm-devices-foot:first-child {
+  border-top: 0;
+}
+
 .fm-devices-foot-label {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
@@ -592,27 +596,6 @@ select.fm-runs-on {
   margin-block: var(--space-3);
 }
 
-/* Get the app with two stores (components/devices/PhoneView): each code over its store's name, side by side. */
-.fm-devices-stores {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-6);
-}
-
-.fm-devices-store {
-  margin: 0;
-}
-
-.fm-devices-store figcaption {
-  font-size: var(--text-xs);
-  color: var(--fg-2);
-  margin-block-end: var(--space-3);
-}
-
-.fm-devices-store .inf-phone-code {
-  margin-block-end: var(--space-2);
-}
-
 /* The Ready list for moving your first mate (components/devices/DevicesTab,
    "Moving your first mate"): one line per gap, a gap that blocks in warn. */
 .fm-devices-move-gaps {
@@ -945,6 +928,34 @@ select.fm-runs-on {
 
 .fm-devices-panel-line + .fm-devices-panel-say {
   margin-top: 12px;
+}
+
+/*
+ * Control from a web browser's panel (WebAddressPanel): it takes focus itself
+ * on a step with nothing to press, so a screen reader stays in it, and shows no
+ * ring there, since no key does anything on it.
+ */
+.fm-devices-panel[data-browser-panel]:focus {
+  outline: none;
+}
+
+.fm-devices-panel[data-browser-panel] .fm-devices-panel-say[data-tone="warn"] {
+  color: var(--warn);
+}
+
+.fm-devices-panel .fm-browser-here {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-1);
+}
+
+.fm-devices-panel .fm-browser-here .fm-devices-panel-say {
+  flex: 1 1 240px;
+  margin: 0;
 }
 
 .fm-devices-box > .fm-browser-tailscale {

@@ -44,6 +44,11 @@
     "plural": "count",
     "other": "{project}: 검사 {count}개가 통과하지 못해서 {label}이(가) 보류됐어요. 그동안 승인된 변경은 이것을 기다려요."
   },
+  "feedBatchHeldNotStarted": "{project}: 새 이름의 분기에서 {check}이(가) 실행되지 않아 {label}이(가) 보류됐어요.",
+  "feedBatchHeldNotStartedMany": {
+    "plural": "count",
+    "other": "{project}: 새 이름의 분기에서 검사 {count}개가 실행되지 않아 {label}이(가) 보류됐어요."
+  },
   "feedBatchHeldRefused": "{project}: 프로젝트가 있는 곳에서 병합을 거부해서 {label}이(가) 보류됐어요: {detail}",
   "feedBatchHeldRemoved": "{project}: 프로젝트가 있는 곳에서 병합을 거부해서 {label}이(가) 보류됐어요: {place}이(가) 끌어오기 요청을 병합하지 않고 병합 대기열에서 뺐어요. 이유는 그곳의 페이지에 있어요.",
   "feedBatchHeldRemovedHost": "{project}: 프로젝트가 있는 곳에서 병합을 거부해서 {label}이(가) 보류됐어요: 프로젝트 호스트가 끌어오기 요청을 병합하지 않고 병합 대기열에서 뺐어요. 이유는 그곳의 페이지에 있어요.",

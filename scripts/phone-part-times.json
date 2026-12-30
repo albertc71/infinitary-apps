@@ -118,6 +118,9 @@
   "cards-copy": {
     "iphone": 60000
   },
+  "cards-capture": {
+    "iphone": 180000
+  },
   "sent-rows": {
     "iphone": 240000
   },

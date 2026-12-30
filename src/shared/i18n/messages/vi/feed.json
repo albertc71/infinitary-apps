@@ -44,6 +44,11 @@
     "plural": "count",
     "other": "{project}: {label} đang tạm giữ vì {count} kiểm tra không đạt. Các thay đổi được duyệt trong lúc này sẽ chờ lô này."
   },
+  "feedBatchHeldNotStarted": "{project}: {label} đang tạm giữ vì {check} không chạy trên nhánh mang tên mới.",
+  "feedBatchHeldNotStartedMany": {
+    "plural": "count",
+    "other": "{project}: {label} đang tạm giữ vì {count} kiểm tra không chạy trên nhánh mang tên mới."
+  },
   "feedBatchHeldRefused": "{project}: {label} đang tạm giữ vì lệnh gộp bị từ chối tại nơi lưu trữ dự án: {detail}",
   "feedBatchHeldRemoved": "{project}: {label} đang tạm giữ vì lệnh gộp bị từ chối tại nơi lưu trữ dự án: {place} đã gỡ pull request khỏi hàng chờ gộp mà không gộp; trang của nó ở đó có nêu lý do.",
   "feedBatchHeldRemovedHost": "{project}: {label} đang tạm giữ vì lệnh gộp bị từ chối tại nơi lưu trữ dự án: máy chủ dự án đã gỡ pull request khỏi hàng chờ gộp mà không gộp; trang của nó ở đó có nêu lý do.",

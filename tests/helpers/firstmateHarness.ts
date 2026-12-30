@@ -11,7 +11,7 @@ import type { PanelMounts } from "@shared/personal/mounts";
 import type { ModelsCatalogView, Slot } from "@shared/quota";
 import { parseServedInput, type ServedWakeOrigin, withoutWordsMarks } from "@shared/servedFrame";
 import { decode } from "@toon-format/toon";
-import { afterEach, beforeEach, expect, vi } from "vitest";
+import { afterEach, beforeEach, expect, onTestFinished, vi } from "vitest";
 import { z } from "zod";
 import { heardFromActor } from "../../src/core/dispatcher/catalogDispatch";
 import { knowledgeHandlers } from "../../src/core/dispatcher/knowledgeHandlers";
@@ -727,6 +727,10 @@ export function createTrackedAgent(
   admission.drainInbox = admissionClock.track(admission.drainInbox.bind(agent));
   const seat = admission.seat;
   seat.moveFlagship = admissionClock.track(seat.moveFlagship.bind(seat));
+  // A wake opens the first mate's conversation in the background, and the opening makes folders
+  // under the app folder. A case can end with one under way, which would make the app folder
+  // again once the file's scratch folders are removed; the quit stops it and waits for it.
+  onTestFinished(() => agent.dispose());
   return agent;
 }
 

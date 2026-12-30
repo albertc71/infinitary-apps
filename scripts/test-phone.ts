@@ -805,7 +805,7 @@ const onePart = async () => {
   await demo.prepare();
   // INF-3563: only the parts that read the phone's Settings pages start their computer with accounts, projects,
   // recorded usage, automations and Community's list; every other part's computer stays as it was.
-  fixture = await startPhoneHome(root, recording, { settings: values.part![0]!.startsWith("settings-"), call: values.part![0] === "call",
+  fixture = await startPhoneHome(root, recording, { settings: values.part![0]!.startsWith("settings-"), call: ["call", "cards-capture"].includes(values.part![0]!),
     browser: values.part![0] === "browser",
     launch: values.test?.includes(PHONE_STORE_TEST) });
   writeFileSync(join(evidence, "published-client.json"), JSON.stringify(await fixture.checkPublishedClient(), null, 2));

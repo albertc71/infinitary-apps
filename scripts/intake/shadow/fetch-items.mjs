@@ -51,13 +51,13 @@ export async function fetchItems(gh, numbers) {
       const issue = await gh.read(`/{repo}/issues/${number}`);
       const all = await gh.readAll(`/{repo}/issues/${number}/comments?per_page=100`, { maxPages: 10 });
       const onDiscord = discordAuthor(issue);
-      const writes = async (comment) => !relayedFor(comment, onDiscord) && (await canWrite(comment.user));
+      const writes = async (comment) => !relayedFor(comment) && (await canWrite(comment.user));
       const facts = [];
       for (const comment of all) facts.push({ bot: isBot(comment.user), canWrite: await writes(comment), createdAt: comment.created_at });
       const comments = [];
       for (const comment of all.slice(-NEWEST_COMMENTS)) {
         comments.push({
-          author: relayedFor(comment, onDiscord) ?? comment.user?.login ?? "",
+          author: relayedFor(comment) ?? comment.user?.login ?? "",
           bot: isBot(comment.user),
           canWrite: await writes(comment),
           ...(isBotCrewReply(comment, crewmateLine) ? { crewReply: true } : {}),

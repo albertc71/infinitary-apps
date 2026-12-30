@@ -57,6 +57,8 @@ export type FirstmateAgentOptions = {
   platform?: string;
   /** The window's installed keys (`HostCapabilities.installedKeys`), for the `keyboard.keys` read. */
   installedKeys?: AppToolsDelegate["installedKeys"];
+  /** A computer's low disk by open task, for the `computers.largest-tasks` read. */
+  lowDiskTasks?: AppToolsDelegate["lowDiskTasks"];
   /**
    * Only the replay harness and the developer evaluations set this: the
    * answer-delivery check judges nothing, so a replayed turn is never given a

@@ -1084,16 +1084,18 @@ export class CrewmateCards {
             body: `${card.body}${saidMark(reason, "p", 'class="inf-muted" style="margin-top: var(--space-4)"')}`,
           }
         : card;
+      const cardId = input.id ? crewmateCardId(task.id, input.id) : undefined;
       const id = this.host.cards.emitCrewmateCard(
         task.id,
         withReviewAdvice(
           this.options.tasks,
           task.id,
-          input.id ? crewmateCardId(task.id, input.id) : undefined,
+          cardId,
           input,
           withPlanCritique(
             this.options.tasks,
             task.id,
+            cardId,
             input,
             risk ? { ...withReason, risk } : withReason,
           ),

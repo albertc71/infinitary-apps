@@ -1,4 +1,4 @@
-import type { BatchHold, BatchHoldState } from "@shared/batches";
+import { type BatchHold, type BatchHoldState, onlyNotStarted } from "@shared/batches";
 import { shortCommit } from "@shared/buildIdentity";
 import { type RedChecks, redChecks } from "@shared/checkNames";
 import { formatDate, formatList } from "@shared/i18n/format";
@@ -125,10 +125,16 @@ export const BATCH_OWN_WORDS = {
  */
 export type BatchFixRunPhase = "running" | "running-failed" | "failed" | "passed";
 
-/** A hold's checks where one sentence cannot say them: more than one, or one that never failed. */
+/**
+ * A hold's checks where one sentence cannot say them: more than one, or one that never failed.
+ * The rows of a hold only for what did not run on a newly named branch neither failed nor were
+ * cancelled, so they read as not passed.
+ */
 export function heldChecksList(hold: BatchHold): RedChecks | null {
   if (hold.reason !== "checks" || hold.checks.length === 0) return null;
-  const red = redChecks(hold.checks, hold.notRun, hold.firstFailed);
+  const red = onlyNotStarted(hold)
+    ? redChecks(hold.checks, undefined)
+    : redChecks(hold.checks, hold.notRun, hold.firstFailed);
   return hold.checks.length > 1 || red.cancelled.length > 0 ? red : null;
 }
 
@@ -155,11 +161,25 @@ export const BATCH_HOLD_WORDS = {
   rules: (since: string) => m.settingsProjectsBatchHeldRules({ since }),
   /**
    * Why it holds, and since when. An unconfirmed hold carries `detail` too, so it is read
-   * first: the host never refused that merge. One failed check is named here; more of them, or
-   * cancelled ones, are said by the lead line and the checks fold beside it.
+   * first: the host never refused that merge. One failed check, or one that did not run on a
+   * newly named branch, is named here; more of them, or cancelled ones, are said by the lead line
+   * and the checks fold beside it.
    */
   summary: (hold: BatchHold, since: string, changes: number): string => {
     if (hold.reason === "checks") {
+      const missing = onlyNotStarted(hold);
+      if (missing) {
+        const { branch, before } = missing;
+        const [check = "", ...more] = missing.checks;
+        return more.length
+          ? m.settingsProjectsBatchHeldNotStartedMany({
+              since,
+              count: missing.checks.length,
+              branch,
+              before,
+            })
+          : m.settingsProjectsBatchHeldNotStarted({ since, check, branch, before });
+      }
       if (hold.checks.length === 0 && hold.detail)
         return BATCH_HOLD_WORDS.notCarried(since, changes);
       return heldChecksList(hold)

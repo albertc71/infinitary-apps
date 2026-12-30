@@ -12,6 +12,7 @@ import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { RemoteKind } from "@shared/remoteAccess";
 import { remoteAllowsLine } from "@shared/remoteAccessWords";
+import { tailscaleHostname } from "@shared/tailscale";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { MacPrompt, MacQuestions } from "../devices/MacPrompt";
 import { addOpen, RemoteAllowsNotice } from "./remoteAllows";
@@ -607,6 +608,8 @@ export function DevicesTabView(
         fromAView={fromAView}
         firewall={browserFirewall}
         onLinkAtPort={setBrowserLinkAtPort}
+        tailscale={props.tailscale ?? null}
+        deviceName={ownNames ? tailscaleHostname(ownNames.chosen ?? ownNames.name) : null}
       />
     </div>
   );

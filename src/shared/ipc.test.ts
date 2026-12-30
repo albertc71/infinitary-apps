@@ -620,6 +620,7 @@ describe("ipc contract", () => {
       "inf:browsers:remove",
       "inf:browsers:stop",
       "inf:browsers:tailscale-certificate",
+      "inf:browsers:tailscale-permission",
       "inf:call:audio",
       "inf:call:card",
       "inf:call:end",
