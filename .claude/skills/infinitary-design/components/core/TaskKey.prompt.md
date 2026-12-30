@@ -1,11 +1,11 @@
 # Task keys (FI3-594, FI3-1271)
 
-A task key the app shows as text - `FI3-572` - is a link to that task wherever a person reads it: a card's body, its title and its thread, the task record, Activity, Knowledge and Settings.
+A task key the app shows as text - `FI3-572` - is a link to that task wherever a person reads it: a card's body, its title and its thread, the conversation's words, the task record, Activity, Knowledge and Settings.
 Resting on it shows the task's summary, and a click or Enter opens the task's record.
 One rule, one summary and one way of opening serve every place; a card body's keys are linked by its frame's bridge (`../cards/ResponseCard`, "Task keys in a body"), a panel's through its pointing (`PanelTaskKeyText`), and the window's own through `TaskKeyLink`.
 
 - **Two parts (#311).**
-  Every key is two links in one key - a card's head, its title, its body and its thread, the task record, Activity, Knowledge and Settings: the project part, `INF`, and the number part, `-9854`, each a Tab stop of its own with the focus ring.
+  Every key is two links in one key - a card's head, its title, its body and its thread, the conversation's words, the task record, Activity, Knowledge and Settings: the project part, `INF`, and the number part, `-9854`, each a Tab stop of its own with the focus ring.
   Resting on or focusing the number part opens the task's summary, as a whole key did; resting on or focusing the project part opens the project's summary (`../projects/ProjectSummary`) in the same layer, after the same beat, placed and closed by the same rules, and lights that project's crew on the stage as a project pill's rest does (`ProjectFocus`).
   A click or Enter on either part opens the task's record, as a click on the whole key did.
   Both parts are named by the whole key, so a screen reader hears `INF-9854` on either one, never a fragment.
@@ -16,6 +16,9 @@ One rule, one summary and one way of opening serve every place; a card body's ke
   A card body's frame says only which key and which part a gesture was on; the window reads the task and its project itself, so a body can name no project the window has not read (`../cards/ResponseCard`, "Task keys in a body").
   A key an author wrote as their own `data-inf-task` link, and a gesture from a body built before keys split, are the number part.
 
+- **In the conversation.**
+  The conversation's words link their keys (`../cards/Conversation`, "Task keys in the words").
+  Its summary sits outside the conversation's column, never over its words, and a click or Enter opens the record in front of the conversation; Esc or Hide returns to it.
 - **Which words.**
   Only a key that is exactly a recorded task's key: a word shaped like a key that names no task (`F13-572` where no project F13 exists), a lowercase key, or part of a longer word (`FI3-594-plan`) stays text.
   Nothing near is guessed.

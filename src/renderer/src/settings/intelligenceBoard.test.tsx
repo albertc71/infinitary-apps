@@ -156,7 +156,7 @@ describe("Firstmate account picker", () => {
     { id: "acct_cx3", label: "Old team", unavailable: "paused" },
   ];
   const select = (chosen: string | null) => (
-    <FirstmateAccountSelect choices={choices} chosen={chosen} saving={false} onChoose={() => {}} />
+    <FirstmateAccountSelect choices={choices} chosen={chosen} onChoose={() => {}} />
   );
   const render = (chosen: string | null) => renderToStaticMarkup(select(chosen));
 
@@ -168,12 +168,7 @@ describe("Firstmate account picker", () => {
     const options = () =>
       [
         ...renderToStaticMarkup(
-          <FirstmateAccountSelect
-            choices={byEmail}
-            chosen="acct_claude_0"
-            saving={false}
-            onChoose={() => {}}
-          />,
+          <FirstmateAccountSelect choices={byEmail} chosen="acct_claude_0" onChoose={() => {}} />,
         ).matchAll(/<option[^>]*>([^<]*)<\/option>/g),
       ].map((match) => match[1]);
     // A detail keeps the number the window first drew it with, so other files run in this worker may have taken 1.

@@ -19,9 +19,11 @@ import { useTaskLinks } from "./taskLinks";
 /**
  * What a key the window draws sits beside when it is rested on: its card on
  * the stage (with its thread, when one is open), or the Settings section it
- * is in; the key itself anywhere else.
+ * is in, or the conversation's column, so the summary never covers the
+ * conversation's words; the key itself anywhere else.
  */
-const KEY_SURFACE = "[data-card-presentation], [data-settings-section]";
+const KEY_SURFACE =
+  '[data-card-presentation], [data-settings-section], [data-view-column="conversation"]';
 
 const boxOf = (element: Element) => {
   const { left, top, right, bottom } = element.getBoundingClientRect();

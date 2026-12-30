@@ -119,6 +119,18 @@ export type RepoDelivery = z.infer<typeof repoDeliverySchema>;
 
 export type PullRequestDelivery = Exclude<RepoDelivery, "local-only">;
 
+/**
+ * A project change that moves where its code lives (its address) or where
+ * its changes go (the original project or the fork). The first mate asks
+ * these only on the app's exact-change card, which names the old and the
+ * new target, whatever the captain's words were (INF-5349).
+ */
+export function placeChange(
+  patch: Pick<RepoPolicyPatch, "origin" | "contributionDestination"> | undefined,
+): boolean {
+  return patch?.origin !== undefined || patch?.contributionDestination !== undefined;
+}
+
 export function opensPullRequest(
   delivery: string | null | undefined,
 ): delivery is PullRequestDelivery {
@@ -702,6 +714,12 @@ export const repoSetupResultSchema = z.object({
   created: z.boolean(),
   initializedGit: z.boolean().optional(),
   createdInitialCommit: z.boolean().optional(),
+  /**
+   * The person's git signs commits, and the first commit could not be signed
+   * (`unanswered`: the signer gave no answer in time), so it was written
+   * unsigned under the app's name (`src/core/workspace/firstCommit.ts`).
+   */
+  firstCommitNotSigned: z.object({ unanswered: z.boolean() }).optional(),
   accountAccessFailed: projectAccountChoicesSchema.optional(),
   /**
    * The folder a removed project left in the projects folder, linked where it

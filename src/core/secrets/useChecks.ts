@@ -23,6 +23,7 @@ import {
   type UseComputer,
   validInjection,
 } from "./requests";
+import { runsDirOf } from "./runFolder";
 import type { TaskUse } from "./taskUses";
 import type { SecretVault, VaultEntry } from "./vault";
 
@@ -41,6 +42,7 @@ export class UseChecks {
     private readonly host: {
       options: {
         dir: string;
+        runsDir?: string;
         environment: () => NodeJS.ProcessEnv;
         workingCopy?: (task: string) => WorkingCopy | undefined;
         placedCopy?: (task: string, computer: string) => WorkingCopy | undefined;
@@ -49,7 +51,7 @@ export class UseChecks {
       };
       /** Whether the owner is recovering or retired: `check` and `checkElsewhere` answer unavailable then. */
       stopped: () => boolean;
-      current: () => Promise<boolean>;
+      current: (leave: AbortSignal | undefined) => Promise<boolean>;
       canConfirm: () => Promise<boolean>;
       approvers: () => Authority["devices"];
       crewEntries: (ready: Ready, env: Record<string, string>) => Promise<VaultEntry[] | undefined>;
@@ -78,16 +80,16 @@ export class UseChecks {
    * channel asked, so the decision it reads is the one its request would meet.
    * It refuses what `offerUse` would.
    */
-  async check(input: UseCheckInput, asker?: UseAsker): Promise<UseCheck> {
+  async check(input: UseCheckInput, asker?: UseAsker, leave?: AbortSignal): Promise<UseCheck> {
     if (this.host.stopped()) return { problem: "unavailable" };
     const ready = this.ready;
-    if (!ready || !(await this.host.current())) return { problem: "unavailable" };
+    if (!ready || !(await this.host.current(leave))) return { problem: "unavailable" };
     if (!input.cwd) return { problem: "folder" };
     if (!validInjection({ ...input, id: "check", reason: "Check before asking" }))
       return { problem: "variable" };
     const entries = await this.host.crewEntries(ready, input.env);
     if (!entries) return { problem: "secret" };
-    const runDir = join(this.host.options.dir, "runs", `check-${randomUUID()}`);
+    const runDir = join(runsDirOf(this.host.options), `check-${randomUUID()}`);
     const place = asker ? this.host.options.workingCopy?.(asker.task) : undefined;
     try {
       const run = {
@@ -163,10 +165,11 @@ export class UseChecks {
     facts: RecipientFacts,
     asker?: UseAsker,
     checkedAgain: readonly string[] = [],
+    leave?: AbortSignal,
   ): Promise<ElsewhereCheck> {
     if (this.host.stopped()) return { problem: "unavailable" };
     const ready = this.ready;
-    if (!ready || !(await this.host.current())) return { problem: "unavailable" };
+    if (!ready || !(await this.host.current(leave))) return { problem: "unavailable" };
     const input = elsewhereInjection({
       id: "check",
       reason: "Check before asking",
@@ -225,7 +228,7 @@ export class UseChecks {
       !validInjection({ ...input, id: "rehearsal", reason: "Check rules without running" })
     )
       return undefined;
-    const runDir = join(this.host.options.dir, "runs", `rehearsal-${randomUUID()}`);
+    const runDir = join(runsDirOf(this.host.options), `rehearsal-${randomUUID()}`);
     try {
       const recipient = await prepareRecipient(
         { argv: input.argv, cwd: input.cwd, env: input.env },

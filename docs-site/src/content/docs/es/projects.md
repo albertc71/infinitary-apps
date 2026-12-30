@@ -170,6 +170,8 @@ En la página del proyecto, en **Configuración → Proyectos**, **Se ejecuta de
 En un contenedor, los comandos llegan a la red y a la copia y las carpetas de la tarea, no a los demás archivos de tu computadora.
 Instala tú la app de contenedores y mantenla en marcha en cada computadora que ejecute las tareas del proyecto; si no, esas tareas no empiezan.
 Antigravity ejecuta sus comandos en la propia computadora, así que no toma tareas en un proyecto así.
+En una Mac con Apple silicon, la lista también ofrece una máquina virtual con Linux o macOS en **Tart**, que instalas tú. La de macOS incluye Xcode.
+La primera máquina virtual de cada computadora descarga su sistema, a menudo decenas de gigabytes, y macOS permite como máximo dos máquinas virtuales con macOS a la vez en una Mac.
 Una tarea ya iniciada se queda donde está cuando cambias esto.
 
 ## Centrarse en un proyecto {#focus-on-one-project}
@@ -228,6 +230,7 @@ Un proyecto que solo se aloja en la computadora donde vive tu primer oficial ofr
 Cuando un cambio está listo, su tripulante te trae una tarjeta de fusión.
 El botón de la tarjeta dice lo que hace, como **Fusionar la solicitud de incorporación de cambios**, **Fusionar la rama** o **Fusionar en el próximo lote**.
 Si las comprobaciones todavía están en curso, el botón dice **Fusionar cuando se superen las comprobaciones**, e Infinitary fusiona cuando se superen.
+En GitHub, para una solicitud de incorporación de cambios cuentan las ejecuciones de flujos de trabajo que inició ella misma y las que inició una inserción en su propia rama; una ejecución iniciada a mano o según un horario ni frena su fusión ni la permite.
 
 En un proyecto con solicitudes de incorporación de cambios por lotes, el panel **Lotes** te deja llevar sus lotes a mano, y tu primer oficial hace lo mismo cuando se lo pides.
 **Empezar ahora** empieza el lote en espera antes de que termine la espera entre lotes.

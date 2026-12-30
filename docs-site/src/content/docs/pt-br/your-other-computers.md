@@ -305,6 +305,7 @@ Quando o outro computador volta, ele para de trabalhar na tarefa e salva o traba
 
 Um tripulante pode copiar um arquivo de outro dos seus computadores para a tarefa dele, para lê-lo.
 Ele só lê: nada é escrito em outro computador.
+Um tripulante que roda como outro usuário no computador onde seu imediato mora só copia arquivos desse computador, e pede ao seu imediato os de qualquer outro.
 Cada cópia acrescenta uma linha à Atividade da tarefa, com o nome do arquivo e o computador de onde ele veio.
 
 ## Mudar seu imediato de computador {#move-your-first-mate}
@@ -372,7 +373,7 @@ Se uma cópia mais recente estiver ao alcance, o computador que você está usan
 
 1. Pressione **Assumir**.
 2. Pressione **Assumir** de novo para confirmar, ou **Ficar** para deixar tudo como está.
-3. No Mac, confirme com Touch ID ou sua senha; em um PC com Windows, com o Windows Hello ou sua senha do Windows.
+3. No Mac, confirme com Touch ID ou sua senha; em um PC com Windows, com o Windows Hello ou sua senha do Windows; no Linux, com sua senha.
 
 Seu imediato então começa no computador que você está usando, que agora executa seu imediato.
 Seus outros computadores e seu celular o encontram lá sozinhos, sem um novo link.

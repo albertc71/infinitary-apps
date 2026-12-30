@@ -7,6 +7,8 @@
   "uiCallMute": "静音",
   "uiCallMuted": "已静音",
   "uiCallMutedKey": "已静音 · 右侧 {key} 可打开麦克风",
+  "uiCallOtherDevice": "{device} 正在通话",
+  "uiCallOtherDeviceUnnamed": "另一台设备正在通话",
   "uiCallSpoken": "通话中所说",
   "uiCallStart": "呼叫你的大副",
   "uiCallUnmute": "取消静音",
@@ -102,6 +104,14 @@
   "uiLogReaderUnreachable": "无法读取此日志。请在能联系上你的电脑时重试。",
   "uiLogReaderUnreadable": "无法读取此日志。你的电脑可能已不再保留它。",
   "uiLogReaderUntitled": "卡片日志",
+  "uiNamesMore": {
+    "plural": "count",
+    "other": "另外 {count} 项"
+  },
+  "uiNamesShowAll": {
+    "plural": "count",
+    "other": "显示全部 {count} 项"
+  },
   "uiPercentLeft": "剩余 {percent}%",
   "uiPictureViewerActualSize": "实际大小",
   "uiPictureViewerClose": "关闭查看器",

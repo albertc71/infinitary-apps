@@ -486,7 +486,7 @@ export function automationStoppedWhen(rule: Pick<AutomationRule, "stoppedBy">): 
 
 /** What an event rule listens for, as its integration declares it: its words, cadence and filters. */
 export type ListenedEvent = {
-  /** "When an item arrives in Stand-in". */
+  /** "When an item arrives in Stand-in", in the app's language. */
   when: string;
   /** How often, in minutes, the app looks for it. */
   every: number;
@@ -572,7 +572,10 @@ export function reviewFacts(
     };
   };
   return [
-    { term: m.settingsAutomationWhen(), value: automationWhenWords(spec, listened?.when) },
+    {
+      term: m.settingsAutomationWhen(),
+      value: automationWhenWords(spec, listened && { when: listened.when }),
+    },
     ...(spec.kind === "daily" || spec.kind === "weekly" ? [zoneFact()] : []),
     ...(spec.kind === "event"
       ? (listened?.filters ?? []).map((field) => {

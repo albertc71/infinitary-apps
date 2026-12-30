@@ -7,6 +7,8 @@
   "uiCallMute": "음소거",
   "uiCallMuted": "음소거됨",
   "uiCallMutedKey": "음소거됨 · 오른쪽 {key} 키로 마이크 켜기",
+  "uiCallOtherDevice": "{device}에서 통화 중이에요",
+  "uiCallOtherDeviceUnnamed": "다른 기기에서 통화 중이에요",
   "uiCallSpoken": "통화 중에 한 말",
   "uiCallStart": "일등항해사에게 전화하기",
   "uiCallUnmute": "음소거 해제",
@@ -102,6 +104,14 @@
   "uiLogReaderUnreachable": "이 로그를 읽을 수 없었어요. 컴퓨터와 연락이 닿을 때 다시 시도해 주세요.",
   "uiLogReaderUnreadable": "이 로그를 읽을 수 없어요. 컴퓨터에 더 이상 남아 있지 않을 수 있어요.",
   "uiLogReaderUntitled": "카드 로그",
+  "uiNamesMore": {
+    "plural": "count",
+    "other": "그 외 {count}개"
+  },
+  "uiNamesShowAll": {
+    "plural": "count",
+    "other": "{count}개 모두 보기"
+  },
   "uiPercentLeft": "{percent}% 남음",
   "uiPictureViewerActualSize": "실제 크기",
   "uiPictureViewerClose": "보기 닫기",

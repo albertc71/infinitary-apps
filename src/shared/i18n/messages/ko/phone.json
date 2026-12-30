@@ -65,20 +65,31 @@
   "phoneAskedReplied": "내가 답장함",
   "phoneAskedRepliedOn": "“{card}”에서 답장함",
   "phoneAskedSaid": "내가 말함",
+  "phoneBrowserConfirm": "이 작업의 브라우저 제어 넘겨받기",
+  "phoneBrowserHeldElsewhere": "이 페이지는 이미 선장님이 조작 중이에요. 여기에서도 쓰려면 ‘제어 넘겨받기’를 누르고 본인임을 확인해 주세요.",
+  "phoneBrowserNoLock": "작업의 브라우저 제어를 넘겨받기 전에 이 휴대폰이나 태블릿에 암호를 설정하세요.",
+  "phoneBrowserNotConfirmed": "확인되지 않았어요. 브라우저는 그대로예요.",
+  "phoneBrowserOutOfReach": "{computer}에 연결할 수 없어요. 응답하면 페이지가 여기에 다시 표시돼요.",
+  "phoneBrowserShowKeyboard": "키보드 표시",
+  "phoneBrowserUpdateThere": "이 작업의 브라우저를 여기에서 보려면 {computer}의 Infinitary를 업데이트하세요.",
   "phoneCallAgain": "다시 전화하기",
   "phoneCallBusy": "다른 곳에서 이미 통화 중이에요.",
+  "phoneCallBusyOn": "{device}에서 이미 통화 중이에요.",
   "phoneCallConnecting": "연결 중…",
   "phoneCallControls": "일등항해사와 통화",
   "phoneCallDropped": "통화가 끊겼어요.",
   "phoneCallEnd": "통화 끝내기",
   "phoneCallLeft": "앱을 벗어나서 통화가 끝났어요.",
   "phoneCallLevel": "실시간 음성 크기",
+  "phoneCallLimited": "실시간 음성 모델의 계정이 한도에 도달했어요. {computer}의 설정 → 지능에서 다른 모델을 고르거나 계정을 확인하세요.",
   "phoneCallMicrophoneOff": "Infinitary가 마이크를 사용할 수 없어요. 설정에서 Infinitary의 마이크를 허용하세요.",
   "phoneCallMute": "음소거",
   "phoneCallMuted": "음소거됨",
   "phoneCallNoModel": "먼저 {computer}의 설정 → 지능에서 실시간 음성 모델을 고르세요.",
   "phoneCallNotStarted": "통화를 시작할 수 없었어요.",
   "phoneCallOpenSettings": "설정 열기",
+  "phoneCallOtherDevice": "{device}에서 통화 중이에요",
+  "phoneCallOtherDeviceUnnamed": "다른 기기에서 통화 중이에요",
   "phoneCallPlaceholder": "말하거나 입력하기",
   "phoneCallSpoken": "통화 중에 한 말",
   "phoneCallStart": "일등항해사에게 전화하기",
@@ -373,25 +384,6 @@
   "phoneRecordDeliveryLocal": "로컬 병합",
   "phoneRecordDeliveryPullRequest": "끌어오기 요청",
   "phoneRecordDeliveryRigor": "주의 수준: {care}",
-  "phoneRecordDropOpenCard": "이 작업의 카드 “{title}”은(는) 아직 답을 기다리고 있고, 작업과 함께 사라져요.",
-  "phoneRecordDropPartsPlanned": {
-    "plural": "count",
-    "other": "부분 {keys}은(는) 계획된 상태로 남아요."
-  },
-  "phoneRecordDropPartsStarted": {
-    "plural": "count",
-    "other": "이미 시작한 부분 {keys}은(는) 계속 작업해요."
-  },
-  "phoneRecordDropStarted": "{key}을(를) 중단할까요? 작업이 끝나고, 끝나지 않은 작업 내용은 사본으로 남아요.",
-  "phoneRecordDropUnderway": {
-    "plural": "count",
-    "other": "{keys}은(는) 이미 작업 중이며 멈추지 않아요."
-  },
-  "phoneRecordDropUnstarted": "{key}을(를) 중단할까요? 시작되지 않고, 남길 작업 내용도 없어요. 작업 기록은 그대로 남아요.",
-  "phoneRecordDropWaiting": {
-    "plural": "count",
-    "other": "{keys}이(가) 아직 이 작업을 기다리고 있어요. 이 작업을 중단해도 그 작업은 시작되지 않아요."
-  },
   "phoneRecordElapsedHours": "{hours}시간 {minutes}분",
   "phoneRecordElapsedMinutes": "{minutes}분 {seconds}초",
   "phoneRecordElapsedSeconds": "{seconds}초",
@@ -542,7 +534,6 @@
   "phoneRowMoveDropDetail": "한 번 물어봄",
   "phoneRowMoveHeldNoDrag": "보류 중이라 끌어다 놓아서는 시작할 수 없어요. 작업 기록의 시작으로는 할 수 있어요.",
   "phoneRowMoveIsStarting": "시작하는 중이에요.",
-  "phoneRowMoveKeyList": "{rest} 및 {last}",
   "phoneRowMoveMustFinishFirst": {
     "plural": "count",
     "other": "{waitsOn}이(가) 먼저 끝나야 해요. 기다리는 관계는 그대로예요."

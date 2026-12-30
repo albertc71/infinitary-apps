@@ -61,6 +61,7 @@ import {
   WORK_SOURCE_ORDER,
   WORK_UPDATE_ORDER,
 } from "@shared/workUpdate";
+import { Questions } from "../../../worker-environments/drivers/container/runtimes.ts";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { offeredAddresses } from "../connection/addresses";
 import { contractChange, listsChange } from "../connection/contractChanges";
@@ -69,11 +70,12 @@ import { dialHome } from "../devices/dial";
 import { ownFirewallLook } from "../devices/firewall";
 import { HomeLink, type HomeLinkState } from "../devices/homeLink";
 import { JoinedHome } from "../devices/joinedHome";
-import { runtimeFact } from "../environments/runtimeFacts";
+import { runtimeFactAmong } from "../environments/runtimeFacts";
 import { FileReach, protectedPlaces } from "../files/fileReach";
 import { type GitRouteHandle, openGitRoute } from "../forge/gitEndpoint/openGitRoute";
 import { HOME_ARRIVING_DIR, IncomingHomeMove } from "../homeMove/arriving";
 import { JOIN_SAVE_MS, joinNotedBeside } from "../homeMove/joinHere";
+import { takeKeptFilesLeftHere } from "../homeMove/leavingKeptFiles";
 import { takeSignInsLeftHere } from "../homeMove/leavingSignIns";
 import { setAsideWordsOnWork } from "../homeMove/outsideWordsSetAside";
 import { clearArrivingSignIns } from "../homeMove/ownSignIns";
@@ -129,9 +131,10 @@ import {
   tailscaleReport,
 } from "../tailscale/privateNetwork";
 import { keptRoots, runKeptJobHere } from "../tasks/keptRunning";
+import { FIRST_MATE_LEFT_DIR } from "../tasks/leftBehind";
 import { leftBehindHere } from "../tasks/leftoverPrograms";
 import { runInTerminal } from "../terminalStep/opener";
-import { deleteTree } from "../workspace/workspaceService";
+import { deleteTree } from "../workspace/deleteTree";
 import { readAutomaticStartup, retireStrays, separateMac } from "./background";
 import { type CleanUpResult, LEFT_CLAUDE_ACCOUNTS, signOutLeftClaude } from "./cleanUp";
 import type { Conversations } from "./conversations";
@@ -253,6 +256,12 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     // i18n-exempt: a line of the work log, never shown
     log(`the sign-ins a first mate left here stay where they are: ${String(error)}`);
   }
+  // The kept working files it left, in the background (docs/task-retention.md, "Kept files on a computer a first mate leaves").
+  void takeKeptFilesLeftHere({ workDir: dataDir, homeKey: joined.grant.homeKey, log }).catch(
+    (error: unknown) =>
+      // i18n-exempt: a line of the work log, never shown
+      log(`the kept files a first mate left here stay where they are: ${String(error)}`),
+  );
   step("left-copies");
   // With the folder held, an agent or copy a move left behind goes.
   if (options.background)
@@ -418,6 +427,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // "What a close leaves"), which the home lists and a cleanup look acts on.
   const leftBehind = leftBehindHere({
     tasksDir: placedTasks.tasksDir,
+    // And what a first mate here could not stop before it moved away or stepped down.
+    firstMateLeftDir: join(dataDir, FIRST_MATE_LEFT_DIR),
     closed: (task) => placedTasks.has(task) && placedTasks.state(task).closed,
     runs: () => loadLine.snapshot().runs,
   });
@@ -516,6 +527,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // process up while the home is out of reach.
   const alive = setInterval(() => {}, 1 << 30);
   let stopped = false;
+  // A stop can take HELPER_LET_GO_MS, so what the home asks of a container app here ends as it
+  // begins. A removal's clean-up asks later in the same stop, among questions of its own.
+  const asks = new Questions();
+  const askRuntime = runtimeFactAmong(asks);
   const privateNetwork =
     options.privateNetwork ??
     standInPrivateNetwork(readStandIns(packaged, process.env)) ??
@@ -812,8 +827,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         conversationsHeld = held;
         if (awake) held.host.onWorking((working) => awake.setWorking(working));
         taskKeyOf = (task) => held.host.taskKeyOf(task);
-        if (stopped) held.host.stopping();
-        else if (link.state().contact === "in-reach") held.host.reached();
+        if (stopped) {
+          held.host.stopping();
+          void held.containerAsks?.end();
+        } else if (link.state().contact === "in-reach") held.host.reached();
         return held;
       });
     return conversations;
@@ -833,6 +850,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   const end = (how: HelperEnded, managed = false): Promise<void> => {
     if (ending) return ending;
     stopped = true;
+    const asksEnded = asks.end();
     // A stop asked for: what it cuts is a stop's cut, even past the let-go limit.
     runNote.end();
     guard?.stop();
@@ -841,6 +859,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     // still waiting on the home is refused. The conversations hear the stop
     // first, so they read those refusals as the stop's, not the home's.
     conversationsHeld?.host.stopping();
+    void conversationsHeld?.containerAsks?.end();
     link.close(remoteSignal.aborted);
     policyReport?.stop();
     stopFollowingPolicy?.();
@@ -870,6 +889,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       Promise.all([
         leftSignedOut,
         lineWritten,
+        asksEnded,
         ...updates.pending(),
         conversations
           ?.then(async (held) => {
@@ -1109,6 +1129,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
             nameAccount: (origin, account) => projectAccounts.name(origin, account),
             projectBlock: async (origin, account) =>
               (await signingIn()).forges.projectBlock(origin, account ? { account } : {}),
+            runtimeFact: askRuntime,
           },
         );
       }
@@ -1120,8 +1141,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       }
       // Settings' marks on a project's Runs in (docs/worker-environments.md, "In the app").
       if (channel === CONTAINER_APPS_ORDER) {
-        containerAppOrders[CONTAINER_APPS_ORDER].request.parse(args);
-        return containerAppsHere((runtime) => runtimeFact(runtime));
+        const [guests] = containerAppOrders[CONTAINER_APPS_ORDER].request.parse(args);
+        return containerAppsHere(askRuntime, Boolean(guests));
       }
       if (channel === LEFT_BEHIND_ORDER) {
         leftBehindOrders[LEFT_BEHIND_ORDER].request.parse(args);

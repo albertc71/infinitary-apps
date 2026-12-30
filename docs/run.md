@@ -399,10 +399,17 @@ The first mate stores each setting once and tells the window, the window applies
   which lends its handle and lets the prompt come in front;
   with no window open the prompt stands on its own (`docs/secrets.md`,
   "Trusted approvals").
-  A crewmate's `capture_panel` is photographed by this window's program, which draws the panels, and with no window open the capture says no window was found (`docs/personal-panels.md`, "Placed on the rail").
+  A crewmate's `capture_panel` with an `id` is photographed by this window's program,
+  which draws the panels,
+  and with no window open the capture says no window was found (`docs/personal-panels.md`,
+  "Placed on the rail").
   The window tells the first mate when it comes to the front, which refreshes a stale reading of the plan's allowance (`inf:own-window:focused`), and when dictation's first-use microphone step is done (`inf:voice:primed`).
+  It says whether it holds words not yet sent,
+  at each change and again at each welcome (`inf:own-window:unsent-words`),
+  since the first mate's update ends this window too and waits for them (`docs/alpha.md`,
+  "Words not yet sent").
   It also says when it comes to the front and when it leaves it (`inf:window:front`), and whether someone is at this computer (`inf:window:someone-here`), at each change and again at each welcome: the first mate's program has no window of its own, so this is how its phone sender knows the captain is here and holds a card's push until they leave (`docs/phone-push.md`, "When the computer sends").
-  The first mate forgets both when the window's connection drops, and tells the window when the captain acted on a phone (`inf:window:captain-on-phone`).
+  The first mate forgets all of these when the window's connection drops, and tells the window when the captain acted on a phone (`inf:window:captain-on-phone`).
   On the first mate's own computer a runbook's folder opens here: the window asks the first mate which folder (`inf:runbooks:folder`) and opens it itself.
   The first mate makes a built-in's read-only copy in its own program's temporary folder (`HostCapabilities.temporaryDir`).
 - **Who may ask.**
@@ -422,7 +429,7 @@ The first mate stores each setting once and tells the window, the window applies
 - **Its update.**
   Where the command can replace the program, its own updater is the only one: the window's update notice and its buttons are the first mate's, asked over the door.
   On a Mac whose installed app updates itself the window installs it for the command ("After an update" above).
-  A window that finds its own program replaced when the command welcomes it again starts again on the new copy.
+  A window that finds its own program replaced when the command welcomes it again starts again on the new copy, once it holds no words not yet sent (`docs/alpha.md`, "Words not yet sent").
 
 ## When the command stops
 
@@ -650,7 +657,9 @@ While the first mate is out of reach the window reads the command's own records 
   This reaches only a window that opened: on a Mac a click on the app in the Dock or Finder goes to the running command, which shares the app's identity and opens the window itself, so a command whose main thread is stuck opens no window and no notice shows; giving the command an identity of its own is separate work.
   The command itself reads each project's folder against where the project lives in the background, never before its door opens (`ProjectChanges.inspectAll`, `src/core/index.ts`).
 - **When the command is back.**
-  The command's welcome takes the notice down; a window that stood under it starts its pages over and reads everything from the command that came back.
+  The command's welcome takes the notice down;
+  a window that stood under it starts its pages over and reads everything from the command that came back,
+  or keeps them while words there wait to be sent before it follows a replaced program ("Its update" above).
 - **Opened between two starts.**
   A window opened while no command runs, where the entry in place is still expected to start one again after how the last one ended, opens as the window beside the command to come, straight under the waiting notice, and starts no first mate of its own (`betweenStops`).
   Where the rule would offer Start it here at once - no entry in place, an end it does not start again, an entry that already had its time since the recorded stop, or an end the person already answered with Start it here - the app opens as this computer's own first mate, as it always did.

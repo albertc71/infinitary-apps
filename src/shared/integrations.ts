@@ -15,6 +15,7 @@ import * as m from "./i18n/messages.generated.ts";
 import { integrationActionNameSchema } from "./integrationActionName";
 import { placeOf } from "./placeFacts.ts";
 import type { KeptOutsideData } from "./savedOutsideData";
+import { SIGN_IN_PAGE_MAX } from "./signInAddress.ts";
 import {
   BUILD_ROW_ALWAYS_FIELD,
   BUILD_ROW_ALWAYS_VALUE,
@@ -622,7 +623,7 @@ export const integrationsViewSchema = z
       .object({
         name: integrationNameSchema,
         attempt: integrationSignInAttemptSchema.optional(),
-        page: z.string().min(1).max(8192),
+        page: z.string().min(1).max(SIGN_IN_PAGE_MAX),
         tokenHost: z.string().min(1).max(8192).optional(),
       })
       .strict()
@@ -1259,6 +1260,13 @@ export const INTEGRATION_ASK_WORDS = {
   get reason() {
     return m.integrationsAskReason();
   },
+  /** That a click on a link in the email opens Google's own page first (`IntegrationAsk.warns`). */
+  get links() {
+    return m.integrationsAskLinks();
+  },
+  get linksLine() {
+    return m.integrationsAskLinksLine();
+  },
   addOrChange: (path: string) => m.integrationsAskAddOrChange({ path }),
   remove: (path: string) => m.integrationsAskRemove({ path }),
   get changeProject() {
@@ -1423,7 +1431,6 @@ export const ASK_ROW_WORDS = {
  * kept for the task, never a call run.
  */
 export const AHEAD_CARD_WORDS = {
-  title: (place: string) => m.integrationsAheadTitle({ place }),
   get needs() {
     return m.integrationsAheadNeeds();
   },

@@ -797,6 +797,7 @@ describe("typed results and branch_from (INF-799 piece 1)", () => {
           constraints: [],
           repo_id: h.repoId,
           branch_from: h.first.key,
+          shape: { kind: "implement" },
         });
         const next = await vi.waitFor(() => {
           const task = h.tasks.list().find((entry) => entry.title === title);
@@ -1085,6 +1086,7 @@ describe("a task's branch name", { timeout: 60_000 }, () => {
         goal: "Name each task's branch from the naming runbook's words.",
         user_words: "name work branches inf/<semantic-desc-slug>",
         constraints: [],
+        kind: "implement",
         repo_id: repo.id,
       });
 

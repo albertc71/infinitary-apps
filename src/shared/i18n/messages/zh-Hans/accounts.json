@@ -148,7 +148,6 @@
   "accountsCustomApiCertificatesHint": "来自你所在组织的公共 CA 证书，只对此连接受信任。不支持私钥和客户端证书。服务器名称、证书链和有效期检查保持开启。",
   "accountsCustomApiCertificatesSkipped": "已排除，不受信任",
   "accountsCustomApiCertificatesTitle": "组织证书",
-  "accountsCustomApiChangeFailed": "无法更改此连接。",
   "accountsCustomApiCheckBeforeUse": "使用前请编辑并保存以检查这些模型。",
   "accountsCustomApiCheckDetail": "检查位置",
   "accountsCustomApiCheckModelFirst": "请先编辑并保存以检查此模型。",
@@ -178,7 +177,6 @@
   "accountsCustomApiDestinationReservedNever": "Infinitary 无法发送到此地址。DNS 返回了 {answered}。保留地址的返回结果通常来自代理应用，或会替所有名称作答的 DNS 过滤器。对于指向 {here}、链路本地地址或云元数据地址的结果，Infinitary 不设例外。",
   "accountsCustomApiDialogLabel": "自定义 API 连接",
   "accountsCustomApiDisconnect": "断开连接",
-  "accountsCustomApiDisconnectFailed": "无法断开此连接。",
   "accountsCustomApiDisconnectRemote": "断开连接会在 {who} 上移除此连接。{here} 不保留它的密钥副本。",
   "accountsCustomApiDisconnectWarning": "断开连接会立即停止使用此连接的相关工作；如果你的大副在用它，也会停止大副。它只在本地移除此连接，保留你的任务记录，也不会把已停止的工作转到其他服务器。它无法吊销服务器上的密钥，也无法删除已经发送的内容。",
   "accountsCustomApiEdit": "编辑",
@@ -268,6 +266,7 @@
     "other": "此服务器列出了 {count} 个模型。选择你想使用的模型："
   },
   "accountsCustomApiListedNone": "此服务器没有列出任何模型。请手动添加。",
+  "accountsCustomApiLiveVoice": "{model} 是用于通话的实时语音，不是聊天模型。请在设置 → 智能 → 模型 → 实时语音中设置。",
   "accountsCustomApiMalformed": "{model} 发来的回复 Infinitary 无法读取。",
   "accountsCustomApiModelId": "模型 ID",
   "accountsCustomApiModelIdNeeded": "请输入模型 ID，或移除这一行。",

@@ -103,6 +103,8 @@ export const PHONE_PARTS = [
   { name: "task-updates-finish-short", test: "testTaskListFamilyFinishesToFit", photos: false },
   { name: "talk-drafts", test: "testDraftsAcrossHomes", photos: false },
   { name: "cards-merge", test: "testMergeCard", photos: false },
+  // The asked line, readiness, what was seen, the pager's ring, ended and closed cards and a dropped connection: which cards the stack holds.
+  { name: "cards-stack", test: "testCardStack", photos: false },
   // INF-7850 part 2: a card's files as rows with Open, read from the computer with progress and Cancel into the system viewer.
   { name: "cards-files", test: "testCardFiles", photos: false, devices: ["ipad"], why: "the iPad shows the system viewer and its share sheet in a layout of its own, the share sheet as a popover" },
   // INF-9315 part files-place-phone: a task record's Files tab, what its cards hold gathered newest card first.
@@ -119,6 +121,8 @@ export const PHONE_PARTS = [
   { name: "cards-top-bar", test: "testCardTopBar", photos: false },
   // INF-6865: a long card revised in place into folded sections while read at its end still scrolls to its choices.
   { name: "cards-revised-scroll", test: "testRevisedCardScrollsToItsChoices", photos: false },
+  // INF-20685: a long note scrolled to its end, slowly and by a fast swipe, with and without a row under the top bar.
+  { name: "cards-end", test: "testCardEnd", photos: false },
   // INF-2820 piece 2: the phone's own project focus, picked from Filter, narrows Tasks, its tag row, Activity and messages.
   { name: "project-filter", test: "testProjectFilter", photos: false, keys: true, devices: ["ipad"], why: "on its side the iPad keeps the release note's hero pair, Tasks narrowed under the focus row beside the wide layout's sidebar" },
   // INF-2820 piece 3: the phone's project focus holds other projects' cards off Home until All projects or a notice's tap.
@@ -133,7 +137,7 @@ export const PHONE_PARTS = [
   { name: "cards-reader", test: "testReaderCardUnsafeLine", photos: false },
   // The plain edges beside Home's shown card stand at its height after a page turn, a swipe and a pick from the menu.
   { name: "cards-edges", test: "testCardRowEdges", photos: false },
-  { name: "cards-swipe", test: "testCardsSwipeToDecide", photos: false, keys: true, devices: ["ipad"], why: "Swipe to decide runs on iPhone and iPad, with its 160 pt decide cap and popover menu on wide screens" },
+  { name: "cards-swipe", test: "testCardsSwipeToDecide", photos: false, keys: true, devices: ["ipad"], why: "Swipe to decide runs on iPhone and iPad, with its 120 pt decide cap and popover menu on wide screens" },
   // INF-3124: a thread read from its start keeps its place as new lines arrive.
   { name: "cards-place", test: "testThreadKeepsItsPlace", photos: false },
   // INF-3296: notes on a card's parts and selected words, queued and sent as one reply.
@@ -144,7 +148,7 @@ export const PHONE_PARTS = [
   { name: "cards-secret", test: "testSecretAskKeptFromPhone", photos: false },
   { name: "cards-secret-bring", test: "testSecretBringFromPhone", photos: false, devices: ["ipad"], why: "an iPad with a keyboard reaches a bring card's tick rows by Tab, ticks with Space and brings with Return" },
   // INF-5445 piece 2: a card's picks and words shared with every other screen through the test home's real core.
-  { name: "cards-drafts", test: "testCardDrafts", photos: false },
+  { name: "cards-drafts", test: "testCardDrafts", photos: false, devices: ["ipad"], why: "an ended card's foot holds its count of picks not sent, Send my answers and Close in the iPad's wide layout" },
   // A rule's run card: its rows drawn, a pick kept on its row when an earlier row leaves and cleared when its row's own
   // card changes, and Send my picks answering each row's own card (docs/automation.md, "A run's card").
   { name: "cards-run", test: "testRunCard", photos: false },
@@ -168,6 +172,10 @@ export const PHONE_PARTS = [
   // INF-3563: Settings' pages on a home that holds accounts, rules, usage, projects and runbooks: what each shows,
   // what the phone may change, and the keys that reach it.
   { name: "settings-pages", test: "testSettingsPages", photos: false, devices: ["ipad"], why: "the project amount field gets the iPad's numbers-and-punctuation keyboard in place of its pop-up number pad" },
+  // INF-19239's plan: Settings' Community with Find, Added and Mine, on the same home's public list and made runbooks.
+  { name: "settings-community", test: "testSettingsCommunity", photos: false, devices: ["ipad"], why: "the switch and each row's buttons lay out at the width of the iPad's Settings sheet" },
+  // INF-19745's plan, part phone-pages: Find's orders and a shared item's own page, on that same list.
+  { name: "settings-items", test: "testSettingsItems", photos: false, devices: ["ipad"], why: "an item's page and its picture lay out at the width of the iPad's Settings sheet" },
   // INF-3675 piece 4: the phone in each catalog language, Arabic right to left, Apple's pseudo-languages on Settings →
   // Appearance and its Language row opening iOS Settings by keys.
   { name: "languages", test: "testLanguages", photos: false },
@@ -186,6 +194,9 @@ export const PHONE_PARTS = [
   // INF-4207 piece 9: Take over from the phone, against a computer that keeps a copy beside the test home
   // (tests/helpers/phoneTakeOver.ts); it confirms with Face ID and then follows the home at number 2.
   { name: "take-over", test: "testTakeOverFromThePhone", photos: false },
+  // Outside request #1382: a person signs in to a site in a task's browser from the phone and gives it back. The test
+  // home drives the Google Chrome installed on its computer (tests/helpers/phoneBrowser.ts); each take asks for Face ID.
+  { name: "browser", test: "testSignInFromTheTasksBrowser", photos: false, keys: true, devices: ["ipad"], why: "the page is laid out for the iPad's own room, and a keyboard's Command-L types an address" },
   // Outside request #386: the phone answers a move's reach check through the test home's real core, and while out of
   // reach takes another address, kept only where the computer's own key answered (tests/helpers/phoneMoveReach.ts).
   { name: "move-reach", test: "testMoveReachFromThePhone", photos: false, keys: true, devices: ["ipad"], why: "Your computer opens as the iPad's own sheet, where Reach it at another address opens its field in the computer's row and is driven by keys" },
@@ -227,10 +238,11 @@ export const PHONE_PARTS = [
 export type PhonePart = (typeof PHONE_PARTS)[number]["name"];
 
 /** What an affected request runs once on the iPhone for a file nearly every part owns (SHARED_FILE_OWNERS): one part for
- * each main surface - joining and reading, sending, a card's form, swipe and merge, Panels, a task's record and Settings -
- * 28 recorded minutes in all. The full run checks the rest. */
+ * each main surface - joining and reading, sending, a card's form, swipe and merge, the card stack, Panels, a task's
+ * record and Settings - 35 recorded minutes in all. The full run checks the rest. */
 export const PHONE_CORE_PARTS = [
-  "join-read", "talk-compose", "cards-form", "cards-swipe", "cards-merge", "panels", "task-files", "settings-pages",
+  "join-read", "talk-compose", "cards-form", "cards-swipe", "cards-merge", "cards-stack", "panels", "task-files",
+  "settings-pages",
 ] as const satisfies readonly PhonePart[];
 
 export function partDevices(name: string): PhoneDevice[] {
@@ -418,6 +430,22 @@ export function packageTestsStarted(suites: readonly string[], output: string): 
     const name = suite.split("/").at(-1)!;
     return new RegExp(`\\bSuite "?${name}"? started\\.`).test(output) || output.includes(`Test Suite '${name}' started at `);
   });
+}
+
+/** What a `swift test` run's output shows as started and not ended: its tests, then the suites still open, since Swift
+ * Testing's lines name a test without its suite. Tests of one name in two suites are counted, never merged. */
+export function packageTestsRunning(output: string): { tests: string[]; suites: string[] } {
+  const open = { Test: new Map<string, number>(), Suite: new Map<string, number>() };
+  const count = (kind: keyof typeof open, name: string, by: number) => open[kind].set(name, (open[kind].get(name) ?? 0) + by);
+  for (const line of output.split("\n")) {
+    const xctest = /^Test Case '(-\[\w+\.\w+ \w+\])' (started|passed|failed|skipped)\b/.exec(line);
+    if (xctest) count("Test", xctest[1]!, xctest[2] === "started" ? 1 : -1);
+    // A test is `name()`, `name(label:)` or a quoted title. "Test run" and "Test case passing ..." lines are neither.
+    const testing = /^\S+ (?:(Test) (".*"|\S+\))|(Suite) (".*"|\S+))(?: with \d+ test cases?)? (started\.|passed after|failed after|skipped)/.exec(line);
+    if (testing) count((testing[1] ?? testing[3]) as keyof typeof open, (testing[2] ?? testing[4])!, testing[5] === "started." ? 1 : -1);
+  }
+  const names = (counts: Map<string, number>) => [...counts].flatMap(([name, left]) => Array<string>(Math.max(left, 0)).fill(name));
+  return { tests: names(open.Test), suites: names(open.Suite) };
 }
 
 /** Whether a part drives the app through a UI journey test, rather than running an app-hosted class alone. */

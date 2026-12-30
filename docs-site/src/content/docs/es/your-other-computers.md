@@ -305,6 +305,7 @@ Cuando la otra computadora vuelve, deja de trabajar en la tarea y guarda su trab
 
 Un tripulante puede copiar un archivo de otra de tus computadoras a su tarea, para leerlo.
 Solo lee: no se escribe nada en otra computadora.
+Un tripulante que trabaja como otro usuario en la computadora donde vive tu primer oficial solo copia archivos de esa computadora, y le pide a tu primer oficial los de cualquier otra.
 Cada copia agrega una línea a la Actividad de la tarea, que nombra el archivo y la computadora de la que vino.
 
 ## Mudar a tu primer oficial {#move-your-first-mate}
@@ -372,7 +373,7 @@ Si hay una copia más reciente al alcance, la computadora que estás usando la t
 
 1. Presiona **Tomar el relevo**.
 2. Presiona **Tomar el relevo** otra vez para confirmar, o **Quedarse** para dejar las cosas como están.
-3. En una Mac, confirma con Touch ID o tu contraseña; en una PC con Windows, con Windows Hello o tu contraseña de Windows.
+3. En una Mac, confirma con Touch ID o tu contraseña; en una PC con Windows, con Windows Hello o tu contraseña de Windows; en Linux, con tu contraseña.
 
 Tu primer oficial empieza entonces en la computadora que estás usando, que ahora ejecuta a tu primer oficial.
 Tus otras computadoras y tu teléfono la encuentran ahí por sí solos, sin un enlace nuevo.

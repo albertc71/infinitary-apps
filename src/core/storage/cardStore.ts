@@ -1,4 +1,5 @@
 import { sentPicturesOf } from "@shared/attachments";
+import { mergeEffectOf } from "@shared/cardActionEffects";
 import { withPictureSizes } from "@shared/cardPictureSizes";
 import {
   type Card,
@@ -18,7 +19,6 @@ import {
   cardWord,
   discardsAsk,
   isMergeDecision,
-  mergeEffectOf,
   oneMergeEffect,
   type PastCard,
   type PastEnding,
@@ -437,6 +437,12 @@ export class CardStore {
       .run(ended ? JSON.stringify(ended) : null, cardId);
   }
 
+  /** Puts an ended card aside or brings it back: its row is resolved, so no revision writes it whole (`upsert`). */
+  moveEnded(cardId: string, aside: boolean): void {
+    // i18n-exempt: SQL, never shown
+    prepared(this.db, "UPDATE cards SET minimized = ? WHERE id = ?").run(aside ? 1 : null, cardId);
+  }
+
   /**
    * The put-off a captain's click left on a closed card (INF-3846 piece 3),
    * kept until the card is raised again; `undefined` clears it.
@@ -844,11 +850,16 @@ export class CardStore {
    * comes, newest first; `offered`, the card the plan's own offer names, comes
    * alone when it is one of them. A single card answered in words never comes
    * this way, so a prototype the captain chose still wins over a later note.
+   *
+   * `permission` names the cards that asked a permission of their own
+   * crewmate's (`asksPermission`): none comes, even when it is all there is,
+   * so no builder reads a yes that was never given to it.
    */
   answersForTask(
     taskId: string,
     answered?: (card: Card, ending: CardRowEnding) => boolean,
     offered?: string,
+    permission?: (card: Card) => boolean,
   ): Card[] {
     const rows = this.db
       .prepare(
@@ -858,7 +869,7 @@ export class CardStore {
     const cards = rows.flatMap((row) => {
       const card = fromRow(row);
       const { chosen_action: chosen } = row;
-      if (!card) return [];
+      if (!card || permission?.(card)) return [];
       const ending =
         chosen === null ? undefined : rowEnding({ ...row, chosen_action: chosen }, card.actions);
       return [{ card, ending, choice: ending && declaredChoice(ending, card.actions) }];
@@ -1237,6 +1248,10 @@ export class CardStore {
     return this.threads.messagesForTask(taskId, upTo);
   }
 
+  captainRepliedOn(taskId: string, by: number): boolean {
+    return this.threads.captainRepliedOn(taskId, by);
+  }
+
   messageById(id: number): CardMessage | undefined {
     return this.threads.messageById(id);
   }
@@ -1373,6 +1388,10 @@ export class CardStore {
 
   lastSeenOffer(cardId: string, lifecycleId: string, except?: string): string | undefined {
     return this.evidence.lastSeenOffer(cardId, lifecycleId, except);
+  }
+
+  writtenAt(cardId: string, lifecycleId: string, offerId: string): number | undefined {
+    return this.evidence.writtenAt(cardId, lifecycleId, offerId);
   }
 
   seenCards(taskId: string): { cardId: string; at: number }[] {

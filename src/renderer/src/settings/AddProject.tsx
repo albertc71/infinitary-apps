@@ -470,6 +470,7 @@ export function AddProject({
               data-add-project-firstmate=""
               style={{ borderRadius: "var(--radius-pill)" }}
               disabled={!!busy}
+              pending={busy === "firstmate"}
               off={messageHeld !== null}
               note={messageHeld ?? undefined}
               {...moveFromFirstmateKeys}

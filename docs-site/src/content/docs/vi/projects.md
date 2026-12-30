@@ -170,6 +170,8 @@ Trên trang của dự án trong **Cài đặt → Dự án**, **Chạy trong** 
 Trong container, lệnh truy cập được mạng cùng bản sao và thư mục riêng của tác vụ, không truy cập các tệp khác của máy tính của bạn.
 Hãy tự cài ứng dụng container và giữ nó chạy trên mỗi máy tính chạy tác vụ của dự án, nếu không các tác vụ đó sẽ không bắt đầu.
 Antigravity chạy các lệnh ngay trên máy tính, nên không nhận tác vụ trong dự án như vậy.
+Trên máy Mac có Apple silicon, danh sách còn có máy ảo Linux hoặc macOS trên **Tart**, ứng dụng bạn tự cài. Máy ảo macOS có sẵn Xcode.
+Máy ảo đầu tiên của mỗi máy tính tải hệ thống của nó, thường hàng chục gigabyte, và macOS cho một máy Mac chạy tối đa hai máy ảo macOS cùng lúc.
 Tác vụ đã bắt đầu vẫn ở nguyên chỗ khi bạn thay đổi mục này.
 
 ## Tập trung vào một dự án {#focus-on-one-project}
@@ -228,6 +230,7 @@ Một dự án chỉ nằm trên máy tính nơi thuyền phó của bạn sốn
 Khi một thay đổi đã sẵn sàng, thủy thủ của nó mang đến cho bạn một thẻ gộp.
 Nút của thẻ cho biết nó làm gì, chẳng hạn **Gộp pull request**, **Gộp nhánh** hoặc **Gộp trong lô tiếp theo**.
 Nếu các kiểm tra vẫn đang chạy, nút sẽ ghi **Gộp khi các kiểm tra đạt**, và Infinitary sẽ gộp khi chúng đạt.
+Trên GitHub, các lần chạy workflow được tính cho một pull request là những lần do chính nó khởi chạy và những lần do việc đẩy lên nhánh của nó khởi chạy; một lần chạy được khởi chạy bằng tay hoặc theo lịch không giữ việc gộp pull request lại, cũng không cho nó đi qua.
 
 Trên một dự án dùng pull request theo lô, bảng **Lô** cho phép bạn tự điều khiển các lô của dự án, và thuyền phó của bạn cũng làm như vậy khi bạn yêu cầu.
 **Bắt đầu ngay** bắt đầu lô đang chờ trước khi hết thời gian chờ giữa các lô.

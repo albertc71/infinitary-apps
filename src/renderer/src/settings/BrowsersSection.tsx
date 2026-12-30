@@ -4,14 +4,17 @@ import { formatDate, formatDateTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { TAILSCALE_CONSOLE_DNS_URL } from "@shared/tailscale";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Button, focusWithRing } from "../design";
+import { Button, focusWithRing, WorkingMark } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { FirewallLine, useCopied } from "./DevicesLinks";
 import { linkTimeLeft } from "./devicesWords";
 import { notifyWords, useNotificationsHere } from "./notificationsHere";
 import { PhoneCode } from "./PhoneCode";
+import { pendingWhile } from "./PressedButton";
 import { rowStep } from "./panelsWords";
 import { SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
+import { allSaid, rowAt } from "./settingSave";
+import { useSettingSave } from "./useSettingSave";
 
 /** Read when a press or an effect asks, so the section also draws where no window runs, as Settings' own tests render it. */
 const browsersApi = () => window.infinitary.devices.browsers;
@@ -37,11 +40,19 @@ export function BrowsersSection({
   firewall: DeviceFirewall | undefined;
   onLinkAtPort: (open: boolean) => void;
 }) {
-  const [view, setView] = useState<BrowsersView | null>(null);
+  const {
+    value: view,
+    saved,
+    error: notMade,
+    apply,
+    refresh,
+    send,
+  } = useSettingSave<BrowsersView>(() => browsersApi().list());
   const [invite, setInvite] = useState<BrowserInvite | null>(null);
   const [expired, setExpired] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [certifying, setCertifying] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const panel = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -52,19 +63,10 @@ export function BrowsersSection({
   const after = useRef<{ gone: string; next: string | null } | null>(null);
 
   useEffect(() => {
-    let live = true;
-    void browsersApi()
-      .list()
-      .then(
-        (read) => live && setView(read),
-        () => undefined,
-      );
-    const stop = browsersApi().onBrowsers((read) => setView(read));
-    return () => {
-      live = false;
-      stop();
-    };
-  }, []);
+    const stop = browsersApi().onBrowsers(apply);
+    void refresh();
+    return stop;
+  }, [apply, refresh]);
 
   useEffect(() => {
     if (!invite) return;
@@ -73,7 +75,7 @@ export function BrowsersSection({
   }, [invite]);
 
   // A link is used once: a browser that paired while it was open ends it.
-  const pairedCount = view?.browsers.length ?? 0;
+  const pairedCount = saved?.browsers.length ?? 0;
   const pairedAtOpen = useRef(0);
   useEffect(() => {
     if (invite && pairedCount > pairedAtOpen.current) setInvite(null);
@@ -174,7 +176,7 @@ export function BrowsersSection({
     setProblem(null);
     setExpired(false);
     try {
-      pairedAtOpen.current = view.browsers.length;
+      pairedAtOpen.current = pairedCount;
       const made = await browsersApi().invite();
       setNow(Date.now());
       focusLink.current = true;
@@ -194,18 +196,29 @@ export function BrowsersSection({
   };
   const remove = (id: string) => {
     const at = ids.indexOf(id);
-    after.current = { gone: id, next: ids[at + 1] ?? null };
-    void browsersApi()
-      .remove(id)
-      .catch(() => {
-        after.current = null;
-        setProblem(m.devicesBrowserRemoveFailed());
-      });
+    const moving = { gone: id, next: ids[at + 1] ?? null };
+    after.current = moving;
+    setProblem(null);
+    void send(
+      () =>
+        browsersApi()
+          .remove(id)
+          .catch(() => {
+            throw new Error(m.devicesBrowserRemoveFailed());
+          }),
+      (read) => ({ ...read, browsers: read.browsers.filter((browser) => browser.id !== id) }),
+      rowAt("", id),
+    ).then((made) => {
+      if (!made && after.current === moving) after.current = null;
+    });
   };
-  const certificate = () => {
+  const certificate = (name: string) => {
+    setCertifying(true);
+    setProblem(null);
     void browsersApi()
       .tailscaleCertificate()
-      .then(setView, () => undefined);
+      .then(apply, () => setProblem(m.devicesBrowserTailscaleFailed({ name })))
+      .finally(() => setCertifying(false));
   };
 
   return (
@@ -243,7 +256,11 @@ export function BrowsersSection({
                   <BrowserLink link={invite.tailscale} />
                 </>
               ) : (
-                <TailscaleLine tailscale={view.tailscale} onCertificate={certificate} />
+                <TailscaleLine
+                  tailscale={view.tailscale}
+                  certifying={certifying}
+                  onCertificate={certificate}
+                />
               )}
               {linked && (
                 <div className="fm-devices-panel-foot">
@@ -307,7 +324,11 @@ export function BrowsersSection({
               </div>
             ))}
             {!invite && view.tailscale.state !== "ready" && view.browsers.length > 0 && (
-              <TailscaleLine tailscale={view.tailscale} onCertificate={certificate} />
+              <TailscaleLine
+                tailscale={view.tailscale}
+                certifying={certifying}
+                onCertificate={certificate}
+              />
             )}
             {thisDesktop().inBrowser && <NotificationsHereLine view={view} />}
             {view.browsers.length > 0 && (
@@ -330,11 +351,12 @@ export function BrowsersSection({
               >
                 <span>{m.devicesBrowserAdd()}</span>
               </button>
+              {busy && <WorkingMark />}
             </div>
           </div>
         </>
       )}
-      {problem && <SettingError error={problem} surface="devices" />}
+      <SettingError error={allSaid(problem, notMade)} surface="devices" />
     </div>
   );
 }
@@ -378,7 +400,7 @@ function NotificationsHereLine({ view }: { view: BrowsersView }) {
         {say}
       </div>
       <div className="fm-devices-panel-foot">
-        <Button variant="secondary" size="sm" disabled={busy} onClick={turnOn}>
+        <Button variant="secondary" size="sm" {...pendingWhile(busy)} onClick={turnOn}>
           {press}
         </Button>
       </div>
@@ -421,10 +443,13 @@ function BrowserLink({ link, say, open }: { link: string; say?: string; open?: b
  */
 function TailscaleLine({
   tailscale,
+  certifying,
   onCertificate,
 }: {
   tailscale: BrowserTailscale;
-  onCertificate: () => void;
+  /** Its certificate was asked for, and the home has not answered. */
+  certifying: boolean;
+  onCertificate: (name: string) => void;
 }) {
   switch (tailscale.state) {
     case "ready":
@@ -460,7 +485,12 @@ function TailscaleLine({
             {m.devicesBrowserTailscalePublic({ name: tailscale.name })}
           </div>
           <div className="fm-devices-panel-foot">
-            <Button variant="secondary" size="sm" onClick={onCertificate}>
+            <Button
+              variant="secondary"
+              size="sm"
+              {...pendingWhile(certifying)}
+              onClick={() => onCertificate(tailscale.name)}
+            >
               {m.devicesBrowserTailscaleGet()}
             </Button>
           </div>
@@ -483,7 +513,12 @@ function TailscaleLine({
             {m.devicesBrowserTailscaleFailed({ name: tailscale.name })}
           </div>
           <div className="fm-devices-panel-foot">
-            <Button variant="secondary" size="sm" onClick={onCertificate}>
+            <Button
+              variant="secondary"
+              size="sm"
+              {...pendingWhile(certifying)}
+              onClick={() => onCertificate(tailscale.name)}
+            >
               {m.devicesBrowserTryAgain()}
             </Button>
           </div>

@@ -97,8 +97,8 @@ export function DecisionsGroup({
    * own broker in Secrets, so Gemini Decision 1's locked row says so (INF-16350's plan).
    */
   liveVoiceGeminiKept?: boolean;
-  /** Settles once the home answered, a provider pick's test question included. */
-  onSetDecisions: (decisions: DecisionsSettings) => unknown;
+  /** Settles once the home answered; `asks` is a provider's pick, which stands only once its test question was answered. */
+  onSetDecisions: (decisions: DecisionsSettings, asks?: boolean) => unknown;
   onSetDecisionKey: (id: DecisionModelId, key: string) => Promise<boolean>;
   onRemoveDecisionKey: (id: DecisionModelId) => void;
   onSetDecisionUse: (request: DecisionUseRequest) => void;
@@ -122,7 +122,7 @@ export function DecisionsGroup({
   const [keyState, setKeyState] = useState<"saving" | "refused" | null>(null);
 
   const answerer = decisions.settings.answerer;
-  const write = (next: DecisionsSettings) => onSetDecisions(next);
+  const write = (next: DecisionsSettings, asks = false) => onSetDecisions(next, asks);
   const chooseAdapted = (offering: string) =>
     write({ ...decisions.settings, answerer: { kind: "adapted", offering } });
   /**
@@ -163,15 +163,19 @@ export function DecisionsGroup({
    * the list stays open, saying what the question came to, until it did.
    */
   const chooseProvider = (provider: string, model: DecisionOffering, justApproved: boolean) => {
-    const saving = write({
-      ...decisions.settings,
-      answerer: decisionAnswererFor(decisions, provider, model.id),
-      egress: {
-        ...decisions.settings.egress,
-        [provider]: justApproved ? approved(provider) : kept(provider),
+    const again = pick?.provider === provider && pick.model === model.id;
+    const saving = write(
+      {
+        ...decisions.settings,
+        answerer: decisionAnswererFor(decisions, provider, model.id),
+        egress: {
+          ...decisions.settings.egress,
+          [provider]: justApproved ? approved(provider) : kept(provider),
+        },
       },
-    });
-    if (pick?.provider === provider && pick.model === model.id) {
+      !again,
+    );
+    if (again) {
       setPickingProvider(null);
       return;
     }
@@ -228,7 +232,10 @@ export function DecisionsGroup({
     }
     // A placed model that is gone is never named: its id may be all that is left.
     if (pinned === "fallback") return m.settingsDecisionsChosenFallback();
-    if (pinned === "held") return m.settingsDecisionsChosenHeld();
+    if (pinned === "held")
+      return answerer.kind === "adapted" && answerer.offering === "auto"
+        ? m.settingsDecisionsAutoHeld()
+        : m.settingsDecisionsChosenHeld();
     return undefined;
   })();
 

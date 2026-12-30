@@ -63,7 +63,12 @@ import { PlacedCloses } from "./placedCloses";
 import { PlacedCopies, type PlacedCopiesOptions, type PlacedCopy } from "./placedCopies";
 import type { PlacedLedger } from "./placedLedger";
 import { PlacedOpens } from "./placedOpens";
-import { computersCleaningOutputs, deleteOutside, type OutsideReach } from "./placedOutside";
+import {
+  computersCleaningOutputs,
+  deleteOutside,
+  deleteOutsideKept,
+  type OutsideReach,
+} from "./placedOutside";
 import type { MoveCheckInput } from "./placedRehearsal";
 import { PlacedRequests } from "./placedRequests";
 import { type PlacedSession, working } from "./placedSession";
@@ -121,6 +126,8 @@ import type { WorkDevices } from "./workDevices";
  * `placedOutside.ts`.
  */
 
+/** A crewmate there asks for the watch of a run not its own (`read-workflow-watch.md`). */
+const READ_WORKFLOW_WATCH = contractChange("read-workflow-watch");
 /** Uses of this Mac's Secrets whose programs run on that computer (`secret-uses-elsewhere.md`). */
 const SECRET_USES_ELSEWHERE = contractChange("secret-uses-elsewhere");
 /** Asks to keep a secret raised on this Mac for a task there (`secret-asks-elsewhere.md`). */
@@ -211,11 +218,13 @@ export type PlacedSessionsOptions = {
   updatingOf?: (deviceId: string) => boolean;
   /**
    * Runs a copy home of the record a task left on a computer it moved off,
-   * with no word from outside due by then in it (`SavedOutsideData.leftRecordHome`).
+   * with no word from outside due by then in it (`SavedOutsideData.copyReturnedRecord`).
    * Read when it runs, since the pass is composed after the conversations;
    * absent, no words from outside are kept for a while.
    */
-  leftRecordHome?: (taskId: string, from: string, copy: () => Promise<void>) => Promise<void>;
+  copyReturnedRecord?: (
+    copy: (prepare: (incoming: string) => Promise<void>) => Promise<void>,
+  ) => Promise<void>;
   /**
    * Where what a task's browser on a computer tells this Mac goes
    * (docs/task-browser.md, "On another computer"): its fact, its pictures
@@ -305,6 +314,29 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       leftComputer: (task, deviceId, report, order) =>
         this.host?.leftComputer?.(task, deviceId, report, order),
       decideKept: (task) => this.host?.decideKept?.(task),
+      crewmatesDir: options.paths.crewmatesDir,
+      unrecorded: (deviceId, task, report) => {
+        const name = this.nameOf(deviceId);
+        const quoted = (labels: string[]) => labels.map((label) => `"${label}"`).join(", ");
+        const lines = [
+          report.stops.length
+            ? said("feedUnrecordedTaskStops", {
+                name,
+                task,
+                stops: quoted(report.stops.map((stop) => stop.label)),
+              })
+            : null,
+          report.kept?.length
+            ? said("feedUnrecordedTaskJobs", {
+                name,
+                task,
+                jobs: quoted(report.kept.map((keep) => keep.label)),
+              })
+            : null,
+        ];
+        for (const line of lines)
+          if (line) this.options.broadcastEvent({ type: "firstmate_note", ...saidLine(line) });
+      },
       log: this.log,
     });
     this.copies = new PlacedCopies({
@@ -325,6 +357,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       log: this.log,
       closeThere: (deviceId, task, orderId) => this.closes.closeThere(deviceId, task, orderId),
       awayCopyKept: (taskId) => this.host?.awayCopyKept?.(taskId),
+      closedCopyStays: (taskId, copy) => this.host?.closedCopyStays?.(taskId, copy),
       workHome: (taskId) => this.host?.workHome?.(taskId),
       copyRecordThere: (deviceId, task) => this.copyRecordThere(deviceId, task),
       heldThere: async (deviceId) =>
@@ -351,6 +384,8 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       browsers: () => options.browsers?.(),
       takesSharedCards: (deviceId) => this.takesSharedCards(deviceId),
       takesCheckDeclarations: (deviceId) => this.takesCheckDeclarations(deviceId),
+      asksRunWatch: (deviceId) =>
+        listsChange(this.options.devices.version(deviceId)?.changes, READ_WORKFLOW_WATCH),
     };
     this.outsideReach = {
       devices: options.devices,
@@ -1056,9 +1091,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     };
     this.personal?.heard(device.id, roster.personal);
     device.rosterRead();
-    // Its personal set first, so a conversation it opens again reads the home's newest.
-    await this.personal?.bring(device.id);
-    if (this.stoppingCopies || device.contact !== contact) return;
+    // Sent first, so a conversation it opens again reads the home's newest. Only those opens wait
+    // for it, and each starts below with no wait since the roster was stored: from then on
+    // `ready` lets a task's words go, and that computer would refuse them.
+    const brought = this.personal?.bring(device.id);
     const adopting: Promise<unknown>[] = [];
     let ahead = false;
     // Each entry's computer and close, in one read: a computer keeps every
@@ -1089,6 +1125,9 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
         continue;
       }
       const placed = this.load(entry.task, device.id);
+      // A contact can follow another with no drop heard between them: what this one holds back
+      // is let go again once caught up.
+      placed.released = false;
       const earlier = this.rosterFindsEarlier(placed, entry.seq);
       const counted = earlier ? this.takeCount(placed, entry.seq, entry.seq) : undefined;
       this.passLetGo(placed, entry);
@@ -1099,7 +1138,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       // again, and a Secrets program it started there tells nothing more.
       if (session && !entry.open) {
         this.requests.secretUsesGone(entry.task, device.id);
-        adopting.push(this.opens.reopen(placed, session, device.id));
+        adopting.push(this.opens.reopen(placed, session, device.id, { after: brought }));
       } else if (session) session.adopt(entry, entry.seq >= placed.through);
       // A turn this Mac does not follow: a restart here left it running there.
       else if (entry.running) adopting.push(this.requests.live(placed).catch(() => undefined));
@@ -1387,7 +1426,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     const session = heldSession(placed);
     if (!placed.reopenOwed || !session || session.isStreaming()) return;
     placed.reopenOwed = false;
-    void this.opens.reopen(placed, session, placed.deviceId, true);
+    void this.opens.reopen(placed, session, placed.deviceId, { owed: true });
   }
 
   /**
@@ -1475,6 +1514,15 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     return deleteOutside(this.outsideReach, record, due, files, filesOnly);
   }
 
+  /** The words from outside due in working files a computer keeps for a task its record does not place there. */
+  deleteOutsideKept(
+    deviceId: string,
+    taskId: string,
+    due: OutsideDue,
+  ): Promise<PlacedOutsideVisit> {
+    return deleteOutsideKept(this.outsideReach, deviceId, taskId, due);
+  }
+
   /** The computers in reach that clean saved outputs with it (`outside-words-in-outputs.md`). */
   cleaningOutputs(): readonly string[] {
     return computersCleaningOutputs(this.outsideReach);
@@ -1516,9 +1564,9 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       },
       crewmateSessionsDir(this.options.paths, task),
     );
-    const { leftRecordHome } = this.options;
-    return leftRecordHome
-      ? leftRecordHome(task, deviceId, () => record.copyAgain())
+    const { copyReturnedRecord } = this.options;
+    return copyReturnedRecord
+      ? copyReturnedRecord((prepare) => record.copyAgain(prepare))
       : record.copyAgain();
   }
 
@@ -1544,7 +1592,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     if (!this.options.devices.inReach(deviceId)) return "kept";
     this.load(taskId, deviceId).closed = true;
     await this.closes.closeThere(deviceId, taskId);
-    const outcome = await this.copies.retire(taskId, { noteKept: true });
+    const outcome = await this.copies.retire(taskId);
     return outcome === "waiting" ? "kept" : outcome;
   }
 
@@ -1571,7 +1619,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       .closeThere(deviceId, taskId)
       .then(async () => {
         this.requests.secretUsesGone(taskId, deviceId);
-        await this.copies.retire(taskId, { noteKept: true });
+        await this.copies.retire(taskId);
       })
       .catch((caught: unknown) => {
         placed.closed = false;

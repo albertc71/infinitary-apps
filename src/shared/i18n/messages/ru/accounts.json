@@ -151,7 +151,6 @@
   "accountsCustomApiCertificatesHint": "Публичный сертификат ЦС вашей организации, которому доверяют только для этого подключения. Закрытые ключи и клиентские сертификаты не поддерживаются. Проверки имени сервера, цепочки и срока действия остаются включёнными.",
   "accountsCustomApiCertificatesSkipped": "Пропущены, им не доверяют",
   "accountsCustomApiCertificatesTitle": "Сертификаты организации",
-  "accountsCustomApiChangeFailed": "Не удалось изменить это подключение.",
   "accountsCustomApiCheckBeforeUse": "Нажмите «Изменить» и «Сохранить», чтобы проверить эти модели перед использованием.",
   "accountsCustomApiCheckDetail": "Где была выполнена проверка",
   "accountsCustomApiCheckModelFirst": "Нажмите «Изменить» и «Сохранить», чтобы сначала проверить эту модель.",
@@ -181,7 +180,6 @@
   "accountsCustomApiDestinationReservedNever": "Infinitary не может отправлять данные на этот адрес. DNS ответил: {answered}. Зарезервированный адрес в ответе часто возвращает прокси-приложение или DNS-фильтр, который отвечает на любое имя. Infinitary не делает исключений для ответа, который указывает на {here}, на адрес link-local или на адрес облачных метаданных.",
   "accountsCustomApiDialogLabel": "Подключение к своему API",
   "accountsCustomApiDisconnect": "Отключить",
-  "accountsCustomApiDisconnectFailed": "Не удалось отключить это подключение.",
   "accountsCustomApiDisconnectRemote": "«Отключить» удаляет это подключение на {who}. {here} не хранит копию его ключа.",
   "accountsCustomApiDisconnectWarning": "«Отключить» сразу останавливает связанную с ним работу и вашего старпома, если он использует это подключение. Удаляется только это подключение на этом компьютере: история задач сохраняется, а остановленная работа не переносится на другой сервер. Ключ на сервере не отзывается, а уже отправленные данные не стираются.",
   "accountsCustomApiEdit": "Изменить",
@@ -277,6 +275,7 @@
     "other": "Этот сервер предлагает {count} модели. Выберите те, которые хотите использовать:"
   },
   "accountsCustomApiListedNone": "Этот сервер не предлагает ни одной модели. Добавьте их вручную.",
+  "accountsCustomApiLiveVoice": "{model} — это живой голос для звонков, а не чат-модель. Настройте его в разделе Настройки → Интеллект → Модели → Живой голос.",
   "accountsCustomApiMalformed": "Модель {model} прислала ответ, который Infinitary не смог прочитать.",
   "accountsCustomApiModelId": "ID модели",
   "accountsCustomApiModelIdNeeded": "Введите ID модели или удалите эту строку.",

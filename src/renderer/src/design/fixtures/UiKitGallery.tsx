@@ -17,6 +17,10 @@ import {
   KeyCap,
   MenuPanel,
   MicroLabel,
+  NamedLines,
+  NameRows,
+  NamesFold,
+  namedLine,
   PanelExpandChevron,
   PanelTaskKeyText,
   PinGlyph,
@@ -36,6 +40,7 @@ import {
   TaskPriorityMark,
   TaskStatusMark,
   TextArea,
+  WorkingMark,
 } from "../index";
 
 /**
@@ -93,12 +98,17 @@ export const HELPER_EXPORTS: readonly string[] = [
   "dropConfirmLead",
   "dropOpenCardsLine",
   "dropPartsLine",
+  "dropQuestionOf",
   "dropReviewKeys",
   "dropUnderwayLine",
   "dropWaitingLine",
   "feedRelativeAge",
+  "fewNames",
+  "namedLine",
+  "namedLinesText",
   "foldForSearch",
   "listEdges",
+  "startAnywayAsk",
   "NOW_GROUPS",
   "NOW_GROUP_LABELS",
   "NOW_GROUP_TITLES",
@@ -235,6 +245,23 @@ export function UiKitGallery() {
       <Item name="ShowMore">
         <ShowMore more={7} open={false} onToggle={() => {}} />
       </Item>
+      <Item name="NamedLines">
+        <NamedLines
+          lines={[
+            namedLine(["FM3K-3", "FM3K-4", "FM3K-5", "FM3K-6"], (keys) => `Waits on ${keys}`),
+          ]}
+        />
+      </Item>
+      <Item name="NameRows">
+        <NameRows names={["FM3K-3", "FM3K-4"]} />
+      </Item>
+      <Item name="NamesFold">
+        <NamesFold
+          label="Files"
+          names={["cart.png", "totals.csv", "receipt.pdf", "menu.png"]}
+          mono
+        />
+      </Item>
       <Item name="ChecksLead">
         <ChecksLead red={RED} running={false} />
       </Item>
@@ -267,6 +294,9 @@ export function UiKitGallery() {
       </Item>
       <Item name="Switch">
         <Switch checked label="Compact rows" />
+      </Item>
+      <Item name="WorkingMark">
+        <WorkingMark />
       </Item>
       <Item name="GroupedPills">
         <GroupedPills

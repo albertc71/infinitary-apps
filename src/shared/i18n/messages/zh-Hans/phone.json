@@ -65,20 +65,31 @@
   "phoneAskedReplied": "你回复了",
   "phoneAskedRepliedOn": "你在“{card}”上回复了",
   "phoneAskedSaid": "你说了",
+  "phoneBrowserConfirm": "接管此任务浏览器的控制",
+  "phoneBrowserHeldElsewhere": "此页面已由你操作。要在这里也使用它，请按“接管控制”并确认是你本人。",
+  "phoneBrowserNoLock": "请先在这部手机或平板电脑上设置密码，再接管任务浏览器的控制。",
+  "phoneBrowserNotConfirmed": "未确认。浏览器保持原样。",
+  "phoneBrowserOutOfReach": "无法连接 {computer}。它一响应，页面就会重新显示在这里。",
+  "phoneBrowserShowKeyboard": "显示键盘",
+  "phoneBrowserUpdateThere": "请更新 {computer} 上的 Infinitary，才能在这里显示此任务的浏览器。",
   "phoneCallAgain": "再次呼叫",
   "phoneCallBusy": "其他地方已有通话在进行。",
+  "phoneCallBusyOn": "{device} 上已有通话在进行。",
   "phoneCallConnecting": "连接中…",
   "phoneCallControls": "与你的大副通话",
   "phoneCallDropped": "通话已断开。",
   "phoneCallEnd": "结束通话",
   "phoneCallLeft": "你离开 App 时，通话已结束。",
   "phoneCallLevel": "实时音量",
+  "phoneCallLimited": "实时语音模型的账户已达到上限。请在 {computer} 的“设置”→“智能”中选择其他模型或检查账户。",
   "phoneCallMicrophoneOff": "Infinitary 无法使用麦克风。请在“设置”中允许 Infinitary 访问“麦克风”。",
   "phoneCallMute": "静音",
   "phoneCallMuted": "已静音",
   "phoneCallNoModel": "请先在 {computer} 的“设置”→“智能”中选择一个实时语音模型。",
   "phoneCallNotStarted": "通话无法开始。",
   "phoneCallOpenSettings": "打开设置",
+  "phoneCallOtherDevice": "{device} 正在通话",
+  "phoneCallOtherDeviceUnnamed": "另一台设备正在通话",
   "phoneCallPlaceholder": "说话，或输入文字",
   "phoneCallSpoken": "通话中所说",
   "phoneCallStart": "呼叫你的大副",
@@ -373,25 +384,6 @@
   "phoneRecordDeliveryLocal": "本地合并",
   "phoneRecordDeliveryPullRequest": "拉取请求",
   "phoneRecordDeliveryRigor": "{care}把关",
-  "phoneRecordDropOpenCard": "它的卡片“{title}”仍在等你回答，会随任务一起消失。",
-  "phoneRecordDropPartsPlanned": {
-    "plural": "count",
-    "other": "它的 {count} 个部分（{keys}）保持已计划状态。"
-  },
-  "phoneRecordDropPartsStarted": {
-    "plural": "count",
-    "other": "它已开始的 {count} 个部分（{keys}）会继续工作。"
-  },
-  "phoneRecordDropStarted": "放弃 {key}？这会结束任务，并保留它未完成工作的副本。",
-  "phoneRecordDropUnderway": {
-    "plural": "count",
-    "other": "{count} 个任务已在工作（{keys}），不会被停止。"
-  },
-  "phoneRecordDropUnstarted": "放弃 {key}？它不会开始，也没有未完成的工作需要保留。它的记录会保留。",
-  "phoneRecordDropWaiting": {
-    "plural": "count",
-    "other": "{count} 个任务仍在等待这项工作（{keys}）。放弃这个任务不会让它们开始。"
-  },
   "phoneRecordElapsedHours": "{hours} 小时 {minutes} 分",
   "phoneRecordElapsedMinutes": "{minutes} 分 {seconds} 秒",
   "phoneRecordElapsedSeconds": "{seconds} 秒",
@@ -542,7 +534,6 @@
   "phoneRowMoveDropDetail": "询问一次",
   "phoneRowMoveHeldNoDrag": "它处于暂缓状态，所以拖动无法开始它。它记录中的“开始”可以。",
   "phoneRowMoveIsStarting": "它正在开始。",
-  "phoneRowMoveKeyList": "{rest} 和 {last}",
   "phoneRowMoveMustFinishFirst": {
     "plural": "count",
     "other": "{waitsOn} 必须先完成。依赖关系保持不变。"

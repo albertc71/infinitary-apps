@@ -55,6 +55,7 @@ import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.PhoneWords
 import com.getinfinitary.kit.flag
 import com.getinfinitary.kit.get
+import com.getinfinitary.kit.list
 import com.getinfinitary.kit.text
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
@@ -162,13 +163,15 @@ internal fun ApprovalFoot(
 ) {
     val palette = LocalPalette.current
     val names = use.secrets.map(use::named)
-    // A title already naming one or two secrets keeps the names, rather than the foot saying them twice.
+    // A title already naming one or two secrets keeps the names, rather than the foot saying them twice. A home that
+    // draws the Allow menu names the title's secrets on its actions instead (`yes.named`).
     val phrases = when (names.size) {
         1 -> listOf("the ${names[0]} secret to ") // i18n-exempt: matched in the computer's own title, not shown
         2 -> listOf("the ${names[0]} and ${names[1]} secrets to ", "the ${names[1]} and ${names[0]} secrets to ") // i18n-exempt: matched in the computer's own title, not shown
         else -> emptyList()
     }
-    val titleNames = phrases.any { card.title.contains(it) }
+    val titled = card.actions.map { action -> action["yes"]["named"].list.mapNotNull { it.text } }.firstOrNull { it.isNotEmpty() }.orEmpty()
+    val titleNames = titled.toSet() == names.toSet() || phrases.any { card.title.contains(it) }
     val choices = card.actions.sortedBy { if (it["variant"].text == "ghost") 0 else if (it["default"].flag) 2 else 1 }
         .map { it to secrets.choice(it["id"].text, use) }
     Column(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {

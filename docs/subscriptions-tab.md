@@ -15,10 +15,13 @@ Refresh and purge retain their in-flight guards, and a refused purge resets the 
 Card wording and behavior remain unchanged.
 
 Routing (including pins), notifications, presence, model-slot membership/reset and decision-model/key writes also use that boundary.
-Each saved view has one ordered writer (`settings/settingSave.ts`): controls show the confirmed value until receipt, and a refusal re-reads the saved view, including partial writes.
+So does every other Settings press whose refusal is shown as it came, such as a website sign-in, a computer's ability or an integration's rule.
+Each saved view has one ordered writer (`settings/settingSave.ts`), on the window's press ledger (`primitives/predicted-changes.md`).
+A control shows its new value at the press, before the first mate's computer has answered, and stays pressable; the writes still leave one at a time in the order made.
+A refusal puts the control back with the words beside it and re-reads the saved view, including partial writes.
+A change only that computer can judge, such as adding an account, reads "Working..." and changes nothing on screen until the answer.
 If recovery cannot read it, the feedback says so rather than claiming the previous value is still saved.
 Older polls cannot overwrite a save or its recovery; feedback remains until the next attempt and is brought into view without moving focus.
-General switches and the model board are disabled during their writes.
 A refused decision-key save stops the dependent model-selection write, and the write-only key draft still clears at submission.
 
 The look (size, theme, wash, crew labels and the usage unit), Your panels, the first mate model, the sharing switches and the one-time ask, and account edits (prefer, rename, pause or resume, disconnect) use that boundary and a writer of their own too.
@@ -26,10 +29,13 @@ A value the core pushes is saved state as well (`SettingSave.apply`), and like a
 The look's writer lives in the shell store, because the usage-unit command writes it from anywhere.
 Its controls show a choice at once, each write sends the whole saved look with only that choice changed, and the window takes the saved look again once every write is answered; a refusal is told beside the control that made it, the usage unit's in Usage.
 Opening Appearance or Usage reads the saved look again, so the advice to reopen Settings after a failed recovery holds there too.
+An account edited on another computer is one write too, drawn at the press under that computer.
 An account's refused edit is told under its row while the list shows what is saved; when that row is gone, as after a disconnect that went through before failing, it is told under the list.
 
-`settings/settingSave.test.ts` covers receipt, partial-write recovery, failed recovery, ordering, stale polls and pushes; `app/appearance.test.ts` covers the look's writer.
+`settings/settingSave.bounded.test.ts` holds the writer to its rules in every order of two moves and a drop of the link;
+`settings/settingSave.test.ts` covers partial-write recovery, failed recovery, ordering, stale polls and pushes; `app/appearance.test.ts` covers the look's writer.
 `tests/e2e/settings-save-recovery.spec.ts` drives the notification, presence, routing, slot, decision and appearance controls through rejected Electron requests, retries real writes and checks their saved state after reopening Settings.
+`tests/e2e/settings-presses.spec.ts` presses Settings controls on one computer whose first mate lives on another, over a link it holds, cuts and slows.
 `tests/browser/settings-save-recovery.test.tsx` does the same for the panels, sharing, Firstmate model and account controls, against the core's answers written in the test.
 The login-item interface is boxed because login items are shared OS state; all other data is disposable.
 
@@ -123,7 +129,7 @@ An unknown runway has no verdict, while an already empty scope still reports emp
 
 Two account choices sit on this tab, and each names whose work it steers.
 An account row's menu holds "Prefer for crew work",
-the provider's account pin (`AccountVault.setPin`) that account selection for crewmates and decisions reads (crew work passes over it at 10% or less left when another crew account has more:
+the provider's account pin (`AccountVault.setPin`) that account selection for crewmates and decisions reads (crew work passes over it at 10% or less left when another account may take over:
 `docs/quota.md`,
 "Which account serves");
 its row carries a ✱ that says "Crew work prefers this account" on rest and in its accessible name,
@@ -208,6 +214,7 @@ so it is said only when Use on alone leaves the task no model,
 or none its levels hold,
 judged by the accounts that serve each model rather than by provider (`RouteResult.useOnOnly`,
 `AccountSelector.servesProject`).
+When the levels the person set hold no available model, the start says that wait instead (`docs/routing.md`, "The fallback").
 A review routes as a task of its builder's project before its own row is filed (`expectTaskProject`).
 A computer's own account is saved from home only once that computer's rows read the new Use on back (`DeviceSignIns.setUseOn`).
 The first mate's own account stays the captain's pick, whatever its Use on; its seat never moves by itself onto an account on Selected projects (`Flagship.sibling`).
@@ -259,6 +266,7 @@ In **Add account**, every desktop window offers **Install Claude Code** or **Ins
 A click starts a setup task, an operation that needs no model account, and runs the vendor’s own installer as that computer’s user without asking for administrator rights.
 The installer is fixed by the choice of client; the window sends no command, path or URL.
 The installer gets no input, and `CODEX_NON_INTERACTIVE=1` keeps Codex from asking to start on the terminal that launched Infinitary.
+Claude Code's installer starts the client it downloaded, so it runs with the person's own proxy and privacy choices (`docs/claude-client.md`, "What a person turned off").
 A fresh client check and a new reading of the group follow installation; signing in is a separate choice.
 A first mate that restarts before it hears the result closes the setup task as failed, even for an install on another computer.
 It cannot resume the installer, and a new click checks for the client before running it again.

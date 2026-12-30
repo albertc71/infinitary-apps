@@ -29,7 +29,7 @@ import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { otherMac, shown, stopEachTest } from "../../tests/helpers/shellStandIns";
 import { viewShell as shell } from "../../tests/helpers/viewShell";
 import type { ShellOptions } from "./shell";
-import { VIEW_TAKE_OVER_WORDS } from "./view/viewTakeOver";
+import { viewTakeOverWords } from "./view/viewTakeOver";
 
 /**
  * Several first mates kept on one computer (docs/view.md, "Several first
@@ -548,8 +548,8 @@ describe("several first mates on one computer", () => {
       joinedDir,
       { dataDir: workDir },
       {
-        // Off a Windows PC, Take over confirms with the approver's Touch ID or password, never
-        // this computer's own confirmation (docs/devices.md, "Taking over").
+        // The approver's Touch ID or password confirms Take over: always on a Mac, and on
+        // another system that has no confirmation of its own (docs/devices.md, "Taking over").
         approver: () => ({
           custody: disposableCustody(),
           authentication: { available: async () => true, confirm: async () => true },
@@ -589,7 +589,10 @@ describe("several first mates on one computer", () => {
     await air.until(() => readTakeOverAsk(workDir) !== null);
     expect(air.shell.firstMatesView().shown).toBe(studioId);
     await air.shell.dispose();
-    await expect(click).resolves.toEqual({ ok: false, text: VIEW_TAKE_OVER_WORDS.stoppedWaiting });
+    await expect(click).resolves.toEqual({
+      ok: false,
+      text: viewTakeOverWords(process.platform).stoppedWaiting,
+    });
   });
 
   // The review of INF-9962 (F16), from docs/devices.md, "Taking over": the row of the first mate
@@ -634,7 +637,10 @@ describe("several first mates on one computer", () => {
     const click = air.shell.takeOver(PRIMARY);
     await air.until(() => readTakeOverAsk(workDir) !== null);
     await air.shell.dispose();
-    await expect(click).resolves.toEqual({ ok: false, text: VIEW_TAKE_OVER_WORDS.stoppedWaiting });
+    await expect(click).resolves.toEqual({
+      ok: false,
+      text: viewTakeOverWords(process.platform).stoppedWaiting,
+    });
   });
 
   // The captain's choice on INF-9801's review (F10): Update app pressed on this computer's row

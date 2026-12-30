@@ -25,6 +25,7 @@ import {
   homeUpdateView,
 } from "./homeUpdateWords";
 import { PasswordFreeLine } from "./PasswordFreeLine";
+import { pendingWhile } from "./PressedButton";
 import { SETTINGS_QUIET_TEXT, SettingRow } from "./settingRows";
 
 /** How often the row reads the home's update again while it moves on by itself. */
@@ -334,6 +335,11 @@ export function HomeFollowers({
   inReach: boolean;
 }) {
   const followers = update.followers ?? [];
+  const [installing, setInstalling] = useState(false);
+  const install = () => {
+    setInstalling(true);
+    void installHomeVersion().finally(() => setInstalling(false));
+  };
   const setDevices = () => useShellStore.setState({ view: "settings", settingsSection: "devices" });
   if (followers.length === 0) return null;
   return (
@@ -433,9 +439,8 @@ export function HomeFollowers({
               <Button
                 variant={said.button.action === "devices" ? "ghost" : "secondary"}
                 size="sm"
-                onClick={() =>
-                  said.button?.action === "devices" ? setDevices() : void installHomeVersion()
-                }
+                {...pendingWhile(installing && said.button.action !== "devices")}
+                onClick={() => (said.button?.action === "devices" ? setDevices() : install())}
               >
                 {said.button.label}
               </Button>

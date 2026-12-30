@@ -148,7 +148,6 @@
   "accountsCustomApiCertificatesHint": "Chứng chỉ CA công khai từ tổ chức của bạn, chỉ được tin cậy cho kết nối này. Không hỗ trợ khóa riêng và chứng chỉ máy khách. Các bước kiểm tra tên máy chủ, chuỗi chứng chỉ và thời hạn vẫn luôn bật.",
   "accountsCustomApiCertificatesSkipped": "Bị bỏ ra và không được tin cậy",
   "accountsCustomApiCertificatesTitle": "Chứng chỉ tổ chức",
-  "accountsCustomApiChangeFailed": "Không thể thay đổi kết nối này.",
   "accountsCustomApiCheckBeforeUse": "Chọn Sửa và Lưu để kiểm tra các mô hình này trước khi dùng.",
   "accountsCustomApiCheckDetail": "Nơi thực hiện kiểm tra",
   "accountsCustomApiCheckModelFirst": "Chọn Sửa và Lưu để kiểm tra mô hình này trước.",
@@ -178,7 +177,6 @@
   "accountsCustomApiDestinationReservedNever": "Infinitary không thể gửi tới địa chỉ này. DNS trả về {answered}. Kết quả dành riêng thường đến từ ứng dụng proxy hoặc bộ lọc DNS trả lời cho mọi tên miền. Infinitary không tạo ngoại lệ cho kết quả trỏ tới {here}, địa chỉ link-local hoặc địa chỉ siêu dữ liệu đám mây.",
   "accountsCustomApiDialogLabel": "Kết nối API tùy chỉnh",
   "accountsCustomApiDisconnect": "Ngắt kết nối",
-  "accountsCustomApiDisconnectFailed": "Không thể ngắt kết nối này.",
   "accountsCustomApiDisconnectRemote": "Ngắt kết nối sẽ gỡ kết nối này trên {who}. {here} không giữ bản sao khóa của nó.",
   "accountsCustomApiDisconnectWarning": "Ngắt kết nối sẽ dừng ngay các công việc tương ứng và thuyền phó của bạn nếu đang dùng kết nối này. Thao tác này chỉ gỡ kết nối cục bộ, giữ nguyên lịch sử tác vụ của bạn và không chuyển công việc đã dừng sang máy chủ khác. Nó không thể thu hồi khóa của máy chủ hay xóa nội dung đã gửi đi.",
   "accountsCustomApiEdit": "Sửa",
@@ -268,6 +266,7 @@
     "other": "Máy chủ này liệt kê {count} mô hình. Hãy chọn những mô hình bạn muốn dùng:"
   },
   "accountsCustomApiListedNone": "Máy chủ này không liệt kê mô hình nào. Hãy thêm thủ công.",
+  "accountsCustomApiLiveVoice": "{model} là giọng nói trực tiếp cho cuộc gọi, không phải mô hình trò chuyện. Thiết lập trong Cài đặt → Trí tuệ → Mô hình → Giọng nói trực tiếp.",
   "accountsCustomApiMalformed": "{model} đã gửi một phản hồi mà Infinitary không đọc được.",
   "accountsCustomApiModelId": "ID mô hình",
   "accountsCustomApiModelIdNeeded": "Nhập ID của mô hình, hoặc gỡ dòng này.",

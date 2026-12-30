@@ -65,20 +65,31 @@
   "phoneAskedReplied": "Bạn đã trả lời",
   "phoneAskedRepliedOn": "Bạn đã trả lời trên “{card}”",
   "phoneAskedSaid": "Bạn đã nói",
+  "phoneBrowserConfirm": "Tiếp quản trình duyệt của tác vụ này",
+  "phoneBrowserHeldElsewhere": "Bạn đang điều khiển trang này rồi. Để dùng trang ở đây nữa, hãy nhấn Tiếp quản và xác nhận đó là bạn.",
+  "phoneBrowserNoLock": "Hãy đặt mật mã trên điện thoại hoặc máy tính bảng này trước khi tiếp quản trình duyệt của tác vụ.",
+  "phoneBrowserNotConfirmed": "Chưa xác nhận. Trình duyệt vẫn như cũ.",
+  "phoneBrowserOutOfReach": "Không kết nối được với {computer}. Trang sẽ hiện lại tại đây khi có phản hồi.",
+  "phoneBrowserShowKeyboard": "Hiện bàn phím",
+  "phoneBrowserUpdateThere": "Hãy cập nhật Infinitary trên {computer} để hiện trình duyệt của tác vụ này tại đây.",
   "phoneCallAgain": "Gọi lại",
   "phoneCallBusy": "Đã có một cuộc gọi đang diễn ra ở nơi khác.",
+  "phoneCallBusyOn": "Đã có một cuộc gọi đang diễn ra trên {device}.",
   "phoneCallConnecting": "Đang kết nối…",
   "phoneCallControls": "Cuộc gọi với thuyền phó",
   "phoneCallDropped": "Cuộc gọi bị ngắt.",
   "phoneCallEnd": "Kết thúc cuộc gọi",
   "phoneCallLeft": "Cuộc gọi kết thúc khi bạn rời ứng dụng.",
   "phoneCallLevel": "Mức âm lượng giọng nói trực tiếp",
+  "phoneCallLimited": "Tài khoản của mô hình giọng nói trực tiếp đã chạm giới hạn. Hãy chọn mô hình khác hoặc kiểm tra tài khoản trên {computer}, trong Cài đặt → Trí tuệ.",
   "phoneCallMicrophoneOff": "Infinitary không thể dùng micro. Cho phép quyền Micrô cho Infinitary trong Cài đặt.",
   "phoneCallMute": "Tắt tiếng",
   "phoneCallMuted": "Đã tắt tiếng",
   "phoneCallNoModel": "Trước tiên hãy chọn một mô hình giọng nói trực tiếp trên {computer}, trong Cài đặt → Trí tuệ.",
   "phoneCallNotStarted": "Không thể bắt đầu cuộc gọi.",
   "phoneCallOpenSettings": "Mở Cài đặt",
+  "phoneCallOtherDevice": "Đang có cuộc gọi trên {device}",
+  "phoneCallOtherDeviceUnnamed": "Đang có cuộc gọi trên thiết bị khác",
   "phoneCallPlaceholder": "Nói, hoặc nhập chữ",
   "phoneCallSpoken": "Nói trong cuộc gọi",
   "phoneCallStart": "Gọi thuyền phó",
@@ -373,25 +384,6 @@
   "phoneRecordDeliveryLocal": "Gộp cục bộ",
   "phoneRecordDeliveryPullRequest": "Pull request",
   "phoneRecordDeliveryRigor": "Độ kỹ lưỡng {care}",
-  "phoneRecordDropOpenCard": "Thẻ “{title}” của tác vụ vẫn đang chờ bạn trả lời và sẽ mất cùng tác vụ.",
-  "phoneRecordDropPartsPlanned": {
-    "plural": "count",
-    "other": "{count} phần của tác vụ này ({keys}) vẫn được giữ trong kế hoạch."
-  },
-  "phoneRecordDropPartsStarted": {
-    "plural": "count",
-    "other": "{count} phần đã khởi chạy ({keys}) vẫn tiếp tục làm việc."
-  },
-  "phoneRecordDropStarted": "Bỏ qua {key}? Việc này sẽ kết thúc tác vụ và giữ lại một bản sao công việc chưa hoàn thành.",
-  "phoneRecordDropUnderway": {
-    "plural": "count",
-    "other": "{count} tác vụ đang làm việc ({keys}) và sẽ không bị dừng."
-  },
-  "phoneRecordDropUnstarted": "Bỏ qua {key}? Tác vụ sẽ không khởi chạy và không có công việc dở dang nào cần giữ. Hồ sơ tác vụ vẫn được lưu.",
-  "phoneRecordDropWaiting": {
-    "plural": "count",
-    "other": "{count} tác vụ vẫn đang chờ công việc này ({keys}). Bỏ qua tác vụ này sẽ không khởi chạy chúng."
-  },
   "phoneRecordElapsedHours": "{hours} g {minutes} ph",
   "phoneRecordElapsedMinutes": "{minutes} ph {seconds} giây",
   "phoneRecordElapsedSeconds": "{seconds} giây",
@@ -542,7 +534,6 @@
   "phoneRowMoveDropDetail": "Hỏi một lần",
   "phoneRowMoveHeldNoDrag": "Tác vụ đang tạm giữ, nên kéo thả không thể khởi chạy. Nút Khởi chạy trong hồ sơ tác vụ có thể làm được.",
   "phoneRowMoveIsStarting": "Tác vụ đang khởi chạy.",
-  "phoneRowMoveKeyList": "{rest} và {last}",
   "phoneRowMoveMustFinishFirst": {
     "plural": "count",
     "other": "{waitsOn} phải xong trước. Phần phụ thuộc vẫn giữ nguyên."

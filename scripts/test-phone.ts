@@ -26,12 +26,13 @@ import { GATE_SIMULATOR, removePhoneLeftovers, SCRATCH_PREFIX } from "./phone-le
 import { buildPhoneHinge, type PhoneHinge, type PhoneKey, type PhoneTurn, pressPhoneKey, setPhoneHinge, turnPhone } from "./phone-hinge.ts";
 import { phoneRecording } from "./phone-recording.ts";
 import { nearLimitLines } from "./near-limit.ts";
+import { writePhoneFiles } from "./phone-files.ts";
 import { phoneBuildArguments, phoneGateEnvs, phonePackageResolveArguments, readPhoneBuildIdentity, swiftPackageResolveArguments, useSharedPhoneBuild } from "./phone-build.ts";
 import { checkPhoneBundleLoads } from "./phone-bundle-loads.ts";
 import { endPhoneHang, PHONE_COMMAND_BUDGET_MS, PHONE_WRAP_UP_BUDGET_MS, PhoneDeadlinePassed, phoneCommandBudget, phoneCommandName, phonePartBudget, withinPhoneDeadline } from "./phone-deadlines.ts";
 import { startPhoneGuestObserver } from "./phone-guest-observer.ts";
 import { buildPhoneFaceId, PHONE_BOOT_BUDGET_MS, PHONE_FACE_ID_BUDGET_MS, PHONE_PREWARM_BUDGET_MS, phoneFaceIdStarted, phonePrewarmFinished, phoneSharedCacheFolder, phoneSimulator, phoneSimulatorBooted, phoneSimulatorInEnglish, phoneXcode, removeEmptyPhoneSharedCache } from "./phone-simulator.ts";
-import { devicePartNames, PHONE_APP, PHONE_STORE_TEST, devicePhotos, endPhoneGate, firstPhoneLanes, macTestFilter, packageTestFilter, packageTestsStarted, partHinge, PHONE_DEVICES, PHONE_PARTS, partOnMac, partPlanEdits, partPlanPath, type PhoneWork, phoneWork, phoneWorkPast, runSideBySide, type PhoneDevice, type PhoneJob, type PhonePassEnd, phonePassName, phoneCasesEnded, phoneSelectedCases, phoneSelectionRunsJourney, phoneTestSelection, phoneTestsStarted, phoneAnimationWaits, phoneExecutionArguments, phoneLimitUses, phoneLanePlan, phoneLanes, phonePasses, phoneStopsEarly, PHONE_PART_TIMES, partTimes, runDeviceLanes } from "./phone-test-plan.ts";
+import { devicePartNames, PHONE_APP, PHONE_STORE_TEST, devicePhotos, endPhoneGate, firstPhoneLanes, macTestFilter, packageTestFilter, packageTestsRunning, packageTestsStarted, partHinge, PHONE_DEVICES, PHONE_PARTS, partOnMac, partPlanEdits, partPlanPath, type PhoneWork, phoneWork, phoneWorkPast, runSideBySide, type PhoneDevice, type PhoneJob, type PhonePassEnd, phonePassName, phoneCasesEnded, phoneSelectedCases, phoneSelectionRunsJourney, phoneTestSelection, phoneTestsStarted, phoneAnimationWaits, phoneExecutionArguments, phoneLimitUses, phoneLanePlan, phoneLanes, phonePasses, phoneStopsEarly, PHONE_PART_TIMES, partTimes, runDeviceLanes } from "./phone-test-plan.ts";
 
 // INF-800: with CI mode on, the phone check runs only through CI (docs/testing.md).
 const refusal = ciModeRefusal("phone");
@@ -184,6 +185,8 @@ mkdirSync(evidence, { recursive: true });
 // INF-1541 piece 4 and INF-1664: a local gate waits in its computer's load line, never for a quieter
 // Mac; its parts ride the gate's place. CI's job, and a shell with no line, start at once (INF-2137).
 const runPlace = onePartOnly ? { close() {} } : await takeHeavyRunPlace("phone", { simulators: packageTests || !left.length ? 1 : Math.min(simulators, lanePlan.lanes.length) });
+// Every pass the gate starts reads the one checkout, so the gate writes a missing phone file before the first of them.
+if (!onePartOnly) writePhoneFiles(REPO_ROOT, "inherit", { unlessWhole: true });
 // Capture the account home before the disposable app/test HOME replaces it.
 const invokingHome = userInfo().homedir;
 const root = scratchDir(SCRATCH_PREFIX);
@@ -225,7 +228,12 @@ const run = async (command: string, args: string[], cleanup = false, onLine?: (l
   extraEnv: Record<string, string> = {}, budget = phoneCommandBudget(command, args),
   wrapUp?: { after: Promise<unknown>; budget: number }) => {
   if (interrupted && !cleaningUp && !cleanup) throw new Error("The native gate was interrupted");
-  const child = spawn(command, args, { cwd: REPO_ROOT, env: { ...env, ...extraEnv }, stdio: ["ignore", "pipe", "pipe"] });
+  const name = phoneCommandName(command, args);
+  const testing = name === "swift test";
+  // `swift test` holds what it prints in 64 KB blocks when it prints to a pipe, so one ended at its deadline lost every
+  // line after its last full block, the names of the tests that hung among them (run 52509903587).
+  const child = spawn(command, args, { cwd: REPO_ROOT, env: { ...env, ...(testing ? { NSUnbufferedIO: "YES" } : {}), ...extraEnv },
+    stdio: ["ignore", "pipe", "pipe"] });
   children.add(child);
   const end = () => child.kill("SIGTERM");
   stop?.addEventListener("abort", end, { once: true });
@@ -240,10 +248,9 @@ const run = async (command: string, args: string[], cleanup = false, onLine?: (l
   const closed = new Promise<number | null>((resolveExit, reject) => {
     child.once("error", reject); child.once("close", resolveExit);
   }).finally(() => { children.delete(child); stop?.removeEventListener("abort", end); for (const reader of readers) reader.close(); });
-  const name = phoneCommandName(command, args);
   let late: PhoneDeadlinePassed | undefined;
   const status = await withinPhoneDeadline(name, budget, closed, () => endPhoneHang({ name, pid: child.pid, evidence, env,
-    simulator: args.find((arg) => ownedSimulators.has(arg)) ?? simulator }), wrapUp).catch((error: Error) => {
+    running: testing ? packageTestsRunning(output) : undefined, simulator: args.find((arg) => ownedSimulators.has(arg)) ?? simulator }), wrapUp).catch((error: Error) => {
     if (!(error instanceof PhoneDeadlinePassed)) throw error;
     late = error;
     return null;
@@ -461,12 +468,13 @@ const recording = {
   // INF-1109's phone approvals: the owned simulator's Face ID, through its own enrollment and match signals.
   // A face stays in view while the system's prompt looks for it, so the match signal repeats until the
   // journey looks away; one signal sent before the prompt opens would be a face the prompt never saw.
-  biometry: async (step: "enroll" | "face-in-view" | "face-away") => {
+  biometry: async (step: "enroll" | "face-in-view" | "face-unknown" | "face-away") => {
     if (!simulator) throw new Error("No owned simulator exists");
     const owned = simulator;
     if (step === "enroll") {
-      await run("xcrun", ["simctl", "spawn", owned, "notifyutil", "-s", "com.apple.BiometricKit.enrollmentChanged", "1"]);
-      await run("xcrun", ["simctl", "spawn", owned, "notifyutil", "-p", "com.apple.BiometricKit.enrollmentChanged"]);
+      await faceEnrolled(owned, true);
+    } else if (step === "face-unknown") {
+      await run("xcrun", ["simctl", "spawn", owned, "notifyutil", "-p", "com.apple.BiometricKit_Sim.pearl.nomatch"]);
     } else if (step === "face-in-view") {
       if (faceInView) return;
       let looking = true;
@@ -486,6 +494,10 @@ const recording = {
   },
 };
 let faceInView: { stop(): Promise<void> } | undefined;
+const faceEnrolled = async (owned: string, enrolled: boolean) => {
+  await run("xcrun", ["simctl", "spawn", owned, "notifyutil", "-s", "com.apple.BiometricKit.enrollmentChanged", enrolled ? "1" : "0"]);
+  await run("xcrun", ["simctl", "spawn", owned, "notifyutil", "-p", "com.apple.BiometricKit.enrollmentChanged"]);
+};
 let fixture: Awaited<ReturnType<typeof import("../tests/helpers/phoneHome").startPhoneHome>> | undefined;
 // INF-2125 piece 3: the Swift packages' fetched repositories, which the package tests and Xcode share. CI keeps
 // them outside the gate's scratch folder, restored from the nightly check of main; otherwise they stay in it.
@@ -566,8 +578,8 @@ const installedApps = async (owned: string): Promise<Record<string, unknown>> =>
   return JSON.parse(await run("plutil", ["-convert", "json", "-o", "-", listed]));
 };
 // Every part starts from a clean app on the device: the previous part's app and test runner, Keychain,
-// permission answers, appearance, type size and hardware keyboard are gone, as on a new simulator, and its Face ID
-// interface runs.
+// permission answers, appearance, type size, hardware keyboard and enrolled face are gone, as on a new simulator, and its
+// Face ID interface runs.
 const readyForPart = async (lane: Lane, name: string) => {
   const { owned, device } = lane;
   const state = await simulatorState(owned);
@@ -589,6 +601,8 @@ const readyForPart = async (lane: Lane, name: string) => {
   await run("xcrun", ["simctl", "ui", owned, "appearance", "light"]);
   await run("xcrun", ["simctl", "ui", owned, "content_size", "large"]);
   await run("xcrun", hardwareKeyboardArguments(owned, false));
+  // A face an earlier part enrolled makes iOS ask with Face ID, which has no Cancel, where a part expects the passcode.
+  await faceEnrolled(owned, false);
   // Apple's own pictures show this status bar; a store picture shows no simulator's clock or carrier.
   if (storeSizes) await run("xcrun", ["simctl", "status_bar", owned, "override", "--time", "9:41", "--dataNetwork", "wifi", "--wifiMode", "active",
     "--wifiBars", "3", "--cellularMode", "active", "--cellularBars", "4", "--batteryState", "charged", "--batteryLevel", "100"]);
@@ -789,9 +803,10 @@ const onePart = async () => {
   keyboard = await observePhoneKeyboard({ simulator: owned, env, evidence, children });
   const { startPhoneHome } = await runner.import<typeof import("../tests/helpers/phoneHome")>(join(REPO_ROOT, "tests/helpers/phoneHome.ts"));
   await demo.prepare();
-  // INF-3563: only the part that reads the phone's Settings pages starts its computer with accounts, projects,
-  // recorded usage and automations; every other part's computer stays as it was.
-  fixture = await startPhoneHome(root, recording, { settings: values.part![0] === "settings-pages", call: values.part![0] === "call",
+  // INF-3563: only the parts that read the phone's Settings pages start their computer with accounts, projects,
+  // recorded usage, automations and Community's list; every other part's computer stays as it was.
+  fixture = await startPhoneHome(root, recording, { settings: values.part![0]!.startsWith("settings-"), call: values.part![0] === "call",
+    browser: values.part![0] === "browser",
     launch: values.test?.includes(PHONE_STORE_TEST) });
   writeFileSync(join(evidence, "published-client.json"), JSON.stringify(await fixture.checkPublishedClient(), null, 2));
   const destination = ["-parallel-testing-enabled", "NO", "-destination", `platform=iOS Simulator,id=${owned}`,

@@ -88,7 +88,7 @@ export function FileRulePending({
           <Side
             title={m.projectFilesBefore()}
             name={rule.name ?? ""}
-            when={automationWhenWords(rule.spec, rule.when)}
+            when={automationWhenWords(rule.spec, rule)}
             prompt={rule.prompt}
             data="before"
           />
@@ -106,7 +106,7 @@ export function FileRulePending({
         <Button
           type="button"
           variant="primary"
-          disabled={busy}
+          pending={busy}
           onClick={() => void apply()}
           data-automation-apply
         >

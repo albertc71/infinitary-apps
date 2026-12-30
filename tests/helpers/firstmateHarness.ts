@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { ACTIONS, actionRefusal } from "@shared/actions";
 import type { Card } from "@shared/cards";
 import type { FmEvent, FmUsage } from "@shared/events";
-import type { KnowledgeDirectionChange, KnowledgeDirectionsArgs } from "@shared/knowledge";
+import type { KnowledgeDirectionChange } from "@shared/knowledge";
+import type { KnowledgeDirectionsArgs } from "@shared/knowledgeReadArgs";
 import type { PersonalSnapshot } from "@shared/personal/manifest";
 import type { PanelMounts } from "@shared/personal/mounts";
 import type { ModelsCatalogView, Slot } from "@shared/quota";
@@ -13,6 +14,7 @@ import { decode } from "@toon-format/toon";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { z } from "zod";
 import { heardFromActor } from "../../src/core/dispatcher/catalogDispatch";
+import { knowledgeHandlers } from "../../src/core/dispatcher/knowledgeHandlers";
 import type { IntegrationBinding, IntegrationsService } from "../../src/core/integrations";
 import { KnowledgeService } from "../../src/core/knowledge/knowledgeService";
 import { CrewSupervisor } from "../../src/core/orchestrator/crewSupervisor";
@@ -325,6 +327,8 @@ export function setup(
     oldestLineJob?: ConstructorParameters<typeof CrewSupervisor>[0]["oldestLineJob"];
     failCreate?: string;
     onCaptainTurnAccepted?: () => void;
+    /** Hears the turn every window can interrupt (`InterruptOffer`). */
+    turnTold?: ConstructorParameters<typeof FirstmateAgent>[0]["turnTold"];
     /** A live call's hook for the first mate's words said before its turn ends (`Calls.say`). */
     sayOnCall?: ConstructorParameters<typeof FirstmateAgent>[0]["sayOnCall"];
     /** The turn the answer check waits for, as the app wires it; absent, it runs from its wait's own timer. */
@@ -494,6 +498,7 @@ export function setup(
         options.onTurnSettled?.(outcome);
       },
       onCaptainTurnAccepted: options.onCaptainTurnAccepted,
+      ...(options.turnTold ? { turnTold: options.turnTold } : {}),
       personalize: {
         preferences,
         personal: () => options.personal ?? { extensions: [] },
@@ -815,6 +820,11 @@ export const FIX_MERGE_RULE =
  */
 export function bindDirections(agent: FirstmateAgent, knowledge: KnowledgeService): void {
   let operations = 0;
+  // Only a change naming a task it waits on reads the tasks, and none sent through here does.
+  const { "inf:knowledge:direction:set": saveDirection } = knowledgeHandlers({
+    knowledge,
+    tasks: {} as TaskService,
+  });
   agent.bindAppDispatch(async (channel, args, actor) => {
     if (channel === "inf:knowledge:directions")
       return knowledge.directions.page(
@@ -823,12 +833,12 @@ export function bindDirections(agent: FirstmateAgent, knowledge: KnowledgeServic
     if (channel !== "inf:knowledge:direction:set") throw new Error(`Not a direction: ${channel}`);
     const refusal = actor?.kind === "firstmate" && actionRefusal(ACTIONS.direction, actor);
     if (refusal) throw new Error(refusal);
-    const [change] = heardFromActor(
+    const heard = heardFromActor(
       channel,
       args as [KnowledgeDirectionChange],
       actor?.kind === "firstmate" ? actor : { kind: "captain" },
     );
-    const changed = knowledge.directions.change(change);
+    const changed = await saveDirection(...heard);
     operations += 1;
     agent.appActionRecorded(`op-${operations}`, "direction", {
       op: changed.op,

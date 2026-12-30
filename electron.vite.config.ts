@@ -6,9 +6,11 @@ import { asciiSourcePlugin } from "./scripts/ascii-source";
 import {
   buildFolderWatchHelper,
   buildFseventsdRestartHelper,
+  buildGraphicsUseHelper,
   buildLoadSupervisor,
   buildTaskKeeper,
 } from "./scripts/build-load-supervisor";
+import { bundleCatalogFencePlugin } from "./scripts/bundle-catalog-fence";
 import { BUNDLED_PACKAGES, bundledPackagesPlugin } from "./scripts/bundled-packages";
 import { frameLibPlugin } from "./scripts/frame-lib";
 import { writeCompiledMessages } from "./scripts/generate-messages";
@@ -24,7 +26,7 @@ import { PRODUCTION_CSP } from "./src/shared/csp";
 writeCompiledMessages(__dirname);
 
 /**
- * Injects the section 4 CSP as a meta fallback into the built index.html.
+ * Injects the section 4 CSP as a meta fallback into each built page.
  * Build-only: the dev server gets its (HMR-tolerant) policy via
  * onHeadersReceived in main, and a meta here would override it.
  */
@@ -92,8 +94,8 @@ export default defineConfig({
           // a runaway statement is stopped by killing it (src/core/sql/).
           sqlProcess: resolve(__dirname, "src/core/sql/sqlProcess.ts"),
           diskVolumeProcess: resolve(__dirname, "src/core/placed/diskVolumeProcess.ts"),
-          // Apart from main, which a fault in the driver reads would end.
-          graphicsProcess: resolve(__dirname, "src/core/placed/graphicsProcess.ts"),
+          // Folder reads macOS may hold, apart so the app can quit (src/core/workspace/folderReads.ts).
+          folderReadProcess: resolve(__dirname, "src/core/workspace/folderReadProcess.ts"),
           recordProcess: resolve(__dirname, "src/core/recordReads/recordProcess.ts"),
           // The voice helper, a utility process that holds the Whisper model
           // (src/main/voice/voiceHelper.ts, docs/architecture.md section 8).
@@ -134,6 +136,7 @@ export default defineConfig({
           buildLoadSupervisor();
           buildFseventsdRestartHelper();
           buildFolderWatchHelper();
+          buildGraphicsUseHelper();
           buildTaskKeeper();
         },
       },
@@ -144,7 +147,7 @@ export default defineConfig({
     ],
   },
   preload: {
-    plugins: [asciiSourcePlugin()],
+    plugins: [bundleCatalogFencePlugin(__dirname), asciiSourcePlugin()],
     build: {
       outDir: "out/preload",
       // The preload runs sandboxed, where require() only resolves electron
@@ -173,6 +176,12 @@ export default defineConfig({
     server: {
       port: 5573,
       strictPort: true,
+      // An install or build beside a running dev server copies the ORT files
+      // under a `.partial` name first (scripts/copy-ort-assets.mjs). On
+      // Windows, watching that file while the copy still holds it open fails
+      // with EBUSY, and the watcher's unhandled error ends the dev server and
+      // the app with it.
+      watch: { ignored: ["**/*.partial"] },
     },
     build: {
       outDir: "out/renderer",
@@ -184,7 +193,11 @@ export default defineConfig({
       // only a built window shows this.
       assetsInlineLimit: 0,
       rollupOptions: {
-        input: resolve(__dirname, "src/renderer/index.html"),
+        input: {
+          index: resolve(__dirname, "src/renderer/index.html"),
+          // The hidden page a shared panel's pictures are drawn in (src/main/panelPreviewWindow.ts).
+          "panel-preview": resolve(__dirname, "src/renderer/panel-preview.html"),
+        },
       },
     },
     resolve: {

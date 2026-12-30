@@ -7,6 +7,8 @@
   "uiCallMute": "Silenciar",
   "uiCallMuted": "Silenciado",
   "uiCallMutedKey": "Silenciado · o {key} direito abre o microfone",
+  "uiCallOtherDevice": "Há uma ligação em andamento em {device}",
+  "uiCallOtherDeviceUnnamed": "Há uma ligação em andamento em outro dispositivo",
   "uiCallSpoken": "Dito em uma ligação",
   "uiCallStart": "Ligar para seu imediato",
   "uiCallUnmute": "Ativar microfone",
@@ -118,6 +120,18 @@
   "uiLogReaderUnreachable": "Não foi possível ler este log. Tente de novo quando seu computador estiver ao alcance.",
   "uiLogReaderUnreadable": "Não foi possível ler este log. Talvez seu computador não o guarde mais.",
   "uiLogReaderUntitled": "Log do cartão",
+  "uiNamesMore": {
+    "plural": "count",
+    "one": "mais {count}",
+    "many": "mais {count}",
+    "other": "mais {count}"
+  },
+  "uiNamesShowAll": {
+    "plural": "count",
+    "one": "Mostrar tudo ({count})",
+    "many": "Mostrar tudo ({count})",
+    "other": "Mostrar tudo ({count})"
+  },
   "uiPercentLeft": "{percent}% restante",
   "uiPictureViewerActualSize": "Tamanho real",
   "uiPictureViewerClose": "Fechar o visualizador",

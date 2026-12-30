@@ -150,7 +150,6 @@
   "accountsCustomApiCertificatesHint": "Un certificat d’autorité publique de votre organisation, approuvé uniquement pour cette connexion. Les clés privées et les certificats client ne sont pas pris en charge. Les vérifications du nom du serveur, de la chaîne et de l’expiration restent actives.",
   "accountsCustomApiCertificatesSkipped": "Écartés et non approuvés",
   "accountsCustomApiCertificatesTitle": "Certificats de l’organisation",
-  "accountsCustomApiChangeFailed": "Impossible de modifier cette connexion.",
   "accountsCustomApiCheckBeforeUse": "Modifiez et enregistrez pour vérifier ces modèles avant de les utiliser.",
   "accountsCustomApiCheckDetail": "Où elle a été vérifiée",
   "accountsCustomApiCheckModelFirst": "Modifiez et enregistrez pour vérifier d’abord ce modèle.",
@@ -180,7 +179,6 @@
   "accountsCustomApiDestinationReservedNever": "Infinitary ne peut pas envoyer à cette adresse. Le DNS a répondu {answered}. Une réponse réservée vient souvent d’une app proxy ou d’un filtre DNS qui répond pour tous les noms. Infinitary ne fait aucune exception pour une réponse qui pointe vers {here}, une adresse lien-local ou une adresse de métadonnées cloud.",
   "accountsCustomApiDialogLabel": "Connexion d’API personnalisée",
   "accountsCustomApiDisconnect": "Déconnecter",
-  "accountsCustomApiDisconnectFailed": "Impossible de déconnecter cette connexion.",
   "accountsCustomApiDisconnectRemote": "Déconnecter retire cette connexion sur {who}. {here} ne garde aucune copie de sa clé.",
   "accountsCustomApiDisconnectWarning": "Déconnecter arrête immédiatement le travail qui utilise cette connexion, ainsi que votre second s’il l’utilise. Seule cette connexion est retirée, localement ; l’historique de vos tâches est conservé et le travail arrêté ne passe pas sur un autre serveur. La clé ne peut pas être révoquée sur le serveur, ni le contenu déjà envoyé effacé.",
   "accountsCustomApiEdit": "Modifier",
@@ -274,6 +272,7 @@
     "other": "Ce serveur liste {count} modèles. Choisissez ceux que vous souhaitez utiliser :"
   },
   "accountsCustomApiListedNone": "Ce serveur ne liste aucun modèle. Ajoutez-les à la main.",
+  "accountsCustomApiLiveVoice": "{model} est une voix en direct pour les appels, pas un modèle de chat. Configurez-la dans Réglages → Intelligence → Modèles → Voix en direct.",
   "accountsCustomApiMalformed": "{model} a envoyé une réponse qu’Infinitary n’a pas pu lire.",
   "accountsCustomApiModelId": "Identifiant du modèle",
   "accountsCustomApiModelIdNeeded": "Saisissez l’identifiant du modèle, ou retirez cette ligne.",

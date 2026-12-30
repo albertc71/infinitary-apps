@@ -7,6 +7,8 @@
   "uiCallMute": "Couper le micro",
   "uiCallMuted": "Micro coupé",
   "uiCallMutedKey": "Micro coupé · {key} droite ouvre le micro",
+  "uiCallOtherDevice": "Un appel est en cours sur {device}",
+  "uiCallOtherDeviceUnnamed": "Un appel est en cours sur un autre appareil",
   "uiCallSpoken": "Dit pendant un appel",
   "uiCallStart": "Appeler votre second",
   "uiCallUnmute": "Rétablir le micro",
@@ -118,6 +120,18 @@
   "uiLogReaderUnreachable": "Impossible de lire ce journal. Réessayez quand votre ordinateur sera joignable.",
   "uiLogReaderUnreadable": "Impossible de lire ce journal. Votre ordinateur ne le conserve peut-être plus.",
   "uiLogReaderUntitled": "Journal de la carte",
+  "uiNamesMore": {
+    "plural": "count",
+    "one": "{count} autre",
+    "many": "{count} autres",
+    "other": "{count} autres"
+  },
+  "uiNamesShowAll": {
+    "plural": "count",
+    "one": "Tout afficher ({count})",
+    "many": "Tout afficher ({count})",
+    "other": "Tout afficher ({count})"
+  },
   "uiPercentLeft": "{percent} % restant",
   "uiPictureViewerActualSize": "Taille réelle",
   "uiPictureViewerClose": "Fermer la visionneuse",

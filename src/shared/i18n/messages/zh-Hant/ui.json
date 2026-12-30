@@ -7,6 +7,8 @@
   "uiCallMute": "靜音",
   "uiCallMuted": "已靜音",
   "uiCallMutedKey": "已靜音 · 右側 {key} 可開啟麥克風",
+  "uiCallOtherDevice": "{device} 正在通話",
+  "uiCallOtherDeviceUnnamed": "另一部裝置正在通話",
   "uiCallSpoken": "通話中所說",
   "uiCallStart": "呼叫你的大副",
   "uiCallUnmute": "取消靜音",
@@ -102,6 +104,14 @@
   "uiLogReaderUnreachable": "無法讀取此日誌。請在可以連線到你的電腦時重試。",
   "uiLogReaderUnreadable": "無法讀取此日誌。你的電腦可能已不再保留它。",
   "uiLogReaderUntitled": "卡片日誌",
+  "uiNamesMore": {
+    "plural": "count",
+    "other": "另外 {count} 項"
+  },
+  "uiNamesShowAll": {
+    "plural": "count",
+    "other": "顯示全部 {count} 項"
+  },
   "uiPercentLeft": "剩餘 {percent}%",
   "uiPictureViewerActualSize": "實際大小",
   "uiPictureViewerClose": "關閉檢視器",

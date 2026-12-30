@@ -22,6 +22,7 @@ import {
   syncDirectory,
   writePrivateFile,
 } from "@core/secrets/custody";
+import { CustodyLine } from "@core/secrets/custodyLine";
 import { keyringCopy, readKeyringCopy } from "@core/secrets/recoveryHome";
 import { canReplaceSeal } from "@shared/secretSeal";
 import { type Credentials, probeCredentials, TPM_DEVICE, type TpmProbe } from "./linuxCredentials";
@@ -157,23 +158,8 @@ export function linuxSealedCustody(options: Choices): SecretCustody {
   let probe: TpmProbe | undefined;
   let state: SealState | undefined;
   let failure: { slot: CustodySlot; digest: string } | undefined;
-  let queued = Promise.resolve();
-  // Reads in the line that have not begun, by slot. One asked meanwhile takes
-  // the same answer, which is still read after it was asked.
-  const waitingReads = new Map<CustodySlot, ((answer: CustodyRead) => void)[]>();
-  function inLine<T>(work: () => Promise<T>): Promise<T> {
-    const next = queued.then(work);
-    queued = next.then(
-      () => {},
-      () => {},
-    );
-    return next;
-  }
-  function serial<T>(work: () => Promise<T>): Promise<T> {
-    // A read asked after this work must read after it, never join one ahead of it.
-    waitingReads.clear();
-    return inLine(work);
-  }
+  const line = new CustodyLine();
+  const serial = <T>(work: () => Promise<T>): Promise<T> => line.run(work);
   const credentials = async () => {
     probe ??= await (options.probe ?? probeCredentials)();
     if (typeof probe === "string") {
@@ -464,28 +450,13 @@ export function linuxSealedCustody(options: Choices): SecretCustody {
       recover: (password, stage) =>
         serial(() => recover(password, stage)).catch(() => "unavailable" as const),
     },
-    read: (slot) =>
-      new Promise((resolve) => {
-        const waiting = waitingReads.get(slot);
-        if (waiting) {
-          waiting.push(resolve);
-          return;
-        }
-        const askers = [resolve];
-        waitingReads.set(slot, askers);
-        void inLine(async () => {
-          if (waitingReads.get(slot) === askers) waitingReads.delete(slot);
-          const answer = await read(slot).catch(
-            (): CustodyRead => (chosen ? CLOSED : { kind: "unavailable" }),
-          );
-          // Each asker clears the bytes it was given, so each gets its own.
-          for (const answered of askers)
-            answered(
-              answer.kind === "value" ? { ...answer, bytes: Buffer.from(answer.bytes) } : answer,
-            );
-          if (answer.kind === "value") answer.bytes.fill(0);
-        });
-      }),
+    // A sealed home reads its credential; the keyring's silence is not its own.
+    silent: () => !chosen && (keyring.silent?.() ?? false),
+    onSilent: (hear) => keyring.onSilent?.((silent) => hear(silent && !chosen)),
+    read: (slot, leave) =>
+      line
+        .read(slot, () => read(slot), leave)
+        .catch(() => (chosen ? CLOSED : { kind: "unavailable" as const })),
     write: (slot, bytes) =>
       serial(async (): Promise<CustodyWrite> => {
         const selection = await select();

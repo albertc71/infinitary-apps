@@ -43,7 +43,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `spawn_crewmate` carries a structured intent (goal, verbatim user_words, typed constraints, delivery_note), with its work-shape facts in `shape` and its waits in `start_after`; the HOST renders the fixed brief template (`orchestrator/intentBrief.ts`) and the crewmate self-briefs on turn 1.
   Builder and reviewer briefs put the captain's verbatim words before the goal so their precedence over every elaboration below includes the goal.
   A check the project requires before a push holds the push, never the reviewer's code clearance: a code round names it owed and the read before the push confirms it at that exact head (`docs/delivery-rigor.md`, "The review").
-  One plain fix or change in a known project is one `spawn_crewmate` call,
+  One plain fix or change in a known project is one `spawn_crewmate` call that declares its kind,
   which the core shows whole and which stands in for the plans and sequences guides;
   `spawn_crewmate` is its command rather than `create_task` because a spawn is its own go,
   while filed work waits for one (`docs/task-graph.md`,
@@ -306,7 +306,7 @@ A project's setup, settings, where it runs and its removal write their own event
 The event seam holds the one fact the run needs from Activity: which run Activity's newest line belongs to (`activityRun` in `src/core/eventSeam.ts`).
 A step's `personalized` event carries its run's id, and a withdrawal carries `withdrawn`; the seam rewrites or deletes that row in `activity_events` only while it is still the newest line, and any other line ends the run.
 The run is the generic `feedRunSchema` (`src/shared/events.ts`), read through `feedRunOf`: a copy's count of what it sent so far to a Mac being set up rides the same seam as a `device_setup` run (`docs/devices.md`, "How far the copy has gone"), and so ends a captain's run as any other line does.
-`changesFeed` (`src/shared/feed.ts`) makes `feed.recent` read again on a rewrite and on a withdrawal, so Activity draws a run as one line with no change to the panel or to `PanelFeedLine`.
+`changesFeed` (`src/shared/feedRule.ts`) makes `feed.recent` read again on a rewrite and on a withdrawal, so Activity draws a run as one line with no change to the panel or to `PanelFeedLine`.
 A run lives in memory: a restart ends it, and the record and Activity keep what it settled.
 `src/core/core.settings.trail.test.ts` ("settles a run of the captain's steps on one setting into one line and one operation", "starts a new run once the captain's setting has rested for the wait") and `tests/e2e/activity-runs.spec.ts` hold it.
 
@@ -328,6 +328,7 @@ A rule that the core, a tool description and a parameter each stated is said onc
 - **A shape a zod schema owns is one `zodParameter`** (`src/core/session/tools.ts`), never a spread of `z.toJSONSchema`.
   It leaves out the JSON Schema dialect line and the safe-integer range zod writes beside each integer, which no model acts on.
   It also leaves out a string's length, an array's item count and an object's closed flag: the tool parses the argument with the same zod schema, which refuses a value past one and names it.
+  The app's own check (`validateToolArgs`) refuses a field no object inside a call lists, by name, on every kind of model (`src/core/session/toolArgs.nested.bounded.test.ts`).
   A pattern, a number's bound, an enum, a constant and the required fields stay, since a model writes a value from them; a count a model must plan around is said in the parameter's description.
 - **emit_card describes only its top-level parameters.**
   A Claude seat was served no nested description until INF-744,

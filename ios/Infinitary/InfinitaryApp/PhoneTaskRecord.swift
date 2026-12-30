@@ -21,6 +21,8 @@ struct PhoneTaskRecord: View {
     @State private var crewUnreadable = false
     @State private var live: PhoneCrewLive?
     @State private var tab = "info"
+    /// The record may itself be in a sheet, so its page opens over it from here.
+    @State private var browser: PhoneBrowserOpening?
     /// The Files tab's thumbnails by served name, kept here so a return to the tab draws them without reading again.
     @State private var fileThumbnails: [String: UIImage] = [:]
     @State private var draft = ""
@@ -39,6 +41,8 @@ struct PhoneTaskRecord: View {
     @State private var readProblem: String?
     /// Drop task asks once, in the bar, before it drops.
     @State private var dropping = false
+    /// The start Start now asked about: another computer or shortage, or none, puts the ask away.
+    @State private var askedStart: PhoneTask.RoomStart?
     @State private var sent = 0
     @State private var wordsOpen = false
     @State private var moreOpen = false
@@ -73,6 +77,9 @@ struct PhoneTaskRecord: View {
                     case "files": PhoneTaskFilesView(task: task, session: session, thumbnails: $fileThumbnails) { id in
                         if let card = task.cards?.first(where: { $0.id == id }) { show(card) }
                     }
+                    case "browser": PhoneBrowserTab(task: task, session: session, covered: browser != nil || messageContext.browser != nil) {
+                        browser = PhoneBrowserOpening(task: task.id)
+                    }
                     case "activity": activityContent
                     case "crewmate": crewContent
                     default: TimelineView(.periodic(from: .now, by: 60)) { clock in infoContent(now: clock.date.timeIntervalSince1970 * 1000) }
@@ -95,6 +102,9 @@ struct PhoneTaskRecord: View {
             .phoneOneRowBar()
             // INF-589 item 12: a soft tap once the computer accepts a change from the record.
             .sensoryFeedback(.phone, trigger: sent)
+            .fullScreenCover(item: $browser) { opening in
+                PhoneBrowserScreen(opening: opening, session: session) { browser = nil }
+            }
             .onAppear { messageContext.taskID = initial.id }
             // A call's voice opens a tab of the record in front, as the Mac's record tab keys do.
             .onChange(of: messageContext.voiceTab, initial: true) { _, asked in
@@ -197,7 +207,7 @@ struct PhoneTaskRecord: View {
             VStack(alignment: .leading, spacing: Self.rowGap) {
                 ForEach(relations, id: \.id) { relation in
                     row(relation.label, among: labels, id: relation.id) {
-                        if let words = relation.words { Text(words).foregroundStyle(PhoneTheme.text) } else { keys(relation.keys) }
+                        if let words = relation.words { Text(words).foregroundStyle(PhoneTheme.text) } else { keys(relation.keys, id: relation.id) }
                     }
                 }
                 goal(among: labels, now: now)
@@ -224,13 +234,17 @@ struct PhoneTaskRecord: View {
 
     private func attentionBox(_ attention: PhoneRecord.Attention) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(attention.title).foregroundStyle(PhoneTheme.text).accessibilityIdentifier("task-record-attention")
-            if !attention.guidance.isEmpty { Text(attention.guidance).foregroundStyle(PhoneTheme.secondary) }
+            // A failure's title is the failure; what the task waits on ends its guidance (`Attention.rows`).
+            VStack(alignment: .leading, spacing: 4) {
+                Text(attention.title).foregroundStyle(PhoneTheme.text).accessibilityIdentifier("task-record-attention")
+                if attention.danger && !attention.guidance.isEmpty { Text(attention.guidance).foregroundStyle(PhoneTheme.secondary) }
+            }.accessibilityElement(children: .combine)
+            if !attention.rows.isEmpty { PhoneNamesMore(rows: attention.rows, id: "task-record-attention-more") }
+            if !attention.danger && !attention.guidance.isEmpty { Text(attention.guidance).foregroundStyle(PhoneTheme.secondary) }
         }.fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
             .padding(PhoneTheme.space3)
             .background((attention.danger ? PhoneTheme.danger : PhoneTheme.warning).opacity(0.14),
                         in: RoundedRectangle(cornerRadius: PhoneTheme.controlRadius, style: .continuous))
-            .accessibilityElement(children: .combine)
     }
 
     private struct Relation { let label: String, id: String; var keys: [String] = []; var words: String? }
@@ -250,8 +264,8 @@ struct PhoneTaskRecord: View {
         return found
     }
 
-    private func keys(_ list: [String]) -> some View {
-        PhoneFlowRow(spacing: PhoneTheme.space3) { ForEach(list, id: \.self) { key in keyLink(key) } }
+    private func keys(_ list: [String], id: String) -> some View {
+        PhoneKeyRow(keys: list, id: id) { keyLink($0) }
     }
 
     @ViewBuilder private func keyLink(_ key: String) -> some View {
@@ -589,13 +603,26 @@ struct PhoneTaskRecord: View {
     @ViewBuilder private func recordBar(_ bar: PhoneRecord.Bar) -> some View {
         if dropping, let end = bar.end, end != .dismissQuestion {
             VStack(alignment: .leading, spacing: PhoneTheme.space2) {
-                Text(PhoneRecord.dropQuestion(task, end: end)).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
-                    .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("drop-question")
+                PhoneNamedLines(lines: PhoneRecord.dropQuestion(task, end: end), id: "drop-question", scroll: true).font(PhoneFont.callout)
                 PhoneChoiceRow {
                     Button(PhoneRecordWords.dropCancel) { dropping = false }.buttonStyle(PhoneChoiceStyle(.secondary))
                         .disabled(busy).keyboardShortcut(.cancelAction).accessibilityIdentifier("drop-cancel")
                         .layoutValue(key: PhoneChoiceRow.Leading.self, value: true)
                     choice(PhoneRecordWords.dropTask, id: "drop-confirm", kind: .danger) { drop(end) }
+                }
+            }
+        } else if bar.next == .startAnyway, let start = askedStart, start == task.queueWait?.startNow {
+            VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+                Text(PhoneRecord.startAnywayAsk(start)).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
+                    .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("start-anyway-question")
+                // Cancel takes the pressed Start now's spot, so a second tap there never starts the task.
+                PhoneChoiceRow {
+                    choice(PhoneRecord.Next.startAnyway.label, id: "start-anyway-confirm", kind: .primary) {
+                        askedStart = nil
+                        change(.start(task: task.id, move: "start-anyway"), .run, args: [task.id, "start-anyway"], from: "start-anyway")
+                    }.layoutValue(key: PhoneChoiceRow.Leading.self, value: true)
+                    Button(PhoneRecordWords.dropCancel) { askedStart = nil }.buttonStyle(PhoneChoiceStyle(.secondary))
+                        .disabled(busy).keyboardShortcut(.cancelAction).accessibilityIdentifier("start-anyway-cancel")
                 }
             }
         } else {
@@ -632,6 +659,8 @@ struct PhoneTaskRecord: View {
             }.accessibilityHint(PhoneCardWords.doneRest(task.key))
         case .startAgain:
             choice(label, id: "start-again", kind: .primary) { run("start-again") }.disabled(blocked)
+        case .startAnyway:
+            choice(label, id: "start-anyway", kind: .primary) { askedStart = task.queueWait?.startNow }
         case .start, .tryAgain, .continue:
             let move = next.move ?? "start-task"
             choice(label, id: move, kind: .primary) {

@@ -43,6 +43,7 @@ export function inspectScreen(root: Element, authored: ReadonlySet<string> = new
       "[data-revision-link]",
       // A key chord reads the same in every language.
       "[data-keyboard-call-mute-key]",
+      "[data-button-key]",
     ].join(","),
   )) {
     const walker = doc.createTreeWalker(node, NodeFilter.SHOW_TEXT);

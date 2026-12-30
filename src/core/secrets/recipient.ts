@@ -35,6 +35,7 @@ import { canonical, sha256 } from "./custody";
 import {
   errorTail,
   failureOf,
+  libraryNotLoaded,
   presentHere,
   type RunCopies,
   type StartCode,
@@ -179,11 +180,12 @@ export type Bound = { path: string; sha256: string; copied: boolean };
 
 /**
  * The task's own environment a run starts in (docs/secrets.md, "In a task's
- * environment"): what the person knows it by, and who keeps the machine when
- * it is not one of the person's computers. Every key a saved decision may
- * name holds it, so a decision for a run on the computer never meets one here.
+ * environment"): what the person knows it by, whether it is a virtual
+ * machine, and who keeps the machine when it is not one of the person's
+ * computers. Every key a saved decision may name holds it, so a decision for a
+ * run on the computer never meets one here.
  */
-export type RunsInside = { name: string; provider?: string };
+export type RunsInside = { name: string; guest?: true; provider?: string };
 
 /** Every fact an approval covers. Reasons and labels are not facts; they are shown beside them. */
 export type RecipientFacts = {
@@ -268,11 +270,12 @@ export function copiedSlots(facts: RecipientFacts): CopiedSlot[] {
  * a name or content, and absent when it left none or they could not be read.
  * `failure` is why a run that failed did, from the closed list (`failureOf`),
  * worked out before the folder goes; `notStarted` is a start the system
- * refused, so nothing ran.
+ * refused, so nothing ran. `libraryNotLoaded` is a signal end the system's
+ * loader explains (`libraryNotLoaded`).
  */
 export type LaunchResult =
   | { exitCode: number; filesRemoved?: number; failure?: SecretUseFailure }
-  | { signal: string; filesRemoved?: number; failure?: SecretUseFailure }
+  | { signal: string; filesRemoved?: number; failure?: SecretUseFailure; libraryNotLoaded?: true }
   | { notStarted: StartCode }
   | "changed"
   | "undeliverable";
@@ -617,11 +620,18 @@ export async function prepareRecipient(
               await runCopies(),
               presentHere,
             ))().catch(() => undefined);
+          const unloaded =
+            "signal" in ended &&
+            (await errorTail(stderr).then(
+              (errors) => libraryNotLoaded(ended.signal, errors),
+              () => false,
+            ));
           const filesRemoved = await filesLeft(runDir, runs.values()).catch(() => 0);
           return {
             ...ended,
             ...(filesRemoved > 0 ? { filesRemoved } : {}),
             ...(failure ? { failure } : {}),
+            ...(unloaded ? { libraryNotLoaded: true as const } : {}),
           };
         } finally {
           await stderr.close();

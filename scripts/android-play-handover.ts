@@ -4,11 +4,12 @@
  *   node scripts/android-play-handover.ts
  *
  * The release's Play jobs let Gradle Play Publisher upload the bundle and the listing into an edit it leaves open
- * (play.commit false), and `scripts/android-release.ts commit` commits that edit asking Play to refuse while Google
- * reviews earlier changes. This runs the real plugin tasks and the real commit command against a stand-in for the
- * Android Publisher API on this machine, so a plugin upgrade that commits the edit itself, or keeps its id elsewhere,
- * fails here before any upload. It sends nothing to Google: the plugin and the command reach Play's host through a
- * proxy that answers for it, and the service account's key and token are made up here.
+ * (play.commit false). `scripts/android-release.ts commit upload` commits the upload's edit, and `move` puts the
+ * build's track in the listing's edit and commits both together, each asking Play to refuse while Google reviews
+ * earlier changes. This runs the real plugin tasks and those real commands against a stand-in for the Android Publisher
+ * API on this machine, so a plugin upgrade that commits the edit itself, or keeps its id elsewhere, fails here before any
+ * upload, and so does a move that takes a second commit. It sends nothing to Google: the plugin and the commands reach
+ * Play's host through a proxy that answers for it, and the service account's key and token are made up here.
  */
 import { execFileSync, spawn } from "node:child_process";
 import { generateKeyPairSync } from "node:crypto";
@@ -19,6 +20,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { TLSSocket } from "node:tls";
 import { pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { gunzipSync } from "node:zlib";
 
 // The check imports nothing from the release script and runs it as the workflow does, so what it asserts is typed here:
@@ -27,49 +29,111 @@ const PLAY_HOST = "androidpublisher.googleapis.com";
 const API = "/androidpublisher/v3/applications/com.getinfinitary.app";
 const IN_REVIEW_BEHAVIOR = "ERROR_IF_IN_REVIEW";
 const VERSION_CODE = 4242;
+const FIRST_LISTING = "The handover check's listing, sent only to a stand-in for Play.";
 
 export type PlayRequest = { method: string; path: string; query: URLSearchParams };
+type PlayReply = { status: number; json?: unknown; location?: string };
+/** What an edit holds, and what Play holds once it is committed: each language's listing and each track's releases. */
+type PlayState = { listings: Record<string, unknown>; tracks: Record<string, unknown[]> };
 
-/** The answer a stand-in Play gives one call, by the Android Publisher API's reference; undefined for a call it does not know. */
-function answer(request: PlayRequest, body: string, edits: string[]): { status: number; json?: unknown; location?: string } | undefined {
-  const { method, path, query } = request;
-  const api = path.startsWith("/upload") ? path.slice("/upload".length) : path;
-  if (!api.startsWith(API)) return undefined;
-  const rest = api.slice(API.length);
-  if (method === "POST" && rest === "/edits") {
-    edits.push(`handover-${edits.length + 1}`);
-    return { status: 200, json: { id: edits.at(-1), expiryTimeSeconds: "4102444800" } };
+/**
+ * A stand-in for Play that answers one call at a time by the Android Publisher API's reference. An account has one open
+ * edit, which opening another drops. A committed edit is in review until `decide`; while one is, a commit is refused
+ * and its edit stays open when it asks for that, and cancels the review when it does not (edits.commit,
+ * changesInReviewBehavior). That page does not say which changes skip a review, so here none does.
+ */
+export function standInPlay(tracks: PlayState["tracks"] = {}) {
+  const edits: string[] = [];
+  const canceled: string[] = [];
+  let open: { id: string; state: PlayState } | undefined;
+  let committed: PlayState = { listings: {}, tracks };
+  let inReview: string | undefined;
+
+  function commit(id: string, state: PlayState, query: URLSearchParams): PlayReply {
+    if (inReview && query.get("changesInReviewBehavior") === IN_REVIEW_BEHAVIOR) {
+      // Google's "Changes in review error message sample" on the edits.commit reference page.
+      const message = "You already have changes in review. Cancel this review or wait for it to complete before you try again. See https://developers.google.com/android-publisher/api-ref/rest/v3/applications.tracks.releases";
+      const metadata = { editId: id, method: "edits.commit", service: "androidpublisher.googleapis.com" };
+      const details = [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", reason: "CHANGES_ALREADY_IN_REVIEW", domain: "googleapis.com", metadata }];
+      return { status: 400, json: { error: { code: 400, message, status: "FAILED_PRECONDITION", details } } };
+    }
+    if (inReview) canceled.push(inReview);
+    [committed, inReview, open] = [state, id, undefined];
+    return { status: 200, json: { id } };
   }
-  const edit = /^\/edits\/([\w-]+)(.*)$/.exec(rest);
-  if (!edit || !edits.includes(edit[1]!)) return undefined;
-  const [, id, part = ""] = edit;
-  const sent = body ? (JSON.parse(body) as unknown) : {};
-  if (part === "" && method === "GET") return { status: 200, json: { id } };
-  if (part === "" && method === "DELETE") return { status: 204 };
-  if (part === ":validate" || part === ":commit") return { status: 200, json: { id } };
-  if (part === "/details") return { status: 200, json: method === "GET" ? { defaultLanguage: "en-US" } : sent };
-  if (part === "/listings" && method === "GET") return { status: 200, json: { listings: [] } };
-  if (/^\/listings\/[\w-]+$/.test(part)) return { status: 200, json: method === "GET" ? {} : sent };
-  if (/^\/listings\/[\w-]+\/\w+$/.test(part)) {
-    if (method === "GET") return { status: 200, json: { images: [] } };
-    if (method === "DELETE") return { status: 200, json: { deleted: [] } };
-    return { status: 200, json: { image: { id: "1" } } };
+
+  /** The answer to one call; undefined for a call it does not know, one on an edit that is not open included. */
+  function answer(request: PlayRequest, body: string): PlayReply | undefined {
+    const { method, path, query } = request;
+    const api = path.startsWith("/upload") ? path.slice("/upload".length) : path;
+    if (!api.startsWith(API)) return undefined;
+    const rest = api.slice(API.length);
+    if (method === "POST" && rest === "/edits") {
+      const id = `handover-${edits.length + 1}`;
+      edits.push(id);
+      open = { id, state: structuredClone(committed) };
+      return { status: 200, json: { id, expiryTimeSeconds: "4102444800" } };
+    }
+    const edit = /^\/edits\/([\w-]+)(.*)$/.exec(rest);
+    if (!edit || !open || open.id !== edit[1]) return undefined;
+    const { id, state } = open;
+    const part = edit[2] ?? "";
+    const sent = body ? (JSON.parse(body) as { releases?: unknown[] }) : {};
+    if (part === "" && method === "GET") return { status: 200, json: { id } };
+    if (part === "" && method === "DELETE") {
+      open = undefined;
+      return { status: 204 };
+    }
+    if (part === ":validate") return { status: 200, json: { id } };
+    if (part === ":commit") return commit(id, state, query);
+    if (part === "/details") return { status: 200, json: method === "GET" ? { defaultLanguage: "en-US" } : sent };
+    if (part === "/listings" && method === "GET") return { status: 200, json: { listings: Object.values(state.listings) } };
+    const language = /^\/listings\/([\w-]+)$/.exec(part)?.[1];
+    if (language) {
+      if (method !== "GET") state.listings[language] = sent;
+      return { status: 200, json: state.listings[language] ?? {} };
+    }
+    if (/^\/listings\/[\w-]+\/\w+$/.test(part)) {
+      if (method === "GET") return { status: 200, json: { images: [] } };
+      if (method === "DELETE") return { status: 200, json: { deleted: [] } };
+      return { status: 200, json: { image: { id: "1" } } };
+    }
+    if (part === "/tracks" && method === "GET") {
+      return { status: 200, json: { tracks: Object.entries(state.tracks).map(([track, releases]) => ({ track, releases })) } };
+    }
+    const track = /^\/tracks\/(\w+)$/.exec(part)?.[1];
+    if (track) {
+      if (method !== "GET") state.tracks[track] = sent.releases ?? [];
+      return { status: 200, json: { track, releases: state.tracks[track] ?? [] } };
+    }
+    if (part === "/bundles" && method === "POST" && query.get("uploadType") === "resumable" && !query.has("upload_id")) {
+      return { status: 200, location: `https://${PLAY_HOST}${path}?${query}&upload_id=1` };
+    }
+    if (part === "/bundles") return { status: 200, json: { versionCode: VERSION_CODE, sha1: "0", sha256: "0" } };
+    return undefined;
   }
-  if (part === "/tracks" && method === "GET") return { status: 200, json: { tracks: [] } };
-  const track = /^\/tracks\/(\w+)$/.exec(part)?.[1];
-  if (track) return { status: 200, json: method === "GET" ? { track, releases: [] } : sent };
-  if (part === "/bundles" && method === "POST" && query.get("uploadType") === "resumable" && !query.has("upload_id")) {
-    return { status: 200, location: `https://${PLAY_HOST}${path}?${query}&upload_id=1` };
-  }
-  if (part === "/bundles") return { status: 200, json: { versionCode: VERSION_CODE, sha1: "0", sha256: "0" } };
-  return undefined;
+
+  return {
+    answer,
+    /** Every edit's id, in the order they were opened. */
+    edits,
+    /** The reviews a commit canceled, by what was in review. */
+    canceled,
+    openEdit: () => open?.id,
+    committed: () => committed,
+    inReview: () => inReview,
+    /** Something else on the account sends a change for review, such as one saved in Play Console. */
+    startReview: (what: string) => void (inReview = what),
+    /** Google finishes its review. */
+    decide: () => void (inReview = undefined),
+  };
 }
 
 /** A stand-in Play behind an HTTPS proxy on this machine, which also hands out the made-up service account's token. */
 export async function startPlay(certificate: { key: string; cert: string }) {
   const requests: PlayRequest[] = [];
   const unknown: string[] = [];
-  const edits: string[] = [];
+  const standIn = standInPlay();
   const play = createServer((request: IncomingMessage, response: ServerResponse) => {
     const chunks: Buffer[] = [];
     request.on("data", (chunk: Buffer) => chunks.push(chunk));
@@ -81,9 +145,9 @@ export async function startPlay(certificate: { key: string; cert: string }) {
       const raw = Buffer.concat(chunks);
       const body = (request.headers["content-encoding"] === "gzip" ? gunzipSync(raw) : raw).toString("utf8");
       const isJson = /json/.test(request.headers["content-type"] ?? "");
-      let reply: ReturnType<typeof answer>;
+      let reply: PlayReply | undefined;
       try {
-        reply = answer(call, isJson ? body : "", edits);
+        reply = standIn.answer(call, isJson ? body : "");
       } catch (error) {
         unknown.push(`${call.method} ${call.path} (${error instanceof Error ? error.message : String(error)})`);
         reply = undefined;
@@ -136,7 +200,7 @@ export async function startPlay(certificate: { key: string; cert: string }) {
     port: (proxy.address() as AddressInfo).port,
     requests,
     unknown,
-    edits,
+    standIn,
     stop: () => new Promise<void>((done) => proxy.close(() => done())),
   };
 }
@@ -189,6 +253,7 @@ async function main() {
   const failures: string[] = [];
   const certificate = makeCertificate(work);
   const play = await startPlay(certificate);
+  const { standIn } = play;
   const account = makeAccount(play.port);
   const proxy = `http://127.0.0.1:${play.port}`;
   // The stand-in answers on this process's event loop, so every child runs without blocking it.
@@ -205,11 +270,15 @@ async function main() {
     ], { cwd: join(root, "android"), env: { ...process.env, ANDROID_PUBLISHER_CREDENTIALS: account } });
     if (status !== 0) throw new Error(`./gradlew ${task} failed against the stand-in Play.`);
   };
-  const commit = async (what: string) => {
-    const status = await run(process.execPath, [join(root, "scripts", "android-release.ts"), "commit", what], {
+  const release = (command: string[]) =>
+    run(process.execPath, [join(root, "scripts", "android-release.ts"), ...command], {
       cwd: root,
       env: {
         ...process.env,
+        // What the move job hands its command, for the build the upload put on the internal track.
+        ANDROID_VERSION: "0.0.0",
+        MODE: "production",
+        VERSION_CODE: String(VERSION_CODE),
         ANDROID_PUBLISHER_CREDENTIALS: account,
         NODE_USE_ENV_PROXY: "1",
         HTTPS_PROXY: proxy,
@@ -217,52 +286,74 @@ async function main() {
         NODE_EXTRA_CA_CERTS: certificate.pem,
       },
     });
-    if (status !== 0) throw new Error(`android-release.ts commit ${what} failed against the stand-in Play.`);
-  };
-  const scenario = async (what: string, publish: () => Promise<void>, expected: (requests: PlayRequest[]) => string[]) => {
-    const before = play.requests.length;
-    const opened = play.edits.length;
+  /**
+   * The plugin's task must leave one new edit open, and the release's command must then send one commit of that edit.
+   * A new edit for each task also shows the command forgot the last one, which the plugin would otherwise reopen.
+   */
+  const handOver = async (what: string, publish: () => Promise<void>, command: string[], refused = false) => {
+    const from = play.requests.length;
+    const opened = standIn.edits.length;
+    const review = standIn.inReview();
+    const held = standIn.committed();
     await publish();
-    const byPlugin = play.requests.slice(before);
-    const edit = play.edits.at(-1);
-    // A new edit for each task also shows the command forgot the last one, which the plugin would otherwise reopen.
-    if (play.edits.length !== opened + 1 || !edit) {
-      failures.push(`${what}: the plugin opened ${play.edits.length - opened} new edits, not one.`);
-      return;
+    const byPlugin = play.requests.slice(from);
+    const edit = standIn.openEdit();
+    if (!edit || standIn.edits.length !== opened + 1) {
+      failures.push(`${what}: the plugin opened ${standIn.edits.length - opened} new edits and left ${edit ?? "none"} open, not one of its own.`);
     }
     if (commits(byPlugin).length > 0) failures.push(`${what}: the plugin committed its edit itself.`);
-    failures.push(...expected(byPlugin).map((line) => `${what}: ${line}`));
-    await commit(what);
-    const sent = commits(play.requests.slice(before + byPlugin.length));
+    const status = await release(command);
+    if ((status !== 0) !== refused) failures.push(`${what}: android-release.ts ${command.join(" ")} ${refused ? "passed, not refused" : "failed"}.`);
+    const sent = commits(play.requests.slice(from + byPlugin.length));
     const wanted = `${API}/edits/${edit}:commit`;
     if (sent.length !== 1 || sent[0]!.path !== wanted || sent[0]!.query.get("changesInReviewBehavior") !== IN_REVIEW_BEHAVIOR) {
       failures.push(`${what}: the command sent ${sent.map((request) => `${request.path}?${request.query}`).join(", ") || "no commit"}, not one commit of ${wanted} with changesInReviewBehavior=${IN_REVIEW_BEHAVIOR}.`);
-      return;
     }
-    console.log(`${what}: the plugin left edit ${edit} open and the command committed it with ${IN_REVIEW_BEHAVIOR}.`);
+    if (standIn.openEdit()) failures.push(`${what}: edit ${standIn.openEdit()} is still open.`);
+    const reviewed = refused ? review : edit;
+    if (standIn.inReview() !== reviewed || standIn.canceled.length > 0) {
+      failures.push(`${what}: Google reviews ${standIn.inReview() ?? "nothing"}, not ${reviewed}, and lost its review of ${standIn.canceled.join(", ") || "nothing"}.`);
+    }
+    console.log(`${what}: the plugin left edit ${edit} open and the command's commit of it was ${standIn.committed() === held ? "refused" : "taken"}.`);
   };
-  try {
+  /** Play holds the first move's listing and build, and nothing another request sent. */
+  const holdsFirstMove = (what: string) => {
+    const { listings, tracks } = standIn.committed();
+    const words = (listings["en-US"] as { fullDescription?: string } | undefined)?.fullDescription?.trim();
+    const moved = [{ name: "0.0.0", versionCodes: [String(VERSION_CODE)], status: "completed" }];
+    if (words !== FIRST_LISTING || !isDeepStrictEqual(tracks.production, moved)) {
+      failures.push(`${what}: Play holds the listing "${words}" and ${JSON.stringify(tracks.production)} in production, not "${FIRST_LISTING}" and ${JSON.stringify(moved)}.`);
+    }
+  };
+  /** The listing the move job copies into the plugin's folder. */
+  const writeListing = (words: string) => {
     const listing = join(playFolder, "listings", "en-US");
     mkdirSync(listing, { recursive: true });
     writeFileSync(join(listing, "title.txt"), "Infinitary\n");
     writeFileSync(join(listing, "short-description.txt"), "The handover check's listing.\n");
-    writeFileSync(join(listing, "full-description.txt"), "The handover check's listing, sent only to a stand-in for Play.\n");
-    await scenario("listing", () => gradle(":app:publishListing"), (requests) =>
-      requests.some((request) => request.method !== "GET" && request.path === `${API}/edits/${play.edits.at(-1)}/listings/en-US`)
-        ? [] : ["the plugin sent no en-US listing."]);
+    writeFileSync(join(listing, "full-description.txt"), `${words}\n`);
+  };
+  try {
     // The upload job has no listing folder.
-    rmSync(playFolder, { recursive: true, force: true });
     const bundles = join(work, "bundle");
     mkdirSync(bundles);
     writeFileSync(join(bundles, "app-release.aab"), "a stand-in bundle");
-    await scenario("upload", () => gradle(":app:publishReleaseBundle", "--artifact-dir", bundles), (requests) => {
-      const edit = play.edits.at(-1);
-      return [
-        ...(requests.some((request) => request.path === `/upload${API}/edits/${edit}/bundles`) ? [] : ["the plugin uploaded no bundle."]),
-        ...(requests.some((request) => request.method !== "GET" && request.path === `${API}/edits/${edit}/tracks/internal`)
-          ? [] : ["the plugin put nothing on the internal track."]),
-      ];
-    });
+    await handOver("upload", () => gradle(":app:publishReleaseBundle", "--artifact-dir", bundles), ["commit", "upload"]);
+    if (!play.requests.some((request) => /^\/upload\/.*\/bundles$/.test(request.path))) failures.push("upload: the plugin uploaded no bundle.");
+    const internal = standIn.committed().tracks.internal as { versionCodes?: unknown[]; status?: string }[] | undefined;
+    if (!internal?.some((held) => held.status === "completed" && held.versionCodes?.map(String).includes(String(VERSION_CODE)))) {
+      failures.push(`upload: Play's internal track holds ${JSON.stringify(internal ?? [])}, not a completed release of version code ${VERSION_CODE}.`);
+    }
+    standIn.decide();
+
+    writeListing(FIRST_LISTING);
+    await handOver("move", () => gradle(":app:publishListing"), ["move"]);
+    holdsFirstMove("move");
+
+    // Google now reviews that move, so another request is refused, keeps nothing and leaves the review running.
+    writeListing("A listing sent while Google reviews.");
+    await handOver("move in review", () => gradle(":app:publishListing"), ["move"], true);
+    holdsFirstMove("move in review");
   } finally {
     rmSync(playFolder, { recursive: true, force: true });
     await play.stop();

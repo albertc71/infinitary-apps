@@ -757,8 +757,12 @@ test("a computer's own account is preferred, renamed and paused by keys from its
 
   // The computer's own account store keeps all three; the home's keeps none
   // (its record still names the account in the feed lines it showed).
-  const there = savedText(join(dataDir, "accounts"));
-  expect(there.some(({ text }) => text.includes("Studio router"))).toBe(true);
+  // The new name shows at the press, before that computer has written it.
+  await expect
+    .poll(() =>
+      savedText(join(dataDir, "accounts")).some(({ text }) => text.includes("Studio router")),
+    )
+    .toBe(true);
   const home = join(app.userDataDir, "accounts");
   const kept = existsSync(home) ? savedText(home) : [];
   expect(kept.filter(({ text }) => text.includes("Studio router"))).toEqual([]);

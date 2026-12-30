@@ -138,7 +138,7 @@ export function tieredPresentationMarkdown(
     `## ${TIERED_STORY_HEADINGS[2]}`,
     ...at("before-after", {
       content: [
-        // A short story's Before and After repeat Why and What changed (`brief`).
+        // A story given in the retired words has no Before or After of its own (`brief`).
         story.brief
           ? ""
           : `**Before:** ${story.before.map(md).join(" ")}\n\n**After:** ${story.after.map(md).join(" ")}`,

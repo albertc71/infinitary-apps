@@ -14,6 +14,8 @@ import {
   Button,
   DROP_WORDS,
   focusWithRing,
+  NamedLines,
+  namedLinesText,
   nowGroupOf,
   RowMenu,
   type RowMenuItem,
@@ -58,7 +60,7 @@ import {
   boardPinText,
   dropAskOf,
   moveContextOf,
-  stopSentenceOf,
+  stopLinesOf,
 } from "../boardMoves";
 import { BoardPager, focusWhenAble, pageRangeWords } from "../boardParts";
 import { BoardTagChips, BoardTagTable } from "../boardTags";
@@ -305,6 +307,7 @@ function signatureOf(task: PanelTaskRow): string {
     task.children,
     task.waitingCardId,
     task.captainWait ?? false,
+    task.queueWait?.startNow ?? null,
     task.startedAt,
     task.updatedAt,
   ]);
@@ -870,10 +873,10 @@ export default function TaskBoardCard({
             refused(task.id, reviewed.text);
             return;
           }
-          asking = { ...asking, sentence: reviewed.sentence, review: reviewed.review };
+          asking = { ...asking, lines: reviewed.lines, review: reviewed.review };
         } else if (move.op === "stop-task") {
           const detail = await readDetail(reads, task.id);
-          asking = { ...asking, sentence: stopSentenceOf(task.key, detail?.openQuestions) };
+          asking = { ...asking, lines: stopLinesOf(task.key, detail?.openQuestions) };
         }
         setPending(asking);
         say(
@@ -887,14 +890,16 @@ export default function TaskBoardCard({
   };
 
   const askedOn = pending ? `${pending.taskId}:${pending.target}` : null;
-  useEffect(() => {
-    if (!askedOn) return;
-    requestAnimationFrame(() =>
+  const showAsked = useCallback(
+    () =>
       rootRef.current
         ?.querySelector("[data-board-pending]")
         ?.scrollIntoView({ block: "nearest", inline: "nearest" }),
-    );
-  }, [askedOn]);
+    [],
+  );
+  useEffect(() => {
+    if (askedOn) requestAnimationFrame(showAsked);
+  }, [askedOn, showAsked]);
 
   const cancelPending = () => {
     if (!pending) return;
@@ -956,7 +961,7 @@ export default function TaskBoardCard({
       }
       const move = boardMoveOf(task, from, over, moveContextOf(task));
       say(
-        move.kind === "ask" ? move.sentence : move.text,
+        move.kind === "ask" ? namedLinesText(move.lines) : move.text,
         move.kind === "refused" ? "refused" : "said",
       );
     },
@@ -1289,7 +1294,9 @@ export default function TaskBoardCard({
         )}
         {asking && (
           <div className="fm-board-confirm" data-board-confirm={asking.op}>
-            <p className="fm-board-confirm-text">{asking.sentence}</p>
+            <div className="fm-board-confirm-text" data-board-confirm-text="">
+              <NamedLines lines={asking.lines} scroll onOpened={showAsked} />
+            </div>
             <div className="fm-board-confirm-acts">
               <span data-board-confirm-act="cancel">
                 <Button

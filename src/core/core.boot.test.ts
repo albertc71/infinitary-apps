@@ -1001,7 +1001,9 @@ describe("directions saved before heard marks", () => {
     earlier.close();
     // The collection as a build before heard marks left it.
     const older = new Database(join(dir, "knowledge.db"));
-    older.exec("DROP TABLE direction_heard; DELETE FROM schema_migrations WHERE version = 5;");
+    older.exec(
+      "DROP TABLE direction_heard; DELETE FROM schema_migrations WHERE version IN (5, 7);",
+    );
     older.close();
     const asks = (booted: Core) =>
       (

@@ -7,6 +7,8 @@
   "uiCallMute": "Tắt tiếng",
   "uiCallMuted": "Đã tắt tiếng",
   "uiCallMutedKey": "Đã tắt tiếng · phím {key} phải mở micro",
+  "uiCallOtherDevice": "Đang có cuộc gọi trên {device}",
+  "uiCallOtherDeviceUnnamed": "Đang có cuộc gọi trên thiết bị khác",
   "uiCallSpoken": "Nói trong cuộc gọi",
   "uiCallStart": "Gọi thuyền phó",
   "uiCallUnmute": "Bật tiếng",
@@ -102,6 +104,14 @@
   "uiLogReaderUnreachable": "Không thể đọc nhật ký này. Hãy thử lại khi máy tính của bạn trong tầm với.",
   "uiLogReaderUnreadable": "Không thể đọc nhật ký này. Máy tính của bạn có thể không còn giữ nó.",
   "uiLogReaderUntitled": "Nhật ký thẻ",
+  "uiNamesMore": {
+    "plural": "count",
+    "other": "{count} mục khác"
+  },
+  "uiNamesShowAll": {
+    "plural": "count",
+    "other": "Hiện tất cả {count}"
+  },
   "uiPercentLeft": "còn {percent}%",
   "uiPictureViewerActualSize": "Kích thước thật",
   "uiPictureViewerClose": "Đóng trình xem",

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { AskingTask } from "@shared/allowMenu";
 import type { Card } from "@shared/cards";
 import type { RestartLock } from "@shared/channels/secrets";
 import { HOME } from "@shared/deviceNames";
@@ -47,7 +48,7 @@ import { approvalCode, type ChallengeNonce, type RemoteDecision } from "./approv
 import { type HiddenEntryInput, SecretAppServices } from "./appServices";
 import type { SecretAskAnswer, SecretAskEnded, SecretAskInput } from "./asks";
 import { SecretAsks } from "./askToKeep";
-import { namedSecrets } from "./authority";
+import { namedSecrets, type StandbyLockEntry } from "./authority";
 import { SecretAuthorityChanges } from "./authorityChanges";
 import type { BrokeredUse, SecretBroker } from "./brokers";
 import { copyView, type SecretClipboard } from "./clipboard";
@@ -154,6 +155,8 @@ export type SecretsSettingsOptions = {
   started?: (task: string, request: string, consent?: SecretUseConsent) => void;
   /** A task's title, so the approval card says which task asks and the page which task last used a secret. */
   taskTitle?: (task: string) => string | undefined;
+  /** The same task as a card's title and its Task row name it. */
+  askingTask?: (task: string) => AskingTask | undefined;
   /** Where the asks waiting for the captain are kept across a restart (`SecretAskBook`); none keeps them in memory. */
   asksFile?: string;
   /**
@@ -578,8 +581,15 @@ export class SecretsSettings {
       message: this.message,
     };
     if (!facts) return empty;
-    const { owner, metadata, availability, setup, allows, desktop, noPassword } = facts;
+    const { owner, metadata, availability, unanswered, setup, allows, desktop, noPassword } = facts;
     const authority = owner.protected.authority();
+    const there = this.options.homeName?.() ?? HOME.the;
+    // What an Allow said of a silent store is over once the store answers.
+    if (
+      !owner.protected.silent() &&
+      this.message === m.secretsApprovalUnanswered({ computer: there })
+    )
+      this.message = null;
     const removalMac =
       allows === "elsewhere" && (!fromAnotherWindow() || askingViewLists(SIGNED_SECRET_REMOVALS))
         ? this.authorityChanges.removalMac(authority?.devices)?.label
@@ -590,6 +600,7 @@ export class SecretsSettings {
     const copyLocked = !!seal && facts.copyLocked;
     return {
       ...empty,
+      message: this.message,
       availability,
       home: authority?.home ?? null,
       recoveryAvailable: this.recovery.available(owner.protected),
@@ -666,8 +677,9 @@ export class SecretsSettings {
       ...(owner.protected.needsRestart() ? { restart: true as const } : {}),
       ...(seal ? { seal } : {}),
       ...(copyLocked ? { copyLocked: true as const } : {}),
+      ...(unanswered ? { unanswered: true as const } : {}),
       // The password opens only a locked copy, which a window that cannot see the seal is not told of.
-      ...(facts.keyringPassword && copyLocked === facts.copyLocked
+      ...(!unanswered && facts.keyringPassword && copyLocked === facts.copyLocked
         ? { keyringPassword: true }
         : {}),
     };
@@ -1112,8 +1124,16 @@ export class SecretsSettings {
     return this.recovery.sealedState();
   }
 
-  sealForStandbys<T>(seal: (files: RecoveryFiles, home: string) => T) {
+  sealForStandbys<T>(seal: (files: RecoveryFiles, home: string, locks: StandbyLockEntry[]) => T) {
     return this.recovery.sealForStandbys(seal);
+  }
+
+  standbyLocks(): Promise<StandbyLockEntry[] | "unset" | undefined> {
+    return this.recovery.standbyLocks();
+  }
+
+  saveStandbyLocks(locks: readonly StandbyLockEntry[]): Promise<boolean> {
+    return this.recovery.saveStandbyLocks(locks);
   }
 
   moveOwner(): Promise<import("./protected").MoveOwner | undefined> {
@@ -1286,10 +1306,10 @@ export class SecretsSettings {
         ),
       list: async () => (await this.ready())?.protected.list() ?? [],
       // The crew's pre-check: the same checks a request meets, with no card or record.
-      check: async (input: UseCheckInput): Promise<UseCheck> => {
+      check: async (input: UseCheckInput, _asker, leave): Promise<UseCheck> => {
         const owner = await this.ready();
         if (!owner) return { problem: "unavailable" };
-        return owner.requests.check(structuredClone(input), { task: context.task });
+        return owner.requests.check(structuredClone(input), { task: context.task }, leave);
       },
       inject: async (input: Injection) => {
         const copied = structuredClone(input);

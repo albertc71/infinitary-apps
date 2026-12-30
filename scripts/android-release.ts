@@ -6,8 +6,9 @@
  *   check-bundle   the signed bundle's own facts, before Play sees it
  *   check-listing  the listing under packaging/play-store/ against Play's limits
  *   internal       Play's internal track holds the uploaded build
- *   commit         Play commits the edit Gradle Play Publisher left open (the upload or the listing)
- *   move           a build already on the internal track goes to the closed test or production
+ *   commit         Play commits the upload, in the edit Gradle Play Publisher left open
+ *   move           a build already on the internal track goes to the closed test or production, committed together
+ *                  with the listing Gradle Play Publisher left in its open edit
  *   tag            the source of a build Play confirmed is tagged android-v<version>
  *
  * Gradle Play Publisher uploads the bundle and the listing into an edit it leaves open; this script
@@ -345,27 +346,42 @@ export function openEdit(file: string): string {
 }
 
 /**
- * Sends a build the internal track holds to the closed test or production, in one committed edit
- * that replaces the target track's releases with this one. Only a build testers already had moves.
+ * Runs `finish` with the edit Gradle Play Publisher left open, then removes the plugin's folder: the plugin reopens an
+ * edit its folder still names, so a later publish task opens a new one only without it.
  */
-export async function moveBuild(call: PlayCall, mode: "closed" | "production", versionCode: string, version: string): Promise<string> {
-  const target = MOVE_TRACKS[mode];
-  const edit = (await call("POST", "/edits", {})) as { id: string };
+async function finishOpenEdit(finish: (editId: string) => Promise<string>): Promise<string> {
+  const file = resolve(PUBLISHER_EDIT_FILE);
+  const id = openEdit(file);
   try {
-    const internal = (await call("GET", `/edits/${edit.id}/tracks/internal`)) as Track;
+    return await finish(id);
+  } finally {
+    rmSync(dirname(file), { recursive: true, force: true });
+  }
+}
+
+/**
+ * Sends a build the internal track holds to the closed test or production, in the open edit that already holds the
+ * listing. One commit sends both: a listing committed first would be in review, and Play would refuse the build's
+ * commit after it. The build replaces the target track's releases. Only a build testers already had moves; any other
+ * drops the edit, listing included.
+ */
+export async function moveBuild(call: PlayCall, editId: string, mode: "closed" | "production", versionCode: string, version: string): Promise<string> {
+  const target = MOVE_TRACKS[mode];
+  try {
+    const internal = (await call("GET", `/edits/${editId}/tracks/internal`)) as Track;
     if (holds(internal, versionCode)?.status !== "completed") {
       throw new Error(`Play's internal track holds no completed release with version code ${versionCode}; only a build testers already had moves.`);
     }
-    await call("PUT", `/edits/${edit.id}/tracks/${target}`, {
+    await call("PUT", `/edits/${editId}/tracks/${target}`, {
       track: target,
       releases: [{ name: version, versionCodes: [versionCode], status: "completed" }],
     });
   } catch (error) {
-    await call("DELETE", `/edits/${edit.id}`).catch(() => undefined);
+    await call("DELETE", `/edits/${editId}`).catch(() => undefined);
     throw error;
   }
-  await commitEdit(call, edit.id, `the move of version code ${versionCode} to the ${target} track`);
-  return `Play's ${target} track now offers version code ${versionCode} (${version}); Play reviews it before people get it.`;
+  await commitEdit(call, editId, `the listing and the move of version code ${versionCode} to the ${target} track`);
+  return `Play committed the listing and version code ${versionCode} (${version}) on its ${target} track together; Play reviews them before people get them.`;
 }
 
 async function main() {
@@ -391,17 +407,11 @@ async function main() {
     return say(await tagRelease({ ...env, PHONE_VERSION: env.ANDROID_VERSION }, fetch, "android-v"));
   }
   if (command === "commit") {
-    const what = { upload: "the upload", listing: "the listing" }[process.argv[3] ?? ""];
-    if (!what) throw new Error("Commit the upload or the listing.");
-    const file = resolve(PUBLISHER_EDIT_FILE);
-    const id = openEdit(file);
-    try {
-      await commitEdit(playCaller(await playToken(env.ANDROID_PUBLISHER_CREDENTIALS ?? "")), id, what);
-    } finally {
-      // The plugin reopens an edit its folder still names, so a later publish task opens a new one only without it.
-      rmSync(dirname(file), { recursive: true, force: true });
-    }
-    return say(`Play committed ${what} in edit ${id}.`);
+    if (process.argv[3] !== "upload") throw new Error("Commit the upload; a move commits the listing together with its build.");
+    return say(await finishOpenEdit(async (id) => {
+      await commitEdit(playCaller(await playToken(env.ANDROID_PUBLISHER_CREDENTIALS ?? "")), id, "the upload");
+      return `Play committed the upload in edit ${id}.`;
+    }));
   }
   const versionCode = env.VERSION_CODE ?? "";
   if (!/^[1-9]\d*$/.test(versionCode)) throw new Error("Missing VERSION_CODE.");
@@ -414,7 +424,8 @@ async function main() {
   if (command === "move") {
     const mode = env.MODE;
     if (mode !== "closed" && mode !== "production") throw new Error("Set MODE to closed or production.");
-    return say(await moveBuild(call, mode, versionCode, releaseVersion(env.ANDROID_VERSION ?? "")));
+    const version = releaseVersion(env.ANDROID_VERSION ?? "");
+    return say(await finishOpenEdit((id) => moveBuild(call, id, mode, versionCode, version)));
   }
   throw new Error("Use resolve, check-bundle, check-listing, commit, internal, move or tag.");
 }

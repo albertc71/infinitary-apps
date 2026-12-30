@@ -409,9 +409,12 @@ test("crew chip providers use muted UI type without renaming their models", asyn
   await expect(remove).toBeFocused();
   await pressKey(remove, "Enter");
   await expect(pill).toHaveCount(0);
-  const saved = await page.evaluate(() => window.infinitary.models.slots());
-  expect(saved.models.find((row) => `${row.provider}/${row.id}` === key)?.slots).toEqual(
-    model.slots.filter((slot) => slot !== level),
-  );
-  expect(saved.models.find((row) => `${row.provider}/${row.id}` === key)?.label).toBe(model.label);
+  const saved = async () =>
+    (await page.evaluate(() => window.infinitary.models.slots())).models.find(
+      (row) => `${row.provider}/${row.id}` === key,
+    );
+  await expect
+    .poll(async () => (await saved())?.slots)
+    .toEqual(model.slots.filter((slot) => slot !== level));
+  expect((await saved())?.label).toBe(model.label);
 });

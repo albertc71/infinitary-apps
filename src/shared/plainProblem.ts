@@ -6,6 +6,7 @@ import {
 } from "./authFailure";
 import { CLAUDE_ACCESS_REFUSED_LINE, type ClaudeAccessSource } from "./claudeAccess";
 import { type ReplyRefused, replyRefusedOf, replyRuleSaid } from "./customReplyRules";
+import { addressRefusalHost, refusedSignedOut } from "./gitRefusals";
 import { type HoldKind, holdNamedIn } from "./holds";
 import { formatTime } from "./i18n/format";
 import { englishOf, type Said, type SaidPart, said, saidPart } from "./i18n/said.ts";
@@ -132,6 +133,18 @@ export type TypedFailure = {
    */
   contextOverflow?: true;
   /**
+   * Beside `contextOverflow`: the limit came again in the one fresh
+   * conversation the first one opened, so the crewmate stopped, and only
+   * what wakes it next opens a new conversation (`TaskRuntime.contextSpent`).
+   */
+  conversationSpent?: true;
+  /**
+   * Beside `contextOverflow`: the model's window cannot hold the crewmate's
+   * instructions, tools and output limit (`turn_failed`'s `windowTooSmall`),
+   * so no new conversation is opened and only a larger-window model helps.
+   */
+  windowTooSmall?: true;
+  /**
    * The system had no room to start the crewmate's client for now
    * (`ClientStartShortage`): no model read its words, and the app tries again.
    */
@@ -190,6 +203,13 @@ const GIT_RULES: readonly WordedRule[] = [
       answered("50[234]").test(error),
     line: HOST_UNREACHED_LINE,
   },
+  // Before git's own line, which follows these words and reads as a refused sign-in.
+  {
+    test: (error) => addressRefusalHost(error) !== undefined,
+    line: (error) =>
+      saidPart("settleProblemAddressRefused", { host: addressRefusalHost(error) ?? "" }),
+  },
+  { test: refusedSignedOut, line: saidPart("settleProblemNotSignedIn") },
   {
     test: (error) =>
       /could not read (?:Username|Password) for '|Authentication failed for '|Permission denied \(publickey\)|gh auth login|HTTP 401: Bad credentials/.test(
@@ -509,8 +529,6 @@ const CUT_OFF_LINES: Record<CutOffClass, string> = {
   refused: PLAIN_PROBLEM_FALLBACK,
 };
 
-const WORD_RULES = RULES.filter((rule) => !rule.readsClass);
-
 /** The plain line for a raw error, or the fallback; a typed failure by its class. */
 export function plainProblem(error: string | undefined, typed?: TypedFailure): string {
   const line = plainProblemSaid(error, typed);
@@ -536,8 +554,9 @@ export function plainProblemSaid(
   if (typed?.cutOff) return CUT_OFF_LINES[typed.cutOff.class];
   const raw = error?.trim() ?? "";
   if (!raw) return PLAIN_PROBLEM_FALLBACK;
-  const rules = typed ? WORD_RULES : RULES;
-  const line = rules.find((rule) => rule.test(raw))?.line ?? PLAIN_PROBLEM_FALLBACK;
+  const line =
+    RULES.find((rule) => !(typed && rule.readsClass) && rule.test(raw))?.line ??
+    PLAIN_PROBLEM_FALLBACK;
   return typeof line === "function" ? line(raw) : line;
 }
 
@@ -590,7 +609,10 @@ const MODEL_REFUSAL =
  * reads as the provider refusing the crewmate's request, which the app retries
  * on its own (INF-3714), and so does a model's typed refusal of the
  * conversation; and the model's context limit says the crewmate goes on in
- * a new conversation, since its full one is never prompted again. Only a
+ * a new conversation, since its full one is never prompted again, or, when
+ * the limit came again in that new one, that it stopped and what it is sent
+ * next starts another (`conversationSpent`), or, for a window that cannot
+ * hold any conversation, that it needs a larger one (`windowTooSmall`). Only a
  * crewmate's turn reads it: the first mate's own failure, which keeps its
  * full conversation after a second overflow, and a forge's answer keep
  * `plainProblem`'s words.
@@ -607,7 +629,12 @@ export function crewProblemSaid(
 ): string | SaidPart {
   // Many providers word the limit in ways no rule below names (Pi's
   // `isContextOverflow` reads dozens), and a 400 beside them would read as a refusal.
-  if (typed?.contextOverflow) return CREW_CONVERSATION_FULL_LINE;
+  if (typed?.contextOverflow)
+    return typed.windowTooSmall
+      ? saidPart("feedProblemCrewWindowTooSmall")
+      : typed.conversationSpent
+        ? saidPart("feedProblemCrewConversationStopped")
+        : CREW_CONVERSATION_FULL_LINE;
   if (typed?.startShortage) return saidPart("feedProblemClientStartShortage");
   if (typed?.refused && !typed.cutOff && !typed.bypassWithheld) return PROVIDER_REFUSED_LINE;
   const line = plainProblemSaid(error, typed);
@@ -776,6 +803,9 @@ export function typedFailureOf(
     ...typed,
     ...(replyRefused ? { replyRefused } : {}),
     ...(data.contextOverflow === true ? { contextOverflow: true as const } : {}),
+    ...(data.windowTooSmall === true ? { windowTooSmall: true as const } : {}),
+    // The full conversation's resume token, which `TaskTurns.conversationFull` compares.
+    ...(typeof data.conversationSpent === "string" ? { conversationSpent: true as const } : {}),
     ...(data.startShortage === true ? { startShortage: true as const } : {}),
   };
 }

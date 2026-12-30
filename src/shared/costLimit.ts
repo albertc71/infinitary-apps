@@ -64,10 +64,6 @@ export function raisedLimit(limit: number, step: number, spent: number): number 
   return next;
 }
 
-export function costHoldTitle(handle: string, limit: number): string {
-  return `${handle} passed its ${formatUsd(limit)} limit`;
-}
-
 /** How far back the app's row counts the tasks its limit would have asked about. */
 export const RECENT_COST_DAYS = 30;
 

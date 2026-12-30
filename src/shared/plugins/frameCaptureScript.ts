@@ -219,7 +219,8 @@ export const FRAME_CAPTURE_SCRIPT = `  var capture = { tracks: new WeakMap(), as
         });
       };
     });
-    method(Permissions.prototype, "query", function (own) {
+    // Android's System WebView 124 has the calls above and no Permissions. Naming it there would throw, end the bridge and leave every body undrawn.
+    if (typeof Permissions === "function") method(Permissions.prototype, "query", function (own) {
       return function query(descriptor) {
         var name = descriptor && descriptor.name;
         var asked = call(own, this, arguments);

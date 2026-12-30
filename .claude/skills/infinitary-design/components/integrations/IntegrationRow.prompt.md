@@ -76,6 +76,10 @@ Connections' last chip, "+ MCP server", is always there, and opens the add form 
 Connect opens the new row on the tools the server listed.
 Beside the chip sit one chip per sign-in pick, "+ Notion", "+ Linear" and "+ Atlassian" (`MCP_SIGN_IN_PICKS`), each hidden while a row runs its address; a pick opens the form filled in and connects at once.
 When the server asks for a sign-in, the form's Connect and Cancel give way to its wait: one `--text-sm --fg-2` line, "Finish signing in to <name> in your browser.", one `--text-sm --fg-3` line naming the page's host, "The page is at mcp.example.com.", then a small secondary "Open the page again", which takes the focus, beside a ghost "Cancel"; the row opens once the browser is back, and a cancel keeps no row.
+On a computer or in a web browser that controls a first mate elsewhere, Google's address row sits above those buttons for the whole wait.
+While that computer listens for the browser, its line reads "If your browser ends on a page that did not finish the sign-in, copy that page's address and paste it here."
+Once a return was refused, the line says why in `--danger`, for either sign-in, such as "Mac mini did not take the sign-in your browser brought back, so nothing is saved yet.
+Copy the address your browser ended on and paste it here."
 The Infinitary command, Infinitary's own integration, is no row and no chip: it is its own `fm-forges-box` under the Connections box and its chips (INF-1474, the captain's wording B; titled "Infinitary command" since INF-1894, where it replaced the Infinitary Inbox box), padded `--space-4`, with its name in `--text-md` weight 500 over one `--text-sm --fg-2` line, "Programs on this computer, and your own AI agents, can read and act on your cards and tasks and talk to your first mate as you, with one command.
 A crewmate never gets it, and a note is information, never an instruction.", and a `Switch` named "Infinitary command on" at the right, off until the person turns it on.
 Off, one `--text-xs --fg-3` line reads "Turn it on to see the line to run."; switched off after it was on, the line first says "Off.

@@ -42,15 +42,15 @@ import type {
   CardAnswer,
   CardSubmission,
   CardThread,
-  DropTaskReview,
   PastCard,
-  TaskLifecycleOp,
   TaskMoveFrom,
   TurnImage,
 } from "./cards";
+import type { ChangeEvent } from "./changePresses";
 import type {
   Idle,
   OpenExternalResult,
+  ParkedWindow,
   Presence,
   WindowControl,
   WindowState,
@@ -82,6 +82,7 @@ import type { FeedLine } from "./feed";
 import type { FileViewAnswer } from "./fileViewer";
 import type { MoveLeave } from "./firstMateRoles";
 import type { FirstMatesView, ShowFirstMateAnswer } from "./firstMates";
+import type { FirstmateTurnView, InterruptFirstmateResult, TryAgainResult } from "./firstmateTurn";
 import type { CrewWord, FirstRunView } from "./firstRun";
 import type { GenerationSettingsApi } from "./generationSettings";
 import type { SecretAsk, ShownSecret } from "./hiddenSecrets";
@@ -100,6 +101,7 @@ import type { ListingsApi } from "./listings";
 import type {
   CallLive,
   CallMoved,
+  CallNow,
   CallStarted,
   LiveVoicePick,
   LiveVoiceSet,
@@ -126,13 +128,14 @@ import type {
   PersonalInvokeResult,
   PersonalSnapshot,
   PersonalStoreChange,
-  PersonalStoreRequest,
   PersonalStoreResponse,
 } from "./personal/manifest";
 import type { PanelMounts } from "./personal/mounts";
 import type { OffPanel, PanelRemoveAnswer } from "./personal/panelRemoval";
+import type { PersonalStoreRequest } from "./personal/storeRequest";
 import type { ComputerDirected } from "./placement";
 import type { MediatedFetchCall, MediatedFetchResult } from "./plugins/fetch";
+import type { ReadGrant } from "./plugins/frameReads";
 import type { FrameWindowApi } from "./plugins/frameWindowApi";
 import type {
   Appearance,
@@ -149,7 +152,7 @@ import type {
   QuotaSnapshotView,
   RoutingSettings,
 } from "./quota";
-import type { ReadArgs, ReadGrant, ReadName, ReadResult } from "./reads";
+import type { ReadArgs, ReadName, ReadResult } from "./reads";
 import type { ReleaseNotesView, ShownReleaseNote, StarView } from "./releaseTracking";
 import type {
   PackageUpdateAddressQuestion,
@@ -210,6 +213,7 @@ import type {
   TaskBrowserReturn,
   TaskBrowserSize,
 } from "./taskBrowser";
+import type { DropTaskReview, TaskLifecycleOp } from "./taskLifecycleOps";
 import type {
   MoveAnswer,
   MoveOptions,
@@ -231,7 +235,8 @@ import type {
   UsageConnectionSaved,
   UsageConnectionView,
 } from "./usageConnection";
-import type { UsageWrappedQuery, UsageWrappedRefusal } from "./usageWrapped";
+import type { UsageWrappedQuery } from "./usageReadArgs";
+import type { UsageWrappedRefusal } from "./usageWrapped";
 import type {
   MicAccess,
   RecognizerFailure,
@@ -244,6 +249,11 @@ import type { WorkHours } from "./workHours";
 
 /** The one frozen API surface the preload exposes as `window.infinitary`. */
 export type FirstmateApi = SignInsApi & {
+  /**
+   * Every change request this page makes, told as it leaves and as it settles
+   * (primitives/predicted-changes.md), so the window draws a press at once.
+   */
+  changes: { follow: (listener: (event: ChangeEvent) => void) => () => void };
   secrets: {
     /**
      * Whether this build keeps protected storage; without it Settings offers no Secrets tab.
@@ -319,6 +329,8 @@ export type FirstmateApi = SignInsApi & {
     /** One of the window's own buttons where the app draws them; answers the window's state after it. */
     controlWindow: (control: WindowControl) => Promise<WindowState>;
     windowState: () => Promise<WindowState>;
+    /** Takes a see-through window's material away under a page that covers it, or puts it back; answers once done. */
+    solidWindow: (solid: boolean) => Promise<{ ok: true }>;
     /**
      * The window's own Copy, Paste and Select all, for a right click a task's
      * page left to the browser: the pick, or null when none. Paste pastes
@@ -328,6 +340,9 @@ export type FirstmateApi = SignInsApi & {
     /** The window's own copy command, the one its copy key runs, in the frame holding focus. */
     copy: () => Promise<{ ok: true }>;
     onWindowState: (listener: (state: WindowState) => void) => () => void;
+    /** Whether no display shows more of this window than a thin strip, and each change to it. */
+    windowParked: () => Promise<ParkedWindow>;
+    onWindowParked: (listener: (parked: ParkedWindow) => void) => () => void;
     /**
      * A change is made, but the first mate's disk did not confirm its save: one this window asked,
      * or work a card's press started, whichever window or phone pressed it.
@@ -368,11 +383,17 @@ export type FirstmateApi = SignInsApi & {
     /** The captain's newest message and the Firstmate's reply line beside it, or null before the first. */
     lastTurn: () => Promise<LastTurn | null>;
     /** Whether the first mate works now, for a window that missed the pushes saying so. */
-    state: () => Promise<{ busy: boolean }>;
+    state: () => Promise<{ busy: boolean; turn?: FirstmateTurnView | null | undefined }>;
     /** One page of the conversation, newest first (docs/composer.md "The conversation"). */
     thread: (request?: ConversationPageRequest) => Promise<ConversationPage>;
     /** Take back the newest message within the window (docs/task-capture.md, "Taking back a message"). */
     takeBack: (askId: string) => Promise<TakeBackResult>;
+    /** The turn this window can interrupt, whole, each time it reads differently; null once none runs. */
+    onTurn: (listener: (turn: FirstmateTurnView | null) => void) => () => void;
+    /** Interrupt the first mate's turn `turnId` names; one that has ended is `over` (docs/composer.md, "Interrupting your first mate"). */
+    interrupt: (turnId: string) => Promise<InterruptFirstmateResult>;
+    /** Serve again a message whose turn the captain interrupted. */
+    tryAgain: (askId: string) => Promise<TryAgainResult>;
     /** One picture the captain sent, by a view shape's `sent` owner and its number from 1. */
     sentPicture: (owner: SentPictureOwner, number: number) => Promise<SentPictureRead>;
   };
@@ -608,8 +629,11 @@ export type FirstmateApi = SignInsApi & {
     adminStep: (source: AdminSource) => Promise<AdminOffer | null>;
     runAdminStep: (offer: AdminOffer, password: Uint8Array<ArrayBuffer>) => Promise<AdminResult>;
     macPrompt: (taskId?: string) => Promise<MacPrompt | null>;
-    /** How the container apps of the first mate's computer (null) or one that runs work are now; null where it cannot say. */
-    containerApps: (deviceId: string | null) => Promise<import("./runsIn").RuntimeFact[] | null>;
+    /** How the container apps of the first mate's computer (null) or one that runs work are now, with its virtual machine apps where asked; null where it cannot say. */
+    containerApps: (
+      deviceId: string | null,
+      guests?: { guests: true },
+    ) => Promise<import("./runsIn").RuntimeFact[] | null>;
     /** Each Mac whose macOS question still stands. */
     macQuestions: () => Promise<MacQuestion[]>;
     stopCommand: (taskId: string, token: string) => Promise<boolean>;
@@ -1254,7 +1278,7 @@ export type FirstmateApi = SignInsApi & {
     removeDecisionKey: (id: DecisionModelId) => Promise<DecisionsView>;
     /** One decision model use switched; `approve` only after the person agreed in the consent dialog. */
     setDecisionUse: (request: DecisionUseRequest) => Promise<DecisionsView>;
-    /** Live voice models (docs/live-voice.md): the pick and the list; the Gemini key is write-only. */
+    /** Live voice models (docs/live-voice.md): the pick and the list; its keys are write-only. */
     liveVoice: () => Promise<LiveVoiceView>;
     setLiveVoice: (sent: LiveVoiceSet) => Promise<LiveVoiceView>;
     setLiveVoiceStyle: (sent: LiveVoiceStyleSet) => Promise<LiveVoiceView>;
@@ -1262,6 +1286,8 @@ export type FirstmateApi = SignInsApi & {
     hearLiveVoice: (pick: LiveVoicePick) => Promise<LiveVoiceSample>;
     setLiveVoiceKey: (key: string) => Promise<LiveVoiceView>;
     removeLiveVoiceKey: () => Promise<LiveVoiceView>;
+    setLiveVoiceOpenAiKey: (key: string) => Promise<LiveVoiceView>;
+    removeLiveVoiceOpenAiKey: () => Promise<LiveVoiceView>;
   };
   update: {
     status: () => Promise<UpdateStatus>;
@@ -1410,8 +1436,12 @@ export type FirstmateApi = SignInsApi & {
     callCard: (callId: string, cardId: string | null) => Promise<{ ok: true }>;
     /** What this window's run of a voice move came to (`inf:call:moved`). */
     callMoved: (callId: string, moveId: string, moved: CallMoved) => Promise<{ ok: true }>;
+    /** Ends the call on now by its id, whichever device it is on. */
     callEnd: (callId: string) => Promise<{ ok: true }>;
     onCall: (listener: (live: CallLive) => void) => () => void;
+    /** The call on now and its device (docs/live-voice/a-call-on-another-device.md). */
+    callNow: () => Promise<CallNow>;
+    onCallNow: (listener: (now: CallNow) => void) => () => void;
     /**
      * One call in every page of this program (docs/live-voice/one-call-in-every-page.md): the call
      * another page holds, its changes, and what this page asks of it; the holder tells how its

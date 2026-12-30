@@ -22,7 +22,8 @@ export function AutomationNotes({ rule }: { rule: AutomationRule }) {
   const [standing, setStanding] = useState<NotesPage | undefined>(undefined);
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  // The press the page waits on.
+  const [busy, setBusy] = useState<"save" | "clear" | null>(null);
   // Whether any version was ever saved, a cleared one included: Earlier versions shows then.
   const [saved, setSaved] = useState(false);
   // A crewmate's newer page replaces the field unless the captain is editing it.
@@ -54,8 +55,8 @@ export function AutomationNotes({ rule }: { rule: AutomationRule }) {
   );
   const over = text.trim().length > RULE_NOTES_MAX_CHARS;
   const changed = text.trim() !== (standing?.text ?? "");
-  const save = async (next: string) => {
-    setBusy(true);
+  const save = async (next: string, press: "save" | "clear") => {
+    setBusy(press);
     setError(null);
     try {
       const version = await window.infinitary.automation.saveNotes(rule.id, next);
@@ -66,7 +67,7 @@ export function AutomationNotes({ rule }: { rule: AutomationRule }) {
     } catch (caught) {
       setError(messageOf(caught));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
   return (
@@ -96,8 +97,9 @@ export function AutomationNotes({ rule }: { rule: AutomationRule }) {
           <Button
             type="button"
             variant="secondary"
-            disabled={busy || over || !changed}
-            onClick={() => void save(text)}
+            disabled={busy !== null || over || !changed}
+            pending={busy === "save"}
+            onClick={() => void save(text, "save")}
             data-automation-notes-save
           >
             {m.settingsAutomationNotesSave()}
@@ -106,8 +108,9 @@ export function AutomationNotes({ rule }: { rule: AutomationRule }) {
             <Button
               type="button"
               variant="ghost"
-              disabled={busy}
-              onClick={() => void save("")}
+              disabled={busy !== null}
+              pending={busy === "clear"}
+              onClick={() => void save("", "clear")}
               data-automation-notes-clear
             >
               {m.settingsAutomationNotesClear()}

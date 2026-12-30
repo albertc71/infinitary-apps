@@ -21,6 +21,8 @@ import {
   moveShare,
   type RecordFile,
 } from "@shared/homeMove";
+import { setCurrentLanguage } from "@shared/i18n/current";
+import { loadLanguage } from "@shared/i18n/load";
 import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { moveOutOfReach } from "@shared/recordBar";
 import Database from "better-sqlite3";
@@ -45,6 +47,7 @@ import type { CoreEventSink } from "../events";
 import { TASK_SEARCH_FILE } from "../paths";
 import { openDatabase } from "../storage/db";
 import { keptJobsAt, keptJobsFile, readKeptJobs } from "../tasks/keptJobs";
+import { KEPT_INDEX_DIR, KEPT_LEFTOVERS_FILE, keepLeftovers } from "../tasks/leftBehind";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { stopsFile, taskStopsCommand } from "../tasks/taskStops";
@@ -410,6 +413,56 @@ describe("moving the first mate to a computer that runs work", () => {
     );
   });
 
+  it("words the list in the language the old home speaks", async () => {
+    const old = oldHome();
+    const { outgoing } = move(old, destination(), {
+      appVersion: "0.8.0-alpha.599",
+      providers: () => [
+        { id: "claude", name: "Claude" },
+        { id: "openai-codex", name: "Codex" },
+      ],
+      secretsKept: () => true,
+      integrationsSignedIn: () => [{ name: "Slack" }, { name: "Notion" }],
+      localTasks: async () => [
+        {
+          id: "task-1",
+          handle: 'INF-1 "Fix the footer"',
+          movable: false,
+          refusal: 'INF-1 "Fix the footer" kann nicht umziehen: Ihre Prüfungen laufen.',
+        },
+        { id: "task-2", handle: 'INF-2 "Fix the header"', movable: true },
+      ],
+    });
+    writeFileSync(join(old.project, "draft.md"), "not committed\n");
+    await loadLanguage("de");
+    setCurrentLanguage("de");
+    onTestFinished(() => setCurrentLanguage("en"));
+    const gaps = Object.fromEntries(
+      (await outgoing.ready("mini")).gaps.map((gap) => [gap.id, gap.text]),
+    );
+    expect(gaps.version).toBe(
+      `Auf Mac mini läuft Infinitary ${VERSION} und auf diesem Computer 0.8.0-alpha.599. Bring zuerst beide auf dieselbe Version.`,
+    );
+    expect(gaps["task-task-1"]).toBe(
+      'INF-1 "Fix the footer" kann nicht umziehen: Ihre Prüfungen laufen. Lass sie fertig werden oder stoppe sie, bevor du deinen ersten Offizier umziehst.',
+    );
+    expect(gaps.tasks).toBe(
+      "Eine gestartete Aufgabe zieht zuerst auf Mac mini um und behält ihren Schlüssel, ihren Branch, ihre Dateien und ihr Protokoll.",
+    );
+    expect(gaps["sign-ins"]).toBe(
+      "Du meldest dich auf Mac mini erneut bei Claude und Codex an. Der Umzug kopiert keine Anmeldung, und dein erster Offizier fragt dich dort nach jeder einzelnen.",
+    );
+    expect(gaps.secrets).toBe(
+      "Deine Geheimnisse bleiben auf diesem Computer, versiegelt mit seinem eigenen Schlüsselbund. Füge sie nach dem Umzug auf Mac mini erneut hinzu.",
+    );
+    expect(gaps.integrations).toBe(
+      "Slack und Notion sind nur auf diesem Computer angemeldet. Verbinde sie nach dem Umzug auf Mac mini erneut.",
+    );
+    expect(gaps["uncommitted-r1"]).toBe(
+      `${old.project} hat Änderungen, die nicht committet sind. Der Umzug nimmt jeden Commit und jeden Branch mit und lässt diese Änderungen im Ordner auf diesem Computer.`,
+    );
+  });
+
   it("names each gap on the destination before the click, and refuses to start while one blocks", async () => {
     const old = oldHome();
     const to = destination();
@@ -684,6 +737,59 @@ describe("moving the first mate to a computer that runs work", () => {
       expect(await finished(progress)).toMatchObject({ stage: "failed" });
       expect(jobs.list()).toEqual(before);
       expect(readKeptJobs(keptJobsFile(join(old.userData, "crewmates")))).toEqual(before);
+    });
+
+    // A stop or program the old home's close could not stop is named under the old home, not the
+    // new one: its list stays on the computer that holds the leftovers, and so do its reports.
+    it("keeps what its closes could not stop off the record, and names their reports under the entry it made", async () => {
+      const { old, jobs } = keeping();
+      const task = join(old.userData, "crewmates", "task-2");
+      keepLeftovers(
+        task,
+        [
+          {
+            stop: { id: "s1", label: "the scratch machine", command: "tart stop scratch", at: 1 },
+            outcome: { label: "the scratch machine", outcome: "failed", exitCode: 1 },
+          },
+        ],
+        [],
+      );
+      const to = destination();
+      const moved: [string | null, string | null][] = [];
+      const { outgoing, progress } = move(old, to, {
+        keptJobs: jobs,
+        moveLeftoverNotes: (from, into) => moved.push([from, into]),
+      });
+      expect((await outgoing.start("mini")).ok).toBe(true);
+      expect(await finished(progress)).toMatchObject({ stage: "moved" });
+      expect(moved).toEqual([[null, "old-home"]]);
+      expect(existsSync(join(task, KEPT_LEFTOVERS_FILE))).toBe(true);
+      const arrived = join(to.homeData, "crewmates");
+      expect(existsSync(join(arrived, "task-2", KEPT_LEFTOVERS_FILE))).toBe(false);
+      expect(existsSync(join(arrived, KEPT_INDEX_DIR, "task-2"))).toBe(false);
+    });
+
+    it("names the reports its own again once the destination undid an arrive that failed after the stop", async () => {
+      const { old, jobs } = keeping();
+      const to = destination(async () => {
+        throw new Error("The disk there is full.");
+      });
+      const moved: [string | null, string | null][] = [];
+      const { outgoing, progress, handOvers } = move(old, to, {
+        keptJobs: jobs,
+        moveLeftoverNotes: (from, into) => {
+          moved.push([from, into]);
+          if (from !== null) throw new Error("SQLITE_BUSY: database is locked");
+        },
+      });
+      await outgoing.start("mini");
+      expect(await finished(progress)).toMatchObject({ stage: "failed" });
+      expect(moved).toEqual([
+        [null, "old-home"],
+        ["old-home", null],
+      ]);
+      // A list that cannot be written does not stop the undo.
+      expect(handOvers).toEqual([null]);
     });
 
     it("still takes its entry back and starts the first mate here again when the list of kept jobs cannot be written", async () => {

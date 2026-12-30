@@ -67,11 +67,9 @@ export function MenuCascade({
     onCloseRef.current();
   }, []);
 
+  // The place stays, so a closing panel fades where it stands.
   useEffect(() => {
-    if (!open) {
-      setOpened(null);
-      setPlace(null);
-    }
+    if (!open) setOpened(null);
   }, [open]);
 
   const placeFirst = useCallback(() => {

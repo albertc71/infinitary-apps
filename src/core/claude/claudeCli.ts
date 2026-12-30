@@ -10,7 +10,7 @@ import { hostEnv, loginPathCapture } from "../hostEnv";
 import { unpackedAsarPath } from "../plainFs";
 import { hostPlatform, hostPlatformProfile } from "../platform";
 import { homeFolders } from "../userBin";
-import { readClaudeNetwork, withClaudeNetwork, withoutProxyAddresses } from "./claudeNetwork";
+import { readClaudePersonEnv, withClaudePersonEnv, withoutProxyAddresses } from "./claudePersonEnv";
 import { isDefaultClaudeConfigDir } from "./claudeQuota";
 
 /**
@@ -321,17 +321,19 @@ function readSdkManifestVersion(): string | undefined {
 
 export type ReadClientVersion = (executable: string) => Promise<string | undefined>;
 
-export const readClaudeClientVersion: ReadClientVersion = (executable) =>
-  new Promise((resolve) => {
+export const readClaudeClientVersion: ReadClientVersion = async (executable) => {
+  const env = withClaudePersonEnv(claudeEnvFor(), await readClaudePersonEnv());
+  return new Promise((resolve) => {
     execFile(
       executable,
       ["--version"],
-      { timeout: VERSION_TIMEOUT_MS, env: claudeEnvFor(), windowsHide: true },
+      { timeout: VERSION_TIMEOUT_MS, env, windowsHide: true },
       (error, stdout) => {
         resolve(error ? undefined : parseClaudeVersion(String(stdout)));
       },
     );
   });
+};
 
 /**
  * The installed client's version, read once per build of the binary: the
@@ -521,9 +523,9 @@ export const NO_BROWSER = "/usr/bin/true";
 export const runClaude: RunClaude = async (args, configDir, options = {}) => {
   const executable = resolveClaudeExecutable();
   if (!executable) throw new Error(CLAUDE_CLIENT_MISSING_TEXT);
-  const clientEnv = withClaudeNetwork(
+  const clientEnv = withClaudePersonEnv(
     claudeEnvFor(hostEnv(), configDir),
-    await readClaudeNetwork(),
+    await readClaudePersonEnv(),
   );
   const env = withoutAwsEnvironment({ ...clientEnv, ...options.env });
   const shown = withoutProxyAddresses(env);

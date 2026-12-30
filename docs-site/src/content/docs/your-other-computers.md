@@ -305,6 +305,7 @@ When the other computer is back, it stops working on the task and saves its unme
 
 A crewmate can copy a file from another of your computers into its task, to read it.
 It only reads: nothing is written onto another computer.
+A crewmate that runs as another user on the computer where your first mate lives copies files only from that computer, and asks your first mate for one on any other.
 Each copy adds one line to the task's Activity, naming the file and the computer it came from.
 
 ## Move your first mate
@@ -372,7 +373,7 @@ If a newer copy is in reach, the computer you are using brings it in first.
 
 1. Press **Take over**.
 2. Press **Take over** again to confirm, or **Stay** to keep things as they are.
-3. On a Mac, confirm with Touch ID or your password; on a Windows PC, with Windows Hello or your Windows password.
+3. On a Mac, confirm with Touch ID or your password; on a Windows PC, with Windows Hello or your Windows password; on Linux, with your password.
 
 Your first mate then starts on the computer you are using, which now runs your first mate.
 Your other computers and your phone find it there by themselves, with no new link.

@@ -170,6 +170,8 @@ Auf der Seite des Projekts in **Einstellungen → Projekte** legt **Läuft in** 
 In einem Container erreichen Befehle das Netzwerk sowie die eigene Kopie und die Ordner der Aufgabe, nicht die anderen Dateien deines Computers.
 Installiere die Container-App selbst und lass sie auf jedem Computer laufen, der Aufgaben des Projekts ausführt, sonst starten diese Aufgaben nicht.
 Antigravity führt seine Befehle auf dem Computer selbst aus und übernimmt deshalb in einem solchen Projekt keine Aufgaben.
+Auf einem Mac mit Apple Chip bietet die Liste auch eine virtuelle Maschine mit Linux oder macOS auf **Tart** an, das du selbst installierst. Die mit macOS bringt Xcode mit.
+Die erste virtuelle Maschine eines Computers lädt ihr System, oft Dutzende Gigabyte, und macOS lässt auf einem Mac höchstens zwei virtuelle Maschinen mit macOS gleichzeitig laufen.
 Eine bereits gestartete Aufgabe bleibt, wo sie ist, wenn du das änderst.
 
 ## Auf ein Projekt konzentrieren {#focus-on-one-project}
@@ -228,6 +230,7 @@ Ein Projekt, das nur auf dem Computer liegt, auf dem dein erster Offizier lebt, 
 Wenn eine Änderung bereit ist, bringt dir ihr Crewmitglied eine Karte zum Zusammenführen.
 Die Schaltfläche der Karte sagt, was sie tut, etwa **Pull Request zusammenführen**, **Branch zusammenführen** oder **Im nächsten Bündel zusammenführen**.
 Laufen die Überprüfungen noch, steht auf der Schaltfläche **Zusammenführen, sobald die Überprüfungen erfolgreich sind**, und Infinitary führt zusammen, sobald sie erfolgreich waren.
+Auf GitHub zählen für einen Pull Request die Workflow-Läufe, die er selbst gestartet hat, und die, die ein Push auf seinen eigenen Branch gestartet hat; ein von Hand oder nach Zeitplan gestarteter Lauf hält das Zusammenführen des Pull Requests weder auf noch gibt er es frei.
 
 Bei einem Projekt mit gebündelten Pull Requests lässt dich das Panel **Bündel** seine Bündel von Hand steuern, und dein erster Offizier tut dasselbe, wenn du ihn darum bittest.
 **Jetzt starten** startet das wartende Bündel, bevor die Wartezeit zwischen Bündeln endet.

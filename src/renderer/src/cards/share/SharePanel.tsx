@@ -16,12 +16,12 @@ import * as m from "@shared/i18n/messages.generated";
 import { FRAME_BRIDGE_VERSION, frameMessageSchema } from "@shared/plugins/bridge";
 import { FRAME_SANDBOX, SRCDOC_FRAME_CSP } from "@shared/plugins/containment";
 import { buildFrameDocument } from "@shared/plugins/frameDocument";
-import { SHARED_NAME_MAX } from "@shared/share/sharedCard";
+import { SHARED_NAME_MAX } from "@shared/share/noteLimits";
 import type React from "react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useShellStore } from "../../app/store";
-import { Button, Input, Switch } from "../../design";
+import { Button, Input, NamesFold, Switch } from "../../design";
 import { useModalKeys } from "../../design/core/modalKeys";
 import { postToFrame } from "../../plugins/frames/postToFrame";
 import { cardStylesheet } from "../prototypeSrcdoc";
@@ -474,7 +474,7 @@ export function SharePanel({ cardId, onClose }: { cardId: string; onClose: () =>
               <h3 style={HEADING}>{m.cardShareStaysHeading()}</h3>
               <p style={QUIET}>{m.cardShareStays()}</p>
               {preview.files.length > 0 ? (
-                <p style={QUIET}>{m.cardShareStaysFiles({ names: preview.files.join(", ") })}</p>
+                <NamesFold label={m.cardShareStaysFiles()} names={preview.files} />
               ) : null}
               {preview.recordings ? <p style={QUIET}>{m.cardShareStaysRecordings()}</p> : null}
             </section>

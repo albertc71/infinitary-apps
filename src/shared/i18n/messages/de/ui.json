@@ -7,6 +7,8 @@
   "uiCallMute": "Stummschalten",
   "uiCallMuted": "Stumm",
   "uiCallMutedKey": "Stumm · rechte {key} öffnet das Mikrofon",
+  "uiCallOtherDevice": "Auf {device} läuft ein Anruf",
+  "uiCallOtherDeviceUnnamed": "Auf einem anderen Gerät läuft ein Anruf",
   "uiCallSpoken": "In einem Anruf gesagt",
   "uiCallStart": "Deinen ersten Offizier anrufen",
   "uiCallUnmute": "Stummschaltung aufheben",
@@ -110,6 +112,16 @@
   "uiLogReaderUnreachable": "Dieses Log konnte nicht gelesen werden. Versuche es erneut, wenn dein Computer erreichbar ist.",
   "uiLogReaderUnreadable": "Dieses Log konnte nicht gelesen werden. Dein Computer bewahrt es möglicherweise nicht mehr auf.",
   "uiLogReaderUntitled": "Karten-Log",
+  "uiNamesMore": {
+    "plural": "count",
+    "one": "{count} weitere",
+    "other": "{count} weitere"
+  },
+  "uiNamesShowAll": {
+    "plural": "count",
+    "one": "Alle {count} anzeigen",
+    "other": "Alle {count} anzeigen"
+  },
   "uiPercentLeft": "{percent} % übrig",
   "uiPictureViewerActualSize": "Originalgröße",
   "uiPictureViewerClose": "Betrachter schließen",

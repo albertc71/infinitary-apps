@@ -156,18 +156,6 @@ export function useUseOnProjects(): readonly (UseOnProject & { archived: boolean
   return projects;
 }
 
-/**
- * The save one account's picker sends: the write's own refusal rejects, so
- * the picker stays open with its words, and `reread` reads the account
- * list again only once the write is saved.
- */
-export function savingUseOn(
-  write: (projects: string[] | null) => Promise<unknown>,
-  reread: () => Promise<unknown>,
-): UseOnOffer["onSave"] {
-  return (projects) => write(projects).then(reread);
-}
-
 /** The projects one account's picker lists: the open ones and any archived one it names. */
 export function choicesForUseOn(
   projects: readonly (UseOnProject & { archived: boolean })[],

@@ -446,7 +446,7 @@ A line short of disk space carries the same "Look for space to free" as the Read
 A sign-ins gap carries one small secondary "Sign in to Claude there" per missing provider or project host, which opens Subscriptions or Integrations with that computer's sign-in already started.
 
 **Taking over** (INF-4207 piece 8).
-On a Mac or Windows PC whose Can run your first mate is on, while the computer that runs it is out of reach, Controlling (`RemoteControl.prompt.md`) adds a section under its own row, labeled "Take over" like any section.
+On a computer whose Can run your first mate is on, while the computer that runs it is out of reach, Controlling (`RemoteControl.prompt.md`) adds a section under its own row, labeled "Take over" like any section.
 One whose Can control is off shows the same section alone, centred at the foot of its window and under the work notice when both show, once its own work says that computer is out of its reach.
 One `--fg-2` sentence says "This computer can run your first mate and keeps a copy of its record, from 9:05.
 It can take over while MacBook Pro is out of reach."
@@ -455,8 +455,8 @@ Under it, one `--text-sm --fg-2` line per other copy as that computer last said 
 A secondary "Take over" ends the row; while that computer never said what taking over needs, it is disabled under a line saying to update Infinitary there first.
 The click asks in place, like Leave: "Run your first mate on this computer instead?
 It starts here from this copy, after Touch ID or your password." and "If MacBook Pro comes back, it stops running your first mate and keeps a copy instead.", with a ghost "Stay", focused so Enter never takes over, and a danger "Take over".
-On a Windows PC the question ends "after Windows Hello or your Windows password." instead.
-The danger button then asks Touch ID or the password, or on a Windows PC Windows Hello, or the Windows password where Hello is off; while the work starts the first mate it reads "Taking over…", and a refusal reads in place as a status line.
+On a Windows PC the question ends "after Windows Hello or your Windows password." instead, and on Linux "after your password."
+The danger button then asks Touch ID or the password, or on a Windows PC Windows Hello, or the Windows password where Hello is off, or on Linux the password through polkit, whose dialog reads "Confirm the request shown in Infinitary"; while the work starts the first mate it reads "Taking over…", and a refusal reads in place as a status line.
 Once it started, the window starts over as this computer's own first mate.
 
 **Two homes.**

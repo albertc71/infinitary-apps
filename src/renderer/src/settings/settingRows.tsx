@@ -147,7 +147,13 @@ export function SettingRow({
   );
 }
 
-export function SettingError({ error, surface }: { error: string | null; surface?: string }) {
+export function SettingError({
+  error,
+  surface,
+}: {
+  error: string | null | undefined;
+  surface?: string;
+}) {
   const feedback = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (error) feedback.current?.scrollIntoView({ block: "nearest" });

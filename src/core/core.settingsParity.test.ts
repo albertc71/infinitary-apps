@@ -1183,6 +1183,7 @@ describe("the first mate's Settings actions, driven through the whole core", () 
       integration: "mail",
       connection: connected,
       name: "Mail",
+      kind: "mail",
       event: "new-mail",
       label: "New mail",
       every: 1,

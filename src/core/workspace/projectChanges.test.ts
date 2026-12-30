@@ -135,6 +135,69 @@ describe("the app's exact-change card", () => {
     ).toEqual(["On", "Off"]);
   });
 
+  // INF-5349: the captain chose "Always show the card: you see both
+  // targets, one more click" for a switch between the original project and
+  // the fork, even on exact words.
+  it("asks a switch between the original project and the fork on the card, naming both targets", async () => {
+    const upstream = {
+      id: 1,
+      fullName: "maker/website",
+      origin: "https://github.com/maker/website.git",
+    };
+    const fork = {
+      id: 2,
+      fullName: "someone/website",
+      origin: "https://github.com/someone/website.git",
+    };
+    let current: RepoView = {
+      ...WEBSITE,
+      contribution: { upstream, fork, destination: "upstream" },
+    };
+    const raised: Omit<Card, "author" | "priority" | "status" | "createdAt">[] = [];
+    const configured: unknown[] = [];
+    const changes = new ProjectChanges({
+      repos: { get: () => current, checkDetails: async () => {} } as unknown as RepoRegistry,
+      devices: () => [],
+      raiseCard: (card) => raised.push(card),
+      tell: () => {},
+    });
+    changes.bindDispatch((async (channel: string, args: unknown[]) => {
+      if (channel === "inf:repos:list") return [current];
+      if (channel === "inf:repos:configure") {
+        configured.push(args[1]);
+        const destination = (args[1] as { contributionDestination: "fork" })
+          .contributionDestination;
+        current = { ...current, contribution: { upstream, fork, destination } };
+        return current;
+      }
+      throw new Error(`No ${channel} here.`);
+    }) as CoreDispatch);
+    const answer = await changes.request(
+      "project-settings",
+      { repoId: WEBSITE.id, changes: { contributionDestination: "fork" } },
+      {
+        kind: "firstmate",
+        wake: "captain",
+        projectWords: true,
+        evidence: "Switch website to my fork",
+      },
+    );
+    expect(configured).toEqual([]);
+    expect(answer.cardId).toBe(raised[0]?.id);
+    const cells = raised[0]?.body.match(
+      /<tr><th>Target project<\/th><td[^>]*>([^<]*)<\/td><td[^>]*>([^<]*)<\/td><\/tr>/,
+    );
+    expect(cells?.slice(1)).toEqual([
+      "Original project (maker/website)",
+      "My fork (someone/website)",
+    ]);
+    await changes.apply(
+      raised[0]?.actions[0]?.effect?.kind === "host" ? raised[0].actions[0].effect.arg : undefined,
+    );
+    expect(configured).toEqual([{ contributionDestination: "fork" }]);
+    expect(current.contribution?.destination).toBe("fork");
+  });
+
   it("offers a primary Apply change as the default and a ghost Not now", async () => {
     const raised: Omit<Card, "author" | "priority" | "status" | "createdAt">[] = [];
     const changes = new ProjectChanges({

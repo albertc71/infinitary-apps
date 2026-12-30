@@ -1,5 +1,7 @@
 import { dirname, join, resolve } from "node:path";
+import { askingTaskOf } from "@shared/allowMenu";
 import type { Card } from "@shared/cards";
+import { HOME } from "@shared/deviceNames";
 import { type Said, said } from "@shared/i18n/said";
 import type { SecretsInstall } from "@shared/secrets";
 import type { CoreEventSink } from "../events";
@@ -19,7 +21,11 @@ import type { WorkingCopy } from "./recipient";
 import { recoverSeal } from "./recoverSeal";
 import type { SecretAnswerFacts, SecretUseConsent } from "./requesters";
 import type { EndedUseReceipt } from "./requests";
+import { homeSecretRunsDir } from "./runFolder";
 import { SecretsSettings } from "./settings";
+
+/** A keyring that comes and goes adds one feed line this often, never one per stall. */
+const KEYRING_LINE_EVERY_MS = 60 * 60_000;
 
 /**
  * A task's working copy for Secrets (docs/secrets.md, "A decision that
@@ -155,8 +161,21 @@ export function startSecrets(options: {
   const taskOpen = (task: string) =>
     !TaskService.isClosed(tasks.get(task) ?? { status: "dropped" });
   const taskTitle = (task: string) => tasks.get(task)?.title;
+  const askingTask = (task: string) => {
+    const kept = tasks.get(task);
+    return kept && askingTaskOf(kept);
+  };
   const changed = () => emit("inf:secrets:changed", {});
   const seal = host?.custody.seal;
+  let toldUnanswered = Number.NEGATIVE_INFINITY;
+  host?.custody.onSilent?.((silent) => {
+    changed();
+    if (!silent || Date.now() - toldUnanswered < KEYRING_LINE_EVERY_MS) return;
+    toldUnanswered = Date.now();
+    options.note?.(
+      said("secretsKeyringUnanswered", { computer: options.homeName?.() ?? HOME.the }),
+    );
+  });
   const secrets = new SecretsSettings({
     beforeUse: options.beforeUse,
     ...(host
@@ -164,6 +183,7 @@ export function startSecrets(options: {
           open: (initialize) =>
             ProtectedSecrets.open({
               dir: join(userData, "secrets"),
+              runsDir: homeSecretRunsDir(userData),
               custody: host.custody,
               ...(host.authentication ? { authentication: host.authentication } : {}),
               environment: hostEnv,
@@ -172,6 +192,10 @@ export function startSecrets(options: {
               ...(options.approves ? { approves: options.approves } : {}),
               placedCopy: (task, computer) =>
                 placedCopyOf(tasks.get(task), computer, options.placedCopyFolder?.(computer, task)),
+              sameProject: (task, other) => {
+                const project = tasks.get(task)?.projectId;
+                return project !== undefined && tasks.get(other)?.projectId === project;
+              },
               ...(options.commandFolders
                 ? { commandFolders: () => options.commandFolders ?? [] }
                 : {}),
@@ -220,6 +244,7 @@ export function startSecrets(options: {
     taskOpen,
     taskClosedSince: (task, since) => tasks.closedSince(task, since),
     taskTitle,
+    askingTask,
     changed,
     keyBrings: (nonce) => secretBrings.keyBrings(nonce),
     ...(options.approvingComputer ? { approvingComputer: options.approvingComputer } : {}),

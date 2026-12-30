@@ -153,7 +153,6 @@
   "accountsCustomApiCertificatesHint": "شهادة CA عامة من مؤسستك، موثوق بها لهذا الاتصال فقط. المفاتيح الخاصة وشهادات العميل غير مدعومة. تبقى فحوصات اسم الخادم وسلسلة الشهادات وتاريخ الانتهاء مفعّلة.",
   "accountsCustomApiCertificatesSkipped": "مستبعدة وغير موثوقة",
   "accountsCustomApiCertificatesTitle": "شهادات المؤسسة",
-  "accountsCustomApiChangeFailed": "تعذّر تغيير هذا الاتصال.",
   "accountsCustomApiCheckBeforeUse": "عدّل واحفظ لفحص هذه النماذج قبل الاستخدام.",
   "accountsCustomApiCheckDetail": "أين فُحص",
   "accountsCustomApiCheckModelFirst": "عدّل واحفظ لفحص هذا النموذج أولًا.",
@@ -183,7 +182,6 @@
   "accountsCustomApiDestinationReservedNever": "لا يستطيع Infinitary الإرسال إلى هذا العنوان. أجاب DNS بـ {answered}. غالبًا ما تأتي الإجابة المحجوزة من تطبيق وكيل أو مرشّح DNS يجيب عن كل اسم. لا يستثني Infinitary أي إجابة تشير إلى {here} أو إلى عنوان ربط محلي أو عنوان بيانات وصفية سحابية.",
   "accountsCustomApiDialogLabel": "اتصال API مخصص",
   "accountsCustomApiDisconnect": "قطع الاتصال",
-  "accountsCustomApiDisconnectFailed": "تعذّر قطع هذا الاتصال.",
   "accountsCustomApiDisconnectRemote": "يزيل قطع الاتصال هذا الاتصال على {who}. لا يحتفظ {here} بأي نسخة من مفتاحه.",
   "accountsCustomApiDisconnectWarning": "يوقف قطع الاتصال فورًا العمل المرتبط به، ونائب القبطان إن كان يستخدم هذا الاتصال. ولا يزيل إلا هذا الاتصال محليًا، ويُبقي سجل مهامك، ولا ينقل العمل المتوقف إلى خادم آخر. ولا يمكنه إلغاء مفتاح الخادم أو محو محتوى أُرسل بالفعل.",
   "accountsCustomApiEdit": "تعديل",
@@ -283,6 +281,7 @@
     "other": "يعرض هذا الخادم {count} نموذج. اختر ما تريد استخدامه:"
   },
   "accountsCustomApiListedNone": "لا يعرض هذا الخادم أي نماذج. أضفها يدويًا.",
+  "accountsCustomApiLiveVoice": "{model} صوت مباشر للمكالمات وليس نموذج محادثة. أعدّه في الإعدادات ← الذكاء ← النماذج ← الصوت المباشر.",
   "accountsCustomApiMalformed": "أرسل {model} ردًا تعذّر على Infinitary قراءته.",
   "accountsCustomApiModelId": "معرّف النموذج",
   "accountsCustomApiModelIdNeeded": "أدخل معرّف النموذج، أو أزل هذا الصف.",

@@ -7,6 +7,8 @@
   "uiCallMute": "ミュート",
   "uiCallMuted": "ミュート中",
   "uiCallMutedKey": "ミュート中 · 右 {key} でマイクが入ります",
+  "uiCallOtherDevice": "{device} で通話中です",
+  "uiCallOtherDeviceUnnamed": "別のデバイスで通話中です",
   "uiCallSpoken": "通話で話した言葉",
   "uiCallStart": "一等航海士に電話をかける",
   "uiCallUnmute": "ミュートを解除",
@@ -102,6 +104,14 @@
   "uiLogReaderUnreachable": "このログを読み込めませんでした。コンピューターと連絡がつくときにもう一度お試しください。",
   "uiLogReaderUnreadable": "このログを読み込めませんでした。お使いのコンピューターにもう保存されていない可能性があります。",
   "uiLogReaderUntitled": "カードのログ",
+  "uiNamesMore": {
+    "plural": "count",
+    "other": "ほか{count}件"
+  },
+  "uiNamesShowAll": {
+    "plural": "count",
+    "other": "{count}件すべて表示"
+  },
   "uiPercentLeft": "残り{percent}%",
   "uiPictureViewerActualSize": "実際のサイズ",
   "uiPictureViewerClose": "ビューアを閉じる",

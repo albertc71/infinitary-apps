@@ -635,6 +635,7 @@ describe("a started task's id, read off spawn_crewmate's own answer", () => {
       title: "Ship the gauge",
       goal: "Ship the gauge.",
       user_words: "ship the gauge",
+      shape: { kind: "implement" },
     });
     return result?.text;
   };

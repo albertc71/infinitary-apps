@@ -124,6 +124,7 @@ export function fixture(
       if (!owner) throw new Error("Secrets was not opened.");
       return owner;
     },
+    custody,
     cards,
     up,
     put,

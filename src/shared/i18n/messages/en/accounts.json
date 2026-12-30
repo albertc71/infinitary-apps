@@ -149,7 +149,6 @@
   "accountsCustomApiCertificatesHint": "A public CA certificate from your organization, trusted only for this connection. Private keys and client certificates are not supported. Server name, chain and expiry checks stay on.",
   "accountsCustomApiCertificatesSkipped": "Left out and not trusted",
   "accountsCustomApiCertificatesTitle": "Organization certificates",
-  "accountsCustomApiChangeFailed": "Could not change this connection.",
   "accountsCustomApiCheckBeforeUse": "Edit and Save to check these models before use.",
   "accountsCustomApiCheckDetail": "Where its check was made",
   "accountsCustomApiCheckModelFirst": "Edit and Save to check this model first.",
@@ -179,7 +178,6 @@
   "accountsCustomApiDestinationReservedNever": "Infinitary can't send to this address. DNS answered {answered}. A reserved answer often comes from a proxy app or a DNS filter that answers for every name. Infinitary makes no exception for an answer that points to {here}, a link-local or a cloud metadata address.",
   "accountsCustomApiDialogLabel": "Custom API connection",
   "accountsCustomApiDisconnect": "Disconnect",
-  "accountsCustomApiDisconnectFailed": "Could not disconnect this connection.",
   "accountsCustomApiDisconnectRemote": "Disconnect removes this connection on {who}. {here} keeps no copy of its key.",
   "accountsCustomApiDisconnectWarning": "Disconnect immediately stops matching work and your first mate if it uses this connection. It removes only this connection locally, keeps your task history, and does not move stopped work to another server. It cannot revoke the server’s key or erase content already sent.",
   "accountsCustomApiEdit": "Edit",
@@ -271,6 +269,7 @@
     "other": "This server lists {count} models. Pick the ones you would like to use:"
   },
   "accountsCustomApiListedNone": "This server lists no models. Add them by hand.",
+  "accountsCustomApiLiveVoice": "{model} is a live voice for calls, not a chat model. Set it up in Settings → Intelligence → Models → Live voice.",
   "accountsCustomApiMalformed": "{model} sent a reply Infinitary could not read.",
   "accountsCustomApiModelId": "Model ID",
   "accountsCustomApiModelIdNeeded": "Enter the model's ID, or remove this row.",

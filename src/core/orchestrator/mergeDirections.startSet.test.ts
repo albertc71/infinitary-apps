@@ -100,7 +100,7 @@ it("refuses a started task and a direction the captain was not heard for, changi
     title: "Fix the docs links",
     goal: "Fix the broken links in the docs.",
     repo_id: repo,
-    shape: { autonomy_ask: true },
+    shape: { kind: "fix", autonomy_ask: true },
     direction: "d:d-harbor-guess",
   };
   expect(await run("spawn_crewmate", spawn)).toContain("was not heard from the captain");
@@ -113,7 +113,7 @@ it("starts a crewmate merging by itself under the cited item, and tells it to as
     title: "Repair the held batch",
     goal: "Fix the failing check that holds the batch.",
     repo_id: repo,
-    shape: { autonomy_ask: true },
+    shape: { autonomy_ask: true, kind: "fix" },
     direction: "d:d-harbor-fixes",
     direction_item: "1",
   });
@@ -143,6 +143,7 @@ it("refuses a change spawned with its merging unset in a project that asks first
     title: "Repair the held batch",
     goal: "Fix the failing check that holds the batch.",
     repo_id: repo,
+    shape: { kind: "fix" },
   };
   expect(await run("spawn_crewmate", spawn)).toContain(
     "Send the same call again with autonomy_ask true, direction and direction_item when one of them lets this work's kind merge on its own, or with leave_merging_to_project true when none does.",
@@ -152,7 +153,7 @@ it("refuses a change spawned with its merging unset in a project that asks first
   expect(
     await run("spawn_crewmate", {
       ...spawn,
-      shape: { autonomy_ask: true, rigor_ask: "reviewed" },
+      shape: { autonomy_ask: true, rigor_ask: "reviewed", kind: "fix" },
       direction: "d:d-harbor-fixes",
       direction_item: "1",
     }),

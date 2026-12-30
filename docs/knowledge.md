@@ -197,6 +197,14 @@ The host checks the citation by the rule an override's citation keeps (`heardDir
 An action on a scheduled wake carries none of the captain's words and cites none, and a citation the record does not hold is refused, so nothing is saved.
 A click whose answers name directions by `d:` id heard only the ones it names, and a click on a merge is consent to that merge, never words about a direction.
 Yes, and make it standing on a crewmate's write card is such a click: its wake hands the first mate the words the card showed, to keep as the project's direction citing that card (`docs/forge.md`, "A write that asks").
+The mark keeps when the captain gave those words,
+not only when the revision was saved:
+the message's time (the earliest,
+where the action names several),
+the reply's or click's,
+the Crewmate tab line's,
+or when the standing reply was recorded.
+A mark saved before that time was kept counts from its save.
 A change the captain makes in the window is heard from the window; the dispatcher drops any `heard` a request carries, so only the core sets it.
 A change with no `from` still saves, on the first mate's own judgment: it guides work as an instruction, but it is no yes and passes no hold.
 Passing the read-side `heard` field instead of `from` is refused without saving, naming `from` and its four citations (`turn`, a card's id, `crewmate-tab` or `standing` with `task`).

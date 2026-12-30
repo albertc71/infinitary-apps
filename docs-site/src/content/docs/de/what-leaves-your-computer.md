@@ -17,6 +17,20 @@ Bei Amazon Bedrock über die Adresse deiner Organisation geht es an diese Adress
 
 Deine Anmeldungen bleiben auf deinem Computer.
 
+## Was Claude Code selbst sendet {#what-claude-code-sends-on-its-own}
+
+Bei Arbeit mit Claude sendet auch Claude Code selbst Berichte über seinen Betrieb, außer du schaltest sie aus: Nutzungsmetriken an Anthropic und an Protokolldienste anderer Unternehmen, Fehlerberichte an den Fehlererfassungsdienst eines anderen Unternehmens.
+Bevor Claude eine Webseite liest, sendet es außerdem den Namen der Website an Anthropic, um ihn mit einer Liste unsicherer Websites abzugleichen.
+Was du für Claude Code ausgeschaltet hast, bleibt in Infinitary aus, egal ob es in deiner Einstellungsdatei `~/.claude/settings.json` oder in deiner Shell steht: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` und die anderen Schalter, die [die Seite von Claude Code zur Datennutzung](https://code.claude.com/docs/en/data-usage) nennt.
+Diese Prüfung der Websites ist aus, wenn die Datei `skipWebFetchPreflight` auf `true` setzt.
+Eine Änderung in der Datei gilt, sobald Claude das nächste Mal startet, eine in deiner Shell, sobald Infinitary das nächste Mal startet.
+Die Datei ist der sicherste Ort für einen Schalter: Infinitary fragt deine Shell einmal beim Start, und wenn sie länger als drei Sekunden für die Antwort braucht, können ihre Schalter fehlen.
+Jeder Computer, der Arbeit ausführt, folgt der Wahl, die auf diesem Computer getroffen wurde.
+Infinitary zeigt weiterhin, was die Arbeit mit Claude kostet: Das meldet Claude Code an Infinitary auf demselben Computer und sonst nirgendwohin.
+Ist `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` gesetzt, teilt Claude Code auch Infinitary weniger mit: Ein Modell, das Anthropic nur deinem Konto anbietet, kann unter deinen Modellen fehlen, und dein Claude-Kontingent kann ungelesen bleiben, solange niemand am Mac ist.
+
+Bei Antigravity folgen deine Crewmitglieder der Wahl unter **Enable Telemetry**, die mit deinem Google-Konto gespeichert ist.
+
 ## Websuchen deiner Crew {#web-searches-your-crew-makes}
 
 Wenn ein Crewmitglied im Web sucht, gehen die Wörter hinaus, nach denen es sucht, an eine Quelle, die du unter **Websuche** in Einstellungen → **Intelligenz** erlaubst, und mit ihnen dein API-Schlüssel, wenn diese Quelle ein Dienst ist, den du hinzugefügt hast.
@@ -152,6 +166,11 @@ Die Anfrage nennt die Fassung der Liste, die schon da ist, damit eine unverände
 Sie enthält kein Konto, keine ID und keine Zählung und nichts über dich, deine Arbeit oder das, wonach du suchst.
 GitHub sieht die Internetadresse, von der sie kommt, wie jede Website.
 Wenn du etwas in der Liste öffnest oder hinzufügen lässt, kommen die Dateien aus dem öffentlichen Repository des Autors auf GitHub.
+Zwei weitere Dateien neben der Liste, wie oft jeder Eintrag hinzugefügt wurde und was jeder Leitfaden enthält, werden auf dieselbe Weise gelesen.
+In **Community** kommt auch das Bild eines Panels aus dem Repository seines Autors, sobald du dorthin scrollst, und die zweite dieser Dateien sagt auch, welches Bild das richtige ist.
+Wenn du einen Eintrag hinzufügst, während **Diagnose** eingeschaltet ist, erfährt Infinitary Labs, welcher es war, nur über seine öffentliche ID, damit seine Gesamtzahl allen angezeigt werden kann.
+Bei ausgeschalteter **Diagnose** wird nichts gezählt, und eine Zählung, die nicht ankommt, wird verworfen.
+Die Karte, über die du ihn hinzufügst, sagt dir, wenn er gezählt wird.
 
 ## Diktat {#dictation}
 
@@ -179,6 +198,7 @@ Ein Anruf von deinem Telefon oder Tablet sendet deine Stimme über dieselbe Verb
 Infinitary bewahrt die gehörten und gesprochenen Worte als Text auf deinem Computer auf, den Ton aber nie.
 In Alpha-Versionen bewahrt es außerdem eine Woche lang eine Notiz zu den ersten 20 Sekunden jedes Anrufs auf, um herauszufinden, warum ein Anruf abgeschnitten beginnt: wie laut jede Zehntelsekunde war und wann jede Seite sprach, mit der Zahl der Worte, aber nie den Worten oder dem Ton.
 Ein Gemini-Schlüssel bleibt in [Geheimnisse](/de/secrets/) auf deinem Computer, und Infinitary sendet ihn nur an Google, um dessen Live-Modelle aufzulisten und jeden Anruf zu öffnen.
+Ein OpenAI-Schlüssel, den du unter Live-Sprache hinzufügst, bleibt ebenfalls dort und geht nur an OpenAI, um ihn zu prüfen und jeden Anruf zu öffnen.
 
 ## Diagnose, der eine Schalter, der etwas an uns sendet {#diagnostics-the-one-switch-that-sends-to-us}
 
@@ -197,11 +217,12 @@ Die Diagnose sendet anonyme Nutzungsereignisse:
 - dass du eine Karte mit **Link erstellen** geteilt hast, ohne etwas von der Karte oder dem Link,
 - und von einem iPhone, iPad oder Android-Telefon, das du hinzugefügt hast, dass die App geöffnet wurde, dass sie eingerichtet wurde, dass eine Nachricht gesendet und eine Karte beantwortet wurde.
 
-Ein Android-Telefon sendet außerdem die Qualitätsstufe, auf der sich die Crew-Szene eingependelt hat: voll, leicht oder sparsam.
+Ein Android-Telefon sendet außerdem seine Android-Version, wie der letzte Lauf der App endete, etwa normal oder mit einem Absturz, und die Qualitätsstufe, auf der sich die Crew-Szene eingependelt hat: voll, leicht oder sparsam.
 Jedes Ereignis trägt die App-Version und eine zufällige Installations-ID.
 Die ID ist mit nichts über dich oder deinen Computer verbunden und wird ersetzt, sobald die Diagnose aus- und wieder eingeschaltet wird.
 Es werden keine Texte von dir, keine Namen und keine Pfade gesendet: nie eine Unterhaltung, Code oder eine Karte.
 Dein Telefon sendet selbst nichts; dein Computer sendet seine Ereignisse unter demselben Schalter.
+Derselbe Schalter gilt für die Zählung dessen, was aus **Community** hinzugefügt wird; siehe [Geteilte Panels und Leitfäden](#shared-panels-and-runbooks).
 
 Um genau zu sehen, was gehen würde, öffne unter **Teilen** den Eintrag **Was dieser Computer verlassen würde**.
 Er zeigt die Installations-ID, was auf das Senden wartet, was gesendet wurde und jedes Ereignis, das die Diagnose senden kann.

@@ -135,6 +135,9 @@ Google te pregunta por su cuenta antes de que tu primer oficial o tu tripulació
 Por eso las lecturas y los cambios de Google empiezan en **Pregunta Google**: Infinitary no pregunta, y la pregunta de Google es la única.
 Las etiquetas, los borradores y los cambios en tus propios eventos, documentos y hojas se hacen entonces sin preguntar.
 Enviar un mensaje sigue empezando en **Te pregunta**, así que Infinitary pregunta antes de cada envío.
+Después de tu sí, Infinitary guarda el mensaje como borrador, lee lo que Gmail conservó y envía ese borrador solo si quien lo recibe verá las palabras que aprobaste.
+El nombre de un sitio web sale como un enlace con esas mismas palabras, y un clic en él abre primero una página de aviso de Google, que lleva a la dirección: el servidor de Gmail para agentes de IA pone esa página detrás de cada enlace, y la tarjeta de aprobación lo dice.
+Si Gmail cambió cualquier otra cosa, no se envía nada: la tarea dice qué palabras cambiaron y dónde está el borrador, y tú lo corriges en Gmail y lo envías desde allí.
 Pon cualquier acción en **Te pregunta** para que Infinitary también pregunte antes; entonces **Permitir para esta tarea** abarca un documento o una hoja.
 
 Cuando Google pregunta, Infinitary muestra la pregunta en una tarjeta que nombra a Gmail, Calendar, Drive, Documentos u Hojas de cálculo como quien pregunta, con el motivo que dio tu primer oficial o tu tripulante, y con cada opción de Google como un botón propio, en las palabras de Google.
@@ -220,6 +223,8 @@ Una herramienta bloqueada sigue en la lista de acciones de su servidor, marcada 
 Algunos servidores en una dirección piden un inicio de sesión, no una clave.
 Para estos, **Conectar** abre la página de inicio de sesión del servidor en tu navegador.
 El formulario dice que termines de iniciar sesión ahí y nombra la dirección de la página, con **Abrir la página otra vez** y **Cancelar**.
+Cuando controlas Infinitary desde otra computadora o un navegador web, el formulario también tiene un campo para una dirección.
+Si tu navegador termina en una página que no completó el inicio de sesión, copia la dirección de esa página y pégala ahí.
 Cuando terminas en tu navegador, la nueva fila se abre en las acciones del servidor.
 Si cancelas, Infinitary no guarda ninguna fila ni ninguna clave.
 Un inicio de sesión que no vuelve en 15 minutos termina por sí solo, y el formulario dice que se agotó el tiempo.
@@ -232,6 +237,8 @@ Infinitary guarda el inicio de sesión en [Secretos](/es/secrets/) y lo renueva 
 Cuando el servicio le pone fin, la fila dice **necesita volver a iniciar sesión**, con **Volver a iniciar sesión** en la fila y en su menú.
 Volver a iniciar sesión conserva el interruptor de cada acción, y devuelve todas las acciones a **Te pregunta**.
 Quitar el servidor olvida el inicio de sesión, y le pone fin en el servicio cuando el servicio lo permite.
+Puede que el servicio siga mostrando Infinitary entre sus apps conectadas después de quitar el servidor o volver a iniciar sesión, porque cada inicio de sesión añade Infinitary allí una vez.
+La configuración dice entonces dónde quitarlo, como **Settings**, **Notion MCP**, **Manage workspace clients** en Notion.
 
 #### Slack {#slack}
 
@@ -300,6 +307,7 @@ Su invitación no pide ajustes de moderación, roles, canales ni del servidor, a
 
 Tu primer oficial y tu tripulación llegan a estas acciones de Discord: ver los servidores y los canales que el bot puede ver, leer mensajes, un mensaje por su enlace, hilos, mensajes fijados y un miembro, buscar en los mensajes de un servidor y guardar un archivo adjunto como archivo, que leen; publicar un mensaje, una respuesta o un mensaje en tus propios mensajes directos, y empezar un hilo, que envían; y añadir una reacción, editar el propio mensaje del bot y eliminarlo, que cambian.
 **Permitir para esta tarea** y **Permitir siempre aquí** en una publicación cubren ese canal, así que publicar en otro canal te vuelve a preguntar.
+La tarjeta y los ajustes nombran ese canal y su servidor y, si es un hilo, el canal en el que está; cuando Discord no da el nombre, muestran el ID del canal.
 Cuando tu tripulación publica dentro de una publicación de un foro, la tarjeta puede preguntar por el foro entero: nombra el foro, y tu sí cubre entonces todas las publicaciones de ese foro y nada fuera de él.
 Eliminar un mensaje te pregunta cada vez.
 Una publicación solo menciona a los miembros que nombra, y nunca a @everyone, @here ni a un rol.
@@ -353,6 +361,7 @@ Un servidor con muchas acciones empieza con sus grupos plegados bajo **Buscar un
 Cuando tu primer oficial o un tripulante usa una acción que te pregunta, Infinitary pone su propia tarjeta de aprobación.
 La tarjeta muestra exactamente lo que se ejecutaría, y el motivo que se dio.
 Un cambio de un tripulante en GitHub, GitLab o Bitbucket que te espera llega en la misma tarjeta, con las mismas opciones, sea cual sea la forma en que lo hizo el tripulante.
+Las opciones que permiten comparten un único botón **Permitir**, cuya flecha las abre ([Elegir qué permiso dar](/es/cards-and-decisions/#choose-which-yes)).
 
 - **Permitir siempre aquí**, en un añadido, cambio o envío en un lugar, la ejecuta, y desde entonces tu primer oficial, cualquier tripulante y tus paneles ejecutan la misma acción en ese lugar sin preguntar, hasta que la quites en Configuración.
   En GitHub, GitLab y Bitbucket el lugar es un proyecto: borrar algo y cambiar el propio proyecto siguen preguntando, y sus tarjetas no ofrecen **Permitir siempre**. Un cambio en otro proyecto también pregunta, y su tarjeta ofrece ese proyecto como su propio lugar. Fuera de un proyecto, el lugar es el mismo tipo de solicitud a esa dirección, como crear cualquier repositorio.
@@ -374,7 +383,7 @@ Desmarca una fila, y nunca se ejecuta.
 Apartar la tarjeta deja sus peticiones en espera.
 
 Un tripulante que sabe lo que necesita su trabajo puede preguntar una sola vez, antes de empezar.
-Su tarjeta, **¿Permitir que esta tarea use GitHub?**, enumera cada lugar que necesita el trabajo en una línea marcada, como cualquier adición o cambio en un proyecto, con las eliminaciones señaladas.
+Su tarjeta, **¿Permitir que «Etiquetar incidencias antiguas» use GitHub?**, enumera cada lugar que necesita el trabajo en una línea marcada, como cualquier adición o cambio en un proyecto, con las eliminaciones señaladas.
 Desmarca cualquier línea que no quieras y elige **Permitir para esta tarea**: con el clic no se ejecuta nada, y las solicitudes posteriores del tripulante dentro de las líneas marcadas se ejecutan sin preguntar mientras su tarea, o una tarea que se haga cargo de su trabajo, siga abierta.
 Todo lo demás sigue preguntando.
 

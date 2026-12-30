@@ -305,6 +305,7 @@ Ist der andere Computer wieder da, hört er auf, an der Aufgabe zu arbeiten, und
 
 Ein Crewmitglied kann eine Datei von einem anderen deiner Computer in seine Aufgabe kopieren, um sie zu lesen.
 Es liest nur: Auf einen anderen Computer wird nichts geschrieben.
+Ein Crewmitglied, das als anderer Benutzer auf dem Computer arbeitet, auf dem dein erster Offizier lebt, kopiert Dateien nur von diesem Computer und bittet deinen ersten Offizier um eine Datei auf einem anderen.
 Jede Kopie fügt der Aktivität der Aufgabe eine Zeile hinzu, die die Datei und den Computer nennt, von dem sie kam.
 
 ## Deinen ersten Offizier umziehen {#move-your-first-mate}
@@ -372,7 +373,7 @@ Wenn eine neuere Kopie in Reichweite ist, holt der Computer, den du gerade nutzt
 
 1. Drück **Übernehmen**.
 2. Drück zur Bestätigung noch einmal **Übernehmen**, oder **Bleiben**, damit alles bleibt, wie es ist.
-3. Bestätige auf einem Mac mit Touch ID oder deinem Passwort, auf einem Windows-PC mit Windows Hello oder deinem Windows-Passwort.
+3. Bestätige auf einem Mac mit Touch ID oder deinem Passwort, auf einem Windows-PC mit Windows Hello oder deinem Windows-Passwort, unter Linux mit deinem Passwort.
 
 Dein erster Offizier startet dann auf dem Computer, den du gerade nutzt, der deinen ersten Offizier nun ausführt.
 Deine anderen Computer und dein Telefon finden ihn dort von selbst, ohne neuen Link.

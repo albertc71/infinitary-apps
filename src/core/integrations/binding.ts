@@ -12,7 +12,7 @@ import type {
 import type { McpServerFacts } from "@shared/mcpPolicy";
 import { appWords } from "@shared/outsideData";
 import type { PanelIntegrationUse } from "@shared/personal/contracts";
-import type { IntegrationScope } from "@shared/writeAsk";
+import type { IntegrationAsk, IntegrationScope } from "@shared/writeAsk";
 import type { z } from "zod";
 import type { GivenKey, KeyPlace, KeyPlaceRefused, KeyPlaceTarget } from "../secrets/keyPlaces";
 import type { HostReading } from "./answerWatch";
@@ -121,6 +121,11 @@ export type IntegrationActionSpec = {
    * connection.
    */
   scope?: (input: unknown) => IntegrationScope;
+  /**
+   * What the captain's yes to a checked input brings that the input itself
+   * does not show, for the approval card to say (`IntegrationAsk.warns`).
+   */
+  warns?: (input: unknown) => IntegrationAsk["warns"];
 };
 
 /**
@@ -136,6 +141,12 @@ export function requiredInputs(spec: IntegrationActionSpec): string[] {
   return Array.isArray(required)
     ? required.filter((name): name is string => typeof name === "string")
     : [];
+}
+
+/** One action as a list names it: its rule, and the inputs it requires when it has any. */
+export function listedAction(spec: IntegrationActionSpec, rule: string): Record<string, unknown> {
+  const required = requiredInputs(spec);
+  return { name: spec.name, rule, ...(required.length > 0 ? { required } : {}) };
 }
 
 /**
@@ -299,6 +310,12 @@ export type IntegrationAnswer = {
   refused?: "refused" | "invalid";
   /** A refusal's words from the place itself, which end `text` after the app's own (`PlaceError`). */
   said?: string;
+  /**
+   * A send the app stopped because the place holds something other than what
+   * was approved: the person is told too, on their click's line or, when a
+   * standing yes let it run, on one of its own. No agent reads this fact.
+   */
+  heldBack?: true;
   /** A task's call kept for the captain's approval card: the id of the ask that waits there. */
   asking?: string;
   /**
@@ -661,6 +678,15 @@ export type IntegrationBinding = {
     action: string,
     input: unknown,
   ) => Promise<{ words: string } | { refused: IntegrationAnswer } | undefined>;
+  /**
+   * Better words for a place Always allow here kept, by its scope's key and
+   * the words it has, where the place itself must be asked for the name
+   * (`KeptPlaceNames`). Answering nothing, the kept words stand.
+   */
+  keptScopeWords?: (
+    id: string,
+    kept: { scope: string; words: string },
+  ) => Promise<string | undefined>;
   /** Look for one event since the cursor (null: start from now). */
   look?: (
     id: string,

@@ -150,7 +150,6 @@
   "accountsCustomApiCertificatesHint": "Un certificado de CA pública de tu organización, de confianza solo para esta conexión. No se admiten claves privadas ni certificados de cliente. Las comprobaciones de nombre del servidor, cadena y vencimiento siguen activas.",
   "accountsCustomApiCertificatesSkipped": "Excluidos y no de confianza",
   "accountsCustomApiCertificatesTitle": "Certificados de la organización",
-  "accountsCustomApiChangeFailed": "No se pudo cambiar esta conexión.",
   "accountsCustomApiCheckBeforeUse": "Edita y guarda para comprobar estos modelos antes de usarlos.",
   "accountsCustomApiCheckDetail": "Dónde se comprobó",
   "accountsCustomApiCheckModelFirst": "Edita y guarda para comprobar primero este modelo.",
@@ -180,7 +179,6 @@
   "accountsCustomApiDestinationReservedNever": "Infinitary no puede enviar a esta dirección. El DNS respondió {answered}. Una respuesta reservada suele venir de una app de proxy o de un filtro DNS que responde por cualquier nombre. Infinitary no hace excepciones con una respuesta que apunte a {here}, a una dirección de enlace local o a una dirección de metadatos de la nube.",
   "accountsCustomApiDialogLabel": "Conexión de API personalizada",
   "accountsCustomApiDisconnect": "Desconectar",
-  "accountsCustomApiDisconnectFailed": "No se pudo desconectar esta conexión.",
   "accountsCustomApiDisconnectRemote": "Desconectar quita esta conexión en {who}. {here} no guarda ninguna copia de su clave.",
   "accountsCustomApiDisconnectWarning": "Desconectar detiene de inmediato el trabajo que usa esta conexión y a tu primer oficial si la usa. Solo quita la conexión de forma local, conserva el historial de tus tareas y no pasa el trabajo detenido a otro servidor. No puede revocar la clave en el servidor ni borrar el contenido ya enviado.",
   "accountsCustomApiEdit": "Editar",
@@ -274,6 +272,7 @@
     "other": "Este servidor muestra {count} modelos. Elige los que quieras usar:"
   },
   "accountsCustomApiListedNone": "Este servidor no muestra ningún modelo. Agrégalos a mano.",
+  "accountsCustomApiLiveVoice": "{model} es una voz en vivo para llamadas, no un modelo de chat. Configúrala en Configuración → Inteligencia → Modelos → Voz en vivo.",
   "accountsCustomApiMalformed": "{model} envió una respuesta que Infinitary no pudo leer.",
   "accountsCustomApiModelId": "ID del modelo",
   "accountsCustomApiModelIdNeeded": "Escribe el ID del modelo o quita esta fila.",

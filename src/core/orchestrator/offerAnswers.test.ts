@@ -226,6 +226,7 @@ function makeEventScreenWorld(
               integration: "google",
               connection: "google-1",
               name: "Google",
+              kind: "google",
               event,
               label: "A message arrives",
               every: 1,

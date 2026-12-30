@@ -465,6 +465,7 @@ The app adds no call of its own, so one file of standard code behaves the same a
 The bridge (`src/shared/plugins/frameCaptureScript.ts`) answers those calls on the web's prototypes before the card's first script runs,
 and passes the ask to the window (`capture`,
 `src/shared/plugins/capture.ts`).
+Android's System WebView 124 has no `Permissions`: the bridge leaves the query out there, as a website finds it, and starts as on any other.
 The window draws the ask in the card's own chrome, above the body and outside the frame, where the card can neither press nor cover it (`src/renderer/src/cards/CardCapture.tsx`).
 Allow, by a press or its key, opens the devices in the window's page, whose one owner is `CaptureDesk` (`src/renderer/src/capture/captureDesk.ts`).
 It passes the card each picture as a transferred `ImageBitmap` and the sound as samples, over a port only the asking document is handed, and the bridge builds the tracks from them.

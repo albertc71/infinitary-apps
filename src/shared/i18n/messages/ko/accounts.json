@@ -148,7 +148,6 @@
   "accountsCustomApiCertificatesHint": "조직의 공개 CA 인증서로, 이 연결에서만 신뢰해요. 개인 키와 클라이언트 인증서는 지원하지 않아요. 서버 이름, 인증서 체인, 만료 확인은 계속 켜져 있어요.",
   "accountsCustomApiCertificatesSkipped": "제외되어 신뢰하지 않음",
   "accountsCustomApiCertificatesTitle": "조직 인증서",
-  "accountsCustomApiChangeFailed": "이 연결을 바꿀 수 없었어요.",
   "accountsCustomApiCheckBeforeUse": "쓰기 전에 편집 후 저장해서 이 모델들을 확인하세요.",
   "accountsCustomApiCheckDetail": "확인한 곳",
   "accountsCustomApiCheckModelFirst": "먼저 편집 후 저장해서 이 모델을 확인하세요.",
@@ -178,7 +177,6 @@
   "accountsCustomApiDestinationReservedNever": "Infinitary는 이 주소로 보낼 수 없어요. DNS가 {answered}(으)로 답했어요. 예약된 답은 모든 이름에 답하는 프록시 앱이나 DNS 필터에서 오는 경우가 많아요. Infinitary는 {here}, 링크 로컬 주소, 클라우드 메타데이터 주소를 가리키는 답에는 예외를 두지 않아요.",
   "accountsCustomApiDialogLabel": "사용자 지정 API 연결",
   "accountsCustomApiDisconnect": "연결 해제",
-  "accountsCustomApiDisconnectFailed": "이 연결을 해제할 수 없었어요.",
   "accountsCustomApiDisconnectRemote": "연결을 해제하면 {who}에서 이 연결이 제거돼요. {here}에는 이 연결의 키 사본이 남아 있지 않아요.",
   "accountsCustomApiDisconnectWarning": "연결을 해제하면 이 연결을 쓰는 작업이 바로 중지되고, 일등항해사가 이 연결을 쓰고 있다면 일등항해사도 중지돼요. 이 연결만 로컬에서 제거하고 작업 기록은 남기며, 중지된 작업을 다른 서버로 옮기지 않아요. 서버의 키를 폐기하거나 이미 보낸 내용을 지울 수는 없어요.",
   "accountsCustomApiEdit": "편집",
@@ -268,6 +266,7 @@
     "other": "이 서버에 모델이 {count}개 있어요. 사용할 모델을 고르세요:"
   },
   "accountsCustomApiListedNone": "이 서버가 알려 준 모델이 없어요. 직접 추가하세요.",
+  "accountsCustomApiLiveVoice": "{model}은(는) 통화용 실시간 음성이고 채팅 모델이 아니에요. 설정 → 지능 → 모델 → 실시간 음성에서 설정하세요.",
   "accountsCustomApiMalformed": "{model}이(가) Infinitary가 읽을 수 없는 답을 보냈어요.",
   "accountsCustomApiModelId": "모델 ID",
   "accountsCustomApiModelIdNeeded": "모델 ID를 입력하거나 이 행을 제거하세요.",

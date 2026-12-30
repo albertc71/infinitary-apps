@@ -108,8 +108,11 @@ class SampleJourney {
         compose.onNodeWithTag("viewer-done").tapWhenStill(compose)
         waitFor("the Report sheet to close") { !exists(hasTestTag("report-sheet")) }
 
-        // A message to the first mate gets the sample's one fixed reply, and stays on this phone.
+        // A message to the first mate gets the sample's one fixed reply, and stays on this phone. The box rides the soft
+        // keyboard, which a tablet brings up about half a second after the words go in: Send can hold still at rest, then
+        // jump from under a press aimed there, so the press waits for the keyboard.
         compose.onNodeWithTag("message-input").performTextInput("When is the plant swap?")
+        keyboardUp()
         compose.onNodeWithTag("send-button").tapWhenStill(compose)
         waitFor("the sample's reply to the message") {
             exists(hasTestTag("last-turn-reply") and hasText("This is a sample, so your message stayed on this phone.", substring = true))

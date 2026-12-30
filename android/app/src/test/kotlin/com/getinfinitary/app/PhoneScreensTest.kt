@@ -1061,7 +1061,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
     }
 
     /**
-     * INF-13695, as the iPhone returns to it (`PhoneJourney+CardsMerge.swift`): a past card covers the card being read, and
+     * INF-13695, as the iPhone returns to it (`PhoneJourney+CardsStack.swift`): a past card covers the card being read, and
      * hiding it turns the row back to that card. The card being read slid into the place of the card put aside before it.
      */
     @Test fun hidingAPastCardTurnsBackToTheCardItCovered() {

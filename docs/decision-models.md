@@ -80,7 +80,7 @@ and a date reminder to the user message),
 no tools,
 no MCP servers,
 none of the person's Claude notes and none of their settings but their company access,
-proxy and certificate authority (`tools: []`,
+proxy, certificate authority and privacy choices (`tools: []`,
 `strictMcpConfig`,
 `settingSources: []`,
 `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`),
@@ -213,6 +213,17 @@ A failed call leaves it as it was (rule 5), and a home that does not send the us
 The line names a pinned model only while it is the model answering: the view's `pinned` state comes from the same checks the call makes before it picks an account (`AdaptedDecisionModel.pinState`).
 A pick no signed-in account serves reads `chosen model unavailable · using your cheapest slotted model`, and the walk answers in its place; a named custom connection that cannot answer reads `chosen model unavailable · decisions go unanswered`, because it never moves to another account.
 Neither names the model, since a model that is gone may have only its id left.
+On Auto,
+while the levels hold no available model and nothing stands in for them (`docs/routing.md`,
+"The fallback"),
+`pinned` is `held` and the line reads `no model in your levels is available · decisions go unanswered until one is`;
+a pick that is gone reads held too then.
+With nothing signed in both still read held for a person who changed a level, and neither does for one who never did.
+No work waits on an unanswered question:
+each use takes its own way for no answer,
+such as asking the captain about a merge,
+leaving a message check undone,
+or running a task as unclear and asking its kind when it starts later.
 
 ### Every provider in the list
 
@@ -239,7 +250,7 @@ not at the foot of Intelligence;
 while the group is not drawn (the Decisions view not read,
 or no model placed) it and a failed read show in the board's always-shown body,
 or beside Live voice when no board is drawn,
-and while any write on the Models board is out the board says "Saving…" above its levels (INF-10279).
+and while a change only the first mate's computer can judge is out, such as a decision key, a provider's pick or a reset of the levels, the board says "Saving…" above its levels (INF-10279).
 Secrets' Manage on a kept key opens Decisions on the key menu of the first maker whose key is kept, Jev's before Gemini Decision 1's.
 Its view records the current approval screen in the existing settings owner; the key call alone records the first.
 
@@ -325,6 +336,11 @@ The listed uses are:
   It also tells the model that the counts miss a removed row of a table of cases and a skip decided at run time, so a zero does not show that no test was deleted or skipped.
   It also tells the model that the files a project asks of every change, such as a release note, the docs a change makes stale and the translated words for text it adds leave a change's kind as it is, that any other file, and any source, script or configuration file even when only its words change, does not, and that a change under a direction's own exception, or missing a condition it sets such as a level of care, is that direction's ask.
   The radar is its own fact, each dimension listed under its declared level, or "none declared", so a direction naming a reading, such as one letting a change rated low on every dimension merge, is judged on the declared levels (`riskRadarFact`).
+  The review is its own fact in a sentence, `review_at_offered_version` (`reviewFact`):
+  an independent review passed for this version, or none has, with the reason where the review of it had findings or was blocked.
+  A pass counts where it covers the version, a rebuilt version holding the same change included (`reviewCoversHead`).
+  The question tells the model that a direction making a passed review a condition of merging this change asks when that fact says none passed,
+  and that the fact decides nothing for any other direction.
   Which reading each direction's words name,
   a direction letting some changes merge at a level reading as that merge level,
   is its own question,
@@ -372,7 +388,7 @@ The listed uses are:
   a reasoned turn on a model Pi serves opens without the single word's output allowance,
   as a set or JSON answer does.
   Code still only makes the answer safer: a met ask reading asks, and a merge becomes unsure when its direction's reading is not met or any direction's reading is missing (`mergeChoice`).
-  A reading that got no answer fails the offer's answer, so the next offer asks again, and the recorded version names all three questions' versions, such as `merge15+reading11+words2`.
+  A reading that got no answer fails the offer's answer, so the next offer asks again, and the recorded version names all three questions' versions, such as `merge16+reading11+words2`.
   For an instructed batch rebuild the app measures the offered commit from the batch or practice version it was rebuilt on, excluding other members’ work; an ordinary change is measured against its merge destination.
   Showing the same version with unchanged card words and facts reuses the recorded answer without another model call or Activity line.
   An explicit abstention counts as an answer; a timeout or failed call does not, so the next offer tries again.

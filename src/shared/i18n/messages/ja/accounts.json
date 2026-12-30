@@ -148,7 +148,6 @@
   "accountsCustomApiCertificatesHint": "組織の公開 CA 証明書で、この接続でのみ信頼されます。秘密鍵とクライアント証明書には対応していません。サーバー名、証明書チェーン、有効期限のチェックはオンのままです。",
   "accountsCustomApiCertificatesSkipped": "除外され、信頼されません",
   "accountsCustomApiCertificatesTitle": "組織の証明書",
-  "accountsCustomApiChangeFailed": "この接続を変更できませんでした。",
   "accountsCustomApiCheckBeforeUse": "使う前に、編集して保存し、これらのモデルをチェックしてください。",
   "accountsCustomApiCheckDetail": "チェックした場所",
   "accountsCustomApiCheckModelFirst": "先に編集して保存し、このモデルをチェックしてください。",
@@ -178,7 +177,6 @@
   "accountsCustomApiDestinationReservedNever": "Infinitary はこのアドレスに送信できません。DNS の応答は {answered} でした。予約済みの応答は、すべての名前に応答するプロキシアプリや DNS フィルターから返されることがよくあります。{here}、リンクローカルアドレス、クラウドのメタデータアドレスを指す応答に、Infinitary は例外を設けません。",
   "accountsCustomApiDialogLabel": "カスタム API 接続",
   "accountsCustomApiDisconnect": "接続を解除",
-  "accountsCustomApiDisconnectFailed": "この接続を解除できませんでした。",
   "accountsCustomApiDisconnectRemote": "接続を解除すると、{who} からこの接続が削除されます。{here} にはこのキーのコピーは残りません。",
   "accountsCustomApiDisconnectWarning": "接続を解除すると、この接続を使う作業と、この接続を使っている場合は一等航海士がすぐに停止します。削除されるのはこのコンピューター上のこの接続だけで、タスクの履歴は残り、停止した作業が別のサーバーに移ることはありません。サーバー側のキーを無効にしたり、すでに送信した内容を消したりすることはできません。",
   "accountsCustomApiEdit": "編集",
@@ -268,6 +266,7 @@
     "other": "このサーバーには{count}個のモデルがあります。使いたいモデルを選んでください："
   },
   "accountsCustomApiListedNone": "このサーバーにはモデルがありません。手動で追加してください。",
+  "accountsCustomApiLiveVoice": "{model} は通話用のライブ音声で、チャットモデルではありません。設定 → インテリジェンス → モデル → ライブ音声で設定してください。",
   "accountsCustomApiMalformed": "{model} から Infinitary が読み取れない返信が届きました。",
   "accountsCustomApiModelId": "モデル ID",
   "accountsCustomApiModelIdNeeded": "モデル ID を入力するか、この行を削除してください。",

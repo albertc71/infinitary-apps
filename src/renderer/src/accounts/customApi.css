@@ -255,7 +255,8 @@
   display: grid;
   place-items: center;
 }
-.fm-custom-row-error {
+.fm-custom-row-error,
+.fm-custom-row-note {
   grid-column: 2 / -1;
 }
 .fm-custom-sizes-offer {

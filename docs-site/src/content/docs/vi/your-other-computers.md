@@ -305,6 +305,7 @@ Khi máy tính kia trở lại, nó ngừng làm tác vụ đó và lưu công v
 
 Một thủy thủ có thể sao chép một tệp từ một máy tính khác của bạn vào tác vụ của mình, để đọc.
 Thủy thủ chỉ đọc: không có gì được ghi lên máy tính khác.
+Một thủy thủ chạy dưới tên một người dùng khác trên máy tính nơi thuyền phó của bạn sống chỉ sao chép tệp từ máy tính đó, và nhờ thuyền phó của bạn lấy tệp trên máy tính khác.
 Mỗi bản sao thêm một dòng vào Hoạt động của tác vụ, nêu tên tệp và máy tính mà tệp đến từ đó.
 
 ## Chuyển thuyền phó của bạn {#move-your-first-mate}
@@ -372,7 +373,7 @@ Nếu có một bản sao mới hơn trong tầm với, máy tính bạn đang d
 
 1. Nhấn **Tiếp quản**.
 2. Nhấn **Tiếp quản** lần nữa để xác nhận, hoặc **Ở lại** để giữ mọi thứ như cũ.
-3. Trên máy Mac, xác nhận bằng Touch ID hoặc mật khẩu của bạn; trên PC Windows, bằng Windows Hello hoặc mật khẩu Windows của bạn.
+3. Trên máy Mac, xác nhận bằng Touch ID hoặc mật khẩu của bạn; trên PC Windows, bằng Windows Hello hoặc mật khẩu Windows của bạn; trên Linux, bằng mật khẩu của bạn.
 
 Thuyền phó của bạn sau đó khởi động trên máy tính bạn đang dùng, và giờ máy này chạy thuyền phó của bạn.
 Các máy tính khác và điện thoại của bạn tự tìm thấy thuyền phó ở đó, không cần liên kết mới.

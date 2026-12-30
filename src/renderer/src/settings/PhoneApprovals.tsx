@@ -2,6 +2,7 @@ import * as m from "@shared/i18n/messages.generated";
 import {
   SECRET_DEVICE_WORDS,
   SECRETS_CREW_OFF_WORDS,
+  SECRETS_WORDS,
   type SecretAction,
   type SecretsView,
 } from "@shared/secrets";
@@ -12,6 +13,7 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -19,7 +21,8 @@ import { useShellStore } from "../app/store";
 import { Button, Switch } from "../design";
 import { isView } from "../devices/viewWords";
 import { ReadRound, windowReads } from "../plugins/reads/oneTime";
-import { SecretQuestion } from "./SecretQuestion";
+import { SecretQuestion, useKeptQuestion } from "./SecretQuestion";
+import { SettingError } from "./settingRows";
 
 /**
  * Whether a paired phone approves secret uses (INF-1690 piece 4; docs/secrets.md,
@@ -59,9 +62,18 @@ function showCard(card: string): void {
   shell.focusCard(card);
 }
 
-type OpenSecrets = [SecretsView | null, (action: SecretAction) => void, boolean];
+/** What was pressed: the switch, or an answer to the question under it. */
+type Press = "switch" | "keep" | "confirm";
 
-const OpenSecretsContext = createContext<OpenSecrets>([null, () => {}, false]);
+type OpenSecrets = {
+  view: SecretsView | null;
+  send: (action: SecretAction) => Promise<void>;
+};
+
+const OpenSecretsContext = createContext<OpenSecrets>({
+  view: null,
+  send: async () => undefined,
+});
 
 /**
  * The one reading of Secrets every device's row under it draws its switch from.
@@ -103,27 +115,36 @@ function useOpenSecrets(wanted: boolean): OpenSecrets {
       setView(null);
     };
   }, [wanted, read]);
-  const [busy, setBusy] = useState(false);
-  const act = useCallback(
-    (action: SecretAction) => {
+  const send = useCallback(
+    async (action: SecretAction) => {
       const during = spell.current;
-      setBusy(true);
-      void window.infinitary.secrets
-        .action(action)
-        .then(
-          (next) => show(during, next),
-          () => undefined,
-        )
-        .finally(() => setBusy(false));
+      const next = await window.infinitary.secrets.action(action);
+      show(during, next);
     },
     [show],
   );
-  return [view, act, busy];
+  return useMemo(() => ({ view, send }), [view, send]);
 }
 
 /** The line under a paired phone's, Mac's or Windows PC's summary and its switch, or nothing while Secrets are not open. */
 export function PhoneApprovals({ paired, name }: { paired: string; name: string }) {
-  const [view, act, busy] = useContext(OpenSecretsContext);
+  const { view: home, send } = useContext(OpenSecretsContext);
+  const { view, keep, settle } = useKeptQuestion(home);
+  const [busy, setBusy] = useState<Press | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const act = async (press: Press, action: SecretAction) => {
+    setBusy(press);
+    setError(null);
+    if (press === "keep" && action.kind === "answer") keep(action.pass);
+    try {
+      await send(action);
+    } catch {
+      setError(SECRETS_WORDS.unavailable);
+    } finally {
+      if (press === "keep") settle();
+      setBusy((now) => (now === press ? null : now));
+    }
+  };
   // In a window on another computer the switch is that computer's own window's (docs/secrets.md).
   const there = useShellStore((s) => (isView(s.thisMac) ? s.thisMac.name : null));
   const approval = view ? phoneApprovalOf(view, paired) : null;
@@ -182,6 +203,7 @@ export function PhoneApprovals({ paired, name }: { paired: string; name: string 
     >
       <Switch
         checked={checked}
+        pending={busy === "switch"}
         label={SECRET_DEVICE_WORDS.approves}
         aria-label={`${name} ${SECRET_DEVICE_WORDS.approves.toLowerCase()}`}
         off={!setUp && !stop && (there !== null || !confirms)}
@@ -193,7 +215,8 @@ export function PhoneApprovals({ paired, name }: { paired: string; name: string 
               ? {}
               : { note: SECRETS_CREW_OFF_WORDS.note })}
         onChange={() =>
-          act(
+          void act(
+            "switch",
             approval.state === "on"
               ? { kind: "forget-device", device: approval.device }
               : approval.state === "off"
@@ -207,6 +230,7 @@ export function PhoneApprovals({ paired, name }: { paired: string; name: string 
           {line}
         </span>
       )}
+      <SettingError error={error} />
       {approval.state === "comparing" && approval.card && (
         <Button
           variant="secondary"
@@ -219,10 +243,11 @@ export function PhoneApprovals({ paired, name }: { paired: string; name: string 
       {question && (
         <SecretQuestion
           question={question}
-          answering={busy}
-          onAnswer={(pass) => {
+          answering={busy === "confirm"}
+          waiting={busy !== null}
+          onAnswer={(pass, confirmed) => {
             answered.current = true;
-            act({ kind: "answer", pass });
+            void act(confirmed ? "confirm" : "keep", { kind: "answer", pass });
           }}
         />
       )}

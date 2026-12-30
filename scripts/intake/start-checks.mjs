@@ -5,6 +5,8 @@
  * GitHub holds every run of an outside pull request until someone allows it. This allows the runs of
  * one exact version once a review passed that version: the review leaves `passMark` as the last line
  * of its comment, and only a comment from a person's account that can write to the project counts.
+ * The crew's own update of a passed version with main starts on that pass, in its place in line, so
+ * one script holds the limits for both and no two crewmates start checks on the same room.
  * `startVerdict` is the whole rule for a start and `rerunVerdict` for a rerun; both judge facts read
  * from GitHub just before the one write they allow, never the facts that made a pull request a candidate.
  *
@@ -25,7 +27,7 @@
 
 import { isBatchPullRun } from "../batch-pull.mjs";
 import { failed, jobsOf, leaveOutMain, mainJobs, WORKFLOWS } from "../failed-checks.mjs";
-import { ACCEPTED, REQUIRED, requiredStates, WRITERS } from "../intake-labels.mjs";
+import { ACCEPTED, crewUpdatedFrom, readPass, REQUIRED, requiredStates, WRITERS } from "../intake-labels.mjs";
 import { readMark } from "../triage-mark.mjs";
 import { GITHUB_STARTS, readStarts, SETTING_FILE } from "./sending.mjs";
 
@@ -70,15 +72,6 @@ const BOT = "github-actions[bot]";
 /** Room for everything, which leaves a verdict only the reasons that waiting does not end. */
 const ROOM = { busy: false, othersRunning: 0, authorRunning: false };
 
-/** The hidden last line of a review's comment that passes one exact version. */
-export const passMark = (sha) => `<!-- infinitary-review-pass v1 sha=${sha} -->`;
-
-/** The version a comment passes, or null. The mark counts only alone on the last line, so a comment quoting one passes nothing. */
-export function readPass(body) {
-  const last = String(body ?? "").trimEnd().split("\n").at(-1);
-  return /^<!-- infinitary-review-pass v1 sha=([0-9a-f]{40}) -->$/.exec(last)?.[1] ?? null;
-}
-
 /** Whether a changed path is in .github/. A Mac or a Windows PC reads the folder's name in any case. */
 const inGitHub = (path) => /^\.github(\/|$)/i.test(path ?? "");
 
@@ -105,7 +98,7 @@ function roomRefusal(facts) {
 export function startVerdict(facts) {
   const pull = pullRefusal(facts);
   if (pull) return pull;
-  if (facts.pass === "none") return "no review passed its newest version";
+  if (facts.pass === "none") return "no review passed its newest version or the one the crew brought up to date";
   if (facts.pass === "withdrawn") return "a later reply took the review's pass back";
   if (!facts.required) return "a required check has not passed on its newest version";
   if (!facts.filesComplete) return "GitHub does not list all its files";
@@ -200,20 +193,29 @@ function reader({ github, owner, repo, now }) {
       }
       return [...newest.values()];
     },
-    /** What the comments of accounts that can write last decided: `passed` and `turned` are positions in time. */
-    async decided(pull) {
-      const comments = await github.paginate(issues.listComments, { ...at, issue_number: pull.number, per_page: 100 });
+    /**
+     * What accounts that can write last decided on one version, in comments listed oldest first. `passed`
+     * and `turned` are positions in time; passing a version again keeps its first pass, and so its place in line.
+     * A pass on a version the crew's updates lead from counts as this one's: its pull request has waited since
+     * then, and an update sent to the end of the line would be out of date again by its turn.
+     */
+    async decision(comments, sha) {
+      const versions = [sha, ...(await crewUpdatedFrom({ github, owner, repo, comments, head: sha, canWrite: reads.canWrite }))];
       let passed = null;
       let turned = null;
       for (const comment of comments) {
         const mark = readMark(comment.body);
         const turnsBack = mark !== null && mark !== "accepted";
-        const passes = readPass(comment.body) === pull.head.sha;
+        const passes = versions.includes(readPass(comment.body));
         if (!(turnsBack || passes) || !(await reads.canWrite(comment.user))) continue;
         if (turnsBack) [passed, turned] = [null, Date.parse(comment.created_at)];
-        else [passed, turned] = [Date.parse(comment.created_at), null];
+        else [passed, turned] = [passed ?? Date.parse(comment.created_at), null];
       }
       return { passed, turned };
+    },
+    async decided(pull) {
+      const comments = await github.paginate(issues.listComments, { ...at, issue_number: pull.number, per_page: 100 });
+      return reads.decision(comments, pull.head.sha);
     },
     /** One workflow's ended outside runs of the last 30 days, by how they ended, each list read once a look. */
     async ended(name, conclusions) {
@@ -344,7 +346,22 @@ function reader({ github, owner, repo, now }) {
         return { run, why: now, held: why === null && now !== null };
       });
     },
-    /** Accepted open pull requests with a pass for their newest version among their last 100 comments, in the order they opened. */
+    /**
+     * Every version that may be due a start or a rerun, in one line, the longest passed first. Room is
+     * short and new versions keep coming, so by pull request number, or with reruns after every start,
+     * one could wait without end. A version without a pass that counts comes last: its author could have
+     * typed one early, and one a click started has none.
+     */
+    async line() {
+      const line = new Map();
+      for (const each of await reads.passedCandidates()) line.set(`${each.number}@${each.sha}`, { ...each, named: true });
+      for (const each of await reads.rerunCandidates()) {
+        const key = `${each.number}@${each.sha}`;
+        line.set(key, { passed: Number.MAX_VALUE, ...line.get(key), ...each, ended: true });
+      }
+      return [...line.values()].toSorted((a, b) => a.passed - b.passed);
+    },
+    /** Accepted open pull requests with a pass that names or reaches their newest version among their last 100 comments, and when it was given. */
     async passedCandidates() {
       const found = [];
       for (let after = null; ; ) {
@@ -352,7 +369,7 @@ function reader({ github, owner, repo, now }) {
           `query($owner: String!, $repo: String!, $label: String!, $after: String) {
             repository(owner: $owner, name: $repo) {
               pullRequests(states: OPEN, labels: [$label], first: 50, after: $after) {
-                nodes { number headRefOid comments(last: 100) { nodes { body } } }
+                nodes { number headRefOid comments(last: 100) { nodes { body createdAt author { __typename login } } } }
                 pageInfo { hasNextPage endCursor }
               }
             }
@@ -360,9 +377,16 @@ function reader({ github, owner, repo, now }) {
           { ...at, label: ACCEPTED, after },
         );
         const { nodes, pageInfo } = repository.pullRequests;
-        for (const pull of nodes)
-          if (pull.comments.nodes.some((comment) => readPass(comment.body) === pull.headRefOid))
-            found.push({ number: pull.number, sha: pull.headRefOid });
+        for (const { number, headRefOid: sha, comments } of nodes) {
+          const said = comments.nodes.map(({ body, createdAt, author }) => ({
+            body,
+            created_at: createdAt,
+            user: { login: author?.login, type: author?.__typename },
+          }));
+          const { passed } = await reads.decision(said, sha);
+          if (passed !== null || said.some((comment) => readPass(comment.body) === sha))
+            found.push({ number, sha, passed: passed ?? Number.MAX_VALUE });
+        }
         if (!pageInfo.hasNextPage) return found;
         after = pageInfo.endCursor;
       }
@@ -372,11 +396,12 @@ function reader({ github, owner, repo, now }) {
       const runs = [];
       for (const name of WORKFLOWS) runs.push(...(await reads.ended(name, RERUNNABLE)));
       const open = (await reads.open()).filter((pull) => pull.labels.some((label) => label.name === ACCEPTED));
-      const numbers = runs
+      const due = runs
         .filter((run) => run.run_attempt >= 2 && run.run_attempt - 2 < RERUNS)
         .toSorted((a, b) => Date.parse(a.run_started_at) - Date.parse(b.run_started_at))
-        .map((run) => open.find((pull) => keyOf(run) === versionOf(pull))?.number);
-      return [...new Set(numbers.filter((number) => number !== undefined))];
+        .map((run) => open.find((pull) => keyOf(run) === versionOf(pull)))
+        .filter((pull) => pull !== undefined);
+      return [...new Set(due)].map((pull) => ({ number: pull.number, sha: pull.head.sha }));
     },
   };
   return reads;
@@ -477,37 +502,39 @@ export async function startChecks({
       await wake("failed-checks.yml", { run: String(run.id), version: run.head_sha });
     }
   };
-  /** Starts and reruns what may go now, and says whether anything waits only for room. */
+  /** Starts and reruns what may go now, each version in its turn, and says whether anything waits only for room. */
   const look = async (reads, full) => {
     let noRoom = full;
     let waits = false;
-    for (const { number, sha } of await reads.passedCandidates()) {
+    let main;
+    for (const { number, sha, named, ended } of await reads.line()) {
       const version = `${number}@${sha}`;
-      if (started.has(version)) continue;
-      if ((await reads.waiting(await reads.pull(number))).length === 0) {
-        started.add(version);
-        continue;
+      if (named && !started.has(version)) {
+        if ((await reads.waiting(await reads.pull(number))).length === 0) started.add(version);
+        else if (noRoom) {
+          say(number, "waits: no outside version may start until the running checks end");
+          return true;
+        } else {
+          const { runs, why, held: onlyRoom } = await reads.start(number);
+          if (!why) {
+            await send(number, runs, actions.approveWorkflowRun, "started");
+            noRoom = isFull(await reads.running());
+            continue;
+          }
+          say(number, `not started: ${why}`);
+          waits ||= onlyRoom;
+        }
       }
-      if (noRoom) {
-        say(number, "waits: no outside version may start until the running checks end");
-        waits = true;
-        break;
-      }
-      const { runs, why, held: onlyRoom } = await reads.start(number);
-      if (why) say(number, `not started: ${why}`);
-      else {
-        await send(number, runs, actions.approveWorkflowRun, "started");
-        noRoom = isFull(await reads.running());
-      }
-      if (onlyRoom) waits = true;
-    }
-    const main = await mainJobs(github, owner, repo);
-    for (const number of await reads.rerunCandidates()) {
+      if (!ended) continue;
+      main ??= await mainJobs(github, owner, repo);
       const judged = await reads.rerun(number, main);
       const runs = judged.filter(({ why }) => !why).map(({ run }) => run);
-      if (runs.length > 0) await send(number, runs, actions.reRunWorkflowFailedJobs, "reran");
-      else for (const { run, why } of judged) if (why && RERUNNABLE.includes(run.conclusion)) say(number, `run ${run.id} not rerun: ${why}`);
-      waits ||= judged.some((each) => each.held);
+      if (runs.length > 0) {
+        await send(number, runs, actions.reRunWorkflowFailedJobs, "reran");
+        noRoom = isFull(await reads.running());
+      } else for (const { run, why } of judged) if (why && RERUNNABLE.includes(run.conclusion)) say(number, `run ${run.id} not rerun: ${why}`);
+      if (judged.some((each) => each.held)) waits = true;
+      if (waits && noRoom) return true;
     }
     return waits;
   };

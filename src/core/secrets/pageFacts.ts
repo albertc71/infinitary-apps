@@ -38,15 +38,21 @@ export function pageFacts(host: PageFactsHost) {
  * never end on a busy home.
  */
 async function read({ options, ...host }: PageFactsHost) {
+  let gaveNoAnswer = false;
   for (let rereads = 2; ; rereads -= 1) {
     const owner = await host.ready().catch(() => undefined);
     await host.swept();
     const epoch = host.epoch();
     if (!owner) return undefined;
     const metadata = await owner.protected.metadata();
-    const availability = await owner.protected.status();
+    // A store that gave no answer on the previous pass is not asked again during
+    // this read: another wait would hold the page for as long as uses keep ending.
+    const availability =
+      gaveNoAnswer && owner.protected.silent() ? "unavailable" : await owner.protected.status();
+    // A store that gives no answer is asked nothing more: each question would hold the page for its time limit.
+    const unanswered = availability === "unavailable" && owner.protected.silent();
     // What the store lacks before Secrets can keep anything (`ProtectedSecrets.setup`).
-    const setup = await owner.protected.setup(availability);
+    const setup = unanswered ? undefined : await owner.protected.setup(availability);
     const allows = await secretAllowsLately(owner.protected);
     // Only the crew-off notice on a package install names its way out by it.
     const desktop =
@@ -60,12 +66,15 @@ async function read({ options, ...host }: PageFactsHost) {
     const seal = options.seal?.state();
     const asRead = { ...options, seal: options.seal && { ...options.seal, state: () => seal } };
     const copyLocked = await lockedCopy(asRead, seal);
-    const keyringPassword = await keyringPasswordHere(asRead, availability, setup, copyLocked);
+    const keyringPassword = unanswered
+      ? false
+      : await keyringPasswordHere(asRead, availability, setup, copyLocked);
     if (host.owner() === owner && (host.epoch() === epoch || rereads <= 0)) {
       return {
         owner,
         metadata,
         availability,
+        unanswered,
         setup,
         allows,
         desktop,
@@ -76,5 +85,6 @@ async function read({ options, ...host }: PageFactsHost) {
         keyringPassword,
       };
     }
+    gaveNoAnswer = host.owner() === owner && unanswered;
   }
 }
