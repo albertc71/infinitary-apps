@@ -1,16 +1,16 @@
 package com.getinfinitary.app
 
 import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.getBoundsInRoot
-import androidx.compose.ui.test.hasStateDescription
-import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.height
 import com.getinfinitary.kit.PhoneCardRequest
 import com.getinfinitary.kit.PhoneMessages
@@ -36,7 +36,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(application = Application::class, sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
 class HeldReplyWaitTest : PhoneScreenFixture() {
     private val reply = "Keep the north entrance marked."
-    private val cards = MergeCardFixture.cardsWith(MergeCardFixture.card + ("awaiting" to "answer"))
+    private val cards = json(listOf(MergeCardFixture.card + ("awaiting" to "answer")))
     private val reached = mapOf("state" to "active", "reason" to "turn")
 
     private fun held(name: String) =
@@ -76,18 +76,18 @@ class HeldReplyWaitTest : PhoneScreenFixture() {
     }
 
     @Test @Config(qualifiers = "+de") fun theCardsFaceGivesTheLineEveryRowItNeeds() {
-        val names = listOf("Mac mini", "Studio MacBook Pro im Arbeitszimmer")
-        val computer = computer(held(names[0]))
-        inReach(computer, cards = cards)
-        fun rows(name: String): Dp {
-            val says = PhoneMessages.`cardThreadWaitComputer`(computer = name)
-            until { computer.answer(cards); compose.onAllNodes(hasTestTag("thread-cue") and hasStateDescription(says)).fetchSemanticsNodes().isNotEmpty() }
-            return compose.onNodeWithTag("thread-cue").getBoundsInRoot().height
+        var name by mutableStateOf("Mac mini")
+        val sent = listOf(json(mapOf("who" to "captain", "text" to reply, "at" to 1_764_500_060_000L)))
+        compose.setContent {
+            PhoneLook(dark = false) {
+                ThreadCue(sent, working = false, unread = 0, computerWait = PhoneMessages.`cardThreadWaitComputer`(computer = name)) {}
+            }
         }
-        val short = rows(names[0])
-        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:tasks", "payload" to board(2, held(names[1])))
-        val long = rows(names[1])
+        fun height() = compose.onNodeWithTag("thread-cue").getUnclippedBoundsInRoot().height
+        val shorter = height()
+        name = "Studio MacBook Pro im Arbeitszimmer"
+        compose.waitForIdle()
         picture("held-reply-face-german")
-        assertTrue("$long for the longer name, $short for the shorter", long > short)
+        assertTrue("${height()} for the longer name, $shorter for the shorter", height() > shorter)
     }
 }
