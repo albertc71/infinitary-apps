@@ -44,3 +44,17 @@ export function countedCustody<T>(read: () => Promise<T>): Promise<T> {
   const use = using.getStore();
   return use ? use.counting(read) : read();
 }
+
+/** The pause between two readings of a silent store; it ends at once, without an error, when `leave` aborts. */
+export function waitOrLeave(ms: number, leave?: AbortSignal): Promise<void> {
+  if (leave?.aborted) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      leave?.removeEventListener("abort", done);
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    leave?.addEventListener("abort", done, { once: true });
+  });
+}

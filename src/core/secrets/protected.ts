@@ -25,7 +25,7 @@ import type { MoveSeal, StandbyFiles } from "./carriedApprovers";
 import { ConfirmedLocks } from "./confirmedLocks";
 import { type Coverage, projectYesesOf } from "./coverage";
 import { type CustodyRefusal, canonical, RootKeys, type SecretCustody, sha256 } from "./custody";
-import { countedCustody } from "./custodyWait";
+import { countedCustody, waitOrLeave } from "./custodyWait";
 import { HeldYeses, type OpenedYeses } from "./heldYeses";
 import { prepareInside, type RunEnvironment } from "./insideRecipient";
 import { type HistoryItem, type JournalEntry, UseJournal } from "./journal";
@@ -1790,17 +1790,4 @@ export class ProtectedSecrets implements SecretsBackend {
       return false;
     }
   }
-}
-
-function waitOrLeave(ms: number, leave?: AbortSignal): Promise<void> {
-  if (leave?.aborted) return Promise.resolve();
-  return new Promise((resolve) => {
-    const done = () => {
-      clearTimeout(timer);
-      leave?.removeEventListener("abort", done);
-      resolve();
-    };
-    const timer = setTimeout(done, ms);
-    leave?.addEventListener("abort", done, { once: true });
-  });
 }
