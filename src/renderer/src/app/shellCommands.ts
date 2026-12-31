@@ -204,8 +204,17 @@ const moveComputerButton = (entryId: string) =>
 /** The shown record's Model value, a button where its model menu may switch the task. */
 const modelMenuButton = (entryId: string) => shownPart(entryId, "[data-record-model-menu]");
 
-/** The chevron of the menu on the shown card's button (`MenuSplit`), while its press can wait. */
-const cardMenuChevron = (entryId: string) => shownPart(entryId, `[${MENU_CHEVRON}]:enabled`);
+/** The chevron the command opens on the shown card's buttons (`MenuSplit`), while its press can wait. */
+const menuChevronOf =
+  (command: "cards.review-model" | "cards.build-settings") => (entryId: string) =>
+    shownPart(entryId, `[${MENU_CHEVRON}="${command}"]:enabled`);
+const cardMenuChevron = menuChevronOf("cards.review-model");
+const buildMenuChevron = menuChevronOf("cards.build-settings");
+
+/** Opens a button's menu, never closes it: a second press leaves it open. */
+const openMenu = (chevron: HTMLElement) => {
+  if (chevron.getAttribute("aria-expanded") !== "true") chevron.click();
+};
 
 /** The shown card's Clear beside the picks brought over (`BroughtOver`). */
 const clearBroughtOver = (entryId: string) =>
@@ -265,6 +274,10 @@ function litListRowPart(entryId: string, selector: string): HTMLElement | null {
   );
   return part && available(part) ? part : null;
 }
+
+/** The shown note's first Share new version still to press (docs/listing-share.md, "Offered when a change is finished"). */
+const shareVersionButton = (entryId: string) =>
+  shownPart(entryId, "button[data-card-share-version]:not(:disabled)");
 
 /** The shown decision's way to say no (INF-3108): the app's Decline or the author's own. */
 const declineButton = (entryId: string) =>
@@ -529,6 +542,10 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   },
   "cards.done": (via) =>
     toShownPart(answerDoneButton, (button) => pressForCommand(button, "cards.done", via)),
+  "cards.share-version": (via) =>
+    toShownPart(shareVersionButton, (button) =>
+      pressForCommand(button, "cards.share-version", via),
+    ),
   "cards.decline": (via) =>
     toShownPart(declineButton, (button) => pressForCommand(button, "cards.decline", via)),
   "cards.maximize": () => onShownCard((stage) => stage.toggleSize()),
@@ -597,12 +614,9 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "task.move-computer": () => toShownPart(moveComputerButton, (button) => button.click()),
   // The click itself: the menu opens with focus on the level the task runs at.
   "task.switch-model": () => toShownPart(modelMenuButton, (button) => button.click()),
-  // Opens the menu, never closes it: a second press leaves it open.
-  "cards.review-model": () =>
-    toShownPart(cardMenuChevron, (button) => {
-      if (button.getAttribute("aria-expanded") !== "true") button.click();
-    }),
+  "cards.review-model": () => toShownPart(cardMenuChevron, openMenu),
   "cards.clear-brought-over": () => toShownPart(clearBroughtOver, (button) => button.click()),
+  "cards.build-settings": () => toShownPart(buildMenuChevron, openMenu),
   // The click itself: the one confirm opens with focus on Cancel.
   "task.close-done": () => toShownPart(closeDoneButton, (button) => button.click()),
   // The click itself: the menu opens with focus on its first tag.
@@ -917,6 +931,10 @@ function windowFacts(s: ShellState): WindowFacts {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && answerDoneButton(id) !== null;
     })(),
+    shareVersionReady: (() => {
+      const id = shownEntry(useShellStore.getState())?.id;
+      return !!id && shareVersionButton(id) !== null;
+    })(),
     shareReady: document.querySelector(SHOWN_CARD_SHARE) !== null,
     linkInputReady: document.querySelector(SHOWN_CARD_LINK_INPUT) !== null,
     declineReady: (() => {
@@ -975,6 +993,10 @@ function windowFacts(s: ShellState): WindowFacts {
     cardsReviewModel: (() => {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && cardMenuChevron(id) !== null;
+    })(),
+    cardsBuildSettings: (() => {
+      const id = shownEntry(useShellStore.getState())?.id;
+      return !!id && buildMenuChevron(id) !== null;
     })(),
     taskCloseDone: (() => {
       const id = shownEntry(useShellStore.getState())?.id;

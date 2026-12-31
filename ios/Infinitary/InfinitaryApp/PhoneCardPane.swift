@@ -886,7 +886,7 @@ struct PhoneCardPane: View {
                     .keyboardShortcut(shown && showsBack ? KeyboardShortcut("\\", modifiers: .command) : nil)
                     .accessibilityIdentifier("thread-return")
                     Spacer(minLength: PhoneTheme.space2)
-                    Text(PhoneCardWords.threadCount(messages.count).uppercased()).font(PhoneFont.micro)
+                    Text(PhoneCardWords.threadCount(messages.count)).font(PhoneFont.caption)
                         .foregroundStyle(PhoneTheme.muted).accessibilityIdentifier("thread-count")
                     reportButton(.back)
                     // The captain's ask: a card showing its thread still offers its minus, and its size control too.
@@ -948,11 +948,11 @@ struct PhoneCardPane: View {
             : unread > 0 ? PhoneCardWords.newCount(unread) : PhoneCardWords.messageCount(messages.count)
         return Button { turnOver(back: true) } label: {
             HStack(spacing: PhoneTheme.space2) {
-                Text(PhoneCardWords.threadWho[who] ?? who).font(PhoneFont.mono).foregroundStyle(PhoneCardThread.color(who))
+                Text(PhoneCardWords.threadWho[who] ?? who).font(PhoneFont.caption).foregroundStyle(PhoneCardThread.color(who))
                 Text(last.map(PhoneSentLine.cue) ?? "").font(PhoneFont.caption).lineLimit(1)
                     .foregroundStyle(who == "host" ? PhoneTheme.muted : PhoneTheme.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(state).font(PhoneFont.mono).foregroundStyle(unread > 0 && !working ? PhoneTheme.accent : PhoneTheme.muted)
+                Text(state).font(PhoneFont.caption).foregroundStyle(unread > 0 && !working ? PhoneTheme.accent : PhoneTheme.muted)
                 if working { ProgressView().controlSize(.mini) }
                 Image(systemName: "chevron.forward").font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
                     .overlay(alignment: .topTrailing) {

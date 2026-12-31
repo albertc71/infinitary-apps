@@ -14,6 +14,7 @@ import { APPROVAL_CHOICES, approvalQuestion } from "./googleMcpStandIn";
 import { joinApprovalCard, raiseApprovalCard } from "./phoneApprovalCard";
 import { raiseCompareCard } from "./phoneCompareCard";
 import { raiseLateFontCards, reviseLateFontDecision } from "./phoneLateFontCards";
+import { raiseNewVersionCard } from "./phoneNewVersion";
 import { revisingCardCommand } from "./phoneRevisingCard";
 import { phoneSwipeCommand } from "./phoneSwipeFixture";
 import { raiseTaskFiles } from "./phoneTaskFiles";
@@ -402,7 +403,7 @@ export async function raisePlanCarefulCard(core: Core): Promise<{
   core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
   core.services.supervisor.cards.flushBroadcast();
   const ticks = [1, 2, 3].map((part) => `Build part ${part} with a careful review`);
-  const step = `${requiredActions[0]?.title} · ${requiredActions[0]?.target}`;
+  const step = `${requiredActions[0]?.title}\u2003${requiredActions[0]?.target}`;
   return { title, opening, approaches, ticks, step, part: "Watch each task's disk use", fold };
 }
 
@@ -512,6 +513,7 @@ export const CREW_CARD_FIXTURES: Record<string, (core: Core) => Promise<unknown>
   "late-font-cards": (core) => raiseLateFontCards(core, clearPhoneCards),
   "late-font-revision": reviseLateFontDecision,
   "compare-card": (core) => raiseCompareCard(core, clearPhoneCards),
+  "new-version-card": (core) => raiseNewVersionCard(core, clearPhoneCards),
 };
 
 /** Answers the crew-card fixtures and the batch project-setup completion read for the phone home. */

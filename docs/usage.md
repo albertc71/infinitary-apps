@@ -438,7 +438,7 @@ A raised amount or No limit on a task covers its parts unless a part has its own
 The app's own limit starts at $50, the captain's choice drawn from their own ledger, and lives in Settings → Intelligence (`CostLimitRow.tsx`), whose row also says how many of the task families that spent anything in the last 30 days would have asked under it (`CostLimitStore.recent`, counted in the record process: "Off the main thread").
 Settings → Projects adds Cost limit to the Tasks group of each repository's settings on its project's page: Follow app, Own amount or No limit, saved through `project-settings` as `costLimit` (`null`, `{ usd }`, or `{ none: true }`).
 The first mate changes the app's value through the asked `cost-limit` action and a project's value through the existing asked `project-settings` action, with the same authority and trail as the controls.
-Task Info shows Spend as "$12 of $50", or "$12 · No limit", in its compact fact strip.
+Task Info shows Spend as "$12 of $50", or "$12 No limit", in its compact fact strip.
 Resting the pointer on the amount or focusing it with Tab shows the limit's source and explains that the estimate includes all parts.
 It counts unpriced responses explicitly rather than calling them free, and reads through `TaskDetail.cost` from `CostLimitStore.familySpend` and `effectiveCostLimit`, never a second ledger.
 An older home without this reading shows no Spend row.
@@ -582,4 +582,8 @@ The line gives the estimate in dollars, "No estimate this month" when nothing wa
 A custom connection's model that neither the person nor the catalog prices for input or output is `unpriced` in its view (`customApiAccounts.ts`); the line names it, or counts several, and on a connection whose prices are edited here its **Add prices** button opens Edit with that model's Name and price open and its first price focused.
 A connection a file or the first mate's computer defines keeps its prices locked, so its line names the model and offers no button.
 The estimate is a guide to what the work cost, never the provider's bill.
-A month spending budget takes this same read; a day or week budget reads the same sum over its own period, from its start each refresh, at most seven days of records (`UsageStore.spendBetween`); the row adds what it spent of the budget (`docs/quota.md`, "A spending budget").
+A month spending budget takes this same read;
+a day or week budget keeps the same kind of read over its own period (`UsageStore.spendBetween`),
+so comparing a budget as each reply is recorded reads only the new records;
+the row adds what it spent of the budget (`docs/quota.md`,
+"A spending budget").

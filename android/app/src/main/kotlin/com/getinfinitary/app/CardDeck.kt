@@ -822,7 +822,7 @@ private fun Bookmark(
 }
 
 /**
- * The Undo capsule in the count's place while a choice is held: the undo mark, "Undo · <choice>", or "Undo" alone
+ * The Undo capsule in the count's place while a choice is held: the undo mark, "Undo", a gap and the choice, or "Undo" alone
  * in the pill beside the message box ([inPill]), and a ring that drains over the 4 seconds, drawn again no faster than the crew scene's level allows, and whole and still with animations off.
  */
 @Composable

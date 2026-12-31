@@ -1,3 +1,4 @@
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import type { RepoView } from "@shared/repos";
 import type { ProjectView } from "@shared/tasks";
@@ -421,10 +422,8 @@ export function ProjectsTab() {
     <div>
       <div
         style={{
-          fontSize: "var(--text-xs)",
+          fontSize: "var(--text-sm)",
           fontWeight: 500,
-          letterSpacing: "var(--tracking-label)",
-          textTransform: "uppercase",
           color: "var(--fg-3)",
           marginBottom: LABEL_GAP,
           display: "flex",
@@ -542,7 +541,6 @@ function ProjectLine({
       <span style={{ display: "flex", alignItems: "baseline", gap: 12, minWidth: 0 }}>
         <span
           style={{
-            fontFamily: several ? undefined : "var(--font-mono)",
             fontSize: "var(--text-sm)",
             color: "var(--fg-1)",
             whiteSpace: "nowrap",
@@ -554,28 +552,30 @@ function ProjectLine({
           <span
             data-project-words
             style={{
-              fontFamily: "var(--font-mono)",
-              fontSize: "var(--text-xs)",
+              fontFamily: "var(--font-ui)",
+              fontSize: "var(--text-sm)",
               color: "var(--fg-3)",
               whiteSpace: "nowrap",
             }}
           >
-            {entry.project.key} · {m.settingsProjectsRepositoryCount({ count: entry.repos.length })}
+            <span className="inf-mono">{entry.project.key}</span>
+            {FACT_GAP}
+            {m.settingsProjectsRepositoryCount({ count: entry.repos.length })}
           </span>
         ) : (
           words.length > 0 && (
             <span
               data-project-words
               style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: "var(--text-xs)",
+                fontFamily: "var(--font-ui)",
+                fontSize: "var(--text-sm)",
                 color: "var(--fg-3)",
                 whiteSpace: "nowrap",
               }}
             >
               {words.map((word, index) => (
                 <span key={word}>
-                  {index > 0 && " · "}
+                  {index > 0 && FACT_GAP}
                   <span data-project-word>{word}</span>
                 </span>
               ))}

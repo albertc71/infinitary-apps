@@ -3,6 +3,7 @@ package com.getinfinitary.app
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.content.contentReceiver
+import com.getinfinitary.kit.FACT_GAP
 import java.lang.ref.Reference
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -608,7 +609,7 @@ private fun Progress(plan: PhoneTask.Plan, taskId: String, now: Double) {
     val fold = if (earlier) null else PhoneTaskFacts.foldPlan(plan.items) { it.state }
     Fact(PhoneMessages.`phoneRecordProgress`(), "task-record-progress") {
         Text(PhoneMessages.`phoneRecordPlanCount`(`done` = PhoneCardLinks.number(counts.done), `total` = PhoneCardLinks.number(counts.total)),
-            style = PhoneFonts.micro, color = palette.muted, modifier = Modifier.testTag("task-record-plan-count"))
+            style = PhoneFonts.caption, color = palette.muted, modifier = Modifier.testTag("task-record-plan-count"))
         fold?.let { (folded, _) -> ShowEarlier(folded.size, "task-record-plan-earlier") { earlier = true } }
         for (item in fold?.second ?: plan.items) {
             Row(horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
@@ -699,7 +700,7 @@ private fun WordsFold(task: PhoneTask, now: Double) {
 private fun Fact(label: String, tag: String, value: @Composable () -> Unit) {
     val palette = LocalPalette.current
     Column(Modifier.fillMaxWidth().testTag(tag), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label.uppercase(), style = PhoneFonts.micro, color = palette.muted)
+        Text(label, style = PhoneFonts.caption, color = palette.muted)
         value()
     }
 }
@@ -729,7 +730,7 @@ private fun CardsContent(session: PhoneSession, task: PhoneTask, now: Double, sh
                 Icon(PhoneIcons.card, contentDescription = null, tint = if (live != null) palette.accent else palette.muted, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(PhoneTheme.space3))
                 Text(if (row.kind == "note") PhoneMessages.`phoneRecordCardNote`() else PhoneMessages.`phoneRecordCardDecision`(),
-                    style = PhoneFonts.mono, color = palette.muted, modifier = Modifier.testTag("record-card-kind-${row.id}"))
+                    style = PhoneFonts.caption, color = palette.muted, modifier = Modifier.testTag("record-card-kind-${row.id}"))
                 Spacer(Modifier.width(PhoneTheme.space3))
                 Text(row.title, style = PhoneFonts.callout.ownDirectionFromLeading(), color = palette.text, modifier = Modifier.weight(1f))
                 Spacer(Modifier.width(PhoneTheme.space2))
@@ -826,9 +827,9 @@ private fun CrewContent(session: PhoneSession, taskId: String, crew: PhoneCrew?,
                     Text(if (line.from == "firstmate") PhoneRecordWords.crewFirstmate else PhoneRecordWords.crewApp, style = PhoneFonts.caption, color = palette.muted)
                 }
                 if (line.sending) {
-                    Text(PhoneMessages.`phoneCommonSendingEllipsis`(), style = PhoneFonts.micro, color = palette.muted, modifier = Modifier.testTag("crew-sending"))
+                    Text(PhoneMessages.`phoneCommonSendingEllipsis`(), style = PhoneFonts.caption, color = palette.muted, modifier = Modifier.testTag("crew-sending"))
                 }
-                line.name?.let { Text("$it · ${line.target.orEmpty()}", style = PhoneFonts.mono.ownDirectionFromLeading(), color = palette.muted) }
+                line.name?.let { Text("$it${FACT_GAP}${line.target.orEmpty()}", style = PhoneFonts.mono.ownDirectionFromLeading(), color = palette.muted) }
                 if (line.kind == "brief" || line.kind == "report") {
                     var open by remember(line.id) { mutableStateOf(false) }
                     Text(

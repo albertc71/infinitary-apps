@@ -45,6 +45,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.getinfinitary.kit.FACT_GAP
 import com.getinfinitary.kit.PhoneApprovals
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneMessages
@@ -179,7 +180,7 @@ internal fun ApprovalFoot(
             Column(Modifier.semantics { contentDescription = use.named(secret) }.testTag("approval-secret-${secret.ref}")) {
                 Text(secret.label, style = PhoneFonts.headline.ownDirectionFromLeading(), color = palette.text)
                 use.detail(secret).takeIf { it.isNotEmpty() }?.let {
-                    Text(it.joinToString(" · "), style = PhoneFonts.mono.ownDirectionFromLeading(), color = palette.secondary) // i18n-exempt: a separator between a secret's details
+                    Text(it.joinToString(FACT_GAP), style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.secondary) // i18n-exempt: a separator between a secret's details
                 }
             }
         }
@@ -263,7 +264,7 @@ internal fun SecretAskFields(ask: PhoneSecretAsk, values: Map<String, String>, e
 internal fun BringRows(bring: PhoneSecretBring, ticks: Set<String>, note: String?, enabled: Boolean, onTick: (PhoneSecretBring.Row) -> Unit) {
     val palette = LocalPalette.current
     Column(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
-        Text(PhoneMessages.`secretsBringPicks`(), style = PhoneFonts.micro, color = palette.secondary)
+        Text(PhoneMessages.`secretsBringPicks`(), style = PhoneFonts.caption, color = palette.secondary)
         for (row in bring.rows) {
             val on = row.id in ticks
             val open = row.cannot == null
@@ -286,7 +287,7 @@ internal fun BringRows(bring: PhoneSecretBring, ticks: Set<String>, note: String
                 Column(Modifier.weight(1f)) {
                     Row {
                         Text(row.name, style = PhoneFonts.mono.ownDirectionFromLeading(), color = if (open) palette.text else palette.secondary)
-                        row.place?.let { Text(" · ${PhoneWords.apart(it)}", style = PhoneFonts.callout, color = palette.secondary) } // i18n-exempt: a separator between a name and its place
+                        row.place?.let { Text("${FACT_GAP}${PhoneWords.apart(it)}", style = PhoneFonts.callout, color = palette.secondary) } // i18n-exempt: a separator between a name and its place
                     }
                     row.note?.let { Text(it, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.secondary) }
                 }

@@ -202,10 +202,10 @@ test("secure entry and an exact command meet at the app's trusted approval", asy
         .locator("dl > div")
         .filter({ has: page.locator("dt").getByText(name, { exact: true }) });
     await expect(line(SECRET_CHECKED_WORDS.program)).toContainText(
-      `${shPath} · ${SECRET_CHECKED_WORDS.inPlace}`,
+      `${shPath}\u2003${SECRET_CHECKED_WORDS.inPlace}`,
     );
     await expect(line(SECRET_CHECKED_WORDS.file)).toContainText(
-      `${join(cwd, "check.sh")} · ${SECRET_CHECKED_WORDS.input}`,
+      `${join(cwd, "check.sh")}\u2003${SECRET_CHECKED_WORDS.input}`,
     );
     await expect(line(SECRET_CHECKED_WORDS.secrets)).toContainText(
       `SERVICE_TOKEN ${SECRET_CHECKED_WORDS.gets} ${LABEL}`,

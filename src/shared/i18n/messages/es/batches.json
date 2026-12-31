@@ -16,9 +16,9 @@
   "batchesPanelBatchName": "Lote #{number}",
   "batchesPanelBatchTitle": {
     "plural": "count",
-    "one": "Lote #{number} · {count} cambio",
-    "many": "Lote #{number} · {count} cambios",
-    "other": "Lote #{number} · {count} cambios"
+    "one": "Lote #{number}\u2003{count} cambio",
+    "many": "Lote #{number}\u2003{count} cambios",
+    "other": "Lote #{number}\u2003{count} cambios"
   },
   "batchesPanelChangeClashesKey": "Choca con {key}",
   "batchesPanelChangeClashesTrial": "Choca en la ejecución anticipada de #{number}",
@@ -61,7 +61,7 @@
   "batchesPanelCountQueued": "{count} esperando en la cola de su CI",
   "batchesPanelCountQueuedFor": "esperando en la cola de su CI desde hace {duration}",
   "batchesPanelEmpty": "No hay lotes en este proyecto",
-  "batchesPanelEndedTook": "{time} · duró {took}",
+  "batchesPanelEndedTook": "{time}\u2003duró {took}",
   "batchesPanelFix": "corrección {keys}",
   "batchesPanelFixRunFailed": "comprobaciones con la corrección {key} fallidas antes de su aprobación",
   "batchesPanelFixRunPassed": "comprobaciones con la corrección {key} superadas antes de su aprobación",
@@ -107,9 +107,9 @@
   "batchesPanelNewBatch": "Lote nuevo",
   "batchesPanelNewBatchTitle": {
     "plural": "count",
-    "one": "Lote nuevo · {count} cambio",
-    "many": "Lote nuevo · {count} cambios",
-    "other": "Lote nuevo · {count} cambios"
+    "one": "Lote nuevo\u2003{count} cambio",
+    "many": "Lote nuevo\u2003{count} cambios",
+    "other": "Lote nuevo\u2003{count} cambios"
   },
   "batchesPanelNext": "próximo: {time}",
   "batchesPanelNextAfter": "tras {key}",
@@ -273,7 +273,7 @@
     "many": "{count} en espera",
     "other": "{count} en espera"
   },
-  "batchesPanelWaitingHeading": "en espera",
+  "batchesPanelWaitingHeading": "En espera",
   "batchesPanelWaitsForWords": "espera a {key} {duration}",
   "batchesPanelWhoApprove": "{key} hizo una corrección. Apruébala para fusionar este lote.",
   "batchesPanelWhoCard": "{key} necesita tu respuesta para seguir.",

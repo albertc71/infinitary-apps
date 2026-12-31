@@ -108,6 +108,8 @@ extension EnvironmentValues {
     /// The card whose Share sheet, or From the link sheet, is open (docs/card-links.md, "Sharing from the app").
     var share: PhoneShareOpening?
     var linkInput: PhoneShareOpening?
+    /// The card whose Share new version the View menu asked for, for that card's pane to press (PhoneCardNewVersions.swift).
+    var newVersionAsk: String?
     /// Use in my reply on a card with its own reply field, for that card's pane to put after what is typed there.
     var cardQuote: PhoneCardQuote?
     /// Use in my reply on a past card, for the message box to put after what is typed there.
@@ -968,14 +970,14 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
     }
 
     private var sampleWords: some View {
-        Text(PhoneMessages.phoneSampleBand()).font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary)
+        Text(PhoneMessages.phoneSampleBand()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
             .multilineTextAlignment(.center)
     }
 
     private var leaveSampleButton: some View {
         // Plain words in the accent, as the reach line's own size, so the line stays one line under the bar.
         Button(PhoneMessages.phoneSampleLeave()) { leaveSample() }
-            .buttonStyle(.plain).font(PhoneFont.micro).foregroundStyle(PhoneTheme.accent)
+            .buttonStyle(.plain).font(PhoneFont.caption).foregroundStyle(PhoneTheme.accent)
             .frame(minHeight: 44).contentShape(Rectangle()).fixedSize()
             .accessibilityIdentifier("leave-sample")
     }
@@ -1158,7 +1160,7 @@ private struct PhoneNoticePill: View {
     var body: some View {
         Button(action: open) {
             HStack(spacing: PhoneTheme.space2) {
-                Text(notice.reply ? PhoneMessages.phoneNoticeReply() : PhoneMessages.phoneNoticeNewCard()).textCase(.uppercase).font(PhoneFont.micro).tracking(PhoneFont.labelTracking)
+                Text(notice.reply ? PhoneMessages.phoneNoticeReply() : PhoneMessages.phoneNoticeNewCard()).font(PhoneFont.caption)
                     .foregroundStyle(PhoneTheme.accent).fixedSize()
                 Text(notice.title).font(PhoneFont.callout).foregroundStyle(PhoneTheme.text).lineLimit(1)
             }
@@ -1365,7 +1367,7 @@ private struct PhoneActivitySummary: View {
 
     private func fact(_ label: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space3) {
-            Text(label).textCase(.uppercase).font(PhoneFont.micro).tracking(PhoneFont.labelTracking).foregroundStyle(PhoneTheme.muted)
+            Text(label).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                 .frame(width: 64, alignment: .leading)
             Text(value).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary).fixedSize(horizontal: false, vertical: true)
         }

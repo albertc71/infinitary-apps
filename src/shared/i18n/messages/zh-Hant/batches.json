@@ -16,7 +16,7 @@
   "batchesPanelBatchName": "批次 #{number}",
   "batchesPanelBatchTitle": {
     "plural": "count",
-    "other": "批次 #{number} · {count} 項變更"
+    "other": "批次 #{number}\u2003{count} 項變更"
   },
   "batchesPanelChangeClashesKey": "與 {key} 衝突",
   "batchesPanelChangeClashesTrial": "在 #{number} 的提前執行上衝突",
@@ -57,7 +57,7 @@
   "batchesPanelCountQueued": "在 CI 佇列中等待 {count}",
   "batchesPanelCountQueuedFor": "已在 CI 佇列中等待 {duration}",
   "batchesPanelEmpty": "這個專案沒有批次",
-  "batchesPanelEndedTook": "{time} · 耗時 {took}",
+  "batchesPanelEndedTook": "{time}\u2003耗時 {took}",
   "batchesPanelFix": "修正：{keys}",
   "batchesPanelFixRunFailed": "核准前帶著修正 {key} 的檢查失敗",
   "batchesPanelFixRunPassed": "核准前帶著修正 {key} 的檢查已通過",
@@ -99,7 +99,7 @@
   "batchesPanelNewBatch": "新批次",
   "batchesPanelNewBatchTitle": {
     "plural": "count",
-    "other": "新批次 · {count} 項變更"
+    "other": "新批次\u2003{count} 項變更"
   },
   "batchesPanelNext": "下一批次 {time}",
   "batchesPanelNextAfter": "排在 {key} 之後",

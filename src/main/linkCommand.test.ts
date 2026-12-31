@@ -141,7 +141,7 @@ describe("asking the app running here", () => {
     expect(said).toEqual({
       code: 1,
       out: "",
-      error: `${m.settingsPolicyHeading()} · ${m.settingsPolicyRemote()}: ${m.settingsPolicyListAllowedOnly({ items: m.settingsPolicyRemoteKindUsers() })}\n`,
+      error: `${m.settingsPolicyHeading()}\u2003${m.settingsPolicyRemote()}: ${m.settingsPolicyListAllowedOnly({ items: m.settingsPolicyRemoteKindUsers() })}\n`,
     });
   });
 

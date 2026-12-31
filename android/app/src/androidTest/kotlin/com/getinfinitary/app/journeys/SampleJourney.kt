@@ -170,6 +170,9 @@ class SampleJourney {
         assertTrue("The row says it is the sample", exists(hasAnyAncestor(hasTestTag("settings-computer")) and hasText("Sample")))
         // The sheet's window takes focus a moment after the sheet composes; a key sent before then reaches the workspace.
         waitFor("the Settings sheet to hold focus") { exists(isFocused() and hasAnyDescendant(hasTestTag("settings-computer"))) }
+        // Community's row arrives once its page is built and moves the switch above it; a press under way as it lands is
+        // dropped (INF-21809).
+        waitFor("Settings' Community row") { exists(hasTestTag("settings-community")) }
         // The sample sets up no notifications, so This phone's side has no Notifications row (INF-14041).
         compose.onNodeWithTag("settings-side-phone").tapWhenStill(compose)
         waitFor("This phone's side") { exists(hasTestTag("settings-about")) }

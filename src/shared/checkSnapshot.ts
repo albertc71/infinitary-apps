@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { BATCH_CHECK } from "./batches";
 import type { FactDotState } from "./factDot";
+import { FACT_GAP } from "./factGap.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { englishOf, type SaidPart, saidPart, saidTally } from "./i18n/said.ts";
 
@@ -267,7 +268,7 @@ export function checkSnapshotSummary(reading: CheckSnapshot): {
   const incomplete = reading.complete === false || Boolean(reading.problem);
   const words = tallyOf(reading)
     .map((item) => item.words)
-    .join(" · ");
+    .join(FACT_GAP);
   if (reading.items.length === 0) {
     if (reading.conflict) return { ...problem, overall: "pending", words, dot: "warn" };
     const absent = reading.absenceDeclared && !incomplete;

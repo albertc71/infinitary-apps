@@ -492,7 +492,7 @@ describe("several first mates on one computer", () => {
   });
 
   // The approved plan for outside request #341: "With several first mates, the list shows
-  // 'MacBook Pro · this computer takes work for it · cannot control it', with no way to switch to it."
+  // 'MacBook Pro this computer takes work for it cannot control it', with no way to switch to it."
   it("reads a first mate not shown that turned off this computer's control as one it cannot control", async () => {
     const pro = await otherMac({}, { joinsFromAnotherMac: true });
     const studio = await otherMac();

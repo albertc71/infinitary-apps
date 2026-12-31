@@ -12,22 +12,24 @@ import { delimiter, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, it } from "vitest";
 import { Objects } from "../scripts/intake/basics";
+import { LOOKS } from "../scripts/intake/review/gate";
 import { listTrial, outputsOf } from "../scripts/intake/review/list";
 import type { GitHubReader } from "../scripts/intake/shadow/github.mjs";
 import { nodeLoads } from "../scripts/node-imports.ts";
-import { facts, review, second } from "./helpers/outsideReview";
+import { checked, facts, look, review, second } from "./helpers/outsideReview";
 import { loadYamlFile, workflowString, workflowValue } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
 import { AUTHOR, MAINTAINER } from "./helpers/turnWorld";
 
 type Step = { name?: string; run?: string; with?: Record<string, unknown> };
 const ROOT = resolve(import.meta.dirname, "..");
-const { jobs } = loadYamlFile(".github/workflows/outside-review.yml") as {
-  jobs: Record<
-    string,
-    { env?: Record<string, string>; strategy?: { matrix: Record<string, unknown> }; steps: Step[] }
-  >;
-};
+type Jobs = Record<
+  string,
+  { env?: Record<string, string>; strategy?: { matrix: Record<string, unknown> }; steps: Step[] }
+>;
+const jobsOf = (name: string) =>
+  (loadYamlFile(`.github/workflows/${name}.yml`) as { jobs: Jobs }).jobs;
+const jobs = jobsOf("outside-review");
 
 /** Each project script a step names, in a `node` command or in github-script's own import. */
 const scriptsOf = (step: Step): string[] =>
@@ -61,10 +63,15 @@ cp -RL "$PROJECT_MODULES/$name/." "$prefix/node_modules/$name/"
 `;
 
 // The intent is run 52568562279, the workflow's first: its list job installed nothing and ended with
-// "Cannot find package '@toon-format/toon'", while every test ran beside a filled node_modules.
-it.each(Object.entries(jobs))(
-  "loads the scripts of GitHub's review %s job with only what the job installed before them",
-  (_id, { steps }) => {
+// "Cannot find package '@toon-format/toon'", while every test ran beside a filled node_modules. So did
+// intake-closing.yml's first run, 52723486256, in a job that installs nothing.
+it.each(
+  ["outside-review", "intake-closing"].flatMap((workflow) =>
+    Object.entries(jobsOf(workflow)).map(([id, { steps }]) => ({ workflow, id, steps })),
+  ),
+)(
+  "loads the scripts of $workflow's $id job with only what the job installed before them",
+  ({ steps }) => {
     const temp = scratchDir("outside-review-job-");
     const checkout = join(temp, "checkout");
     const bin = join(temp, "bin");
@@ -154,6 +161,10 @@ it("gives a trial's readers main and the change as they were, though main holds 
     head: { sha: head },
   };
   const world: Record<string, unknown> = {
+    [`/{repo}/commits/${head}`]: {
+      author: AUTHOR,
+      commit: { author: { email: "octo@octo-contributor.dev" } },
+    },
     "/{repo}/pulls/50": pull,
     "/{repo}/pulls?state=all&per_page=100": [pull],
     "/{repo}/issues/50/comments?per_page=100": [
@@ -179,7 +190,7 @@ it("gives a trial's readers main and the change as they were, though main holds 
   const named = `50@${head}@first@${moment}`;
   const { picks, decided, waiting } = await list(`${named} ${named}`);
   expect(picks).toEqual([
-    { index: 1, number: 50, key: `trial:${head}:first:${Date.parse(moment)}`, main: before },
+    { index: 1, number: 50, head, key: `trial:${head}:first:${Date.parse(moment)}`, main: before },
   ]);
   expect(decided).toEqual([]);
   expect(waiting).toEqual([{ number: 50, why: "this run is full" }]);
@@ -240,7 +251,7 @@ it("gives a trial's readers main and the change as they were, though main holds 
     return { opens: given[given.indexOf("--cwd") + 1] ?? "" };
   };
   const [, printed] = /^picks=(.*)$/m.exec(outputsOf(picks, decided)) ?? [];
-  for (const id of ["review", "second"]) {
+  for (const id of ["review", "look", "second"]) {
     const [pick] = workflowValue(String(jobs[id]?.strategy?.matrix.pick), {
       needs: { list: { outputs: { picks: printed } } },
     }) as [{ index: number; number: number }];
@@ -275,7 +286,9 @@ it.each([true, false])(
       read: {},
     });
     write("material/1/facts.json", facts());
+    write("answers/checks-1.json", checked());
     write("answers/review-1.json", { review: review() });
+    for (const role of LOOKS) write(`answers/look-${role}-1.json`, { look: look() });
     write("answers/second-1.json", { second: second() });
     const given = { list: "list.json", material: "material", answers: "answers", out: "out" };
     const { status, stderr } = spawnSync(

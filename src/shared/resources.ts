@@ -8,6 +8,7 @@ import {
   diskTasksRequestSchema,
   diskTasksSchema,
 } from "./diskResources";
+import { FACT_GAP } from "./factGap.ts";
 import { formatNumber } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { keptFilesOrders } from "./keptFiles";
@@ -381,7 +382,7 @@ export function taskResourceWords(share: {
       ? []
       : [m.uiTaskResourceGraphics({ percent: fixed(share.graphicsFraction * 100, 0) })]),
     m.uiTaskResourceUseProcesses({ processes: share.processCount }),
-  ].join(" · ");
+  ].join(FACT_GAP);
 }
 
 function memoryWords(share: { residentBytes: number; heldBytes?: number }): string {

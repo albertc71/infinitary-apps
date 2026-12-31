@@ -338,6 +338,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
       "claude-seat-runout.spec.ts",
       "live-voice-call.spec.ts",
       "main-thread-freeze.spec.ts",
+      "memory-limit.spec.ts",
       "priority-notice.spec.ts",
       "project-focus.spec.ts",
       "rebuild-first-in-line.spec.ts",
@@ -366,6 +367,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     specs: [
       "antigravity-on-computers.spec.ts",
       "forge-signin-reads.spec.ts",
+      "memory-limit.spec.ts",
       "run-work-command.spec.ts",
       "run-work-folder.spec.ts",
       "run-work-ssh.spec.ts",
@@ -626,6 +628,28 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     request: true,
   },
   {
+    // These journeys reach the integration service through what imports it, and the owners it
+    // keeps behind its methods only one import further than rule 14 reads
+    // (docs/testing/integrations-service-owners.md).
+    paths: [
+      "src/core/integrations/callReach.ts",
+      "src/core/integrations/connectionAdds.ts",
+      "src/core/integrations/connectionEdits.ts",
+      "src/core/integrations/connectionEvents.ts",
+      "src/core/integrations/integrationRoster.ts",
+    ],
+    specs: [
+      "automation-events.spec.ts",
+      "card-places.spec.ts",
+      "event-screen-offer.spec.ts",
+      "integrations-google.spec.ts",
+      "integrations-inbox.spec.ts",
+      "knowledge-gate.spec.ts",
+      "reader-integrations.spec.ts",
+    ],
+    request: true,
+  },
+  {
     // Tool declarations occupy the first mate's context even when the
     // compaction journey does not call those tools (INF-10419).
     paths: ["src/core/orchestrator/firstmateTools.ts", "src/core/orchestrator/firstmateTaskTools.ts"],
@@ -646,8 +670,35 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     paths: ["src/core/connection/connectionContacts.ts", "src/core/connection/connectionCuts.ts"],
     specs: [
       "antigravity-on-computers.spec.ts",
+      "memory-limit.spec.ts",
       "run-work-command.spec.ts",
       "run-work-folder.spec.ts",
+      "run-work-tasks.spec.ts",
+      "run-work-update.spec.ts",
+      "run-work.spec.ts",
+      "silence-guard.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // These journeys reach githubForge.ts by import but not the owners only it
+    // imports: through tests/helpers/placedHome.ts, and the two deliveries
+    // through src/core/forge/index.ts.
+    paths: [
+      "src/core/forge/providers/github/mergeRules.ts",
+      "src/core/forge/providers/github/merges.ts",
+      "src/core/forge/providers/github/projects.ts",
+      "src/core/forge/providers/github/pulls.ts",
+      "src/core/forge/providers/github/teamQueueFiles.ts",
+    ],
+    specs: [
+      "antigravity-on-computers.spec.ts",
+      "bitbucket-delivery.spec.ts",
+      "gitlab-delivery.spec.ts",
+      "memory-limit.spec.ts",
+      "run-work-command.spec.ts",
+      "run-work-folder.spec.ts",
+      "run-work-ssh.spec.ts",
       "run-work-tasks.spec.ts",
       "run-work-update.spec.ts",
       "run-work.spec.ts",

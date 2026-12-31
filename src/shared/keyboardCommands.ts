@@ -184,6 +184,21 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandCardsClearBroughtOverWords());
     },
   },
+  // The settings menu on a ready plan card's approval (docs/task-graph.md,
+  // "Settings picked at approval"): opens it, which starts nothing.
+  "cards.build-settings": {
+    get label() {
+      return m.commandCardsBuildSettings();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [{ key: "1", meta: true, alt: true }],
+    get searchWords() {
+      return searchWords(m.commandCardsBuildSettingsWords());
+    },
+  },
   // The window's parts in turn (docs/keyboard.md, "Parts of the window"):
   // F6 as other desktop apps move between their panes. A function key needs
   // no modifier; on a Mac it may need Fn, so it can be changed like any key.
@@ -583,6 +598,19 @@ export const KEYBOARD_COMMANDS = {
     runs: "shell",
     repeat: false,
     risk: "close",
+    keys: [],
+  },
+  "cards.share-version": {
+    get label() {
+      return m.commandCardsShareVersion();
+    },
+    get searchWords() {
+      return searchWords(m.commandCardsShareVersionWords());
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
     keys: [],
   },
   // INF-3108: the shown decision's way to say no, the app's Decline or the

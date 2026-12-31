@@ -381,7 +381,7 @@ export function batchName(number: number | null): string {
     : m.batchesPanelBatchName({ number: String(number) });
 }
 
-/** A batch's title: `Batch #1795 · 16 changes`, or a new one before its pull request. */
+/** A batch's title: `Batch #1795  16 changes`, or a new one before its pull request. */
 export function batchTitle(number: number | null, count: number): string {
   return number === null
     ? m.batchesPanelNewBatchTitle({ count })

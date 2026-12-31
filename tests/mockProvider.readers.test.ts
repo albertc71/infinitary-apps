@@ -595,7 +595,7 @@ describe("a task's id, read the way a first mate finds it", () => {
       title,
       project: "INF",
       priority: 2,
-      waiting: "Waiting for the first mate’s go · since Dec 5, 9:39 AM",
+      waiting: "Waiting for the first mate’s go\u2003since Dec 5, 9:39 AM",
       updated_at: "2026-12-05T17:39:12.418Z",
     });
     const tasks = createTasksQueryTool(() => ({

@@ -101,6 +101,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `cards.choice-4`, Press the fourth choice | window, run by the shell page | ⌘4 |
 | `cards.review-model`, Open the menu on this card's button | window, run by the shell page | ⌥⌘2 (Ctrl+Alt+2 on Linux; critique, advise, review, level, allow and yes find it too); opens the shown card's button menu: the models of Critique, Advise or Review carefully, the ⌘2 button on a ready plan card, a Review finding card and a merge card (docs/delivery-rigor.md, "Choosing the model that reviews"), or the yeses of an approval card's Allow (primitives/cards-and-consent.md, "One Allow button with a menu"); it is refused on a card with neither |
 | `cards.clear-brought-over`, Clear the picks brought over | window, run by the shell page | ⌥⌘Z (Ctrl+Alt+Z on Linux and Windows); clears the picks a repeated question started with, and is refused on a card with none (docs/card-authoring.md, "A question asked again") |
+| `cards.build-settings`, Open the settings menu on this plan's button | window, run by the shell page | ⌥⌘1 (Ctrl+Alt+1 on Linux); opens the settings menu on the ⌘1 button of a ready plan card that declares parts (docs/task-graph.md, "Settings picked at approval"); it is refused on any other card |
 | `regions.next`, Go to the next part of the window | window, run by the shell page | F6 |
 | `regions.previous`, Go to the previous part of the window | window, run by the shell page | ⇧F6 |
 | `regions.left`, `regions.down`, `regions.up`, `regions.right`, Go to the part of the window on the left, below, above or on the right | window, run by the shell page | none: chosen by name or given a key |
@@ -116,6 +117,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `cards.minimize`, Put card aside | window, run by the shell page | ⇧⌘M |
 | `cards.minimize-all`, Put every card aside or bring them back | window, run by the shell page | ⌥⇧⌘M |
 | `cards.done`, Press the note's Done or Got it | window, run by the shell page | none: chosen by name |
+| `cards.share-version`, Share a new version of what this card changed | window, run by the shell page | none: chosen by name |
 | `cards.decline`, End the card with none of its choices | window, run by the shell page | none: chosen by name (decline, no, not now, none, reject, dismiss, close, settled and no longer needed find it too) |
 | `cards.maximize`, Maximize or restore card | window, run by the shell page | none: chosen by name (full, screen, enlarge, expand and bigger find it too) |
 | `cards.share`, Share card as a link | window, run by the shell page | ⇧⌘S (Ctrl+Shift+S on Linux and Windows; link, web, publish, url and send find it too); opens the shown card's Share panel, refused on a card that offers no Share, and opening the card's menu, whose disabled row says why, when the share service takes no links or answers that the card offers no Share (`docs/card-links.md`) |
@@ -222,7 +224,7 @@ each panel's under its title,
 found by its words,
 its panel's title or the other words its manifest names (`words`);
 Keyboard settings lists them in the same list,
-saying where each works as "<panel title> · anywhere in the window",
+saying where each works as "<panel title> anywhere in the window",
 with Record and the ⋯ menu like any row.
 The app's own panels' commands read as the window's own, as the app's own panels carry no maker's name (`PanelCommand.own`): both lists show them among the catalog's, before Open Settings (`APP_PANEL_COMMANDS_BEFORE`, `allCommandIds`), under no title, found by their words alone, and Keyboard settings says only where they work.
 They are worded as the catalog's commands are, in the window's language and found by their English words too, from the catalog's messages rather than their manifest's English (`panelCommandEntry`; `docs/i18n.md`, "The app's own panels").
@@ -244,9 +246,9 @@ The app's own Tasks panel is an ordinary panel folder (`docs/ui-plugins.md`, "Th
 | `panel:now/board`, Open task board | puts the task board up at the front with focus on its tiles' stop (`docs/task-board.md`); the header's Open task board does the same without moving focus | ⌘B (kanban and columns find it too) |
 | `panel:now/board-find`, Find on task board | the board, with the caret in its Find | none: chosen by name |
 | `panel:now/board-backlog`, Show the backlog | the board, its Backlog list shown with focus on its rows | none: chosen by name |
-| `panel:now/board-done`, Show done tasks | the board, its Done · 7d list shown with focus on its rows | none: chosen by name |
+| `panel:now/board-done`, Show done tasks | the board, its Done, 7d list shown with focus on its rows | none: chosen by name |
 | `panel:now/board-asks`, Show your asks | the board, its Your asks view shown with focus on its first line | none: chosen by name (messages, requests and asked find it too) |
-| `panel:now/board-dropped`, Show dropped tasks | the board, its Dropped · 7d list shown with focus on its rows | none: chosen by name |
+| `panel:now/board-dropped`, Show dropped tasks | the board, its Dropped, 7d list shown with focus on its rows | none: chosen by name |
 | `panel:now/board-move`, Move the selected task | the board, the selected tile's ⋯ menu open with focus on its first entry | none: chosen by name |
 | `panel:now/collapse-parts`, Collapse all parts | asks the panel to collapse every task with parts listed under it (`.claude/skills/infinitary-design/components/now/NowPanel.prompt.md`, "Parts"); focus on a hidden part goes to its task's row | none: chosen by name (fold, subtasks, children and hide find it too) |
 | `panel:now/expand-parts`, Expand all parts | asks the panel to expand every collapsed task | none: chosen by name (unfold, subtasks, children and show find it too) |
@@ -370,10 +372,10 @@ The main process's own commands, the size keys, are never refused by the page.
   On Linux Ctrl takes ⌘'s place.
   A fifth button has no key.
   On any card, the key for a button that discards the task opens the same inline question as a click, with focus on Cancel.
-  Critique, Advise, Review carefully and an approval card's Allow carry a chevron of their own beside their words:
+  Critique, Advise, Review carefully, an approval card's Allow and a ready plan's approval carry a chevron of their own beside their words:
   a Tab stop after the button,
   where ↓ opens its menu,
-  Delete or Backspace clears a pick and Esc in the menu returns to the chevron (`cards.review-model` opens it from anywhere in the window).
+  Delete or Backspace clears a pick and Esc in the menu returns to the chevron (`cards.review-model` opens it from anywhere in the window, and `cards.build-settings` a plan approval's).
   Neither button in the question has a choice key, and Enter never confirms: Tab to Discard and press Space to confirm.
   The press is that button's click: an unanswered required question on the default focuses the question and sends nothing, and a pending or disabled button does not run.
   They refuse in Settings, while a recording runs, while the card is still being written, when nothing is shown, when that place has no button, and while the other Mac is out of reach.
@@ -401,6 +403,12 @@ The main process's own commands, the size keys, are never refused by the page.
   When the only cards put aside are ones the project focus holds back, its words say how many are put aside in other projects (#1690).
   A ⌥-click on a card's minus or a click on the resting list title bar's minus puts every card aside too, and the minus's label says so.
 - `cards.done`, Press the note's Done or Got it, presses the shown note's footer button, or the host’s Done in an answer's record, and refuses when the card has neither.
+- `cards.share-version`,
+  Share a new version of what this card changed,
+  presses the shown note's Share new version (`docs/listing-share.md`,
+  "Offered when a change is finished"),
+  the first one still to press when the card names several,
+  and refuses when the card has none.
 - `cards.decline`, End the card with none of its choices, presses the shown decision's way to say no: its author's own marked choice or the app's Decline (INF-3108, `docs/card-authoring.md`); it refuses when the card has neither.
 - `cards.maximize`, Maximize or restore card, is the card's size control (the design skill's `components/cards/ResponseCard.prompt.md`, "Maximize"), with focus on that control after it.
 - `cards.share`, Share card as a link, is the card menu's Share…, which shows its key (`docs/card-links.md`, "The Share panel"); the panel takes focus, Tab walks its controls, Escape closes it, and its words-to-hide field hides what is typed on Return.
@@ -518,6 +526,8 @@ The main process's own commands, the size keys, are never refused by the page.
   On Android Tab goes from the button's words to its chevron, and Enter or Space opens the menu there.
 - On the iPhone and iPad, Report this card and Report this reply are View menu commands with no key, since a long press has no key; in the Report sheet the arrows move through the reasons, Return or Space picks, ⌘Return sends and Escape closes (`docs/ios.md`, "Reporting a model's words").
   Android opens the reply's Report with the context-menu key or Shift+F10 on the strip's round (`docs/android.md`, "Reporting a model's words").
+- On the iPhone and iPad, Share a new version of what this card changed is a View menu command with no key, which presses the shown note's Share new version.
+  On Android Tab reaches that button and Enter or Space presses it.
 - On the iPhone and iPad, Share card as a link and Show what came in from the link are View menu commands with no key, which open the shown card's Share sheet or From the link; in either sheet Tab walks its controls, Return in Words to hide hides what is typed and Escape closes (`docs/card-links.md`, "Sharing from a phone").
   On Android the card's ⋯ menu and its count are buttons in the card's top bar that Tab reaches and Enter or Space presses.
 - On the iPhone and iPad,
@@ -782,7 +792,11 @@ Inside a card's body the bridge completes the keyboard (`src/shared/plugins/fram
   `docs/card-authoring.md`,
   "Before and After pictures");
 - a demo's Play button, which the bridge draws under its poster, is a button like any other: Enter or Space opens the viewer playing it, and the viewer's focus starts on its play control;
-- a task key the keyboard moves focus to opens its summary beside the card once the window has brought it into view, as the pointer's rest does, and Esc or leaving it lets it go;
+- a task key,
+  or a standing direction's id,
+  the keyboard moves focus to opens its summary beside the card once the window has brought it into view,
+  as the pointer's rest does,
+  and Esc or leaving it lets it go;
 - an Escape nothing in the body used leaves the body for its card, ringed: not one the body's own script took (`preventDefault`), one an open dialog or popover takes, one that clears a search field, one an input method composes, a held one, or the Esc that let a task key's summary go.
 
 Focus that leaves a frame for an overlay comes back into it.
@@ -949,7 +963,19 @@ Under a saved Vim or tmux preset (changed keys included), the cursor is the defa
 - Visual mode starts on a lit Point at part's first word, dragged words, the current find match selected whole, a click, or the first words at the top of the view; Enter or Tab opens the note popover, and after Queue, Cancel or Remove the cursor lands at the end of those words with focus on the card (`startCardCursorAtWordsEnd`).
 - Esc order, one press each: selected words to the cursor, the cursor hidden or left, close Find, leave the body for the card, restore a maximized card.
 - Leaving the card or body (the note popover, Find, command search, another card, tab or page, or a new revision) ends the mode; a pointer press ends the cursor and its click marks where the cursor starts next.
-- The bottom strip (`NextKeysHint.tsx`) shows `Cursor` or `Visual` lit with the preset's keys (leading with `Space` Pick, `⏎` Pick and next and option numbers when the cursor rests on an option, and `Esc` Back to the cursor in visual mode).
+- A body drawn again,
+  by a new revision,
+  theme or font,
+  ends the mode its earlier document was in (`onVisualGone`,
+  `frameController.ts`);
+  the frame's own `load`,
+  which waits for every picture and can come after the cursor,
+  ends nothing.
+  A start pressed while a body loads waits for the document that stays to lay out its words (`visual`), so the cursor and its strip show together, and leaving the card ends the wait.
+- The next-keys strip (`NextKeysHint.tsx`;
+  "Where a hint stands") shows `Cursor` or `Visual` lit with the preset's keys (leading with `Space` Pick,
+  `⏎` Pick and next and option numbers when the cursor rests on an option,
+  and `Esc` Back to the cursor in visual mode).
 
 Only the window starts or moves the cursor and selection, with the bridge's `visual`, `cursor-key`, `cursor-scroll`, `cursor-question` and `move` messages, and only a trusted key or the window's own press moves or acts on them; the bridge posts only the box and closed mode/option/focus facts, never words (`docs/live-prototype-security.md`, "Selecting words by keys").
 The phone has no cursor or visual mode.
@@ -1079,7 +1105,13 @@ A window command may answer to two keys pressed one after the other, `⌘K S`: a
 Its first key holds ⌘ or ⌃, or is a plain key with `when: "not-typing"` (`G T`), so typing never starts one; only a window command takes two keys, because only the main process waits between them.
 The second key may be an arrow, held or not (`⌘K ⌘→`, `G ↓`), because the window takes a listed second key before anything else hears it.
 `followWindowCommands` takes a first key that starts one (`startsTwoKeys`) for the window, heard before the page or offered by a document outside typing ("Keys used when not typing"), and waits for the second with no time limit.
-While it waits, the page is told each pair that may follow (`nextKeys`, the `inf:keyboard:next` push) and shows the next-keys hint, a quiet strip at the window's bottom listing each next key and its command's words; the push says null once the wait ends.
+While it waits,
+the page is told each pair that may follow (`nextKeys`,
+the `inf:keyboard:next` push) and shows the next-keys hint,
+a quiet strip at the window's bottom,
+or above a message box that stands there ("Where a hint stands"),
+listing each next key and its command's words;
+the push says null once the wait ends.
 The window hears the second key in `before-input-event`, whichever place the first was in: a listed key runs its pair once (`secondKeyCommand`) and reaches nothing else, and any other key ends the wait and acts as it would have, so a mismatch never swallows input.
 A key pressed after a not-typing first key but before that key's offer landed reached its document before the wait began, so the wait hears it at its own offer instead, the same way.
 Such a key that is also an anywhere key, as Emacs on Linux's Ctrl+B after Ctrl+X, reaches the document too when it is one of the pairs that first key starts, so the pair runs at its offer instead of the anywhere command running at its press; right after a Ctrl+X cut in a text field, it therefore does nothing there.
@@ -1215,7 +1247,12 @@ An icon button or a tab shows it after its words in the label the app draws on r
 The first mate's reply line above the message box, and a card round's name there, names Open the conversation's key (`firstmate.reply`) after its words when they are cut short, else after the command's own words.
 A text button shows the key inside itself after its words, the label moved left to make most of the room and the button six pixels wider (`Button`'s `keys`): a card's footer choices (`cards.choice-1` to `cards.choice-4`), an answer's Done (`cards.done`), the record's Move to a computer (`task.move-computer`) and Close as done (`task.close-done`), Take or Return control (`browser.control`), Update later and Check for updates (`updates.later`, `updates.check`), Open your runbooks folder (`runbooks.open-folder`), Settings → Projects' Migrate a kunchenguid/firstmate setup (`projects.move-from-firstmate`), Settings → Secrets' Move from another tool (`secrets.move`), Settings → Automation's Pause all (`automation.pause-all`), Subscriptions' Refresh (`allowance.recheck`) and the crew ring's Previous and Next computers (`computers.previous`, `computers.next`); Usage's Tokens and Dollars choice draws it after its pills (`usage.unit`, `GroupedPills`' `keys`).
 The empty reply field shows Go to the card's reply at its far end until it has focus or words.
-A panel's own page shows its commands' keys from `PanelProps.keys` the same ways: the task board's empty Find shows Find on task board's key at its far end until it has focus or words, its Backlog, Done · 7d and Dropped show Show the backlog's, Show done tasks' and Show dropped tasks' inside them after their counts, and a tile's ⋯ names Move the selected task's in its label (`RowMenu`'s `keys`).
+A panel's own page shows its commands' keys from `PanelProps.keys` the same ways:
+the task board's empty Find shows Find on task board's key at its far end until it has focus or words,
+its Backlog,
+Done, 7d and Dropped show Show the backlog's,
+Show done tasks' and Show dropped tasks' inside them after their counts,
+and a tile's ⋯ names Move the selected task's in its label (`RowMenu`'s `keys`).
 Each names the key in `aria-keyshortcuts` and hides the drawn key from the accessible name.
 A menu's row shows its command's key at its far end the same way (`RowMenu`'s `keys`): the card menu's Find in this card (`cards.find`) and Share… (`cards.share`).
 A key the app holds fixed shows the same way (`fixedKeys`):
@@ -1233,17 +1270,38 @@ Settings → Appearance's Size row writes the keys Make everything larger and Ma
 The app menu shows the size keys, Check for Updates…'s, Settings…'s, Keyboard Settings…'s and What’s New's keys through `menuAccelerator`.
 Every hint reads the installed map, the same keys the window resolves.
 
+### Where a hint stands
+
+The key reminder, the next-keys hint and the cursor's keys draw in one box (`KeyHintBox`, `src/renderer/src/app/KeyHintBox.tsx`), which never covers the message box.
+It stands at the bottom of the window where 64 px or more are free under the message box and its notices, in Settings, and over a maximized card, which has no message box.
+With less room, as in a laptop's window (`docs/renderer.md`, "Short windows"), it stands above the box in one 28 px row as wide as its words, centred on the box.
+There it takes the line of the last choice,
+which fades out while the hint shows;
+where the first mate's reply shows on that line,
+the hint takes the line of the captain's own words over it,
+so the reply stays in sight.
+A list of keys too long for one row takes two and may cover the pager's count.
+The box moves nothing: the message box, the counter and the card keep their places while it shows.
+`tests/e2e/laptop-card-height.spec.ts` checks both places.
+
 ### The key reminder
 
 A hint shows its key before a click, and only to someone who waits on the control, so a person who clicks quickly never learns it.
-The key reminder names it after the click (design skill `components/core/KeyReminder.prompt.md`): a mouse click on a control whose command has a key shows, at the bottom of the window, the key the control's own label shows and the command's words, for about five seconds (`--hold-key-reminder`), fading in and out over `--dur-fast`.
+The key reminder names it after the click (design skill `components/core/KeyReminder.prompt.md`):
+a mouse click on a control whose command has a key shows,
+at the bottom of the window,
+the key the control's own label shows and the command's words,
+for about five seconds (`--hold-key-reminder`),
+fading in and out over `--dur-fast`;
+where the message box stands there,
+it takes the line above the box ("Where a hint stands").
 A key that works only when not typing reads "when not typing" beside it, as Q does for Put aside under Vim keys.
 `useCommandKeys` marks each control with its command while the command has a key (`data-key-command`), and one listener in the window (`KeyReminder`) hears the click.
 Only a pointer's click shows it: Enter or Space on a button, a command's own key, command search and a script's click show nothing, and neither does a control marked off.
 Any key or another press takes it away at once, and a click on another control with a key shows that one instead.
 It gives way to the line that says the disk did not confirm a change (`docs/composer.md`, "Recall and a failed send"), which the same click can bring to the same place.
-It takes no pointer and no focus, nothing moves for it, and a screen reader skips it, since the control already names its key.
-It shows on home and in Settings alike, and for a control inside a panel's own page, such as the task board's Backlog, Done · 7d, Dropped and a tile's ⋯.
+It takes no pointer and no focus, neither the message box nor the card moves for it, and a screen reader skips it, since the control already names its key.
+It shows on home and in Settings alike, and for a control inside a panel's own page, such as the task board's Backlog, Done, 7d, Dropped and a tile's ⋯.
 The window does not hear a click inside a panel's frame, so each of the page's keys (`PanelProps.keys`) carries the same mark under the command's id in its manifest, and the page's runtime (`followKeyClicks`, `src/renderer/src/frameRealm/keyClicks.ts`) tells the window of a mouse click on a marked control by one panel action, `keys.clicked`.
 The window answers it only while that page's frame holds focus, as for any of its gestures, and names the command under the page's own panel (`panel:<panel>/<command>`), so a page shows only its own commands' keys; a crewmate's draft of a panel gets no answer.
 A press inside a panel's page takes a reminder away as one in the window does, through the press the page already tells the window.
@@ -1270,8 +1328,25 @@ and its rules are in `docs/live-voice/mute-key.md`.
 
 - Unit: `src/shared/keyReminders.test.ts` (when a reminder shows, the keys a press keeps, ⌘1 to ⌘4 stopping together, a changed key showing it again), `src/main/keyReminders.test.ts` (the switch and the keys pressed kept across a restart), `src/shared/keyPresets.test.ts` (each preset's keys survive the resolve and the rules, each hint names the preset's own key, Legacy is the catalog's, ⌘1 to ⌘4 in every preset, which presets are offered), `src/shared/keyboard.test.ts` (the catalog, who runs each window command, chords, scopes, repeat, changed keys, two-key shortcuts, accelerators, hints), `src/shared/keymap.test.ts` (what is saved, which keys a command may take, clashes, the installed map, a refused change, the changes Keyboard settings makes, a panel's commands and their first-come keys, every refusal worded from the catalog), `src/renderer/src/plugins/panelCards.test.ts` (a panel's commands listed, refused and run), `src/main/keyboard.test.ts` (a window command runs once and its key is cancelled, held or not; ordinary dispatch tells the shell the command's id without the key or typed text; every other key reaches the page; two keys, their wait with no time limit, the next keys told to the page, a plain first key when not typing and an arrow second; recording; installs; a movement key pressed into the page or handed to the frame holding focus, and never pressing another), `src/renderer/src/app/regions.test.ts` (the directional part commands' nearest part), `src/main/shell.test.ts` (a view's keys are its own), `src/core/preferences/shellPreferences.test.ts` (the `keyboard` row), `src/renderer/src/settings/keyRecorder.test.ts` (the recorder's keys, verdicts and saves), `composerKeys.test.ts` (the shell keys and recall through `messageKey`), `src/renderer/src/app/composer.test.ts` ("going to the main message"), `commandRefusals.test.ts` (why each command cannot run), `commandRows.test.ts` (command search's list, matching by a label's and other words, the app's own panels' commands in another language, and arrows), `src/shared/appPanelWords.test.ts` (the app's own panels' commands worded from the catalog, their English the manifest's), `footerGroups.test.ts` (the order the choice keys press a card's buttons), `CardThread.test.tsx` (the thread's Collapse thread and its latest line, pressed by a key or the pointer), `src/main/appMenu.test.ts` (the release View boundary and the Help menu's What’s New, greyed out until a note was shown, and its key), `src/main/rendererRecovery.test.ts` (crash recovery, the one-minute limit and exits that do not reload), `src/panels/now/nav.test.ts` (the Tasks list's stops and keys), `boardTiles.test.ts` (the task board's arrows), `boardMoves.test.ts` (its menu's entries), `SettingsScreen.test.tsx` (the tabs' keys and their one Tab stop), `src/renderer/src/settings/panelsWords.test.ts` (Settings → Panels' rows and their arrows), `src/renderer/src/plugins/panelDrag.test.ts` (a panel's ⌥ and arrow chords), `railStore.test.ts` (a panel's body asked to take focus), `panelCards.test.ts` (an ask's way in and F6's ask for focus), `frameRealm/panelProps.test.ts` (both heard in a frame, and a panel's keys read from its view state, each marked with its command), `frameRealm/keyClicks.test.ts` (a panel page's mouse click on a marked control told to the window, and no other click), `src/renderer/src/plugins/panelActions.test.ts` (`keys.clicked` answered only while the page holds focus, for its own panel, and never for a draft), `src/renderer/src/app/keyHints.test.ts` (a panel's keys: its own commands that have one, as each system draws them, following a change), `keymap.test.ts` (a key saved under a retired command carried over), `cardKeys.test.ts` (the card's reading keys), `heldKeys.test.ts` (a held Enter presses once), `frameController.test.ts` ("a card body's keyboard": `keys`, `escape` from the current document only, `focus` to a born document; "stepping through a card body's questions") and `bridge.test.ts` (the `escape` envelope).
 - E2E: `tests/e2e/release-menu.spec.ts` (the developer boundary in development, stamped local packages and release, a real crashed page recovered and a second crash stopped), `tests/e2e/window-size.spec.ts` (the size keys, the menu and the picker share one saved size), `tests/e2e/keyboard-routing.spec.ts` (⌘L from a card drawn inline, a card served at its own host, a card's reply, the Tasks panel and Settings; command search from inside a card, its reasons, Escape and running a row; the reply, card, task and Settings keys from inside a card; putting a card with unsent answers aside from command search without a confirmation) and `tests/e2e/multiline-composer.spec.ts` (the shell keys with undo, Ctrl+P and recall).
-  `tests/e2e/key-reminder.spec.ts`: a mouse click on Put aside shows its key at the bottom of the window and Enter on it shows none, pressing that key stops its reminder for good, and Keyboard settings' switch, reached by Tab and switched by Space, turns every reminder off; a mouse click on the task board's Backlog and Done · 7d names the key the Tasks panel's command has, a press inside the board takes it away, and that command's key pressed once stops it.
-  `tests/e2e/key-hints.spec.ts`: a key Keyboard settings sets, changes and removes, followed by Settings' Automation tab's label and `aria-keyshortcuts`; and the task board's Find, Backlog, Done · 7d, Dropped and a tile's ⋯ naming the keys the Tasks panel's commands have, Find's going while the caret is in it, and a changed and a removed key followed.
+  `tests/e2e/key-reminder.spec.ts`:
+  a mouse click on Put aside shows its key at the bottom of the window and Enter on it shows none,
+  pressing that key stops its reminder for good,
+  and Keyboard settings' switch,
+  reached by Tab and switched by Space,
+  turns every reminder off;
+  a mouse click on the task board's Backlog and Done, 7d names the key the Tasks panel's command has,
+  a press inside the board takes it away,
+  and that command's key pressed once stops it.
+  `tests/e2e/key-hints.spec.ts`:
+  a key Keyboard settings sets,
+  changes and removes,
+  followed by Settings' Automation tab's label and `aria-keyshortcuts`;
+  and the task board's Find,
+  Backlog,
+  Done, 7d,
+  Dropped and a tile's ⋯ naming the keys the Tasks panel's commands have,
+  Find's going while the caret is in it,
+  and a changed and a removed key followed.
   `tests/e2e/keyboard-presets.spec.ts`: one journey per preset, each driven by its own keys - Vim chosen on a new profile with no Legacy, Emacs on a Mac, VS Code, Tmux driven by its prefix mid-sentence with its prefix moved in the Prefix row and Reset, and an updated profile on Legacy with its changed key - each picked in the Preset row, keeping its changes across another pick, and Reset all keys returning to it.
   `tests/e2e/keyboard-settings.spec.ts`: opening Keyboard settings from command search, recording a key, a refused key, a key moved from another command, a two-key shortcut, and a restart that keeps them all in the window, the hints and the app menu until Reset all keys.
   `tests/e2e/row-press-card-appears.spec.ts`: a decision a Tasks row pointed at appears without taking the focus a press begun since holds in the Tasks panel, also when the window hears of that press only after the card took focus, and that press's click opens the next row's record.

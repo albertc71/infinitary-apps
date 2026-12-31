@@ -1,7 +1,8 @@
 import { windowFrameText } from "@shared/browserFrames";
 import { type DrawnMark, keyStep, middleBox, movedBox, sizedBox } from "@shared/cardNoteMarks";
-import type { NotePlace } from "@shared/cardNotes";
+import type { NoteDrawn, NotePlace } from "@shared/cardNotes";
 import { isDrawingSource } from "@shared/cardPictures";
+import { FACT_GAP } from "@shared/factGap";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type React from "react";
@@ -18,7 +19,6 @@ import {
   HEADING_STYLE,
   META_STYLE,
   NO_DRAG,
-  reducedMotion,
   tabRing,
   useViewerFade,
   useViewerKeys,
@@ -51,6 +51,8 @@ export type ViewerPicture = {
   of?: number | undefined;
   /** What the card calls the picture's place, such as its column's header, when it names one. */
   where?: string | undefined;
+  /** What the card showed around the picture when it opened, on a card whose own script draws. */
+  drawn?: NoteDrawn | undefined;
 };
 
 /**
@@ -669,7 +671,7 @@ export function PictureViewer({
   ) : pictures.length > 1 ? (
     <>
       <span dir="ltr">{`${index + 1} / ${pictures.length}`}</span>
-      {picture.where ? ` · ${picture.where}` : ""}
+      {picture.where ? `${FACT_GAP}${picture.where}` : ""}
     </>
   ) : (
     dims
@@ -1189,8 +1191,8 @@ export function PictureViewer({
           hidden={demo !== undefined && !said}
           data-picture-hint=""
           style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: "var(--text-xs)",
+            fontFamily: "var(--font-ui)",
+            fontSize: "var(--text-sm)",
             color: "var(--fg-3)",
             minHeight: "1lh",
           }}

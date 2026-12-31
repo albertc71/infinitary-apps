@@ -1,3 +1,4 @@
+import { FACT_GAP } from "@shared/factGap";
 import type { FirstMateRow, FirstMatesView, ShowFirstMateRefusal } from "@shared/firstMates";
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useState } from "react";
@@ -150,7 +151,7 @@ function FirstMateRowView({
     row.listedAsWork ? m.settingsFirstMatesListedAsWork({ name: row.name }) : null,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(FACT_GAP);
   if (asking)
     return (
       <div

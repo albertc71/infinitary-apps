@@ -278,7 +278,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
         compose.onNodeWithTag("task-record").assertIsDisplayed()
         picture("task-record-facts")
         for ((tag, words) in listOf(
-            "model" to "gpt-6.1-terra", "reasoning" to "High", "change" to "#612", "checks" to "2 passed · 1 skipped in 14m",
+            "model" to "gpt-6.1-terra", "reasoning" to "High", "change" to "#612", "checks" to "2 passed\u20031 skipped in 14m",
             "reasoning-note" to "Reasoning one step lower for Quick rigor.",
         )) compose.onNodeWithTag("task-record-$tag").assertTextEquals(words)
     }
@@ -747,7 +747,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
 
         computer.frame("t" to "push", "seq" to 1, "channel" to "inf:cards", "payload" to JsonArray(read + held))
         until { computer.answer(); compose.onAllNodesWithTag("phone-notice").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("phone-notice").assertTextContains("NEW CARD").assertTextContains("Relight the lamp")
+        compose.onNodeWithTag("phone-notice").assertTextContains("New card").assertTextContains("Relight the lamp")
         val pill = compose.onNodeWithTag("phone-notice").fetchSemanticsNode().boundsInRoot
         val row = compose.onNodeWithTag("focus-row").fetchSemanticsNode().boundsInRoot
         assertTrue("The pill sits under the focus row, leaving its × and count uncovered", pill.top >= row.bottom)
@@ -1022,7 +1022,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
         until { computer.answer(); compose.onAllNodesWithTag("card-c-chart").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("card-c-buoys").assertDoesNotExist()
         compose.onNodeWithTag("card-kind").assertTextEquals("Past")
-        compose.onNodeWithTag("past-ending").assertTextContains("You chose Publish the chart · ", substring = true)
+        compose.onNodeWithTag("past-ending").assertTextContains("You chose Publish the chart\u2003", substring = true)
         compose.onNodeWithTag("past-sent-words").assertTextEquals("${PhoneCardWords.sentWithChoice} Use the March soundings")
         compose.onNodeWithTag("card-action-publish").assertIsNotEnabled()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Chosen"))
@@ -1158,7 +1158,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
             until { computer.answer(); compose.onAllNodesWithTag("card-c-chart").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("card-c-buoys").assertDoesNotExist()
             compose.onNodeWithTag("card-kind").assertTextEquals("Past")
-            compose.onNodeWithTag("past-ending").assertTextContains("You chose Publish the chart · ", substring = true)
+            compose.onNodeWithTag("past-ending").assertTextContains("You chose Publish the chart\u2003", substring = true)
         }
         fun recordTab(tab: String) {
             until { computer.answer(); compose.onAllNodesWithTag("record-tab-$tab").fetchSemanticsNodes().isNotEmpty() }

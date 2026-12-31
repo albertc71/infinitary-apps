@@ -261,9 +261,9 @@ export function sinceWhen(at: number, now: number): string {
 
 /**
  * The top line's parts: the dot, the name, what follows it while this
- * window is not simply live - "· catching up" while missed changes arrive
- * or it reads everything again, "· read only" while the Firstmates are too
- * far apart, or "is out of reach · since" - and the time, in mono, that
+ * window is not simply live - "catching up" while missed changes arrive
+ * or it reads everything again, "read only" while the Firstmates are too
+ * far apart, or "is out of reach since" - and the time, in mono, that
  * names the day when it was not today. Live says nothing more than its `ok`
  * dot, whose words say this window controls that computer.
  */

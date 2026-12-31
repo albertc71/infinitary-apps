@@ -148,6 +148,7 @@ describe("telling the person that the keyring is not answering", () => {
         onChange: () => () => {},
         closedSince: () => false,
         listedTasks: { setReader: () => {} } as never,
+        projects: { get: () => undefined },
       },
       emit: (channel) => pushed.push(channel),
       homeName: () => "Lab server",

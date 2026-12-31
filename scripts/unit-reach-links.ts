@@ -618,6 +618,8 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     readers: [
       "src/core/integrations/providers/mcp/mcpIntegration.keys.test.ts",
       "src/core/integrations/providers/mcp/mcpIntegration.signIn.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.signInAgain.bounded.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.signInEnding.bounded.test.ts",
     ],
   },
   // The binding keeps its sign-ins in an owner only it imports, so the tests
@@ -630,6 +632,8 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/integrations/providers/mcp/loopbackPolicy.test.ts",
       "src/core/integrations/providers/mcp/mcpIntegration.keys.test.ts",
       "src/core/integrations/providers/mcp/mcpIntegration.signIn.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.signInAgain.bounded.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.signInEnding.bounded.test.ts",
       "src/core/integrations/providers/mcp/mcpIntegration.test.ts",
       "src/core/integrations/providers/mcp/mcpMedia.test.ts",
       "src/core/integrations/providers/mcp/readResource.test.ts",
@@ -1410,8 +1414,19 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   // forks it, so every file the bundle inlines is read at run time: a change that
   // pulled SQLite into the bundle failed merge batch #338 (INF-8265, repaired by INF-8390).
   {
-    owns: (path, root) => axiProcessBundle(root).has(path),
+    owns: (path, root) => processBundle(root, AXI_PROCESS_ENTRY).has(path),
     readers: ["src/core/axi/secretTaskFolder.test.ts", "src/core/axi/secretAskStatus.test.ts"],
+  },
+  // The silence guard's tests build the guard into one bundle by its path and fork it, so
+  // no import leads them to what starts an ended Windows server again.
+  {
+    owns: (path, root) =>
+      (path.startsWith("src/core/silence/") && !path.endsWith(".test.ts")) ||
+      processBundle(root, SILENCE_GUARD_ENTRY).has(path),
+    readers: [
+      "src/core/silence/guardProcess.integration.test.ts",
+      "src/core/silence/memoryGuard.integration.test.ts",
+    ],
   },
   // The resume and pack tests reach the transfer through move wiring and OutgoingHomeMove,
   // beyond two hops. They exercise shared cancellation, reuse, interrupted copies and the
@@ -1450,6 +1465,25 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/integrations/providers/signInEnded.test.ts",
       "src/core/integrations/service.reader.test.ts",
       "src/core/integrations/service.test.ts",
+    ],
+  },
+  // The service keeps five owners behind its methods, so the tests that import the service
+  // reach what only its owners import one hop past two.
+  {
+    owns: (path, root) =>
+      INTEGRATIONS_OWNERS.some((owner) => moduleImports(root, owner).has(path)),
+    readers: [
+      "src/core/integrations/panelGrants.bounded.test.ts",
+      "src/core/integrations/panelOffers.bounded.test.ts",
+      "src/core/integrations/providers/mcp/loopbackPolicy.test.ts",
+      "src/core/integrations/providers/mcp/serverPolicy.test.ts",
+      "src/core/integrations/reviewedCall.bounded.test.ts",
+      "src/core/integrations/service.accounts.test.ts",
+      "src/core/integrations/service.useOn.test.ts",
+      "src/core/integrations/useOn.bounded.test.ts",
+      "src/core/secrets/give.rule.test.ts",
+      "src/core/session/refusalSites.test.ts",
+      "src/core/usageReport/auditStream.integration.test.ts",
     ],
   },
   // Retention tests drive the inventory through the integration service or its barrel.
@@ -1544,6 +1578,13 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
 ];
 
 const INTEGRATIONS_SERVICE = "src/core/integrations/service.ts";
+const INTEGRATIONS_OWNERS = [
+  "src/core/integrations/callReach.ts",
+  "src/core/integrations/connectionAdds.ts",
+  "src/core/integrations/connectionEdits.ts",
+  "src/core/integrations/connectionEvents.ts",
+  "src/core/integrations/integrationRoster.ts",
+];
 const MCP_BINDING = "src/core/integrations/providers/mcp/mcpIntegration.ts";
 const MCP_SIGN_INS = "src/core/integrations/providers/mcp/mcpSignIns.ts";
 const WORKSPACE_WATCH = "src/core/personal/workspaceWatch.ts";
@@ -1555,23 +1596,26 @@ const QUEUED_STARTS = "src/core/orchestrator/queuedStarts.ts";
 const CORE_INDEX = "src/core/index.ts";
 
 const AXI_PROCESS_ENTRY = "src/core/axi/axiProcess.ts";
+const SILENCE_GUARD_ENTRY = "src/core/silence/guardProcess.ts";
 const bundleCache = new Map<string, ReadonlySet<string>>();
 
 /**
- * The project files tests/helpers/axiProcessBundle.ts inlines into the command
- * process: the value imports of its entry, followed to the end, with the data
- * they import. This one bundle is the only closure the reader builds, because a
- * test forks it and so reads all of it; built once per root, only when a change
- * could reach its reader.
+ * The project files a test's bundle of one process inlines (the command
+ * process's in tests/helpers/axiProcessBundle.ts, the silence guard's in
+ * tests/helpers/guardBundle.ts): the value imports of its entry, followed to
+ * the end, with the data they import. These bundles are the only closures the
+ * reader builds, because a test forks each and so reads all of it; each is
+ * built once per root, only when a change could reach its reader.
  */
-function axiProcessBundle(root: string): ReadonlySet<string> {
-  const known = bundleCache.get(root);
+function processBundle(root: string, entry: string): ReadonlySet<string> {
+  const key = join(root, entry);
+  const known = bundleCache.get(key);
   if (known) return known;
   const config = ts.readConfigFile(join(root, "tsconfig.node.json"), ts.sys.readFile);
   const options = ts.convertCompilerOptionsFromJson(config.config.compilerOptions, root).options;
   const cache = ts.createModuleResolutionCache(root, (file) => file, options);
   const files = new Set<string>();
-  const pending = [AXI_PROCESS_ENTRY];
+  const pending = [entry];
   while (pending.length > 0) {
     const file = pending.pop()!;
     if (files.has(file)) continue;
@@ -1607,6 +1651,6 @@ function axiProcessBundle(root: string): ReadonlySet<string> {
     };
     visit(ts.createSourceFile(file, readFileSync(absolute, "utf8"), ts.ScriptTarget.Latest, true));
   }
-  bundleCache.set(root, files);
+  bundleCache.set(key, files);
   return files;
 }

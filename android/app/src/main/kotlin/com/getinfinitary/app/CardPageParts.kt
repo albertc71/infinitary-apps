@@ -68,7 +68,7 @@ internal fun CardHead(card: PhoneCard, keyboardNow: () -> Boolean, keyboardDown:
                 verticalAlignment = Alignment.CenterVertically) {
                 theirs?.let { CardTheirsChip(it, Modifier.weight(1f, fill = false)) }
                 card.firstmateModelChip?.let { label ->
-                    Text(label, style = PhoneFonts.micro, color = palette.secondary, modifier = Modifier
+                    Text(label, style = PhoneFonts.caption, color = palette.secondary, modifier = Modifier
                         .border(1.dp, palette.line, RoundedCornerShape(50))
                         .padding(horizontal = 6.dp, vertical = 2.dp).testTag("card-model"))
                 }

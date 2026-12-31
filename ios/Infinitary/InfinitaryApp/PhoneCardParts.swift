@@ -70,7 +70,7 @@ struct PhoneTheirsChip: View {
     let theirs: PhoneTheirs
 
     var body: some View {
-        Text(theirs.label).font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary).lineLimit(1).truncationMode(.middle)
+        Text(theirs.label).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).lineLimit(1).truncationMode(.middle)
             .padding(.horizontal, 6).padding(.vertical, 2).overlay { Capsule().strokeBorder(PhoneTheme.line) }
             .accessibilityElement(children: .ignore).accessibilityLabel(theirs.label).accessibilityHint(theirs.rest)
             .accessibilityIdentifier("card-theirs")
@@ -119,7 +119,7 @@ struct PhoneRiskDots: View {
     }
 }
 
-/// Each dimension as the Mac's note reads it: "Label · level words", then the line the crewmate gave.
+/// Each dimension as the Mac's note reads it: "Label", a gap, "level words", then the line the crewmate gave.
 private struct PhoneRiskSheet: View {
     let declared: PhoneJSON
 
@@ -131,7 +131,7 @@ private struct PhoneRiskSheet: View {
                     HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space3) {
                         Circle().fill(PhoneRiskDots.color(level)).frame(width: 8, height: 8).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("\(dimension.label) · \(level.flatMap { dimension.levels[$0] } ?? "")")
+                            Text("\(dimension.label)\(PhoneWords.factGap)\(level.flatMap { dimension.levels[$0] } ?? "")")
                                 .font(PhoneFont.callout).foregroundStyle(PhoneTheme.text)
                             Text(declared[dimension.id]["why"].text ?? "").font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
                         }
@@ -161,7 +161,7 @@ struct PhoneAfterMerge: View {
                 if !actions.isEmpty {
                     group(merges ? PhoneCardWords.requiredActionsLead : PhoneCardWords.captainStepsLead, color: PhoneTheme.warning, id: "card-required-actions") {
                         ForEach(Array(actions.enumerated()), id: \.offset) { _, action in
-                            entry("\(action["title"].text ?? "") · \(action["target"].text ?? "")", [
+                            entry("\(action["title"].text ?? "")\(PhoneWords.factGap)\(action["target"].text ?? "")", [
                                 action["consequence"].text,
                                 action["whyOnlyYou"].text.map { PhoneMessages.cardWhyOnlyYou(reason: $0) },
                             ].compactMap { $0 } + Self.stepMomentLines(action))
@@ -290,7 +290,7 @@ struct PhoneBrowserRow: View {
     }
 
     private var label: some View {
-        Text(PhoneMessages.phoneCardBrowser()).textCase(.uppercase).font(PhoneFont.micro).tracking(PhoneFont.labelTracking).fixedSize()
+        Text(PhoneMessages.phoneCardBrowser()).font(PhoneFont.caption).fixedSize()
     }
 
     private var said: Text {
@@ -337,7 +337,7 @@ struct PhoneCardThread: View {
             }
             if working {
                 HStack(spacing: PhoneTheme.space2) {
-                    Text(PhoneCardWords.threadWorking).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary)
+                    Text(PhoneCardWords.threadWorking).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
                     ProgressView().controlSize(.mini)
                 }.accessibilityIdentifier("thread-working")
             }
@@ -492,7 +492,7 @@ struct PhoneThreadScroller: View {
             }
             if reduceMotion { move() } else { withAnimation(PhoneTheme.surfaceMove) { move() } }
         } label: {
-            Text(PhoneCardWords.threadJump(unreadCount).uppercased()).font(PhoneFont.micro)
+            Text(PhoneCardWords.threadJump(unreadCount)).font(PhoneFont.caption)
                 .foregroundStyle(unread ? PhoneTheme.accent : PhoneTheme.secondary)
                 .padding(.horizontal, PhoneTheme.space3).padding(.vertical, 6)
                 .background {
@@ -534,10 +534,10 @@ private struct PhoneThreadMessage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space2) {
-                Text(PhoneCardWords.threadWho[who] ?? who).font(PhoneFont.mono).foregroundStyle(color)
+                Text(PhoneCardWords.threadWho[who] ?? who).font(PhoneFont.caption).foregroundStyle(color)
                 // INF-2553: a reply the computer has not carried yet is marked sending where its time will be.
                 if message["sending"].flag {
-                    Text(PhoneMessages.phoneCommonSendingEllipsis()).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted).accessibilityIdentifier("thread-sending")
+                    Text(PhoneMessages.phoneCommonSendingEllipsis()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted).accessibilityIdentifier("thread-sending")
                 } else {
                     Text(time).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
                 }
@@ -557,7 +557,7 @@ private struct PhoneThreadMessage: View {
                 clarification: message["clarification"].flag
             )
             if !contributor.isEmpty {
-                Text(contributor).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
+                Text(contributor).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                     .accessibilityIdentifier("thread-contributor")
             }
             let rows = Self.settingsRows(message["answers"].list)
@@ -566,10 +566,10 @@ private struct PhoneThreadMessage: View {
                     VStack(alignment: .leading, spacing: 2) {
                         ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                             let said = PhoneWords.row([row.key, row.value], between: "  ")
-                            (Text(said[0]).foregroundStyle(PhoneTheme.secondary) + Text(said[1])).font(PhoneFont.mono)
+                            (Text(said[0]).foregroundStyle(PhoneTheme.secondary) + Text(said[1])).font(PhoneFont.caption)
                         }
                     }.frame(maxWidth: .infinity, alignment: .leading)
-                }.font(PhoneFont.mono).tint(PhoneTheme.secondary).accessibilityIdentifier("thread-settings")
+                }.font(PhoneFont.caption).tint(PhoneTheme.secondary).accessibilityIdentifier("thread-settings")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

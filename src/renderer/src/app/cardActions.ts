@@ -1,6 +1,8 @@
 import { readerSheetAccount } from "@shared/allowanceReader";
 import type { AllowKind } from "@shared/allowMenu";
 import type { AttachedFile } from "@shared/attachments";
+import { hasBuildMenu } from "@shared/buildMenu";
+import type { StoredBuildSettings } from "@shared/buildSettings";
 import { broughtOverCleared } from "@shared/cardDrafts";
 import { NOTE_DONE_ACTION_ID } from "@shared/cardLeave";
 import type { CardNote } from "@shared/cardNotes";
@@ -58,11 +60,12 @@ import { arrivalOf } from "../settings/accountArrival";
 import { landingOf } from "../settings/settingsLanding";
 import { askWrapped } from "../settings/wrappedAsk";
 import { askThread } from "./askThread";
+import { homeTakesBuildMenu } from "./buildSettings";
 import { endedUnsent, onceDraftsSettle } from "./cardDrafts";
 import { readCardsAgain } from "./cardsReadAgain";
 import { picturesRefusal, takePictures, takesAnyFiles, takesPictureSets } from "./composer";
 import { withDraftAnswers } from "./draftSync";
-import { sendPress } from "./predictedCards";
+import { homeCardsOf, sendPress } from "./predictedCards";
 import { pressesSoFar } from "./presses";
 import type { ThreadLine } from "./pressLedger";
 import { messageProjectFilter } from "./projectFocus";
@@ -111,6 +114,13 @@ export type CardSlice = {
   clearBroughtOver: (cardId: string) => void;
   /** Sets a card's review model pick, or clears it back to Auto. */
   setReviewModelPick: (cardId: string, pick: StoredReviewModelPick | null) => void;
+  /**
+   * The settings picked on each plan card's approval menu, one part of the
+   * card's unsent draft (./cardDrafts.ts), which brings them back after a restart.
+   */
+  buildSettings: Record<string, StoredBuildSettings>;
+  /** Sets a card's picked settings, or clears them back to the usual ones. */
+  setBuildSettings: (cardId: string, picks: StoredBuildSettings | null) => void;
   /**
    * The kind of yes picked on each card's Allow button menu, one part of the
    * card's unsent draft (./cardDrafts.ts), which brings it back after a restart.
@@ -447,6 +457,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         },
       }));
     },
+    buildSettings: {},
     allowPicks: {},
     threads: {},
     threadsLoaded: {},
@@ -588,6 +599,12 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
           if (picked?.actionId === actionId && homeTakesReviewModels(thisMac)) {
             sent = { answers: sentAnswers ?? [], ...carried, reviewModel: picked.pick };
           }
+          // An approval's settings ride its own press only (docs/task-graph.md,
+          // "Settings picked at approval").
+          const settings = get().buildSettings[cardId];
+          const builds = settings?.actionId === actionId && homeTakesBuildMenu(thisMac);
+          if (builds && offered.actions.some((each) => each.id === actionId && hasBuildMenu(each)))
+            sent = { answers: sentAnswers ?? [], ...carried, buildSettings: settings.settings };
         }
         if (folderButton) {
           const pick = await pickProjectFolder();
@@ -726,6 +743,12 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
           ? { ...s.reviewModelPicks, [cardId]: pick }
           : withoutKey(s.reviewModelPicks, cardId),
       })),
+    setBuildSettings: (cardId, picks) =>
+      set((s) => ({
+        buildSettings: picks
+          ? { ...s.buildSettings, [cardId]: picks }
+          : withoutKey(s.buildSettings, cardId),
+      })),
     setAllowPick: (cardId, kind) =>
       set((s) => ({
         allowPicks: kind ? { ...s.allowPicks, [cardId]: kind } : withoutKey(s.allowPicks, cardId),
@@ -806,9 +829,18 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
     },
     loadThread: (cardId) => {
       if (get().threads[cardId]) return;
+      // A card the home listed with no thread is drawn at once, never held
+      // blank behind a long list on a slow link (docs/renderer.md); the read
+      // still goes, so a line the list came too early for opens the thread.
+      const none = homeCardsOf(get()).some(
+        (card) => card.id === cardId && card.hasThread === false,
+      );
       // Claim the slot before the round trip so a re-render mid-flight does
       // not fire a second read for the same card.
-      set((s) => ({ threads: { ...s.threads, [cardId]: [] } }));
+      set((s) => ({
+        threads: { ...s.threads, [cardId]: [] },
+        ...(none ? { threadsLoaded: { ...s.threadsLoaded, [cardId]: true as const } } : {}),
+      }));
       void askThread(get, cardId, () => window.infinitary.cards.thread(cardId)).catch(() => {
         // An unreadable thread still releases the current card body.
         set((s) => ({ threadsLoaded: { ...s.threadsLoaded, [cardId]: true } }));

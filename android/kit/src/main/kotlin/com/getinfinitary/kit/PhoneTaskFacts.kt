@@ -24,7 +24,7 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
         val since: Double?,
         val waitsOn: List<String>?,
     ) {
-        val label: String get() = if (reason.isEmpty()) word else "$word · $reason"
+        val label: String get() = if (reason.isEmpty()) word else "$word${FACT_GAP}$reason"
     }
 
     data class Now(val text: String, val at: Double)
@@ -203,7 +203,8 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             }
             // Started work back in the backlog (INF-2062): Backlog, marked started, since it went.
             if (task.status == "active" && task.backlogSince != null) {
-                return reading("backlog", PhoneMessages.phoneTaskFactsStartedInBacklog(), since = task.backlogSince)
+                return reading("backlog", if (task.savedPlan == true) PhoneMessages.taskStatusSavedPlan() else PhoneMessages.phoneTaskFactsStartedInBacklog(),
+                    since = task.backlogSince)
             }
             if (task.startNotice != null && (task.status == "open" || task.status == "active")) {
                 return reading(if (onRequest) "backlog" else "queued", PhoneMessages.phoneTaskFactsCouldNotStart())
@@ -421,7 +422,7 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             val words = ((if (waiting) listOf(PhoneMessages.taskChecksWaitingForBatch()) else emptyList()) +
                 counts.values.map { (said, count) ->
                     if (reading.items.size == 1) said.one() else said.counted(count)
-                }).joinToString(" · ") + if (incomplete) " · $unknownWords" else ""
+                }).joinToString(FACT_GAP) + if (incomplete) "${FACT_GAP}$unknownWords" else ""
             if (reading.items.any { it.state in redStates }) return CheckSummary("red", words, "failed", reading.problem)
             if (incomplete || reading.items.any { it.state == "pending" }) {
                 val dot = if (reading.problem != null) "warn" else if (!incomplete && waitsOnlyForBatch(reading)) "idle" else "running"

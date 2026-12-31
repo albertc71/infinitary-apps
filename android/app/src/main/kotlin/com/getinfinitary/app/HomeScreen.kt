@@ -130,9 +130,11 @@ import com.getinfinitary.kit.PhoneIntent
 import com.getinfinitary.kit.PhoneIntentLedger
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneMessages
+import com.getinfinitary.kit.PhoneNewVersion
 import com.getinfinitary.kit.PhoneNewWalk
 import com.getinfinitary.kit.PhonePictureBudget
 import com.getinfinitary.kit.PhoneReach
+import com.getinfinitary.kit.PhoneRequest
 import com.getinfinitary.kit.PhoneReviewModels
 import com.getinfinitary.kit.PhoneSecretAsk
 import com.getinfinitary.kit.PhoneSecretBring
@@ -282,7 +284,7 @@ internal fun ReachLine(session: PhoneSession, reach: PhoneReach, onPress: () -> 
     ) {
         Box(Modifier.size(7.dp).background(if (reach == PhoneReach.Lost) palette.warning else palette.idle, CircleShape))
         Spacer(Modifier.size(PhoneTheme.space2))
-        Text(words, style = PhoneFonts.micro, color = palette.secondary)
+        Text(words, style = PhoneFonts.caption, color = palette.secondary)
     }
 }
 
@@ -300,9 +302,9 @@ internal fun SampleLine(onLeave: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(PhoneMessages.`phoneSampleBand`(), style = PhoneFonts.micro, color = palette.secondary, textAlign = TextAlign.Center)
+        Text(PhoneMessages.`phoneSampleBand`(), style = PhoneFonts.caption, color = palette.secondary, textAlign = TextAlign.Center)
         Text(
-            PhoneMessages.`phoneSampleLeave`(), style = PhoneFonts.micro, color = palette.accent,
+            PhoneMessages.`phoneSampleLeave`(), style = PhoneFonts.caption, color = palette.accent,
             modifier = Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(PhoneTheme.controlRadius))
                 .clickable(role = Role.Button, onClick = onLeave).padding(horizontal = PhoneTheme.space2, vertical = PhoneTheme.space3)
                 .wrapContentHeight(Alignment.CenterVertically).testTag("leave-sample"),
@@ -566,7 +568,8 @@ internal fun NewCards(count: Int, onPress: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            words.uppercase(), style = PhoneFonts.micro, fontWeight = FontWeight.Medium, color = palette.accent, maxLines = 1, softWrap = false,
+            // Digits of one width: Space Grotesk's own differ, so the pill beside the message box would move as the count changes.
+            words, style = PhoneFonts.caption.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Medium, color = palette.accent, maxLines = 1, softWrap = false,
             modifier = Modifier.background(palette.accentDim, RoundedCornerShape(6.dp)).padding(horizontal = PhoneTheme.space2, vertical = 3.dp),
         )
     }
@@ -1019,6 +1022,10 @@ internal fun CardPage(
             }
         }
     }
+
+    /** Share new version answers nothing on the card, so its words and picks stay (docs/listing-share.md). */
+    fun shareNewVersion(offer: PhoneNewVersion) =
+        perform { PhoneNewVersion.refusal(session.change(PhoneRequest.`share`, listOf(offer.ask(card.id)))) }
 
     /** What a footer action's press sends: what it takes from the field, the field's words and the request itself. */
     class Choice(val held: CardHeld, val words: String, val args: List<JsonElement>)
@@ -1511,6 +1518,9 @@ internal fun CardPage(
                         if (focusTo == false) LaunchedEffect(Unit) { faceReply.requestFocus(); focusTo = null }
                     }
                     if (card.isPast) PastCarried(session, card)
+                    else PhoneNewVersion.list(card.value).takeIf { it.isNotEmpty() }?.let { offers ->
+                        NewVersionRows(offers, enabled = enabled && draw.ready, quiet = replyTyping) { if (replyTyping) keyboardDown() else shareNewVersion(it) }
+                    }
                     Choices(back = false)
                     problem?.let {
                         Text(it, style = PhoneFonts.callout.ownDirectionFromLeading(), color = palette.warning,
@@ -1644,7 +1654,7 @@ internal fun CardChoices(
                 ReviewModelButton(
                     id, label, review, review.pick(action),
                     primary = default, danger = action["danger"].flag, muted = quiet || (default && waits),
-                    enabled = enabled && id !in waiting, armed = armed != null && id == armed,
+                    enabled = enabled && id !in waiting, armed = armed != null && id == armed, follows = card.follows(action),
                 ) { onChoose(action) }
                 continue
             }
@@ -1653,7 +1663,7 @@ internal fun CardChoices(
                 primary = default, danger = action["danger"].flag, muted = quiet || (default && waits),
                 enabled = enabled && !card.isPast && action["id"].text !in waiting, tag = "card-action-${action["id"].text}",
                 chosen = chosen != null && action["id"].text == chosen,
-                armed = armed != null && !card.isPast && action["id"].text == armed,
+                armed = armed != null && !card.isPast && action["id"].text == armed, follows = card.follows(action),
             ) { onChoose(action) }
         }
     }

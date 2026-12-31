@@ -13,6 +13,8 @@ import type {
   AutomationWatchPreviewOptions,
 } from "./automation";
 import type { BatchAnswer } from "./batches";
+import type { BatchNameFiles } from "./batchNames";
+import type { BuildMenu } from "./buildMenu";
 import type { CallAsk, SharedCall } from "./callShare";
 import type { CaptureKinds, CaptureStarted } from "./capture";
 import type { CardDraft, CardDraftChange, CardDraftChanged } from "./cardDrafts";
@@ -518,6 +520,8 @@ export type FirstmateApi = SignInsApi & {
     move: (repoIds: string[], target: RepoMoveTarget) => Promise<RepoMoveResult>;
     list: () => Promise<RepoView[]>;
     configure: (repoId: string, changes: RepoPolicyPatch) => Promise<RepoView>;
+    /** Which files name the batch branch name in use, before another is saved. */
+    batchNameFiles: (repoId: string, name: string) => Promise<BatchNameFiles>;
     /** Apply a waiting change to the repository's own settings file, at the commit shown. */
     applyFileSettings: (repoId: string, commit: string) => Promise<RepoView>;
     /** Answer a held batch of the captain's own approved changes: try again, or send changes back. */
@@ -917,6 +921,8 @@ export type FirstmateApi = SignInsApi & {
     drafts?: () => Promise<CardDraft[]>;
     /** What a review button's model menu lists (docs/delivery-rigor.md, "Choosing the model that reviews"); absent on an older preload. */
     reviewModels?: (cardId: string, actionId: string) => Promise<ReviewModels>;
+    /** What the settings menu on a plan's approval lists, for the computer picked there now or null (docs/task-graph.md, "Settings picked at approval"); absent on an older preload. */
+    buildMenu?: (cardId: string, actionId: string, computer: string | null) => Promise<BuildMenu>;
     /** What this window changed in one card's draft since it last heard it at `change.since`. */
     draft?: (cardId: string, change: CardDraftChange) => Promise<CardDraftChanged>;
     /** The card a click on its notification asked this window to open, once; null for none. */

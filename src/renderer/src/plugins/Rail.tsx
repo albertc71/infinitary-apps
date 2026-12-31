@@ -1,3 +1,4 @@
+import { FACT_GAP } from "@shared/factGap";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { offForFocus } from "@shared/panelProjects";
@@ -209,7 +210,7 @@ export function Rail({
               },
             }))}
           />
-          <span data-rail-more-titles="">{hidden.map((panel) => panel.title).join(" · ")}</span>
+          <span data-rail-more-titles="">{hidden.map((panel) => panel.title).join(FACT_GAP)}</span>
           <svg
             aria-hidden="true"
             width="14"
@@ -574,8 +575,8 @@ function SaidSummary({
           parts={parts}
           fit={false}
           style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: "var(--text-xs)",
+            fontFamily: "var(--font-ui)",
+            fontSize: "var(--text-sm)",
             color: "var(--fg-3)",
             whiteSpace: "nowrap",
             flexShrink: 0,
@@ -596,7 +597,7 @@ function moreDetail(summary: RailSaid["summary"]): string | undefined {
     .map((part) =>
       "line" in part ? part.line : "since" in part ? feedRelativeAge(part.since, now) : part.text,
     )
-    .join(" · ");
+    .join(FACT_GAP);
 }
 
 /**

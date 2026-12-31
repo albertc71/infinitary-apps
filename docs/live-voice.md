@@ -160,7 +160,7 @@ A result for a request the old stream made is told to the new one in words.
 
 ### OpenRouter
 
-Grok Voice through OpenRouter speaks xAI's protocol at OpenRouter's realtime address, with the OpenRouter account's key in the connection's header.
+Grok Voice through OpenRouter speaks xAI's protocol at OpenRouter's realtime address, with the account's key and Infinitary's name (`openRouterApp.ts`) in the headers.
 Its approval screen says the call goes to OpenRouter, which passes it on to xAI.
 
 ## A call
@@ -387,7 +387,14 @@ On a call that runs the voice's moves, `press` also answers the card in front as
 - `card.confirm` presses a button held for the click after the person's spoken yes ("Buttons held for the click" below).
 
 Picks and words go through the card's draft (`CardDrafts.change`), so every window and phone shows them, and the voice gets the note again with them.
-A press takes the path a click takes (`CardActions.act`, or `pressNote` for a note), with the draft's answers and words, as a submission of input kind `voice` bound to the card's version; the choice, the thread line and any ask it opens are marked `through: "voice"` (`asTheVoice`, `src/core/askedFromTheCommand.ts`).
+A press takes the path a click takes (`CardActions.act`,
+or `pressNote` for a note),
+with the draft's answers,
+words and picked build settings,
+as a submission of input kind `voice` bound to the card's version;
+the choice,
+the thread line and any ask it opens are marked `through: "voice"` (`asTheVoice`,
+`src/core/askedFromTheCommand.ts`).
 The window draws such a thread line as said on a call, the conversation marks the round spoken, and the first mate reads the choice as spoken on a call.
 
 A press acts only on the card in front, at the version its note named; a card revised since is refused, and the voice reads the new note.

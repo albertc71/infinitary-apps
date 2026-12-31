@@ -7,6 +7,7 @@ import {
   ownNameOf,
   wordedDeviceLabel,
 } from "@shared/devices";
+import { FACT_GAP } from "@shared/factGap";
 import { type MoveLeave, moveCandidates, runFixedFor } from "@shared/firstMateRoles";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -123,6 +124,7 @@ export function DevicesTabView(
   const browserFirewall = addresses?.browserFirewall;
   // An open browser link at the door's port, whose panel then holds what may keep a browser out.
   const [browserLinkAtPort, setBrowserLinkAtPort] = useState(false);
+  const [openToAnyone, setOpenToAnyone] = useState<string | null>(null);
   const homeMove = useHomeMove(devices, canMove);
   const reveal = usePanelReveal(props);
   const copies = useStandbySave();
@@ -420,7 +422,7 @@ export function DevicesTabView(
               )}
               {renaming !== THIS_ROW && ownWhile}
               <AdminStep source={{ kind: "linger" }} />
-              <WaysSection {...props} />
+              <WaysSection {...props} openToAnyone={openToAnyone} />
               <FirewallLine
                 firewall={panelForAnotherComputer(props.panel) ? undefined : firewall}
                 browsers={browserLinkAtPort ? undefined : browserFirewall}
@@ -548,7 +550,9 @@ export function DevicesTabView(
               key={device.id}
               onClick={() => select(device.id)}
             >
-              {wordedDeviceLabel(device)} · {m.settingsDevicesShowProgress()}
+              {wordedDeviceLabel(device)}
+              {FACT_GAP}
+              {m.settingsDevicesShowProgress()}
             </button>
           ))}
         {props.adding
@@ -608,6 +612,7 @@ export function DevicesTabView(
         fromAView={fromAView}
         firewall={browserFirewall}
         onLinkAtPort={setBrowserLinkAtPort}
+        onOpenToAnyone={setOpenToAnyone}
         tailscale={props.tailscale ?? null}
         deviceName={ownNames ? tailscaleHostname(ownNames.chosen ?? ownNames.name) : null}
       />

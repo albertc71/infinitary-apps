@@ -234,6 +234,37 @@ describe("the connection serves the core to paired devices", () => {
     await connection.settled();
   });
 
+  // INF-23991: a click's answer names the newest push it passes, so the list that shows it is pushed before it.
+  it("sends a view the cards without a decided secret use's card before it answers the decision", async () => {
+    const { grant } = await pairDevice("view", "MacBook Air");
+    const view = await connectClient(grant);
+    const { cards } = core.services.supervisor;
+    cards.hostCards.addSystemNoteCard("card-use", "Use the calendar token", "<p>Waiting</p>");
+    const holds = (push: ReceivedPush) =>
+      push.channel === "inf:cards" &&
+      (push.payload as Card[]).some((card) => card.id === "card-use");
+    const shown = await view.push(holds);
+    // Secrets takes the decided use's card down itself; only the push's place before the answer is asked here.
+    const decided = vi
+      .spyOn(core.services.secrets, "decideRemotely")
+      .mockImplementation(async () => {
+        core.services.supervisor.pressNote("card-use");
+        return { state: "denied" };
+      });
+    try {
+      await view.invoke("inf:secrets:decide", [{ kind: "deny", request: "use-1" }]);
+      const after = view.pushes.filter(
+        (push) => push.seq > shown.seq && push.channel === "inf:cards",
+      );
+      expect(after.map(holds)).toEqual([false]);
+    } finally {
+      decided.mockRestore();
+      await view.close();
+      await core.dispatch("inf:devices:remove", [grant.deviceId]);
+      await connection.settled();
+    }
+  });
+
   it("says in Devices while a Mac that controls this Firstmate is connected, and since when it is out of reach", async () => {
     // The shell attaches the connection to the core's devices, as the app does.
     const unreach = core.services.workDevices.attach(connection);
@@ -718,7 +749,7 @@ describe("the connection serves the core to paired devices", () => {
     const { link, grant } = await pairDevice("work", "Mini");
     const recent = await core.dispatch("inf:feed:recent", []);
     expect(
-      recent.some((line) => line.text === "Captain · made a ten-minute link to add a device"),
+      recent.some((line) => line.text === "Captain\u2003made a ten-minute link to add a device"),
     ).toBe(true);
     expect(
       recent.some(
@@ -792,7 +823,7 @@ describe("the connection serves the core to paired devices", () => {
     expect(await work.closed).toBe(CONNECTION_CLOSE.unpaired);
     expect(
       (await core.dispatch("inf:feed:recent", [])).some(
-        (line) => line.text === "Captain · Removed Running as Builder.",
+        (line) => line.text === "Captain\u2003Removed Running as Builder.",
       ),
     ).toBe(true);
 

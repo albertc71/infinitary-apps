@@ -138,6 +138,8 @@ export type WindowFacts = {
   cardsReviewModel?: boolean;
   /** The shown card holds picks brought over from an ended card, with their Clear. */
   cardsBroughtOver?: boolean;
+  /** The shown card's approval has the settings menu. */
+  cardsBuildSettings?: boolean;
   /** The shown record offers Close as done (INF-3169's plan, piece 3). */
   taskCloseDone?: boolean;
   /**
@@ -148,6 +150,8 @@ export type WindowFacts = {
   answerDoneReady?: boolean;
   /** The shown card ended with something unsent, so Send my answers stands beside its Close. */
   answersToSend?: boolean;
+  /** The shown card offers Share new version of what its work changed. */
+  shareVersionReady?: boolean;
   /** The shown card offers Share in its menu (docs/card-links.md). */
   shareReady?: boolean;
   /** The shown card was shared and counts what came in from its links. */
@@ -301,6 +305,7 @@ const WAITS_FOR_CARD = new Set<ShellCommandId>([
   ...CARD_CHOICE_COMMANDS,
   "cards.clear-brought-over",
   "cards.done",
+  "cards.share-version",
   "cards.decline",
   "cards.minimize",
   "cards.maximize",
@@ -448,6 +453,8 @@ const REFUSALS: Readonly<
   },
   "cards.done": (s, facts) =>
     cardRefusal(s) ?? (facts.answerDoneReady ? null : m.refuseThisCardHasNoDoneOrGot()),
+  "cards.share-version": (s, facts) =>
+    cardRefusal(s) ?? (facts.shareVersionReady ? null : m.refuseThisCardHasNoNewVersion()),
   "cards.decline": (s, facts) =>
     cardRefusal(s) ?? (facts.declineReady ? null : m.refuseThisCardHasNoWayToSay()),
   "cards.maximize": cardRefusal,
@@ -526,6 +533,8 @@ const REFUSALS: Readonly<
     facts.cardsReviewModel ? null : m.refuseShowACardWithAModelMenu(),
   "cards.clear-brought-over": (_s, facts) =>
     facts.cardsBroughtOver ? null : m.refuseThisCardHasNoBroughtPicks(),
+  "cards.build-settings": (_s, facts) =>
+    facts.cardsBuildSettings ? null : m.refuseShowAPlanWithASettingsMenu(),
   "task.close-done": (_s, facts) =>
     facts.taskCloseDone ? null : m.refuseShowAStartedTasksRecordFirst(),
   "task.edit-tags": (_s, facts) =>
