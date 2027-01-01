@@ -1272,6 +1272,30 @@ function savedStoryCopies(params: EmitCardParams): {
   }
 }
 
+/**
+ * What a card write says about the thread it answers and the revision it read,
+ * the same on a saved-story merge card as on any other (INF-20337: the
+ * saved-story branch dropped answers_message, so a revision answering the
+ * captain's waiting message was refused). The host judges where each applies.
+ */
+function threadWriteFacts(params: EmitCardParams): {
+  expectedRevision?: string;
+  contributionReason?: string;
+  operationId?: string;
+  answersMessage?: number;
+} {
+  return {
+    ...(params.expected_revision?.trim()
+      ? { expectedRevision: params.expected_revision.trim() }
+      : {}),
+    ...(params.contribution_reason?.trim()
+      ? { contributionReason: params.contribution_reason.trim() }
+      : {}),
+    ...(params.operation_id?.trim() ? { operationId: params.operation_id.trim() } : {}),
+    ...(params.answers_message !== undefined ? { answersMessage: params.answers_message } : {}),
+  };
+}
+
 function cardTitle(params: EmitCardParams): string {
   if (params.title === undefined) throw new Error(FIRSTMATE_TITLE_REFUSAL);
   return params.title;
@@ -1406,6 +1430,7 @@ async function emitCard(
       ...(params.answering ? { answering: true } : {}),
       ...(params.width ? { width: params.width } : {}),
       ...(params.since_seen?.trim() ? { sinceSeen: params.since_seen.trim() } : {}),
+      ...threadWriteFacts(params),
       ...copies.facts,
     });
     const dropped = copies.names.length
@@ -1598,15 +1623,7 @@ async function emitCard(
     ...(firstmate && relatedOf(params.related).length > 0
       ? { relatedTaskIds: relatedOf(params.related) }
       : {}),
-    // On someone else's card (docs/card-threads.md, "Shared cards").
-    ...(params.expected_revision?.trim()
-      ? { expectedRevision: params.expected_revision.trim() }
-      : {}),
-    ...(params.contribution_reason?.trim()
-      ? { contributionReason: params.contribution_reason.trim() }
-      : {}),
-    ...(params.operation_id?.trim() ? { operationId: params.operation_id.trim() } : {}),
-    ...(params.answers_message !== undefined ? { answersMessage: params.answers_message } : {}),
+    ...threadWriteFacts(params),
   };
   const shown = await options.onCard(card);
   // A write on someone else's card answers what the host saved, typed.

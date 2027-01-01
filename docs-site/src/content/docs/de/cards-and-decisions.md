@@ -449,6 +449,7 @@ Braucht ein Crewmitglied einen solchen Schritt, bevor etwas freigegeben ist, etw
 
 Eine Karte, die du beantwortet hast, bleibt erhalten.
 Öffne ihre Aufgabe und wähl den Tab **Karten**, um sie noch einmal zu lesen, zusammen mit dem, was du gewählt hast.
+Eine Aufgabe, die auf einem von dir beantworteten Plan aufbaut, öffnet dessen Karte über **Baut auf** in ihrem Tab **Info**, und wenn du die Karte ausblendest, kommst du zur Aufgabe zurück.
 Wenn die Karte Dateien enthielt, erscheinen sie wieder darunter mit **Sichern** (oder **Öffnen**, sobald gesichert) und **Alle sichern**, wenn sie eingeklappt sind, jeweils aus der neuesten Version der Karte; nichts wird kopiert, bis du darauf drückst.
 Ein PDF, eine Aufnahme, ein Bild oder ein Ton hat dort auch **Ansehen**.
 Auch [die ganze Unterhaltung](/de/the-first-mate/#the-whole-conversation) listet in ihrer Ansicht **Karten** die Karten, die du beantwortet hast.

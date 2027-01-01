@@ -610,9 +610,10 @@ jobs:
   tests:
     name: ${{ format('{0} · Run the Windows-only tests', (inputs.trigger || 'Manual request')) }}
     runs-on: ${{ inputs.hosted && 'windows-2025' || vars.WINDOWS_RUNNER || 'windows-2025' }}
-    # The whole list took 20.5 minutes in an alpha cut, and three rounds of
-    # its slowest file add five.
-    timeout-minutes: ${{ inputs.confirm_tests && 45 || 30 }}
+    # Hosted machines differ: 41 files took 26 minutes in one batch, and a
+    # machine a quarter slower was stopped at 30 with 36 of 43 done. Three
+    # rounds of the slowest file add up to 15.
+    timeout-minutes: ${{ inputs.confirm_tests && 60 || 45 }}
     # The batch's and the cut's stop's group for this job, as the build's.
     concurrency:
       group: ${{ format('batch-stop-{0}-{1}-windows-tests', github.run_id, github.run_attempt) }}

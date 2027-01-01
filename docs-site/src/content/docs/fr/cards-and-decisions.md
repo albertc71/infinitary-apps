@@ -449,6 +449,7 @@ Quand un équipier a besoin d’une telle étape avant toute approbation, comme 
 
 Une carte à laquelle vous avez répondu est gardée.
 Ouvrez sa tâche et choisissez l’onglet **Cartes** pour la relire, avec ce que vous avez choisi.
+Une tâche qui s’appuie sur un plan auquel vous avez répondu ouvre la carte de ce plan depuis **S’appuie sur**, dans son onglet **Infos**, et masquer la carte vous ramène à la tâche.
 Si la carte contenait des fichiers, ils réapparaissent dessous avec **Enregistrer** (ou **Ouvrir** une fois enregistrés) et **Tout enregistrer** quand ils se replient, depuis la dernière version de la carte ; rien n’est copié tant que vous n’appuyez pas dessus.
 Un PDF, un enregistrement, une image ou un son y a aussi **Voir**.
 [Toute la conversation](/fr/the-first-mate/#the-whole-conversation) liste aussi les cartes auxquelles vous avez répondu, dans sa vue **Cartes**.

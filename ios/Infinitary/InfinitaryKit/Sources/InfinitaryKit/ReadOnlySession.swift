@@ -102,6 +102,8 @@ import Observation
     /// own line (`PhoneIntent.place`) until that place's next change or the upright pill shows them, never cleared unseen.
     public internal(set) var takenBack: [String: String] = [:]
     @ObservationIgnored var restorers: [Int: @MainActor () -> Void] = [:]
+    /// The presses a newer list retired before the home answered them: a refusal still says why and runs its restorer.
+    @ObservationIgnored var unanswered: [Int: PhoneIntent] = [:]
     /// Each welcome counts, so a change whose result was lost is settled by a snapshot read after the next one.
     @ObservationIgnored private(set) var welcomes = 0
     /// The journal's newest push when the last welcome came: the pushes up to it are replayed catch-up.
@@ -666,7 +668,7 @@ import Observation
         syncedCards = []; activity = []; syncedBoard = nil; syncedTurn = nil; notice = nil; firstmate = PhoneFirstmateWords(); firstmateFolding = false
         syncedThreads = [:]; pastCards = []; showCardID = nil; raisedCardID = nil; threadRevisions = [:]; seenCards = []
         stripPage = nil; stripReadAt = nil; stripFocus = nil; conversationReadable = true
-        ledger.clear(); owedSightings = []; restorers = [:]; changeNotice = nil; takenBack = [:]; refold()
+        ledger.clear(); owedSightings = []; restorers = [:]; unanswered = [:]; changeNotice = nil; takenBack = [:]; refold()
         notified = [:]; awaited = []; primed = false; workRevision += 1
         wakeReachWaiters()
     }
@@ -676,7 +678,7 @@ import Observation
     /// A held snapshot (`show` false) is still checked against every pending change, and shows with the catch-up.
     func saw(_ snapshot: PhoneSnapshot, replayed: Bool = false, show: Bool = true) {
         if !show && ledger.intents.isEmpty { return }
-        let before = ledger.intents.map(\.id)
+        let before = ledger.intents
         // A push the welcome replays can predate a change whose result was lost, so it settles only what it holds.
         var settled = ledger
         let contradicted = settled.saw(snapshot, welcome: replayed ? Int.min : welcomes)
@@ -689,7 +691,10 @@ import Observation
             say(PhoneError.unconfirmed.localizedDescription, at: intent)
         }
         let after = Set(ledger.intents.map(\.id))
-        for id in before where !after.contains(id) { restorers.removeValue(forKey: id) }
+        for intent in before where !after.contains(intent.id) {
+            if intent.state == .sent, intent.kind.press != nil { unanswered[intent.id] = intent }
+            else { restorers.removeValue(forKey: intent.id) }
+        }
         if !show { return }
         // A press, a line under a card or a message each change the rounds; cards and threads push for the first two.
         switch snapshot { case .cards, .thread, .turn: readStrip(); default: break }
@@ -701,6 +706,16 @@ import Observation
         case .turn: lastTurn = PhoneIntentFold.lastTurn(syncedTurn, ledger.intents)
         case .task, .crew: break
         }
+    }
+
+    /// The newest card list this phone heard, one that waits for a moving card included.
+    private var newestCards: [PhoneCard] { moving.waiting.lazy.reversed().compactMap { try? $0.cards() }.first ?? syncedCards }
+
+    /// Whether the question a press answered is still up, revised or not: its card's field left with it otherwise, or is
+    /// now another question's. An answer never waits for a moving card, so the lists that do are read too.
+    public func stands(_ kind: PhoneIntent.Kind) -> Bool {
+        guard let press = kind.press else { return true }
+        return newestCards.contains { $0.id == press.card && (press.lifecycle == nil || $0.lifecycleID == press.lifecycle) }
     }
 
     /// Applies the held board deltas with one sort. A change waiting on the computer has already seen each one.
@@ -1173,8 +1188,7 @@ import Observation
                     continue
                 }
                 // INF-2566: the frame is parsed and its payload decoded off the main thread, then read here in order.
-                let newest = moving.waiting.lazy.reversed().compactMap { try? $0.cards() }.first ?? syncedCards
-                let arrived = try await PhoneFrame.decode(whole, reads: pending, home: mac.name, panels: panelsHear, held: newest, base: cardBase)
+                let arrived = try await PhoneFrame.decode(whole, reads: pending, home: mac.name, panels: panelsHear, held: newestCards, base: cardBase)
                 if arrived.pushChannel == "inf:cards" { cardBase = arrived.cardBase }
                 guard current == generation, !Task.isCancelled else { break }
                 let waited = moving.due

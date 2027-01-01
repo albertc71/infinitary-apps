@@ -816,7 +816,7 @@ export class CrewStarts {
         taskId,
         typeof brief === "string" ? brief : brief(),
         spec.repoId,
-        pictures.section,
+        pictures,
         fromSource,
         restart,
       );

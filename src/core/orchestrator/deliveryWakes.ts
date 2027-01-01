@@ -27,6 +27,7 @@ import type { SecretAnswerFacts } from "../secrets/requesters";
 import type { EndedUseReceipt } from "../secrets/requests";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import type { SettleRefusal } from "../tasks/taskGraph";
+import { bringAnsweredWords } from "./bringWakes";
 import {
   approvalOwner,
   type MergeIssuer,
@@ -1484,6 +1485,8 @@ export type WriteAnswered = {
   confirming?: string;
   /** A share's (docs/listing-share.md): the command that goes on with one that stopped partway. */
   finish?: string;
+  /** A click that only brings GitHub's changes into the captain's own copy: the command that starts it again. */
+  again?: string;
   /** The host's answer as github_write renders it, within the gateway's caps. */
   answer?: string;
   /**
@@ -1599,6 +1602,7 @@ const SHARE_ASK_AGAIN = "To ask again, draft the share again and show its new ca
 
 function writeAnsweredWords(facts: Omit<WriteAnswered, "kind" | "also">): string {
   if (facts.web) return webAnsweredWords(facts);
+  if (facts.again) return bringAnsweredWords(facts, facts.again, because(facts.why));
   const allowed = facts.allowed
     ? ` The captain chose ${INTEGRATION_APPROVAL_WORDS.task}: your later calls of ${facts.call} on ${facts.place} for ${facts.allowed} run at once without a card for this task and any task that takes over its work.`
     : "";

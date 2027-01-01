@@ -596,7 +596,17 @@ several tasks arriving at one computer together mark their branches together,
 and a finished task's branch is deleted,
 its settings with it,
 while another task's start marks its own.
-It is **pooled, not rebuilt** (scout `fm3000-warm-worktree-pool-s1`: Infinitary's own code on treehouse's design, no bundled binary): a closed task's tree, once its work is saved on the kept ref, is detached and moved into `userData/worktree-pool/<repo key>/`, reset clean in the background with only `node_modules` kept and its HEAD log cleared, so the next task's reading of what it made starts with its own entries (`docs/helper.md`, "One rule on every computer"), and handed to the next task on the same repository - moved back to that task's path and switched to its branch - so its install is incremental (the scout measured 6.1 s cold against 1.0 s warm on this repository).
+It is **pooled,
+not rebuilt** (scout `fm3000-warm-worktree-pool-s1`:
+Infinitary's own code on treehouse's design,
+no bundled binary):
+a closed task's tree,
+once its work is saved on the kept ref,
+is detached and moved into `userData/worktree-pool/<repo key>/`,
+registered with git anew and reset clean in the background with only `node_modules` kept and its HEAD log cleared,
+so the next task's reading of what it made starts with its own entries (`docs/helper.md`,
+"One rule on every computer"),
+and handed to the next task on the same repository - moved back to that task's path and switched to its branch - so its install is incremental (the scout measured 6.1 s cold against 1.0 s warm on this repository).
 A slot is handed out only when git proves it a detached,
 pristine checkout of that repository and no link in its `node_modules` folders,
 at any depth,
@@ -617,6 +627,17 @@ so one project's return can retire another's slot:
 a slot has one step at work on it at a time (`alone` in `src/core/workspace/worktreePool.ts`),
 and the limit passes over a slot a start is taking (`src/core/workspace/worktreePool.bounded.test.ts`).
 The app's own dependency install asks the same and runs nothing through such a link, so neither changes a folder outside the task's copy; links that stay inside, as pnpm and workspaces make, are kept.
+**A reused copy starts with the Git state of a new one.**
+The folder Git keeps for a linked copy holds its own settings, index flags, refs, sparse checkout and any operation under way, and `git worktree move` carries it along,
+so each return makes a new one with `git worktree add`,
+under a name never used before,
+points the kept files at it and deletes the old one (`renewRegistration` in `src/core/workspace/worktreeRegistration.ts`,
+issue #3684).
+A new name matters because the shared settings can include a file for a copy by its Git folder's name.
+Git copies the project folder's own `config.worktree` and sparse checkout into each new copy, and so into this one;
+a start refuses a slot whose own settings are no longer the ones a new copy would get.
+A quit before any step leaves a copy the next boot returns from the start,
+and boot does the same to a slot parked by a version that kept the old folder, which no start is given before.
 **One restart rule:** a start interrupted before any working-copy write must be safe to run again: take only the task's own branch or a recoverable detached tree, finish its switch and ownership mark, and leave every other copy untouched.
 A detached tree at the task's path must belong to the project,
 hold only dependency trees,
@@ -635,6 +656,10 @@ which would keep `git worktree prune` from forgetting a copy discarded after a f
 and any other such copy is refused as having edits;
 the pool pins that commit on `refs/worktree/infinitary/handed-over` before moving the tree and a start drops the pin once on the task branch,
 even on reuse.
+A start also marks the copy as its task's on `refs/worktree/infinitary/copy-of/<task>`, before it drops that pin,
+and no cleanup takes a folder without that mark or pin unless the app's note of the copy names it,
+or there is no note and it is on the task's branch (`docs/task-record.md`,
+"Only the task's own copy goes").
 `tests/helpers/stopPoints.ts` enumerates each operation's restart boundaries, including the hand-over journal's writes, the files in a reply or steer and the purge's session boundaries; `gitStops.ts` pauses a start or clone before a Git write without unwinding into error cleanup.
 Idle slots are bounded per repository, in total and by age, and boot finishes any return a quit interrupted.
 A tree the pool cannot give is **cloned where the disk clones** (APFS on a Mac; `src/core/workspace/worktreeSeeds.ts`, issue #276) from one clean detached checkout per repository kept in `userData/worktree-seeds/<repo key>`, so its tracked files share blocks with that checkout until either side changes one; a clone git does not read clean falls back to `git worktree add`.
@@ -1132,6 +1157,13 @@ Phases 0-8 were implemented: Pi, then Claude Max, then Cursor; Cursor was remove
   Infinitary owns the matrix and isolation; Pi's own `login()`/`getAuth` owns each store's contents.
   Infinitary code never reads a token from a store itself; request auth comes from Pi's `getAuth`, and the one other read is Copilot's meter, which asks Pi's own `readStoredCredential` for the GitHub sign-in (`src/core/pi/copilotMeter.ts`, `docs/quota.md`) and never writes the store.
   Removal deletes a directory and structurally cannot touch a sibling.
+  It keeps the registry and its owners behind its own methods, all beside it:
+  `accountVaultCutOffs.ts` what an account was refused and what its answers say since,
+  `accountVaultModelPool.ts` the models the accounts serve,
+  `accountVaultSettings.ts` what a person sets on an account,
+  `accountVaultCustom.ts` custom connections' saves and followed checks,
+  `modelHolds.ts` a spent allowance held on one model,
+  and `providerSpendingLimits.ts` limits set at the provider.
 - **Per-account quota + usage ledger**: the sensor fetches once per enabled account through that account's own runtime; snapshot rows carry `accountId`; `usage_events` records cost per account from session `turn_end` events, including a turn a close, escalation, purge or quit cut mid-work (`docs/claude-client.md`, the crewmate on Claude).
   A tool whose call runs a model request of its own puts that request's usage on its result, and the call's `tool_end` books it on the task's account and model as a turn is booked: a Codex crewmate's `web_search`, whose search-only one-shot session runs on the crewmate's own Codex runtime (`src/core/pi/codexSearch.ts`; `docs/task-browser.md`, "Finding pages without the browser").
   **No proxy anywhere** - direct injection is the only delivery mechanism.

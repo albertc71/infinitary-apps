@@ -9,6 +9,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import type { LaunchedApp } from "./launch";
 import { measured, PERF_TAG } from "./perf";
+import { pastePictures, promptInput } from "./prompt";
 import {
   cardLeave,
   cardReply,
@@ -37,7 +38,8 @@ import { pressKey, pressWindowKey } from "./windowKeys";
  * Promised result: a pressed card is gone, a reply is in its thread, with
  * nothing yet at the first mate's computer; once the link moves both windows
  * agree and each press was made once; a press refused or never made brings its
- * card back with the words. Data: first mate cards and a closed task's card.
+ * card back with the words, or leaves them in the message box when its card is
+ * gone. Data: first mate cards and a closed task's card.
  * Completion signal: the stage's shown card and the first mate's own card
  * list. Platform prerequisites: none beyond a desktop. Shared resources: none.
  */
@@ -284,6 +286,28 @@ test("a press that was not made brings its card back with the words, and none is
       await expect(shownCard(page, MERGE)).toBeVisible({ timeout: 30_000 });
       await expect(shownCard(page, MERGE)).toContainText(m.phoneJoinUnconfirmed());
       expect((await atHome(home)).merge).toBe("open");
+    });
+
+    // Outside issue #2901: it was saved as an answer nobody sees, and what it carried was gone.
+    await test.step("a choice on a card already answered at the other computer is refused, and what it carried waits in the message box", async () => {
+      await showCard(page, MERGE);
+      link.hold("from the home");
+      await showCard(home.page, MERGE);
+      await button(home.page, MERGE, PRESSED).click();
+      await expect.poll(async () => (await atHome(home)).merge).toBeUndefined();
+      const reply = cardReply(page);
+      await reply.field.fill(WORDS);
+      await pastePictures(reply.field, [{ name: "basin.png" }]);
+      await expect(reply.pictures).toHaveCount(1);
+      await button(page, MERGE, PRESSED).click();
+      await expect(shownCard(page, MERGE)).toHaveCount(0);
+      link.release();
+      await expect(page.locator('[data-composer-notice="press"]')).toContainText(
+        new CardChoiceUnavailableError("closed").message,
+      );
+      await expect(promptInput(page)).toHaveValue(WORDS);
+      await expect(page.locator("[data-voice-input-attachment]")).toHaveCount(1);
+      await expect(shownCard(page, MERGE)).toHaveCount(0);
     });
 
     await test.step("out of reach, a press is refused where it is made and nothing lands afterwards", async () => {

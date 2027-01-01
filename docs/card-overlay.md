@@ -126,9 +126,13 @@ Each way out sends the panel away without answering, keeping what was typed:
 - a stack left with no cards,
   such as after the choice on the last card,
   once its press is settled,
-  since a refusal brings the card back and only this panel would show why,
-  while the message box holds nothing unsent and no call is on;
-  with words in it,
+  since only this panel would show a refusal:
+  the card comes back and says why,
+  or, when the card has closed or asks something new by then,
+  what the press carried goes to the message box and a line under it says why;
+  and while the message box holds nothing unsent, no such line stands and no call is on;
+  with words in the box,
+  with that line under it,
   or during a call,
   held here or in Infinitary's window,
   the panel stays as the box alone.

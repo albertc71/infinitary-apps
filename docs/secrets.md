@@ -175,7 +175,11 @@ Windows custody therefore protects the sealed files and mediates requests throug
 
 #### Linux TPM custody
 
-`src/main/host/linuxSealedCustody.ts` selects the store without a setting on a computer without a session screen (`sessionScreen.ts`) or after a start found the store locked.
+`src/main/host/linuxSealedCustody.ts` selects the store without a setting on a computer without a person's screen or after a start found the store locked.
+A person's screen is a display the start or the user's systemd holds,
+or a graphical session logind holds for the user (`sessionScreen.ts`):
+a unit started at login can run before the desktop hands systemd its display.
+Only the display says whether a store's prompt can show.
 A desktop whose login opens the keyring keeps that store.
 A locked start leaves a request to move, not permission to open the keyring.
 Once it opens, the adapter seals and reads back every present slot under that flavor and custody name before publishing the whole directory by rename.
@@ -183,6 +187,11 @@ The private, synced credential files live in `~/.local/share/infinitary-credenti
 The keyring keeps a copy of the root, with the generation id for a recovered home but no authority head; its separate head item goes too.
 An interrupted retirement resumes on an open keyring, never by selecting that keyring again.
 Where no Secret Service exists or the libsecret client cannot load, the first write on an eligible TPM computer selects the seal alone.
+So does the first write on one without a person's screen whose store has no default keyring (`no-keyring`) and holds none of this flavor's slots;
+an earlier item elsewhere in the store moves as above,
+and a locked one stays with the store.
+A computer with a person's screen and no default keyring keeps offering to set one up.
+The run and the work mode read the session screen before they open a display of their own, which is never a person's screen.
 A missing credential reads `absent`; a present one that fails to open reads `unavailable` with cause `seal`, not a lost key to replace.
 
 `linuxCredentials.ts` checks systemd's version, rejects containers and temporary host-key storage, checks `systemd-creds has-tpm2` where available (251 onwards), and requires a random probe to seal and open without a prompt.
@@ -222,7 +231,7 @@ On a keyring-backed home, a confirmed replacement marks the former copy unusable
 It then writes the active root and generation to the open keyring, even if the former item is missing or malformed.
 If the keyring is locked or unreachable, retirement retries on later reads and drops the marker only after the copy matches the active seal.
 Until then the TPM opens the new home, but a second TPM failure cannot offer the former copy for recovery.
-A home selected without a secret store keeps the seal alone.
+A home selected without a secret store or a default keyring keeps the seal alone.
 On a healthy seal, replacing the home requires updating its copy.
 A locked write refuses the replacement with `locked`, never an unknown result, so the existing owner stays usable.
 Settings then offers Unlock without recovery; only after a separate retry does the replacement proceed.
@@ -236,6 +245,7 @@ When systemd can still seal, a request for a new lock or keeping a new sign-in m
 A first key in the Secret Service needs the store's default keyring, and on Linux two common setups have none: a store started on demand that has never made a keyring, as with automatic login or a desktop other than GNOME, and a session where nothing serves the Secret Service at all.
 Custody's optional `setup()` reads which, without a prompt (`CustodySetup`): `no-keyring` where the store answers and its `default` alias reads `/`, `no-store` where the session bus has none running and none it can start, there is no session bus, or the libsecret client cannot load.
 With libsecret loaded it works from the bus's own facts (`NameHasOwner`, `ListActivatableNames`, `ReadAlias`), never a library message, and a reading it cannot make answers nothing rather than a guess. macOS and Windows answer no reading: their stores always have somewhere to keep a key.
+Where the TPM takes a missing store's place ("Linux TPM custody"), custody answers no reading either.
 `ProtectedSecrets.setup()` asks only while the owner reads `uninitialized` or `unavailable`, so a store already holding the root is never asked, and the Secrets view carries the answer as its optional `setup`.
 
 The Linux Unlock gesture makes a missing keyring with libsecret's asynchronous `secret_collection_create` under the alias `default`, which runs the store's own prompt to choose the new keyring's password on the Linux computer itself.
@@ -354,7 +364,7 @@ Where an installed Mac app's window starts that same run through that agent and 
 The recovery files' pickers alone come from the window in both cases, since a run has no window to show them over ("Recovery boundary").
 A run outside that session, such as one typed over a remote connection or a system job an earlier version set up, reads Secrets as locked, never lost, even after the account logs in at the Mac.
 Unlock cannot help it: the window opened beside it asks the run's own process, which cannot show either dialog ([run](run.md), "The window opened beside it").
-On Linux it composes `linuxSealedCustody` over the Secret Service for both Secrets and Standby Secrets, with the session screen reading, polkit and the keyring’s own unlock.
+On Linux it composes `linuxSealedCustody` over the Secret Service for both Secrets and Standby Secrets, with the readings of a person's screen, polkit and the keyring’s own unlock.
 On Windows it composes the Credential Manager custody and Windows Hello with the password behind it ("Trusted approvals"),
 with no Unlock,
 the confirmation's dialog belonging to the app's focused window (`confirmationWindow`,

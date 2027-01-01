@@ -13,7 +13,6 @@ import type { KeychainFile } from "./keychainProcess";
 import { createLinuxFreshAuthentication, linuxDesktop } from "./linuxFreshAuthentication";
 import { linuxSealedCustody } from "./linuxSealedCustody";
 import { createLinuxSecretCustody, loadLibsecretApi } from "./linuxSecretCustody";
-import { sessionScreen } from "./sessionScreen";
 import { createWindowsFreshAuthentication, type WindowHandle } from "./windowsFreshAuthentication";
 import { createWindowsHelloSigner, loadWindowsHelloApi } from "./windowsHelloKey";
 import { createWindowsSecretCustody, loadWindowsCustodyApi } from "./windowsSecretCustody";
@@ -75,7 +74,8 @@ export const SECRET_STANDBY_NAMES: Readonly<Record<BuildFlavor, string>> = {
 export function nativeStandbyLock(input: {
   platform: NodeJS.Platform;
   flavor: BuildFlavor | undefined;
-  screen?: () => Promise<boolean>;
+  /** Linux only: `sessionScreen`'s reading, made before the run opens a display of its own. */
+  screen: () => Promise<boolean>;
   /** The window a Windows confirmation belongs to; absent in a run with no window. */
   window?: () => WindowHandle | undefined;
 }): StandbyLockHost | undefined {
@@ -95,7 +95,7 @@ export function nativeStandbyLock(input: {
       custody: linuxSealedCustody({
         name,
         standby: true,
-        screen: input.screen ?? sessionScreen(process.env),
+        screen: input.screen,
         keyring: createLinuxSecretCustody(api, { store: name }),
       }),
       authentication,

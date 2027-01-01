@@ -199,6 +199,8 @@ Cộng đồng có bốn thẻ mục và mở ở thẻ mục bạn dùng gần 
   **Chia sẻ**, **Chia sẻ phiên bản mới** và **Rút lại** đều giao việc cho một thủy thủ, và không có gì được công khai hay rút lại trước khi bạn nhấn nút trên thẻ của thủy thủ đó.
   Khi một thành viên thủy thủ đoàn hoàn tất thay đổi cho thứ bạn đã chia sẻ, thẻ báo cho bạn cũng có **Chia sẻ phiên bản mới**; nút **Đã hiểu** vẫn hoạt động như trước.
   Phiên bản mới bắt đầu từ bản trên GitHub như hiện tại rồi thêm những gì đã thay đổi trong bản của bạn, nên không hủy thay đổi của ai ở đó; thẻ của nó nói bằng lời điều gì đã thay đổi, điều gì được giữ lại từ GitHub và điều gì bị để ra ngoài.
+  **Đưa vào** thêm những gì đã thay đổi trên GitHub vào bản của bạn, còn **Gộp hai bản** làm việc đó khi cả hai bản đều đã thay đổi.
+  Thẻ của một thủy thủ nói bằng lời các thay đổi đó làm gì và chúng có đọc hay thay đổi nhiều hơn trước không, và bản của bạn giữ nguyên cho đến khi bạn chọn ở đó đưa chúng vào, hoặc đưa vào rồi chia sẻ kết quả thành phiên bản mới.
 - **GitHub, Discord và X** có những nơi mà người dùng Infinitary gặp nhau.
 
 Mỗi nút trong thẻ mục cuối đó mở một trang trong trình duyệt của bạn.

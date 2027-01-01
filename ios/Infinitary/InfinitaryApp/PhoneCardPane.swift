@@ -588,7 +588,7 @@ struct PhoneCardPane: View {
         // A phrase the voice lit in a section goes with the captain's own scroll.
         if phase == .interacting { host.unlight() }
         if shown {
-            if phase == .tracking || phase == .interacting { frontHold.endCarry() }
+            if phase == .tracking || phase == .interacting { frontHold.letGo(); backHold.letGo() }
             messageContext.readerScrolls = phase == .tracking || phase == .interacting || phase == .decelerating
         }
     }
@@ -730,13 +730,15 @@ struct PhoneCardPane: View {
                 // height leaves out what the scroller draws under a bar or past the card's edge, as the readings do.
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                     questionHold.height = height
+                    if tucked { messageContext.wordsHeight = height }
                     keepQuestion()
                 }
+                .onChange(of: tucked, initial: true) { _, front in if front { messageContext.wordsHeight = questionHold.height } }
                 // Clipping draws nothing past the scroller but still hit-tests its content there: while reading has
                 // stepped the chrome aside, a tap on the strip under the card's edge pressed the thread's line scrolled
                 // out of sight below it and turned the card over. Taps reach only what the scroller shows.
                 .contentShape(Rectangle())
-                .contentMargins(.bottom, tucked && messageContext.chromeEndRoom ? endZone + returnRoom : 0, for: .scrollContent)
+                .contentMargins(.bottom, tucked && messageContext.chromeEndRoom ? endZone + messageContext.returnRoom : 0, for: .scrollContent)
                 .scrollPosition($voicePosition)
                 // The captain's full-screen cards: the top bar's leaving or return moves the stage's top, and the side
                 // that shows scrolls by as much frame by frame, under a finger, in a coast or at rest, so the words being
@@ -745,7 +747,8 @@ struct PhoneCardPane: View {
                 .onChange(of: messageContext.topShift) { _, shift in
                     // While the face's reply types, its caret's rest sets the offset: a turn of the phone moves the top too, and
                     // a hold then carried the words on to their end, past the field.
-                    guard tucked, replyFocus != .face, !showsBack || backScroll.offset < backScroll.end - 1 else { return }
+                    guard tucked, messageContext.edgesMoveWords(of: card.id), replyFocus != .face,
+                          !showsBack || backScroll.offset < backScroll.end - 1 else { return }
                     // A bar that returns pushes a capture's row down with it: held, the words went up under the bar's room and
                     // took the row's words, light and time out of sight, as after a tap on the card's head.
                     if shift.by > 0, captureRowFollows { return }
@@ -760,9 +763,10 @@ struct PhoneCardPane: View {
                     if tucked && !showsBack { frontHold.carry(by: shift.by, for: messageContext.chromeSeconds(hiding: false)) }
                 }
                 // The bar's leaving or return moves the scroller's top in one step, so the words move in that same frame.
-                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { old, new in
-                    if tucked, messageContext.chromeBarMoving, replyFocus != .face, !(new > old && captureRowFollows) {
-                        (showsBack ? backHold : frontHold).edgeMoved(by: new - old)
+                .onScrollerTopChange { moved, covered in
+                    if tucked, messageContext.edgesMoveWords(of: card.id), messageContext.chromeBarMoving, replyFocus != .face,
+                       !(moved + covered > 0 && captureRowFollows) {
+                        (showsBack ? backHold : frontHold).edgeMoved(by: moved, covered: covered)
                     }
                 }
                 // The captain's full-screen cards: each reading of the shown card's words feeds the chrome's rule.

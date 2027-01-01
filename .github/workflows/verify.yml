@@ -688,7 +688,9 @@ jobs:
       # the fetch fails the window never reports itself loaded.
       - id: recorder
         if: ${{ !cancelled() && (matrix.lane == 'mac' || startsWith(matrix.lane, 'parallel') || startsWith(matrix.lane, 'desktop-')) && steps.install.outcome == 'success' }}
-        run: pnpm exec playwright install ffmpeg
+        uses: ./Application Support/firstmate/.github/actions/window-recorder
+        with:
+          working-directory: Application Support/firstmate
       # The browser door's journeys, in the desktop lane, open the app in a
       # plain headless Chromium beside the Electron window (docs/browser-door.md).
       - uses: ./Application Support/firstmate/.github/actions/browser-chromium

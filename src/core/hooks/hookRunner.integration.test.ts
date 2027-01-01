@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import type { HookRun } from "@shared/hooks";
 import { afterEach, describe, expect, it } from "vitest";
@@ -23,7 +23,12 @@ const windows = process.platform === "win32";
 const work = scratchDir("inf-hook-runner-");
 const unique = randomUUID().slice(0, 8);
 
-function crew(command: string, event: HookRun["event"], organization: boolean): CrewHooks {
+function crew(
+  command: string,
+  event: HookRun["event"],
+  organization: boolean,
+  args?: string[],
+): CrewHooks {
   const hook: HookRun = {
     id: "hook",
     name: organization ? "Your organization: guard" : "Claude Code user settings: guard",
@@ -32,6 +37,7 @@ function crew(command: string, event: HookRun["event"], organization: boolean): 
     matcher: "Bash",
     timeout: 30,
     parts: [command],
+    ...(args ? { args } : {}),
     files: [],
   };
   return {
@@ -43,31 +49,36 @@ function crew(command: string, event: HookRun["event"], organization: boolean): 
 
 const CALL = { command: "npm test" };
 
-const before = (command: string, organization = false) =>
-  beforeCall(crew(command, "PreToolUse", organization), "claude", work, "Bash", CALL);
+const before = (command: string, organization = false, args?: string[]) =>
+  beforeCall(crew(command, "PreToolUse", organization, args), "claude", work, "Bash", CALL);
 
-const after = (command: string, organization = false) =>
-  afterCall(crew(command, "PostToolUse", organization), "claude", work, "Bash", CALL, {
+const after = (command: string, organization = false, args?: string[]) =>
+  afterCall(crew(command, "PostToolUse", organization, args), "claude", work, "Bash", CALL, {
     stdout: "ok",
   });
 
 /** The answer before and after a call for a hook whose program cannot be found or started. */
-async function expectStopped(command: string, organization: boolean, words: string) {
-  const pre = await before(command, organization);
+async function expectStopped(
+  command: string,
+  organization: boolean,
+  words: string,
+  args?: string[],
+) {
+  const pre = await before(command, organization, args);
   expect(pre.stop).toMatchObject({ answer: "deny" });
   expect(pre.stop?.words).toContain("it could not start");
   expect(pre.stop?.words).toContain(words);
-  const post = await after(command, organization);
+  const post = await after(command, organization, args);
   expect(post.fail?.words).toContain("it could not start");
   expect(post.fail?.words).toContain(words);
 }
 
 /** A hook that ran: its exit lets the call go on, and its words reach the crewmate. */
-async function expectWent(command: string, words?: string) {
-  const pre = await before(command);
+async function expectWent(command: string, words?: string, args?: string[]) {
+  const pre = await before(command, false, args);
   expect(pre.stop).toBeUndefined();
   if (words) expect(pre.notes.join("\n")).toContain(words);
-  const post = await after(command);
+  const post = await after(command, false, args);
   expect(post.fail).toBeUndefined();
 }
 
@@ -234,6 +245,50 @@ describe.skipIf(windows)("a hook under sh", () => {
     const pre = await before(`echo "no bulk deletes" >&2; exit 2`);
     expect(pre.stop).toMatchObject({ answer: "deny" });
     expect(pre.stop?.words).toContain("no bulk deletes");
+  });
+});
+
+// docs/hooks.md, "A hook with args" (INF-23612): Claude Code's exec form
+// starts one program with its arguments as written and no shell, on every
+// system, so what cmd.exe or sh would change arrives unchanged.
+describe("a hook with args", () => {
+  const PRINT = "console.error(JSON.stringify(process.argv.slice(1)));";
+
+  it("hands its program each argument as written, with no shell between", async () => {
+    const args = ["a b", '"q"', "it's", "$HOME", "%PATH%", "a^b & echo c > d", "C:\\x\\", "", "é"];
+    await expectWent(process.execPath, JSON.stringify(args), [
+      "-e",
+      `${PRINT} process.exitCode = 1;`,
+      ...args,
+    ]);
+  });
+
+  it("stops the call on exit 2", async () => {
+    const script = "console.error('no bulk deletes'); process.exitCode = 2;";
+    const pre = await before(process.execPath, false, ["-e", script]);
+    expect(pre.stop).toMatchObject({ answer: "deny" });
+    expect(pre.stop?.words).toContain("no bulk deletes");
+  });
+
+  it("stops the call when its program is not installed", async () => {
+    const name = `infinitary-missing-guard-${unique}`;
+    await expectStopped(name, false, name, ["--check"]);
+  });
+
+  // docs/hooks.md, "Where it runs": the crewmate writes its working copy, where Windows looks first.
+  it.runIf(windows)("starts a program named by its name from the search path alone", async () => {
+    const name = `args-guard-${unique}`;
+    copyFileSync(process.execPath, join(work, `${name}.exe`));
+    for (const command of [name, `${name}.exe`])
+      await expectStopped(command, false, `${command} was not found`, ["-e", "0"]);
+    await expectWent("whoami", undefined, ["/user"]);
+  });
+
+  // Windows starts a batch file only through cmd.exe, which would read the arguments its own way.
+  it.runIf(windows)("stops the call when its program is a batch file", async () => {
+    const batch = join(work, "args-guard.cmd");
+    writeFileSync(batch, "@echo off\r\nexit /b 0\r\n");
+    await expectStopped(batch, false, "", ["--check"]);
   });
 });
 

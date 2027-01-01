@@ -30,7 +30,9 @@ if [ "${1:-}" = _receipt ]; then
   }
   trap cancel_receipt TERM INT HUP
   trap finish_receipt EXIT
-  answerFile=$(mktemp) || exit 1
+  # A run's cancel signals its whole group, mktemp included: ignoring it there
+  # keeps a file made from being left unnamed, and the traps above then remove it.
+  answerFile=$(trap '' TERM INT HUP; exec mktemp) || exit 1
   birth=
   if [ -r "/proc/$payload/stat" ]; then
     IFS= read -r stat < "/proc/$payload/stat"

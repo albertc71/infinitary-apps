@@ -232,6 +232,24 @@ export function isQuietTurn(task: Pick<TaskRuntime, "quietLook" | "priorityTurn"
   return task.quietLook !== undefined || task.priorityTurn === true;
 }
 
+/**
+ * Forgets how the last turn failed. `lastTurnBypassWithheld` is not among
+ * these: only a turn's end clears it, so a turn that begins keeps it.
+ */
+export function clearLastFailure(task: TaskRuntime): void {
+  task.lastTurnError = undefined;
+  task.lastTurnCutOff = undefined;
+  task.lastTurnContextOverflow = undefined;
+  task.lastTurnWindowTooSmall = undefined;
+  task.lastTurnSummaryRefused = undefined;
+  task.lastTurnTooLong = undefined;
+  task.lastTurnStartShortage = undefined;
+  task.lastTurnFolderMissing = undefined;
+  task.lastTurnRefused = undefined;
+  task.lastTurnServerReason = undefined;
+  task.lastTurnReplyRefused = undefined;
+}
+
 export type TaskRuntime = {
   id: string;
   title: string;
@@ -504,6 +522,8 @@ export type TaskRuntime = {
   lastTurnSummaryRefused?: true;
   /** `lastTurnError` is the system refusing to start its client for want of room (`ClientStartShortage`). */
   lastTurnStartShortage?: true;
+  /** The folder the failed turn's session runs in, when it was not there (`turn_failed`'s `folderMissing`). */
+  lastTurnFolderMissing?: string;
   /** `lastTurnError` is its computer's link refusing the prompt as longer than one frame. */
   lastTurnTooLong?: OrderTooLongError;
   /** The review assignment the last prompt carried, weighed again with a refused row. */

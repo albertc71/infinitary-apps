@@ -449,6 +449,7 @@ Cuando un tripulante necesita un paso así antes de que se apruebe nada, como un
 
 Una tarjeta que respondiste se guarda.
 Abre su tarea y elige la pestaña **Tarjetas** para volver a leerla, con lo que elegiste.
+Una tarea que se basa en un plan que respondiste abre la tarjeta de ese plan desde **Se basa en**, en su pestaña **Info**, y al ocultar la tarjeta vuelves a la tarea.
 Si la tarjeta traía archivos, vuelven a aparecer debajo con **Guardar** (o **Abrir** una vez guardados) y **Guardar todo** cuando se pliegan, desde la última versión de la tarjeta; nada se copia hasta que los presionas.
 Un PDF, una grabación, una imagen o un sonido tiene ahí también **Ver**.
 [Toda la conversación](/es/the-first-mate/#the-whole-conversation) también enumera las tarjetas que respondiste, en su vista **Tarjetas**.

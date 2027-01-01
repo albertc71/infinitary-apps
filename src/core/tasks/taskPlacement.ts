@@ -1188,22 +1188,26 @@ export class TaskPlacement {
     })();
   }
 
-  /** The worktree is gone; the record and its session stay (D2). */
-  markWorkspaceRemoved(id: string): void {
+  /**
+   * The worktree is gone; the record and its session stay (D2). `left` is
+   * what the record says instead when a folder that is not the task's stands
+   * in its place, which goes to the feed, since that folder is a person's.
+   */
+  markWorkspaceRemoved(id: string, left?: Said): void {
     const at = this.writer.now();
     const run = this.writer.write(() => {
       const placement = this.writer.mustGet(id).placement;
       if (placement) this.releasePlacement(id, placement.snapshot.orderId, "ended");
       this.writer.patch(id, { workspaceState: "removed", updatedAt: at });
-      const line = saidLine(said("recordNoteTaskWorkingCopyRemoved"));
+      const line = saidLine(left ?? said("recordNoteTaskWorkingCopyRemoved"));
       this.writer.addEvent({
         taskId: id,
         at,
         actor: "host",
         kind: "note",
         text: line.text,
-        data: { news: false, said: line.said },
-        feed: false,
+        data: { news: Boolean(left), said: line.said },
+        feed: Boolean(left),
       });
     });
     run();

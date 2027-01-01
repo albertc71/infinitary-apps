@@ -369,6 +369,7 @@
   "phoneRecordAttentionPausedGuidance": "まだ理由は報告されていません。",
   "phoneRecordAttentionStartTime": "記録された開始時刻は、作業が再開したことを保証するものではありません。",
   "phoneRecordAttentionWaitingOn": "{keys} 待ち",
+  "phoneRecordBuildsOn": "もとになる作業",
   "phoneRecordCardAside": "脇に置いています",
   "phoneRecordCardClosed": "終了",
   "phoneRecordCardDecision": "判断",

@@ -201,6 +201,8 @@ Communauté a quatre onglets et s’ouvre sur le dernier utilisé, jusqu’à la
   **Partager**, **Partager une nouvelle version** et **Retirer** lancent chacun un équipier, et rien n’est rendu public ni retiré avant que vous appuyiez sur le bouton de sa carte.
   Quand un équipier termine une modification de quelque chose que vous avez partagé, la carte qui vous l’annonce propose aussi **Partager une nouvelle version** ; son bouton **Compris** fonctionne comme avant.
   Une nouvelle version part de la copie sur GitHub telle qu’elle est maintenant et y ajoute ce qui a changé dans la vôtre, sans annuler la modification de personne ; sa carte dit en mots ce qui a changé, ce qu’elle garde de GitHub et ce qu’elle laisse de côté.
+  **Intégrer** ajoute à votre copie ce qui a changé sur GitHub, et **Réunir les deux** le fait quand les deux copies ont changé.
+  La carte d’un équipier dit en mots ce que font ces modifications et si elles lisent ou modifient plus qu’avant, et votre copie reste telle quelle jusqu’à ce que vous y choisissiez de les intégrer, ou de les intégrer et de partager le résultat comme nouvelle version.
 - **GitHub, Discord et X** réunit les lieux où se retrouvent les personnes qui utilisent Infinitary.
 
 Chaque bouton de ce dernier onglet ouvre une page dans votre navigateur.

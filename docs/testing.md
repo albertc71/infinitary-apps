@@ -213,7 +213,7 @@ The Linux Secrets workflow (`linux-secrets.yml`) runs on pushes to work branches
 Three GitHub-hosted Ubuntu runners start fresh QEMU guests from the distribution’s checked cloud image: Ubuntu 24.04 (noble), Debian 13 (trixie) and Ubuntu 26.04 (resolute).
 `scripts/linux-secrets/vm.sh` gives only the disposable Ubuntu 24.04 guest account access through `tss`.
 The guest program bundles the Linux adapters, protected owner and Settings controller, using the guest’s own systemd, GNOME Keyring and a fresh session bus.
-The first boot has no chip; a later boot adds `swtpm`, checks a computer without a store and an unlocked desktop, then migrates without a screen.
+The first boot has no chip; a later boot adds `swtpm`, checks a computer without a store, one whose GNOME Keyring never made a keyring and an unlocked desktop, then migrates without a screen.
 The next boot must open Secrets with the keyring still locked.
 After `tpm2_clear` inside the guest, another restart must offer the password card, refuse a wrong password and reseal the intact values with no saved permissions or approving devices.
 After the clear, a declined lock request and passive standby reads must leave the keys unavailable until a confirmed lock request and a new work sign-in renew them.
@@ -826,7 +826,12 @@ So each action that keeps a download in the Actions cache names it to the cache 
 - `.github/actions/linux-check-image` keeps the filled image's archive under `.actions-cache/linux-check-image` and loads it from there.
 
 Each action removes `.actions-cache` before it ends, so no later step finds it in the checkout and git needs no rule for it.
-`tests/pnpm-action.test.ts`, `tests/electron-builder-tools.test.ts`, `tests/demo-encoder-action.test.ts` and `tests/linux-check-image-action.test.ts` save through each action on one kind of runner's folders and restore on another kind's, through a stand-in for the Actions cache (`tests/helpers/actionsCacheStandIn.ts`) that ties an entry to its paths as `actions/cache` does.
+`tests/pnpm-action.test.ts`,
+`tests/electron-builder-tools.test.ts`,
+`tests/demo-encoder-action.test.ts`,
+`tests/window-recorder-action.test.ts` (for `.github/actions/window-recorder`,
+`docs/testing/playwright-window-recorder.md`) and `tests/linux-check-image-action.test.ts` save through each action on one kind of runner's folders and restore on another kind's,
+through a stand-in for the Actions cache (`tests/helpers/actionsCacheStandIn.ts`) that ties an entry to its paths as `actions/cache` does.
 
 ## A checkout GitHub refuses or leaves hanging
 
@@ -1166,7 +1171,7 @@ Local repo checks ask for at most 4 processors (INF-9271 part 1, the captain's `
   and passes its hold to each Vitest round.
   On a computer whose line gives one run less, such as an 8 GiB one, a run asks that most instead, and both commands say so (`oneRunMostMib`):
   installed memory less the line's margin,
-  and on Linux no more than the lowest `memory.max` on the control groups above it, where the crew's memory ceiling holds every task program;
+  and on Linux no more than 90% of the lowest `memory.max` on the control groups above it, so a temporary rise in the crew’s `memory.high` never raises the ask;
   the line refuses a larger declaration as one that could never start.
 - In CI, with `BORROWED_PLACE`, or in a shell with no line, lane and worker counts are unchanged.
   The run prints the line's facts while it waits and says when it is admitted.
@@ -3080,7 +3085,13 @@ In CI every job that prepares the window recorder restores that folder from the 
 A miss fetches the build in that same step, before any journey runs, and saves it to the cache at once, so one fetch fills the key whether or not the job's journeys pass; a fetch that fails there leaves the demo journeys to fetch it on first use, as on a developer's machine.
 The pull request's critical path is the one exception: its journey records no demo, so it restores none (`tests/workflow-hygiene.test.ts`).
 It is a development tool: the app ships no FFmpeg, and installing the project's dependencies downloads none.
-Playwright's screencast still runs through Playwright's own FFmpeg build, which installing the dependencies does not fetch either, so `startDemo` installs it on first use with the project's Playwright (`playwright install ffmpeg`, into Playwright's cache; `needWindowRecorder` in `tests/e2e/demoEncoder.ts`).
+Playwright's screencast still runs through Playwright's own FFmpeg build,
+which installing the dependencies does not fetch either,
+so `startDemo` installs it on first use with the project's Playwright (`playwright install ffmpeg`,
+into Playwright's cache;
+`needWindowRecorder` in `tests/e2e/demoEncoder.ts`);
+in CI each journey job has already installed it from the Actions cache (`.github/actions/window-recorder`,
+"One cache path on every runner").
 A machine that cannot install it gets `DemoEncoderUnavailable` before launch, rather than opening an app that cannot record.
 
 For a keyboard demo, wrap each press and its result assertion in `await demo.step(async () => { ... })`.

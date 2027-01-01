@@ -38,6 +38,13 @@ import {
   SAVED_DATA_REFUSAL_TITLE,
   UnsupportedSavedDataError,
 } from "@core/storage/savedDataCompatibility";
+import {
+  keepTemporaryFolderUsable,
+  type PathFault,
+  pathFaultRefusal,
+  SavedDataCopyError,
+  temporarySettings,
+} from "@core/storage/temporaryFolder";
 import { viewTailscale } from "@core/tailscale/privateNetwork";
 import { computerTrustSettled, trustComputerRootsInBackground } from "@core/trustedRoots";
 import { channelPolicyOf } from "@core/update/channelLock";
@@ -141,6 +148,7 @@ import {
   holdCommandPipe,
   keepsStarterBesideGrant,
   lastUnaskedStop,
+  lockHeldByAnother,
   lockHolder,
   ownedRunOf,
   processAlive,
@@ -347,6 +355,12 @@ export async function startApp(
   // (./chromiumPasswordStore.ts).
   chooseChromiumPasswordStore(app.commandLine);
 
+  // A desktop with no menu bar has no app menu either: the window takes
+  // the menu's keys itself (./keyboard.ts) and Settings is the top bar's
+  // gear. Set before any window can open, a page that says why this start
+  // ends included, so none carries Electron's default menu or its keys.
+  if (desktop.windowControls === "app") Menu.setApplicationMenu(null);
+
   // userData is decided before anything reads it - above all before the
   // single-instance lock, which lives inside it (./userDataDir.ts). The
   // release and pnpm dev open <appData>/infinitary, the person's own saved
@@ -438,8 +452,61 @@ export async function startApp(
     choice: userDataChoice,
   });
 
+  // The data folder: the record and everything a first mate keeps. Beside a
+  // run the window joins it as a view of its first mate (docs/run.md, "The
+  // window opened beside it") and keeps a browser profile of its own, since
+  // the run's holds the folder's; it asks before it asks for the lock.
+  const dataDir = app.getPath("userData");
+  // On Windows the data folder takes an owner-only access list before
+  // anything writes it, or is refused as an unsafe place; a system temporary
+  // folder another account can read gives way to one inside it
+  // (src/core/storage/ownerOnly.ts, docs/windows-private-files.md).
+  const kept = move
+    ? null
+    : await keepDataFolderPrivate({
+        platform: hostPlatform(),
+        dataDir,
+        env: process.env,
+        tempDir: tmpdir(),
+      });
+  if (kept?.refused) {
+    const { why, detail } = kept.refused;
+    console.warn(`[data folder] not kept private (${why})${detail ? `: ${detail}` : ""}`);
+  }
+  // Before the lock, whose socket Chromium keeps in the temporary folder: one that does not work
+  // gives way to another (docs/saved-data/temporary-folder.md).
+  const restoreTemporary = temporarySettings(process.env);
+  const temporary = await keepTemporaryFolderUsable({
+    platform: hostPlatform(),
+    dataDir,
+    env: process.env,
+    tempDir: tmpdir(),
+    privacy: kept,
+  });
+  const privacy = kept && temporary.own ? { ...kept, temp: temporary.own } : kept;
+
   const desktopScreen = sessionScreen(process.env); // Before a run's own display, which no one sees.
   let ownDisplay = false;
+  const showFolderFault = (fault: PathFault) => {
+    // Never awaited by this start: readiness waits for the main module, which awaits it.
+    void app.whenReady().then(async () => {
+      const override = languageOverride(process.env, app.isPackaged);
+      await startLanguage(app.getPreferredSystemLanguages(), override);
+      await showDataRefusal(hideWindow, pathFaultRefusal(fault));
+    });
+  };
+  // Where no folder takes files, both say so before the lock, which a full folder may still grant,
+  // before a run's own display, which would fail with no word of which folder, and before a window
+  // starts a run that would only end the same way. One already open here still answers.
+  if (temporary.failure && !lockHeldByAnother(dataDir)) {
+    if (windowless) endRun(1, RUN_WORDS.refusal(pathFaultRefusal(temporary.failure)));
+    else {
+      // The page holds no lock, so it leaves the folder's own profile to a run that starts later.
+      app.setPath("userData", windowProfileDir(dataDir));
+      showFolderFault(temporary.failure);
+    }
+    return;
+  }
   if (windowless) {
     // On Linux a run draws its hidden pages - a task's browser, a card's
     // demo checked before it goes up - on a display of its own, which
@@ -479,27 +546,6 @@ export async function startApp(
   // Opens the window again where closing it left Firstmate working with none.
   let reopen: () => void = () => {};
 
-  // The data folder: the record and everything a first mate keeps. Beside a
-  // run the window joins it as a view of its first mate (docs/run.md, "The
-  // window opened beside it") and keeps a browser profile of its own, since
-  // the run's holds the folder's; it asks before it asks for the lock.
-  const dataDir = app.getPath("userData");
-  // On Windows the data folder takes an owner-only access list before
-  // anything writes it, or is refused as an unsafe place; a system temporary
-  // folder another account can read gives way to one inside it
-  // (src/core/storage/ownerOnly.ts, docs/windows-private-files.md).
-  const privacy = move
-    ? null
-    : await keepDataFolderPrivate({
-        platform: hostPlatform(),
-        dataDir,
-        env: process.env,
-        tempDir: tmpdir(),
-      });
-  if (privacy?.refused) {
-    const { why, detail } = privacy.refused;
-    console.warn(`[data folder] not kept private (${why})${detail ? `: ${detail}` : ""}`);
-  }
   // It joins too when it opens between two commands, where a start entry
   // will start the next: it waits for that one, under its notice, and
   // starts no first mate of its own unless the person chose Start it here
@@ -631,7 +677,12 @@ export async function startApp(
   // or, where closing kept Firstmate working with no window, opens it again.
   // A second run says so and exits.
   if (!app.requestSingleInstanceLock(lockAsk)) {
-    if (windowless) endRun(1, RUN_WORDS.alreadyOpen);
+    // Beside a live run, a window's own lock could not be made for lack of a temporary folder: it
+    // says why instead of ending unseen.
+    const { failure } = temporary;
+    if (failure && besideRun && !lockHeldByAnother(app.getPath("userData")))
+      showFolderFault(failure);
+    else if (windowless) endRun(1, RUN_WORDS.alreadyOpen);
     // A run took the folder after this window read it, as the agent's job starting its run again
     // after Start it here's force stop: a run ignores a second launch, so this window starts again
     // and opens beside it, never quitting with no window and never starting or stopping that run.
@@ -902,6 +953,9 @@ export async function startApp(
           ...handOverReach(move, work),
           startAtLogin: () => carryStartAtLogin(move),
           relaunch: () => {
+            // The next start deletes this throwaway profile, a temporary folder in it included, so
+            // it chooses its own.
+            restoreTemporary();
             app.relaunch();
             app.quit();
           },
@@ -915,10 +969,6 @@ export async function startApp(
           recursive: true,
           force: true,
         });
-      // A desktop with no menu bar has no app menu either: the window takes
-      // the menu's keys itself (./keyboard.ts) and Settings is the top bar's
-      // gear, so no window carries Electron's default menu or its keys.
-      if (desktop.windowControls === "app") Menu.setApplicationMenu(null);
       installCsp(session.defaultSession, rendererSource);
       // The frame realm's lib this build made (out/frame-lib, beside
       // out/main), which the shell serves its own frames and the first mate
@@ -1480,10 +1530,18 @@ export async function startApp(
         resets.started();
       } catch (error) {
         if (windowless && life.stopping) return;
-        if (error instanceof JoinHeldError || error instanceof ArrivingHeldError) {
+        // A copy that could not be made is no verdict on the saved work: no reset, and a run ends
+        // with the code its starter starts again on.
+        const held =
+          error instanceof JoinHeldError || error instanceof ArrivingHeldError
+            ? error.refusal
+            : error instanceof SavedDataCopyError
+              ? pathFaultRefusal(error.fault)
+              : null;
+        if (held) {
           if (error instanceof ArrivingHeldError) await keepWorkGoing();
-          if (windowless) endRun(1, RUN_WORDS.refusal(error.refusal));
-          else await showDataRefusal(hideWindow, error.refusal);
+          if (windowless) endRun(1, RUN_WORDS.refusal(held));
+          else await showDataRefusal(hideWindow, held);
           return;
         }
         if (!(error instanceof UnsupportedSavedDataError)) throw error;

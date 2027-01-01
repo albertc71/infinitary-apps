@@ -735,7 +735,16 @@ Above the choices sit the host's fact strip, which the body's page splits off as
 The strip is the Mac's status line, drawn from the same markup and styles, with the line on whether the merge closes the task as its last line, above the phone's own buttons.
 What happens after the merge follows the body, as on the Mac: the captain's actions under their lead in the warning color, then the crew's steps with their goal, what they wait for and who does them, every one written out, scrolling with the body; a card that merges nothing leads its body with the steps only the captain can do.
 The reply field reads "anything to add?", takes photos from the library or the camera, and its words also go with a choice, the note's own Done or Got it included, as the `anything_else` answer, as the Mac's field does.
-Its photos and queued notes go with a choice or a note's own button too, in the same press, once the computer lists `choice-attachments` (INF-5608's plan, piece 2; `PhoneChoiceCarry`): a line above the choices says what goes with whichever one is pressed, in the Mac's words, the field lets go of them at the tap, and a refusal puts them back.
+Its photos and queued notes go with a choice or a note's own button too,
+in the same press,
+once the computer lists `choice-attachments` (INF-5608's plan,
+piece 2;
+`PhoneChoiceCarry`):
+a line above the choices says what goes with whichever one is pressed,
+in the Mac's words,
+the field lets go of them at the tap,
+and a refusal puts them back,
+in the message box when their question is gone ("Changes show at the tap").
 Against a computer without that change, the choices and the note's button wait while a photo or note waits, with the Mac's words ("Send the notes as a reply first", or for photos alone "Send the file as a reply first"), so nothing is lost.
 While the reply holds the keyboard and holds words or a photo, the choices and the note's Done or Got it draw quiet in the same place, and a tap on one only puts the keyboard down, nothing sent or chosen, so the next tap chooses (INF-5448, `PhoneCardPane.replyTyping`); with a hardware keyboard and no software keyboard up they stay lit.
 A footer press collects a fresh form reading through the computer’s shared bridge, including question definitions and staged settings, and sends the mounted offer and lifecycle with its own interaction id.
@@ -1393,8 +1402,10 @@ it moved the words' end while they ran at it.
 Words that rest part way through the ride go on to their end as everything comes back (`PhoneWordsHold.carry`),
 so no scroll rests with the foot cut by the card's edge.
 As the chrome returns there,
-that room stays until the return's own move ends (`PhoneMessageContext.chromeEndRoom`),
-so a reader at the end keeps the last line in place and the choices in view.
+that room, with 8 points and the top bar's height more (`PhoneMessageContext.returnRoom`),
+stays until the scroller is back at its height at rest (`PhoneMessageContext.chromeEndRoom`),
+so a reader at the end keeps the last line in place and the choices in view,
+however slow the return's first frames are.
 Hiding takes `--dur-med` on `--ease-out` and showing `--dur-quick` (`PhoneTheme.surfaceSeconds`, `PhoneTheme.quickSeconds`); with Reduce Motion each move is a fade.
 Nothing hides for a card overflowing its room by less than 120 points,
 or while VoiceOver or Switch Control is on,
@@ -1418,6 +1429,13 @@ so a finger keeps the line it touched,
 except that a returning bar pushes a camera and microphone row in sight down with it, so the row stays whole,
 a rebase making that move no travel (`PhoneChrome.rebase`);
 only a finger's drag and its coast count as travel (`PhoneMessageContext.readerScrolls`);
+at rest each of those moves goes on from the one place the words belong,
+kept until the reader's next touch,
+or until 0.3 seconds after the last of those moves ended, when the card's own scrolls count again,
+never from where UIKit pulled them meanwhile;
+only the card the chrome stepped aside for moves (`PhoneMessageContext.edgesMoveWords`),
+so the next card a swipe reveals stands at its top;
+a scroller that runs on under the bar, as on a phone on its side, stands still as the bar moves, and so do its words, which the bar only covers (`onScrollerTopChange`);
 a thread resting at its foot keeps the foot,
 and a turn of the phone or a new window size moves no words.
 Near the top, hiding waits until that move still leaves the words past the top's 8 points (`PhoneChrome.Reading.lift`).
@@ -1884,7 +1902,24 @@ The task record follows the Mac's record card (INF-2928 piece 2, the captain's d
 Its top row is the Mac's status pill, with the Tasks list's mark and word, then the pill's reason in its tone, the priority mark of an urgent, high or low open or active task, and the key; the title sits under it.
 While a start is in flight the record says Starting with no wait line under it, as the Mac's host leaves the start wait out.
 Its tabs are the Mac's: Info, Timeline, Cards and Files with their counts, Activity and Crewmate, each shown only when the Mac shows it; a task with only Info shows none.
-Info follows the Mac's order: what needs attention, where a failed or interrupted task's newest problem names the computer where it says this computer, as a window on another computer does (`docs/i18n.md`, "On the phone"), a charted filing's Why, how a closed task closed, then Part of, Waits on, Holds up and Parts, each key opening that task's record in the same sheet, or in the panel's place on a foldable's pages.
+Info follows the Mac's order:
+what needs attention,
+where a failed or interrupted task's newest problem names the computer where it says this computer,
+as a window on another computer does (`docs/i18n.md`,
+"On the phone"),
+a charted filing's Why,
+how a closed task closed,
+then Part of,
+Builds on,
+Waits on,
+Holds up and Parts,
+each key opening that task's record in the same sheet,
+or in the panel's place on a foldable's pages.
+Builds on gives the title of the task it is grounded in (`PhoneRecord.buildsOn`,
+the Mac's rule):
+a tap shows the card answered there on Home as a past card,
+whose Hide opens this record again (`PhoneMessageContext.showPast(_:from:)`),
+or opens that task's record when no card there was answered.
 The goal follows with the captain's words folded under it, then Project, Tags, Now and Progress, the row of facts (Model, Reasoning, the pull request with its checks, Review, Delivery and Runs on) and a closed More with the crewmate, the branch and the task's policies.
 The labels beside those rows share one column, as the crew summary's do (`PhoneFactRow`, above).
 The open More's rows share one of their own, which may take half of its row,
@@ -2092,6 +2127,16 @@ With an older computer whose note corner still reads, the minus predicts that ac
 A snapshot that holds the change retires its intent with nothing moving.
 A reply or a steer is held once the thread or transcript has more of the captain's messages than it showed at the tap, and a message once the last turn follows the one shown at the tap, since the computer writes the words its own way (trimmed, with a line for each picture).
 A snapshot whose card or task changed under the intent, such as a revised offer or a closed task, voids it quietly.
+A choice or a note's button that the computer refuses after such a snapshot is still said (`ReadOnlySession.unanswered`):
+with its question gone,
+the words,
+notes,
+photos and picks it carried go to the message box,
+ahead of anything typed there and without raising the keyboard,
+never to the field of the question asked since (`ReadOnlySession.stands`,
+`PhoneRefusedPress`;
+`docs/card-authoring.md`,
+"The card's one field").
 A refusal takes the change back: the card returns to its place in the stack, the draft returns, and a short notice where the captain is says the computer's words, a pill at the top of the tab or a line at the record's foot, leaving after eight seconds or on a tap.
 A change the computer made,
 though its disk did not confirm the save (`unconfirmed`,
@@ -2771,7 +2816,10 @@ and showing its author's words as a past card,
 INF-5531),
 `cards-end` (a long note scrolled to its end slowly and by a fast swipe,
 with and without a focused project's row under the top bar,
-its button whole wherever the bars are back),
+its button whole wherever the bars are back;
+the words staying at their end as the line about reaching the computer leaves;
+and a second long note, which comes while the first is read with the bars aside, showing from its very top,
+both paged to and, after a relaunch with Swipe to decide on, revealed by the swipe that decides the first),
 `cards-new-version` (a tap on Share new version of a crewmate's note, then the line that takes the button's place),
 `cards-copy` (a tap on a card's Copy putting its whole block of text to take out on the clipboard,
 pasted into the card's reply field to read it,

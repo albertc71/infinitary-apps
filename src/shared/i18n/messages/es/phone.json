@@ -381,6 +381,7 @@
   "phoneRecordAttentionPausedGuidance": "Aún no se ha informado ningún motivo.",
   "phoneRecordAttentionStartTime": "La hora de inicio registrada no garantiza que el trabajo se haya reanudado.",
   "phoneRecordAttentionWaitingOn": "Esperando a {keys}",
+  "phoneRecordBuildsOn": "Se basa en",
   "phoneRecordCardAside": "Apartada",
   "phoneRecordCardClosed": "Cerrada",
   "phoneRecordCardDecision": "Decisión",

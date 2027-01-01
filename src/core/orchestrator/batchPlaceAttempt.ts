@@ -78,10 +78,11 @@ export function batchPlaceAttempt(
   if (place?.state === "waiting")
     return {
       ok: false,
+      // i18n-exempt: served to the crewmate in the merge answer, stays English
       text:
         place.place === "line"
           ? `Cannot merge yet - ${BATCH_WAITING_WORDS}: the change is approved and in line for this project's next batch.`
-          : `Cannot merge yet - ${BATCH_WAITING_WORDS}: the change is in batch ${place.number === undefined ? "being opened" : numberLabel(forge, place.number)}${place.place !== "held" ? ", whose checks have not passed yet" : place.hold === "rules" ? `, which ${forge.place ?? "the project's host"} holds for a required review or another rule on the main branch` : place.hold === "merge-way" ? ", which is held because it could not be merged where the project lives" : ", which is held until its failed checks are answered"}.`,
+          : `Cannot merge yet - ${BATCH_WAITING_WORDS}: the change is in batch ${place.number === undefined ? "being opened" : numberLabel(forge, place.number)}${place.place !== "held" ? ", whose checks have not passed yet" : place.hold === "rules" ? `, which ${forge.place ?? "the project's host"} holds for a required review or another rule on the main branch` : place.mergedUnknown ? ", which merged where the project lives at a version the app does not know, so it is held until Try again puts its changes back in line" : place.hold === "merge-way" ? ", which is held because it could not be merged where the project lives" : ", which is held until its failed checks are answered"}.`,
       ...reasonOf(saidPart("settleHoldBatchWaiting")),
       stop: "queue",
     };

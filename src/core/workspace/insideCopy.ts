@@ -48,6 +48,11 @@ export async function insideCopyOf(taskId: string): Promise<InsideCopy | undefin
   return find?.(taskId);
 }
 
+/** Whether a copy inside can still hold the task's latest work; a runtime that does not answer may keep one. */
+export async function mayBeInside(taskId: string): Promise<boolean> {
+  return insideCopyOf(taskId).then(Boolean, () => true);
+}
+
 /** Git inside, where the copy's own hooks and watcher would be a command's, and never the app's to wait for. */
 // i18n-exempt: a shell script run inside
 const GIT = `

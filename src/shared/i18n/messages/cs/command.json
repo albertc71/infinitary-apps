@@ -179,6 +179,8 @@
   "commandNoticeRepeat": "Spouštění se po restartu zastavilo ve stejném kroku. Zkuste volbu „Spustit tady“. První důstojník pak poběží v tomto okně.",
   "commandNoticeReport": "Nahlásit tento problém",
   "commandNoticeRestart": "Restartovat",
+  "commandNoticeStartFailedReason": "Váš první důstojník se nemohl spustit. Spusťte ho tady a zkuste to znovu. Uvedený důvod: {reason}",
+  "commandNoticeStartFailedRetry": "Váš první důstojník se nemohl spustit a zkouší to znovu. Toto okno na něj čeká. Uvedený důvod: {reason}",
   "commandNoticeStartHere": "Spustit tady",
   "commandNoticeStarting": "Váš první důstojník se stále spouští",
   "commandNoticeStep": "Krok {index} z {count}\u2003{step}",

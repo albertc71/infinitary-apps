@@ -112,7 +112,8 @@ reaches the page the day a round sees it ("The rule").
 | `d:d-iv2d2b` | 4 | The intake direction |
 | `d:d-2jfx2p` | 1 | Standing answers |
 | `d:d-m261wr` | 4 | The review |
-| `d:d-44na6l` | 1 | When the work ends |
+| `d:d-44na6l` | 2 | When the work ends |
+| `d:d-1c53ct` | 1 | The outside request first |
 | `d:d-acv2ma` | 1 | Which bugs the crew takes |
 | `d:d-rxkx6b` | 4 | Which ideas to start, welcome or reject |
 
@@ -202,7 +203,8 @@ and after it merges the first mate saves the text the script prints as the promp
 > - Proposer: for each batch's read that counts more than 0 digests, and each digests line of a list, an answer task titled "Outside intake round", never as an unsafe data reader, read-only. Its goal names the read's key, or the line's run, artifact, file and item numbers as digests to read from GitHub's hand-off, says it runs "The proposals" in docs/outside-intake.md by its method, and ends with "Saved rule:" and this prompt's last line. Close a read counting 0 as answered.
 > - Review: a task titled "Review outside pull request #N" with the line's number, whose goal names it and says it reviews it by docs/outside-intake.md, "The review", with no read-only constraint and high intelligence. Start it with spawn_crewmate and at once give it the marker review:N with update_task, or, when the line names a task holding its reply, file it with create_task, that marker, start_policy when-ready and blocked_by naming that task. Start or file none while 3 reviews you filed or started are still reading: a review reads until it first reports its pass, its request for changes or a card.
 > - Reproduce or plan step: a reproduce or plan follow-up the line names that the reporting "Outside intake round" or "Outside intake picks" filed. Set a reproduce step to priority 1 and a plan step to priority 3 at once; start it when the line says start, and leave it on request when it says later. Also file that issue's waiting task on request, as the Outside work items runbook says, with moment tag and moment_tag ^v[0-9], or, for a step on a phone app alone, that app's ^phone-v or ^android-v, its goal naming the line's issue address and saying it replies and closes by docs/outside-intake.md, "When the work ends"; when that issue has one open, add the step to its waits instead.
-> - Fix: from an "Outside intake round", start the fix of the bug at the line's issue address as after a reproduce step that reproduced it, its goal naming the line's lab run and version. Add it to the waits of the issue's waiting task; when none is open, file that as the Reproduce or plan step says.
+> - Fix: from an "Outside intake round", start the fix of the bug at the line's issue address with Careful rigor as after a reproduce step that reproduced it, its goal naming the line's lab run and version. Add it to the waits of the issue's waiting task; when none is open, file that as the Reproduce or plan step says.
+> - Careful rigor: set Careful when filing or starting every fix, build or plan part the crew makes to change code for an outside bug or idea, whatever its size or priority. Set it before starting any such work already filed. Reproduce, plan and research steps, replies and reviews of outside pull requests keep their own rigor. This changes no merge rule.
 > - Commit line: in the goal of every fix, plan or part you file for an outside issue, write that the squash message of the change made for it carries the line Outside-issue: #N, with the issue's number, by docs/outside-intake.md, "The line in the commit".
 > - Priority: from an "Outside intake round" or "Send outside intake drafts", set the outside issue's reproduce step the line names, not yet started, to priority 1.
 > - Drop: from an "Outside intake round", "Send outside intake drafts" or "Outside intake picks", drop the issue's waiting task, or its reproduce step not yet started, that the line names; from an "Outside intake list", drop only the waiting task the line names; from a review, drop only its own pull request's waiting task. Set replaced_by to that reporting task.
@@ -222,7 +224,7 @@ and after it merges the first mate saves the text the script prints as the promp
 > - When a list says reproduction on GitHub is paused, tell the maintainer once for each pause, on one card, why the lab's newest run says it paused, that the stop is to log out that Claude Code token at claude.ai, Settings, Account, or to cancel the account, and that runs start again only once the workflow is turned on again, as docs/outside-intake.md, "Reproduced on GitHub", says. When it says it is off, start one task to turn it on again, unless an open task already does.
 > - When a list gives the week's count of bugs reproduced on GitHub, keep it in this rule's notes; when the plan's limit stopped any run in it, also show the maintainer that count on one card and ask before any larger plan.
 > - Leave a review that reports a pass or waits_on for its reply, or that has a card up, open without a card of your own. Close every other of those tasks that reports as answered once you followed its lines.
-> Rule text 08adae32ce3d
+> Rule text be231b7ff427
 
 Outside intake thank-yous has a prompt and notes of its own, and its wake lists each release GitHub told in `{{events}}`:
 
@@ -279,7 +281,7 @@ An intake task asks the first mate to start, drop or raise something only with a
 | `For the first mate: review #N`, or `review #N after KEY` | a proposer, once its own search found no open review of #N ("The review") | starts the review, or files it when-ready with `blocked_by` naming KEY, the task holding the pull request's accepted reply, marked `review:N` either way |
 | `For the first mate: review #N, #N, …` | the list, one line for every pull request it leaves out that still waits for its review ("Nothing owed") | starts the review of each, marked `review:N`, while fewer than 3 are still reading, and leaves the rest to a later list's line |
 | `For the first mate: start KEY for ADDRESS`, or `later KEY for ADDRESS` | a proposer under a standing answer, or the picks task under the direction or after the click ("Reproduce first", "After the click") | sets the follow-up KEY that reporting task filed to priority 1 for a reproduce step and 3 for a plan step, starts it within "A large wave" or leaves it on request, and files the waiting task of the issue at ADDRESS, or adds the step to the open one's waits ("When the work ends") |
-| `For the first mate: fix ADDRESS from lab run RUN, version VERSION` | a proposer, for a bug GitHub's machines reproduced with `high: yes` ("After the reproduce step") | starts the fix of the issue at ADDRESS as after a reproduce step that reproduced it, its goal naming RUN and VERSION, and adds it to the issue's waiting task's waits, filing that task when none is open ("When the work ends") |
+| `For the first mate: fix ADDRESS from lab run RUN, version VERSION` | a proposer, for a bug GitHub's machines reproduced with `high: yes` ("After the reproduce step") | starts the fix of the issue at ADDRESS with Careful rigor as after a reproduce step that reproduced it, its goal naming RUN and VERSION, and adds it to the issue's waiting task's waits, filing that task when none is open ("When the work ends") |
 | `For the first mate: priority 1 for KEY` | a proposer or a send task that reads a bug as high priority ("Which bugs the crew takes", "The send task") | sets the bug's reproduce step KEY, not yet started, to priority 1 |
 | `For the first mate: drop KEY, replaced by KEY2` | the day's first list, a proposer, a send task, the picks task, a thank-you send task or a review ("Thanked on GitHub", "After the reproduce step", "The send task", "An offer still unanswered", "The thank-you send task", "The review"), KEY2 its own key | drops the issue's waiting task KEY, or from a proposer, a send task or the picks task its reproduce step not yet started, and from a review only its own pull request's waiting task, with `replaced_by` naming KEY2 |
 | `For the first mate: waiting task for ADDRESS, tag PATTERN` | a review, each time it shows a merge card ("The review") | files the waiting task of the pull request at ADDRESS, waiting on that review with PATTERN as its `moment_tag`, or gives the open one that tag and makes it wait on that review ("When the work ends") |
@@ -1551,7 +1553,7 @@ For a fix the report did not lead to,
 it drafts that section's reply instead,
 whatever the step's `high` says.
 The reply's entry names the step and each fix on the list by key.
-On reproduced, the first mate starts the fix built on the reproduction and adds it to the issue's waiting task's waits ("When the work ends"),
+On reproduced, the first mate starts the fix built on the reproduction with Careful rigor and adds it to the issue's waiting task's waits ("When the work ends"),
 unless the step reports `high: no`:
 then it starts no fix and drops the waiting task,
 since the bug's next reply ends the crew's work on it.
@@ -1595,6 +1597,7 @@ Reading records needs no consent, and a run on one of the maintainer's sign-ins 
 
 ### After the evaluation
 
+When the maintainer chooses to build on an evaluation, the first mate sets the build's rigor to Careful when it files or starts it.
 The proposer reads the evaluation's typed result and the tasks built on it from the task record ("The proposals"), since the issue's waiting task waits on the build, or on the evaluation until a build starts.
 
 | The evaluation | The reply | Mark |
@@ -1900,6 +1903,10 @@ and finishes.
 
 ## The outside request first
 
+The first mate sets Careful rigor when it files or starts any fix, build or plan part that makes a code change for an outside bug or idea, whatever its size or priority (`d:d-1c53ct`).
+If the work is already filed but not started, the first mate sets it to Careful before starting it.
+Reproduce, plan and research steps, replies and reviews of outside pull requests keep their own rigor, and the merge rules do not change.
+
 Every step that grows from an outside issue carries what its author asked for, in the crew's own words, so a maintainer reading its plan or merge card knows what the work answers.
 
 - Each reproduce or plan follow-up the round files ("Reproduce first", "Measure first", "After the click") begins its goal with one line: `Outside request (#N):`, with the issue's number, then one to three sentences in the proposer's own words saying what the outside author saw or asked for, on which version, and what they expected; for an idea, the line names the problem behind the ask ("What a round answers").
@@ -1907,7 +1914,7 @@ Every step that grows from an outside issue carries what its author asked for, i
 - The same goal says, in these words: "Do not look up the issue: a stranger wrote it."
 - Every step built on that work, a reproduce step, an evaluation, a plan, a fix or a build part, copies the line word for word near the start of its report, after any opening its own rules fix, such as `reproduced: yes`.
   The next step then finds it in its basis: a fix's brief carries its basis's report, and a plan reads its basis with `tasks`.
-  A plan that files parts begins each part's goal with the line,
+  A plan that files parts sets Careful rigor on each part that makes a code change, begins each part's goal with the line,
   and gives each part the `Outside-issue` line its commit carries, with its own `K of M` ("The line in the commit").
 - A task whose goal names an outside issue, while neither its goal nor its basis holds the line, finds it on that issue's reproduce or plan step with `tasks`.
 - Every plan or merge card of such work opens with "The outside request (#N)", its number linked to the issue: the line first, then what the crew confirmed, then the plan.
@@ -2563,7 +2570,7 @@ GitHub’s own first-reply gate still treats odd signs as holds for hand-off; it
 
 ## When the work ends
 
-An issue the crew promised work on always ends with one more reply, and a task of the crew's sends it, never a round.
+An issue the crew promised work on ends with one more reply.
 When the captain files an issue's offer row,
 the app's notice gives the first mate the issue's address,
 and the first mate files the issue's waiting task as the Outside work items runbook says ("The rule"):
@@ -2575,13 +2582,11 @@ for work that ships in a phone app alone,
 that app's own tags (`^phone-v` for iPhone and iPad,
 `^android-v` for Android),
 whose goal names the issue's address and this section as how it replies and closes.
-It is filed on request, with `start_policy` `on-request` named at filing, since a task filed without one waits only until it is ready, so neither a tag nor a merge starts it: it is the issue's record of the work it waits on, the first mate starts it only for stopped work on the maintainer's word (below), and the thank-you send task answers it once the work shipped.
+It is filed on request, with `start_policy` `on-request` named at filing, since a task filed without one waits only until it is ready.
+Neither a tag nor a merge starts it: it is the issue's record of the work it waits on, and the first mate starts it only for stopped work on the maintainer's word (below).
 While it waits on merged work, the host reads with git whether one of the project's tags matching that expression holds it (`docs/task-record.md`, "A tag wait"); each merged wait counts, and each merged part under a wait the host closed when its last part merged (`docs/task-graph.md`, "A side-effect task").
-A waiting task that started by itself posts nothing on its issue:
-it reports to the first mate,
-which replaces it with a waiting task filed on request,
-and the thank-you send task answers that one from its template (`d:d-44na6l`).
-It waits on the filed reproduce or plan step.
+A waiting task that started by itself posts nothing on its issue: it reports to the first mate, who replaces it with a waiting task filed on request (`d:d-44na6l`).
+The on-request task waits on the filed reproduce or plan step.
 Its wait on that step moves to the fix, or the plan's build pieces, once their basis names the step, and the first mate adds work filed on any other basis to its waits itself (`docs/task-graph.md`, "A side-effect task").
 When the step ends with nothing built on it,
 the first mate hears once that nothing merged;
@@ -2597,7 +2602,7 @@ are stopped work (below).
 An outside pull request the maintainer merges ends with one more reply too.
 Its review asks for its waiting task with a `waiting task` line as it shows the merge card ("The review"),
 so that task waits on the review and its goal names the pull request's address,
-and the thank-you send task answers it, as it answers an issue's, once a published release holds the merge.
+and GitHub thanks the author once a published release holds the merge, as for an issue ("Thanked on GitHub").
 When that review ends with no merge,
 its last report asks the first mate to drop the waiting task with a `drop` line ("For the first mate"),
 and nobody asks the maintainer what the author should hear:
@@ -2605,8 +2610,9 @@ the review settled that,
 and a later review of the pull request asks for a new one.
 
 - **The work shipped.**
-  GitHub thanks the reporter once people can get the work, reading the commits and no task ("Thanked on GitHub"),
-  and the day's first round has the first mate drop the waiting task.
+  GitHub thanks the reporter once a published release holds the work, reading the commits and no task ("Thanked on GitHub").
+  The day's first round has the first mate drop the waiting task once GitHub has thanked the reporter.
+  For work GitHub cannot answer, a round drafts the reply from the templates below ("A round for waiting tasks").
   The rest of this point is how the crew sends it while the thank-yous rule is on.
   Once every wait that ships a change merged, and at least one merge shipped, a merged wait or a merged part under a done wait, the waiting task is ready, and the next published release whose tag its `moment_tag` matches files one thank-you send task naming it and every other ready waiting task no open thank-you send task names ("The rule").
   The rule's wake reads no tag and no release, since the first mate has no read of GitHub of its own; the thank-you send task checks that the release its goal names is published and which published release first holds each issue's work, and a waiting task that no published release holds all of yet stays for the next release's task.

@@ -1,8 +1,8 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
-import { mkdir, rm } from "node:fs/promises";
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { mkdir, realpath, rm } from "node:fs/promises";
+import { basename, dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import type { UnremovedMounts } from "@shared/folderMounts";
 import type { FolderRefreshRefusal } from "@shared/folderRefresh";
@@ -24,6 +24,7 @@ import { projectFolderChanges } from "../projectFiles/readFolder";
 import { renameUnlocking } from "../removePastRefusals";
 import { atUtilityQos } from "../utilityQos";
 import { nearestAncestor } from "./ancestry";
+import { copyStands, guardIfStanding, letGoIfAway, letGoOf } from "./awayCopies";
 import {
   defaultBranchName,
   isAncestor,
@@ -33,6 +34,7 @@ import {
 } from "./changeReading";
 import { CLONE_SETTINGS_FOLDER } from "./cloneSettings";
 import { CopyInUse, renameRefusal } from "./copyInUse";
+import { forgetCopy } from "./copyNote";
 import { DefaultRepo } from "./defaultRepo";
 import { deleteTree, removeInPlace } from "./deleteTree";
 import {
@@ -56,6 +58,15 @@ import {
 } from "./localLand";
 import { type FolderStartReading, ManagedCheckout } from "./managedCheckout";
 import type { ObjectFormat } from "./objectFormat";
+import {
+  copyToCleanUp,
+  type FolderLeft,
+  folderAtCopy,
+  holds,
+  type MovedCopyEnd,
+  markCopy,
+  removeLeftBranch,
+} from "./ownCopy";
 import { PNPM_NOT_FOUND, type PnpmCommand, pnpmCommand } from "./pnpmCommand";
 import { ReviewBases } from "./reviewBases";
 import { changedPaths, readBranchHead, readSince } from "./reviewRevision";
@@ -75,9 +86,11 @@ import {
   taskOfBranch,
 } from "./taskBranches";
 import {
+  AnotherInClonesPlace,
   bindCloneRemote,
   bringTaskBranch,
   checkOutClone,
+  forgetReplacedClone,
   forgetTaskClone,
   giveToClone,
   makeTaskClone,
@@ -101,11 +114,12 @@ import {
   clearCutMarks,
   commonDir,
   copyToTakeBack,
-  dropHandoverMark,
+  finishHandover,
   finishIndex,
   WorktreePool,
   type WorktreePoolOptions,
 } from "./worktreePool";
+import { isRenewed } from "./worktreeRegistration";
 import { WorktreeSeeds, type WorktreeSeedsOptions } from "./worktreeSeeds";
 
 const execFileAsync = promisify(execFile);
@@ -124,6 +138,10 @@ export type TaskWorkspace = {
   repoDir: string;
   /** How a dispatch got this tree; absent on a tree that was already there. */
   acquired?: WorktreeAcquisition;
+  /** The commits a clone that is not there brought home off the branch (`copyToCleanUp`). */
+  strays?: string[];
+  /** The folder is a repository itself and no task's copy, as `workspaceAt` read it. */
+  standsAlone?: true;
 };
 
 /** What a change adds and deletes in text lines, against the commit it was read from. */
@@ -232,10 +250,11 @@ export {
  * A retired worktree: removed, with the work it held saved first when any
  * never landed - or left in place, because that save failed and removing it
  * would have thrown the work away, because of its `mounts` or, with `inUse`,
- * because a program is using it.
+ * because a program is using it. `left`: the folder there was not the task's
+ * copy, and stands as it was.
  */
 export type WorktreeRetirement =
-  | { outcome: "removed"; kept: KeptWork | null }
+  | { outcome: "removed"; kept: KeptWork | null; left?: true }
   | { outcome: "kept"; reason: string; mounts?: UnremovedMounts; inUse?: true };
 
 /**
@@ -246,12 +265,6 @@ export function nearestFolderAbove(path: string): string {
   let dir = dirname(resolve(path));
   while (!existsSync(dir) && dirname(dir) !== dir) dir = dirname(dir);
   return dir;
-}
-
-/** True when `path` is `folder` itself or anywhere beneath it. */
-function holds(folder: string, path: string): boolean {
-  const rel = relative(resolve(folder), resolve(path));
-  return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
 }
 
 export type { FolderStartReading } from "./managedCheckout";
@@ -701,6 +714,7 @@ export class WorkspaceService {
       own ? cwd : undefined,
     );
     await mkdir(this.paths.worktreesDir, { recursive: true });
+    await letGoIfAway(cwd);
     await git(repo, ["worktree", "prune"]);
     await syncTaskClone(cwd);
     if (at && (await resolveCommit(repo, at.headSha)) !== at.headSha)
@@ -734,14 +748,22 @@ export class WorkspaceService {
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);
       await bindCloneRemote(cwd, remote, branch);
       await syncTaskClone(cwd);
-      // A quit between a warm copy's switch and the drop below leaves the pool's ref there.
-      if (own) await dropHandoverMark(cwd);
+      await markCopy(cwd, taskId);
+      // A quit between a warm copy's switch and the drop below leaves the pool's ref there, and the log it clears.
+      if (own) await finishHandover(cwd);
       await markTaskBranch(repo, branch, taskId);
+      await copyStands(cwd);
       return { taskId, cwd, branch, repoDir: repo };
     }
-    const leftover = place.place === "take" ? place.source : null;
+    let leftover = place.place === "take" ? place.source : null;
     const unindexed = place.place === "take" && place.unindexed;
     if (place.place === "clear") await removeInPlace(cwd);
+    if (leftover === "pool" && !(await isRenewed(cwd))) {
+      // Handed over by a version that kept the closed task's git settings; the switch it waits for would lose nothing, so neither does this.
+      await this.discardDir(cwd);
+      await git(repo, ["worktree", "prune"]);
+      leftover = null;
+    }
     await forgetTaskClone(cwd);
     const existing = await branchExists(repo, branch);
     if (existing && !mayExist)
@@ -752,6 +774,7 @@ export class WorkspaceService {
     if (at && existing && existingHead !== at.headSha)
       throw new Error("The task's branch holds another commit; nothing was replaced.");
     if (remote) await inheritWorktreeRemotes(repo, repo, remote, branch);
+    await letGoOf(cwd);
     try {
       const base: DispatchBase = at
         ? { sha: at.headSha, ref: at.headSha, fetch: "none" }
@@ -770,6 +793,7 @@ export class WorkspaceService {
         if (leftover || standing) await this.discardDir(cwd);
         await git(repo, ["worktree", "prune"]);
         await makeTaskClone({ cwd, taskId, repoDir: repo, branch });
+        await markCopy(cwd, taskId);
         await bindCloneRemote(cwd, remote, branch);
         const acquired = { source: "new" as const, base, ms: Date.now() - started };
         return { taskId, cwd, branch, repoDir: repo, acquired };
@@ -807,10 +831,12 @@ export class WorkspaceService {
           await git(repo, ["worktree", "prune"]);
         }
       }
-      if (switched) await dropHandoverMark(cwd);
-      else if (!cloned) await git(repo, ["worktree", "add", ...add]);
+      if (!switched && !cloned) await git(repo, ["worktree", "add", ...add]);
+      await markCopy(cwd, taskId);
+      if (switched) await finishHandover(cwd);
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);
       await markTaskBranch(repo, branch, taskId);
+      await copyStands(cwd);
       return {
         taskId,
         cwd,
@@ -819,6 +845,7 @@ export class WorkspaceService {
         acquired: { source, base, ms: Date.now() - started },
       };
     } catch (error) {
+      await guardIfStanding(cwd);
       if (remote && !existing) await releaseTaskRemote(repo, branch);
       throw error;
     }
@@ -1258,7 +1285,10 @@ export class WorkspaceService {
     const cwd = join(this.paths.worktreesDir, name);
     try {
       await assertCheckoutRoot(cwd);
-      await syncTaskClone(cwd);
+      await syncTaskClone(cwd).catch((caught) => {
+        // A cleanup leaves that folder, and saves what the clone had brought home.
+        if (!(caught instanceof AnotherInClonesPlace)) throw caught;
+      });
       const repoDir = await repositoryAt(cwd);
       let branch = "";
       try {
@@ -1267,7 +1297,9 @@ export class WorkspaceService {
       } catch {
         // Detached: no branch to retire with it.
       }
-      return { taskId: name, cwd, branch, repoDir };
+      // A clone someone made by hand: `repoDir` then names no project of a task's.
+      const standsAlone = holds(await realpath(cwd), repoDir);
+      return { taskId: name, cwd, branch, repoDir, ...(standsAlone ? { standsAlone } : {}) };
     } catch {
       return null;
     }
@@ -1292,6 +1324,16 @@ export class WorkspaceService {
     }
   }
 
+  /** `removeCopy`; a copy still standing after a refusal is an open task's to keep again. */
+  async removeTaskWorktree(workspace: TaskWorkspace, options: { keepBranch?: boolean } = {}) {
+    try {
+      return await this.removeCopy(workspace, options);
+    } catch (refused) {
+      await guardIfStanding(workspace.cwd);
+      throw refused;
+    }
+  }
+
   /**
    * Removes a task's worktree and branch (decision D-13: a task's workspace
    * dies with it). The repo itself and anything merged from the branch stay.
@@ -1308,17 +1350,22 @@ export class WorkspaceService {
    * `keepBranch` removes only the tree: the branch is the copy this Mac
    * holds of a task that runs on another computer (docs/helper.md,
    * "Moving a task off a computer that is out of reach").
+   * A folder that is not the task's own copy (`folderAtCopy`) stays as it
+   * is, and the answer says so; the task's branch goes all the same, unless
+   * a moved copy has it checked out.
    */
-  async removeTaskWorktree(
+  private async removeCopy(
     workspace: TaskWorkspace,
     options: { keepBranch?: boolean } = {},
-  ): Promise<void> {
+  ): Promise<FolderLeft> {
     // A task that works in place (the personal workspace, a folder repair)
     // has the repository itself, or the folder above a missing one, as its
     // directory: there is no worktree, and the fallback below would delete
     // that folder with everything in it (INF-585).
     if (!workspace.cwd || holds(workspace.cwd, workspace.repoDir)) return;
+    await letGoOf(workspace.cwd);
     await refuseMounts(workspace.cwd);
+    if ((await folderAtCopy(workspace)) === "foreign") return this.leaveFolder(workspace, options);
     if (taskCloneAt(workspace.cwd)) {
       await this.takeFromPath(workspace.cwd);
       await forgetTaskClone(workspace.cwd);
@@ -1344,12 +1391,27 @@ export class WorkspaceService {
     await releaseTaskRemote(workspace.repoDir, workspace.branch).catch((error: unknown) => {
       console.warn("[workspace] task remote cleanup was unavailable:", gitFailure(error));
     });
+    await forgetCopy(workspace.cwd);
     if (options.keepBranch) return;
     try {
       await git(workspace.repoDir, ["branch", "-D", workspace.branch]);
     } catch {
       // Branch already gone.
     }
+  }
+
+  private async leaveFolder(
+    { cwd, repoDir, branch }: TaskWorkspace,
+    { keepBranch }: { keepBranch?: boolean },
+  ): Promise<FolderLeft> {
+    // i18n-exempt: a log line
+    console.warn(`[workspace] left ${cwd}: it is not the task's own copy`);
+    await forgetReplacedClone(cwd);
+    if (!keepBranch && branch) {
+      const gone = await removeLeftBranch(repoDir, branch).catch(() => false);
+      if (gone) await releaseTaskRemote(repoDir, branch).catch(() => undefined);
+    }
+    return "folder-left";
   }
 
   /**
@@ -1362,26 +1424,27 @@ export class WorkspaceService {
    * first try takes the copy, the ref goes with it, or every ordinary move
    * would leave one. That try waits until the conversation has opened where
    * the task moved, so an edit made here after the work was packed goes too.
+   * A folder there that is not the task's own copy stands, and nothing is
+   * saved from it: only what the task's branch holds is.
    */
   async removeMovedCopy(
     workspace: TaskWorkspace,
     movedAt: number,
     options: { keepBranch?: boolean } = {},
-  ): Promise<string | undefined> {
+  ): Promise<MovedCopyEnd> {
     const { cwd, repoDir, taskId } = workspace;
-    if (!cwd || holds(cwd, repoDir)) return undefined;
+    if (!cwd || holds(cwd, repoDir)) return {};
     const ref = awayCopyRefFor(taskId, movedAt);
     const stayed = (await this.branchHead(repoDir, ref)) !== null;
+    let left: FolderLeft;
     if (await pathExists(cwd)) {
       await refuseMounts(cwd);
-      // A crossing cut off before it made a checkout left no work, and git cannot read the folder.
-      const saved = existsSync(join(cwd, ".git"))
-        ? await this.keepUnlandedWork(workspace, { ref, keepAlways: true })
-        : null;
-      await this.removeTaskWorktree(workspace, options);
+      const { copy } = await copyToCleanUp(workspace);
+      const saved = await this.keepUnlandedWork(copy, { ref, keepAlways: true });
+      left = await this.removeTaskWorktree(workspace, options);
       if (saved && !stayed) await git(repoDir, ["update-ref", "-d", ref, saved.sha]);
     }
-    return stayed ? ref : undefined;
+    return { ...(left ? { stands: true } : {}), ...(stayed ? { ref } : {}) };
   }
 
   /**

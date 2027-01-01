@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { shownEntry } from "../../app/stack";
 import { COLUMN_ATTRIBUTE } from "../../app/stage/columnFocus";
 import { useShellStore } from "../../app/store";
-import { openTask, openTaskFromKey, openTaskOn } from "./openTask";
+import { openBuildsOn, openTask, openTaskFromKey, openTaskOn } from "./openTask";
 
 const navigation = vi.hoisted(() => ({ board: undefined as TaskBoard | undefined }));
 vi.mock("../reads/appExecutor", () => ({
@@ -272,5 +272,21 @@ describe("row cards and task links", () => {
     expect(shell.records).toEqual([{ taskId: row.id, from: { cardId: "summary" } }]);
     expect(shell.columnFocus).toEqual({ view: "stack", seq: 2 });
     expect(shell.cardFocusTarget).toBe("record:harbour");
+  });
+
+  // Outside request #471: the plan opened from its build's record hides back to that record, with a live card up.
+  it("opens the answered card a record builds on, or its record, and Hide returns to the build", () => {
+    prepare([card("summary", 1)]);
+    const shell = () => useShellStore.getState();
+    const shown = () => shownEntry(shell())?.id;
+    shell().openRecord("build");
+    openBuildsOn("build", { id: "plan", cardId: "card-plan" });
+    expect(shown()).toBe("past:card-plan");
+    shell().closePastCard("card-plan");
+    expect(shown()).toBe("record:build");
+    openBuildsOn("build", { id: "plan" });
+    expect(shown()).toBe("record:plan");
+    shell().closeRecord();
+    expect(shown()).toBe("record:build");
   });
 });

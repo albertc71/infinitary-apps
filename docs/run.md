@@ -109,6 +109,7 @@ When it cannot start, it says why on its error output and exits 1, where the app
 | A move holds the folder | the refusal page's title and reason, as two lines |
 | The folder moved, or newer saved work is in it | the refusal page's title and reason, as two lines, and it exits 65 (`EX_DATAERR`) instead of 1, or 0 when a Mac's own agent started it (below) |
 | This account's Infinitary controls a first mate on another computer (`docs/view.md`) | "Infinitary here controls your first mate on another computer, so there is nothing for a command to run here." and "Leave it from Infinitary's window here first, then run this again." |
+| No temporary folder works, or a saved file cannot be read (`docs/saved-data/temporary-folder.md`) | the page's title and reason, as two lines, the reason naming the folder or file and why; it exits 1, so a starter tries again |
 | Anything else stopped its start | "Infinitary could not start: " and the reason |
 
 A start that throws before the app is ready ends the same way, with "Infinitary could not start: ", the error's message and 1: loading the app's code, writing its own display's key in the data folder on Linux, or keeping the folder private on Windows (`src/main/index.ts`).
@@ -497,6 +498,7 @@ While the first mate is out of reach the window reads the command's own records 
 - **The notice.**
   It covers the whole window; Escape does not close it, Tab moves between its buttons, and Quit is always there (`CommandStopped`, `src/renderer/src/devices/CommandStopped.tsx`; the design skill's `components/devices/CommandStopped.prompt.md`).
   Its words say "started by a command" and how it ended (`COMMAND_NOTICE_WORDS`, `src/shared/commandNotice.ts`), and the window hears it as `command` on what this app is (`inf:devices:this-mac`).
+  Where the run recorded why it could not start, the notice shows that reason, while the start entry tries again and once nothing does (`CommandEnd.reason`, `src/main/besideRun.ts`).
   After one unasked stop too many, the notice (`held`) says something on this computer stopped Infinitary too often within an hour, and to find what does before starting it here.
   Beside the program the window started itself, where the person never ran a command, the notice carries `byWindow` and its line speaks of their first mate instead, from the message catalog; a command the person set up keeps the words above.
   On a Mac, if that start never produces a run, the window reads launchd's log for this account's job since that start and shows launchd's own line when macOS supplies one it knows: a start failure, or a start held in on-demand-only mode (`macStartReason`, `src/main/macStartReason.ts`).
@@ -596,7 +598,15 @@ While the first mate is out of reach the window reads the command's own records 
   A holder that still shows nothing when it is read again, as a window from before windows answered, or one never shown to be a command that lets the lock go, read once or not yet, as such a window on a Windows PC quit before its pipe was read, or one that took the lock after the launch's read and refused its ask unseen, has the launch ask the person once whether to open Infinitary here once it closes, or leave it (the default); Leave it quits the launch at once.
   A holder shown to be a command that lets the lock go asks the person nothing, and the launch starts again; another holder seen in its place, by another process number or, on Windows, its pipe gone while the lock stays held, was never read, so one that lets the lock go before the launch reads it has the person asked too.
   Electron never becomes ready in a launch refused the lock before it was ready, as every window launch asks for it, so the launch shows no box itself: a copy of the program started for that one word shows it and says which button was pressed, asking for no lock on the data folder and using a profile of its own kept in it (`askPersonWord`, `src/main/personWord.ts`).
-  That profile is a folder the launch made in the data folder under a name no one else chose (`word-profile-` and six random letters, `wordProfileIn`), with the copy's temporary folder inside it (`TEMP`, `TMP` and `TMPDIR`, which a Mac and Linux read first), apart from the private temporary folder a window or run clears at its start, so the copy's temporary files have a place from its start and keep it.
+  That profile is a folder the launch made in the data folder under a name no one else chose (`word-profile-` and six random letters,
+  `wordProfileIn`),
+  with the copy's temporary folder inside it (`TEMP`,
+  `TMP` and `TMPDIR`,
+  which a Mac and Linux read first,
+  and `MAC_CHROMIUM_TMPDIR`,
+  the one Chromium on a Mac follows),
+  apart from the private temporary folder a window or run clears at its start,
+  so the copy's temporary files have a place from its start and keep it.
   A record beside it in the data folder, `word-profile.json` (`WORD_RECORDS`, `src/shared/wordProfiles.ts`), names that profile, and is the app's evidence the profile is its own.
   The launch makes the profile and its temporary folder with no access for anyone else, which on Windows is the data folder's owner-only list handed down to what is made in it, and writes the record whole under a name of its own before renaming it into place.
   It uses a recorded profile again only where it is still a real folder of this account's alone (not a link; away from Windows owned by this account with no access for anyone else by its mode), as is the temporary folder in it.

@@ -857,6 +857,7 @@ export class ChangeChecks {
           ...(held ? [held] : []),
           ...(conflictLine ? [conflictLine] : []),
           ...(checks.items.length > 0 ? lines : ["- no checks reported on the head SHA"]),
+          ...(checks.outsideOnly ? [outsideOnlyWords(checks.outsideOnly)] : []),
           ...(noCheckRan(checks.items) && this.projectRunsNoChecks(checked)
             ? [PROJECT_NO_CHECKS_WORDS]
             : []),
@@ -1352,6 +1353,12 @@ function emptyWords(audience: Audience, branch: boolean): string[] {
   return [
     `No check has started at this version, and nothing declares that it has none. The host is watching in case checks start, and wakes the crewmate when they finish or when its watch ends with none started. If this pull request runs no checks, the crewmate ends the wait by declaring that with ${appTool("check_change")} absentChecks, for the whole project when its default branch runs none, or by reporting that it has no evidence to declare; an empty reading alone stays pending. On the captain's word, project-settings requireChecks false records the same for the project's later changes.`,
   ];
+}
+
+/** Why a pass the host's page shows counts for nothing (`ForgeChecks.outsideOnly`). */
+function outsideOnlyWords(names: string[]): string {
+  // i18n-exempt: check_change's answer, which only a model reads
+  return `Not counted: ${names.join(", ")} passed, but only an outside service reported there. This project runs its own pipeline, and none has run at this version, so none of the project's own checks passed. If one should run, start a pipeline on this branch.`;
 }
 
 /** Some check is still queued or running: the only reading a watch waits on. */

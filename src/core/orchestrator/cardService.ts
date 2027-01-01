@@ -32,7 +32,7 @@ import { unstepped } from "../freeze/passSteps";
 import { decidedCardWidth } from "../pi/cardWidth";
 import type { WritingModel } from "../session/session";
 import type { EmittedCardInput } from "../session/tools";
-import { chosenSpelling } from "../storage/cardRowEnding";
+import { type CardRowEnding, chosenSpelling } from "../storage/cardRowEnding";
 import { type CardSearchInput, type CardSearchRow, searchCards } from "../storage/cardSearch";
 import type { AgentPastCard, CardResolution, DuplicateResult } from "../storage/cardStore";
 import type { SeenMergeAct } from "../storage/taskRecords";
@@ -49,6 +49,7 @@ import { CardResolutions } from "./cardResolutions";
 import type { CardAuthorRef, CardServiceHost, CardStack, CloseOut } from "./cardStackTypes";
 import { CardStage } from "./cardStage";
 import { CardStageView } from "./cardStageView";
+import type { CardActionObservation } from "./cardSubmissionValue";
 import { CardThreadLines } from "./cardThreadLines";
 import {
   type CardCaller,
@@ -135,6 +136,14 @@ export const WITHDRAWN_UNCHOSEN =
 export const alreadyClosedAnswer = (id: string): string =>
   // i18n-exempt: close_card's answer served to the card's author, never shown to a person
   `Card "${id}" is already closed, so nothing more is needed to close it.`;
+
+/** A choice, the captain's words that settled or signed off the card, or Done on a saved answer. */
+const ANSWERED: ReadonlySet<CardRowEnding["how"]> = new Set([
+  "chose",
+  "settled",
+  "signed-off",
+  "answer-done",
+]);
 
 export class CardService {
   /** The open cards as their authors last wrote them: the record. */
@@ -469,6 +478,23 @@ export class CardService {
     return this.host.cardStore.chosenAction(id);
   }
 
+  /** The choice a closed card closed on, as its record keeps it; undefined for one that ended another way. */
+  closingChoice(id: string): CardActionObservation | undefined {
+    const { cardStore } = this.host;
+    const closed = cardStore.resolutionOf(id);
+    if (closed?.ending.how !== "chose") return undefined;
+    const { choice } = closed.ending;
+    return cardStore
+      .observations(id)
+      .findLast(
+        (entry): entry is CardActionObservation =>
+          entry.kind === "action" &&
+          entry.payload.closes &&
+          entry.payload.actionId === choice &&
+          entry.recordedAt >= closed.resolvedAt,
+      );
+  }
+
   /** A task's newest card, open or resolved. */
   newestForTask(taskId: string): Card | undefined {
     return this.host.cardStore.newestForTask(taskId);
@@ -509,6 +535,18 @@ export class CardService {
     return this.host.cardStore
       .crewmateCards(taskId)
       .filter((card) => !asksPermission(delivery, card) && !asksSideStep(card));
+  }
+
+  /**
+   * The closed card a record's Builds on row opens for its basis: the one its
+   * builder is handed (`answersForTask`), once it was answered. The past card
+   * draws Got it as a choice, so the row's own ending says which it was.
+   */
+  answeredCardOf(taskId: string): string | undefined {
+    return this.answersForTask(taskId).find(({ id }) => {
+      const ending = this.host.cardStore.ending(id);
+      return ending !== undefined && ANSWERED.has(ending.how);
+    })?.id;
   }
 
   /** When the captain was last offered the card as it stands: when it ended, else its newest offer, else its creation. */

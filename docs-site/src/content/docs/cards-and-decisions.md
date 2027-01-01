@@ -449,6 +449,7 @@ When a crewmate needs such a step before anything is approved, such as a disk re
 
 A card you answered is kept.
 Open its task and choose the **Cards** tab to read it again, with what you chose.
+A task that builds on a plan you answered opens that plan's card from **Builds on**, on its **Info** tab, and hiding the card brings you back to the task.
 If the card carried files, they appear under it again with **Save** (or **Open** once saved) and **Save all** when they fold, from the card's latest version; nothing is copied until you press them.
 A PDF, a recording, a picture or a sound there has **View** as well.
 [The whole conversation](/the-first-mate/#the-whole-conversation) lists the cards you answered too, in its **Cards** view.

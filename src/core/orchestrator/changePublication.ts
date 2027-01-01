@@ -502,12 +502,7 @@ export class ChangePublication {
     const own = record?.branch;
     if (!record || !own || branch === own || !this.context.ownBatch(taskId, "own"))
       return undefined;
-    let former: readonly string[] | undefined;
-    if (record.deviceId) {
-      const there = await this.options.checkedOut?.(taskId).catch(() => null);
-      former = there?.branch === branch ? there.renamedFrom : undefined;
-    } else if (record.worktreeDir) former = await renamedFrom(record.worktreeDir, branch);
-    if (former?.includes(own)) return BATCH_OPEN_WORDS.renamed(own, branch);
+    if (await this.renamedTaskBranch(record, branch)) return BATCH_OPEN_WORDS.renamed(own, branch);
     if (record.delivery?.checkTarget?.branch === branch) return undefined;
     return BATCH_OPEN_WORDS.undeclared(own, branch);
   }
@@ -1086,7 +1081,7 @@ export class ChangePublication {
         ledger.publication.number === undefined &&
         !ledger.published;
       const reviewDraft =
-        own &&
+        (own || (await this.renamedTaskBranch(current, branch))) &&
         (!existing || unansweredOpening) &&
         !prerequisite &&
         !contributesUpstream(current.delivery?.contribution) &&
@@ -1235,6 +1230,17 @@ export class ChangePublication {
     } catch (caught) {
       return this.openFailure(record, forge, located.repo, caught);
     }
+  }
+
+  private async renamedTaskBranch(record: TaskRecord, branch: string): Promise<boolean> {
+    const own = record.branch;
+    if (!own || branch === own) return false;
+    if (record.deviceId) {
+      const checkedOut = await this.options.checkedOut?.(record.id).catch(() => null);
+      return checkedOut?.branch === branch && checkedOut.renamedFrom?.includes(own) === true;
+    }
+    if (!record.worktreeDir) return false;
+    return (await renamedFrom(record.worktreeDir, branch)).includes(own);
   }
 
   /**

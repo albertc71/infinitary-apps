@@ -403,9 +403,9 @@ export class LoadLine {
       stopGroup?: (group: number, signal: "SIGTERM" | "SIGKILL") => void;
       /**
        * Where task programs run under the crew's memory ceiling, in groups on
-       * Linux or the crew job on Windows, that ceiling (`startCrewWatch`): the
-       * system holds every task program under it, so without a recorded
-       * override the line never reserves past it.
+       * Linux or the crew job on Windows, the most they may hold together
+       * before the system slows them or refuses them memory (`startCrewWatch`):
+       * without a recorded override the line never reserves past it.
        */
       crewCeiling?: () => number | undefined;
       /**
@@ -1039,24 +1039,21 @@ export class LoadLine {
       : undefined;
   }
 
-  /**
-   * The most memory one run can ever get here: installed less the margin, from a
-   * fresh reading, and never past the crew's ceiling where there is one.
-   */
+  /** The most memory one run can ever get here (`empty`). */
   private most(): number | undefined {
-    const installed = this.empty()?.memoryBytes;
-    const ceiling = this.options.crewCeiling?.();
-    return installed === undefined || ceiling === undefined
-      ? installed
-      : Math.min(installed, ceiling);
+    return this.empty()?.memoryBytes;
   }
 
-  /** What one run gets here with nothing else running, from a fresh reading. */
+  /**
+   * What one run gets here with nothing else running, from a fresh reading: its
+   * memory is installed less the margin, never past the crew's where there is one.
+   */
   private empty(): LoadDemand | undefined {
     const observation = this.observation()?.value;
-    return observation
-      ? emptyCapacity(observation.cpu.logicalCpus, observation.memory.totalBytes)
-      : undefined;
+    if (!observation) return undefined;
+    const installed = emptyCapacity(observation.cpu.logicalCpus, observation.memory.totalBytes);
+    const crew = this.options.crewCeiling?.() ?? Number.POSITIVE_INFINITY;
+    return { ...installed, memoryBytes: Math.min(installed.memoryBytes, crew) };
   }
 
   /**

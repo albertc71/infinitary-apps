@@ -489,9 +489,22 @@ The bytes never ride the card: they move only when the captain clicks Save or Vi
 
 Each file draws one row of host chrome between the body and the buttons (`CardFiles`, `src/renderer/src/cards/CardFiles.tsx`; the design skill's ResponseCard, "Files for the captain"): its name, its size, View for a file the viewer shows (below) and Save, and on a merge card where the file came from.
 Save is never a card action: it answers nothing, runs no effect, and the body's frame never sees it.
-The click asks the window's own process (`inf:cards:save-file`, a host channel), which asks the home for the file a piece of 1 MB at a time (`inf:cards:file`, a `views` read) and saves it into Downloads on the computer whose window was clicked (`saveIntoDownloads`, `src/core/files/downloadsSave.ts`).
+The click asks the window's own process (`inf:cards:save-file`,
+a host channel),
+which reads the file a piece of 1 MB at a time (`inf:cards:file`,
+a `views` read) and saves it into Downloads on the computer whose window was clicked (`saveIntoDownloads`,
+`src/core/files/downloadsSave.ts`).
 The pieces land in a hidden part file, checked against the card's size and sha256, and only then take a name.
 A save never writes over a file: a file of the same content already under the name is the saved file, and one with other content keeps its name while the save takes `name (2).ext` and on.
+A window on the computer that keeps the copy reads the pieces from that copy and asks the home for none (`ViewBackend`,
+`src/main/view/viewBackend.ts`;
+`KeptCopies`,
+`src/core/files/keptCopies.ts`):
+only for a file the card carries as that window last heard it,
+found from the file's id alone,
+never from the recorded path,
+and only while the copy's size and the sha256 of the whole of it are the card's.
+A copy that is missing, changed or a link is no answer there, and the home is asked, whose words say what is wrong.
 The home reads its own copy from the file's id alone, never from the recorded path, and a copy on a computer that runs work through the file orders (`CardFileReads`, `src/core/files/cardFileReads.ts`; `docs/files.md`, "Files on a card").
 The row reads "saved in Downloads as" the name it took, and the same focused button becomes Open.
 A failed Save shows why in the words of the refusal without the window's transport wrapping (`readableRequest`, `src/preload/readableRequest.ts`).
@@ -505,7 +518,10 @@ The host records what the bytes say when it keeps the file (`kind`, `card-file-k
 View opens the app's own file viewer over the whole window (the design skill's FileViewer): the name, the page or the time, zoom for a PDF, Save to Downloads, which is the row's own Save, and Close.
 Its pages turn with the arrows, Page Up and Page Down, Home and End, and zoom with + and -; a recording or a sound plays only on Play or Space, never looping, and the arrows seek; Esc closes it and hands focus back to the row.
 A file that will not draw says so and keeps Save.
-The file draws in a frame of its own whose bytes come through `inf:cards:file`, as Save's do, so a window on another computer views as it saves (`docs/live-prototype-security.md`, "The file viewer's frame").
+The file draws in a frame of its own whose bytes come through `inf:cards:file`,
+as Save's do,
+so a window on any computer views as it saves (`docs/live-prototype-security.md`,
+"The file viewer's frame").
 
 A card with one to four files draws a row for each; one with five or more folds (INF-4427): the first three in the crewmate's order, then one counting row reading how many more files there are and their total size, with Show all and Save all, so the folded strip is never taller than four rows.
 Show all opens every row in a list that scrolls after six rows, and the counting row stays below it, counting every file, with Show fewer and Save all; the toggle keeps the focus.
@@ -1545,7 +1561,7 @@ INF-924 made that box and the reply row one field, on the captain's Approve and 
   where the first mate's computer keeps no draft of an ended card,
   it goes through that press while the field holds words,
   on the Mac and the phone.
-  A press whose card is gone, or no longer a note, is refused when it carries words, so they stay in the field.
+  A press whose card is gone, or no longer a note, is refused when it carries words, and one made on another opening of its card is refused with or without them ("A press on a question that is gone").
   A read that carries words reaches a crewmate that already reported finished in the same turn as the words, and the first mate is asked to close once that turn ends.
   A view refuses such a press itself, in plain words, while its home lacks the `note-done-words` change.
   The words never count in the footer's picks and never hold up the default; once the click is taken the field is empty.
@@ -1555,7 +1571,7 @@ INF-924 made that box and the reply row one field, on the captain's Approve and 
   While a file, picture or queued note waits, every button stays lit and takes ⌘1 to ⌘4, and one line at the row's left names what goes with it ("1 picture and 2 notes go with your choice", `carriedWithChoiceWords`).
   The press sends the choice, the words, the notes, the files and the pictures in one request: `inf:cards:act`'s chrome value, or `inf:cards:note-done`'s third argument, carries optional `notes`, `files` and `images` beside `answers` (`cardChromeValueSchema`, `src/shared/choiceCarried.ts`), each marked picture drawn at the press, with a reply's 4,000 characters of words.
   The pictures follow a message's own budget, 25 MB together and 5 MB each (`docs/composer.md`, "Paste and limits"), checked again once the marked pictures are drawn: a press past it is refused in the shared notice's words, and the field keeps everything; against a home that does not list `message-picture-sets`, four is the most.
-  On acceptance the field, its chips and its notes empty; on a refusal they all come back as they were.
+  On acceptance the field, its chips and its notes empty; on a refusal they all come back as they were, or go to the message box when their question is gone ("A press on a question that is gone").
   The home keeps what went on the choice's `action` observation as `carried`: the notes, the files as an author reads them and its own copies of the pictures (`choiceCarriedRecordSchema`).
   A crewmate's choice message reads the files, each note with where it points, and the pictures by name after its answers, with the pictures in its turn; a first mate card's choice turn reads the same, its pictures loaded from the row.
   An answer task's closing choice keeps them on `card_resolved` too, so the first mate's closing notice carries them, and a builder built on that answer reads them after the answers in its basis section, with the pictures among its brief's own.
@@ -1569,6 +1585,28 @@ INF-924 made that box and the reply row one field, on the captain's Approve and 
   A note's own button and every choice stay pressable while a note editor is open, and the press that closes that editor only queues its note (`pressQueuedNote`).
   A view reads its home's welcome (`thisMac.choiceAttachments`): against a home that does not list `choice-attachments` the buttons stay off while a file, picture or note waits, with "Send the file as a reply first" (`CARD_FILES_FIRST`) or "Send the notes as a reply first" at the row's left and on each button, as before, and any press there (an ended card's Close among them) sends only its words.
   The phone reads the same change from its computer's welcome and carries its photos and queued notes the same way, or waits with the same words, and its past card names what went (`docs/ios.md`, "Cards on the phone").
+- **A press on a question that is gone.**
+  A window or a phone that is behind can still show a card that closed since, or an earlier question under an id that asks a new one now.
+  A press there answers only the opening it was made on (`lifecycleId`,
+  `docs/card-evidence.md`),
+  so the first mate's computer saves nothing and refuses it in words:
+  the card closed,
+  or changed to something new,
+  before the answer arrived (`CardChoiceUnavailableError`,
+  and `CrewSupervisor.pressNote` for a note's own button).
+  This holds for every choice, Merge and Discard included, from a click, a key or a call's voice; a press on an earlier version of the same opening counts as always.
+  Only the very choice the card closed on is not refused when it is pressed again with nothing more to carry, since that answer was used (`repeatsChoice`).
+  The home sends its newest list before it refuses, and the app that pressed reads there where to put back what the press carried;
+  a window waits at its fence first, since the refusal can reach it ahead of that list (`docs/architecture.md`, section 17).
+  While that opening still stands, an ended card included, the words, notes, files and pictures go back to the card's own field, and the card says the refusal.
+  Otherwise they go to the message box,
+  ahead of anything typed there and without taking the caret,
+  and a line says the refusal, under the box on a computer and at the top of the screen on a phone;
+  they are never put in the field of the question asked since.
+  The picks the person made and the notes go there as text too,
+  each under its question's or part's own words (`asMessage` in `src/renderer/src/app/refusedPress.ts`,
+  `PhoneRefusedPress` on the phones).
+  A press a card's own page made carries nothing from the field, so only the refusal is said.
 - **The name.**
   `anything_else` is the app's: the shape lint refuses an author's control or staged setting of that name, and a crewmate's `CARD_AUTHORING` says the app draws the field.
   The first mate's fixed context has no room for that sentence, so it reads the words by the written-in rule it already has.

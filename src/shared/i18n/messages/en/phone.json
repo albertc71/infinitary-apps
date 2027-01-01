@@ -375,6 +375,7 @@
   "phoneRecordAttentionPausedGuidance": "No reason has been reported yet.",
   "phoneRecordAttentionStartTime": "The recorded start time does not promise that work has resumed.",
   "phoneRecordAttentionWaitingOn": "Waiting on {keys}",
+  "phoneRecordBuildsOn": "Builds on",
   "phoneRecordCardAside": "Put aside",
   "phoneRecordCardClosed": "Closed",
   "phoneRecordCardDecision": "Decision",

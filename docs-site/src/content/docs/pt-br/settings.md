@@ -201,6 +201,8 @@ Comunidade tem quatro abas e abre na última que você usou, até você fechar a
   **Compartilhar**, **Compartilhar nova versão** e **Retirar** colocam um tripulante para trabalhar, e nada fica público nem é retirado antes de você pressionar o botão no cartão dele.
   Quando um tripulante termina uma mudança em algo que você compartilhou, o cartão que conta isso também traz **Compartilhar nova versão**; o **Entendi** funciona como antes.
   Uma nova versão parte da cópia no GitHub como ela está agora e acrescenta o que mudou na sua, então não desfaz a mudança de ninguém; o cartão dela diz em palavras o que mudou, o que ela mantém do GitHub e o que deixa de fora.
+  **Trazer mudanças** acrescenta à sua cópia o que mudou no GitHub, e **Juntar as duas** faz isso quando as duas cópias mudaram.
+  O cartão de um tripulante diz em palavras o que essas mudanças fazem e se elas leem ou alteram mais do que antes, e a sua cópia fica como está até você escolher ali trazê-las, ou trazê-las e compartilhar o resultado como nova versão.
 - **GitHub, Discord e X** reúne os lugares onde se encontra quem usa o Infinitary.
 
 Cada botão dessa última aba abre uma página no seu navegador.

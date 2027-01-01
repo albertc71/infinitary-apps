@@ -78,7 +78,7 @@ function windowWith(
     annotationPick: null,
     sendingReplies: {},
     sendingMessages: 0,
-    pendingCardActions: {},
+    awaitedPresses: [],
     presses: [],
     openTaskIds: new Set(["task-1"]),
     thisMac,

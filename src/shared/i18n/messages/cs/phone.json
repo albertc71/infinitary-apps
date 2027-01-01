@@ -387,6 +387,7 @@
   "phoneRecordAttentionPausedGuidance": "Zatím nebyl nahlášen žádný důvod.",
   "phoneRecordAttentionStartTime": "Zaznamenaný čas spuštění nezaručuje, že práce znovu běží.",
   "phoneRecordAttentionWaitingOn": "Čeká na {keys}",
+  "phoneRecordBuildsOn": "Navazuje na",
   "phoneRecordCardAside": "Stranou",
   "phoneRecordCardClosed": "Zavřeno",
   "phoneRecordCardDecision": "Rozhodnutí",

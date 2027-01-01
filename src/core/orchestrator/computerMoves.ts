@@ -22,6 +22,7 @@ import { CLOUD } from "@shared/runsIn";
 import type { MoveAnswer, MoveDestination, MoveOptions, TaskView } from "@shared/tasks";
 import type { MoveEnding, StayHold } from "@shared/workStay";
 import { seatTool } from "../axi/appToolWords";
+import { notInPlace } from "../computers/copyClose";
 import { computerBehind } from "../connection/contractChanges";
 import {
   crewmateCardBodiesDir,
@@ -55,6 +56,7 @@ import { TaskService } from "../tasks/taskService";
 import { provisionTaskTemp } from "../tasks/taskTemp";
 import { installSaid } from "../workspace/installText";
 import type { LandingRefusal } from "../workspace/landingRehearsal";
+import type { MovedCopyEnd } from "../workspace/ownCopy";
 import { defaultTaskBranch } from "../workspace/taskBranches";
 import { bringTaskBranch } from "../workspace/taskClone";
 import { type MovedFolders, packHomeCopy, packWork, unpackWork } from "../workspace/workMove";
@@ -1287,13 +1289,13 @@ export class ComputerMoves {
     if (!record || move?.phase !== "undoing" || this.clearingMoves.has(taskId)) return;
     this.clearingMoves.add(taskId);
     try {
-      let saved: string | undefined;
+      let end: MovedCopyEnd | undefined;
       if (move.to === RUNS_ON_THIS_MAC) {
         const cwd = join(this.options.paths.worktreesDir, taskId);
         // The branch here is the copy this Mac holds of a task on another
         // computer, and an away move's only one in reach: only the tree goes.
         if (cwd !== record.worktreeDir)
-          saved = await this.options.workspace.removeMovedCopy(
+          end = await this.options.workspace.removeMovedCopy(
             {
               taskId,
               cwd,
@@ -1303,14 +1305,16 @@ export class ComputerMoves {
             move.at,
             { keepBranch: move.from !== RUNS_ON_THIS_MAC },
           );
+        if (end?.stands) this.noteNotInPlace(taskId, end);
       } else {
-        saved = await this.options.machines?.retireMoved?.(move.to, taskId, move.at);
+        end = await this.options.machines?.retireMoved?.(move.to, taskId, move.at);
+        if (end?.stands) this.noteNotInPlace(taskId, end, { name: this.computerName(move.to) });
       }
       if (this.sameMove(taskId, move))
         this.options.tasks.placement.setComputerMove(
           taskId,
           null,
-          saved ? this.removedWithSave(move.to, saved) : undefined,
+          end?.ref && !end.stands ? this.removedWithSave(move.to, end.ref) : undefined,
         );
     } catch (caught) {
       // Kept, and tried again on the next tick.
@@ -1332,6 +1336,19 @@ export class ComputerMoves {
       ),
       actor: "host" as const,
     };
+  }
+
+  /**
+   * Written in place of the line that a move's copy was removed; `there`
+   * names a computer other than the home. The note's data names the save of a
+   * copy that had stayed through an earlier try.
+   */
+  private noteNotInPlace(taskId: string, { ref }: MovedCopyEnd, there?: { name: string }): void {
+    this.options.tasks.note(taskId, notInPlace(there), {
+      news: true,
+      feed: true,
+      ...(ref ? { data: { ref } } : {}),
+    });
   }
 
   /** The task's move is still `move` in the same phase: a newer ask is never cleared by an older one's end. */
@@ -1364,14 +1381,14 @@ export class ComputerMoves {
     }
     this.clearingMoves.add(taskId);
     try {
-      let saved: string | undefined;
+      let end: MovedCopyEnd | undefined;
       if (move.from === CLOUD) await this.sandboxes().deleteLeft(taskId);
       else if (move.from === RUNS_ON_THIS_MAC) {
         const left = await this.options.leftovers?.leave?.(taskId);
         if (left && reportsAnything(left))
           this.tellLeftComputer(taskId, RUNS_ON_THIS_MAC, left, String(move.at));
         if (move.fromDir)
-          saved = await this.options.workspace.removeMovedCopy(
+          end = await this.options.workspace.removeMovedCopy(
             {
               taskId,
               cwd: move.fromDir,
@@ -1380,25 +1397,29 @@ export class ComputerMoves {
             },
             move.at,
           );
+        if (end?.stands) this.noteNotInPlace(taskId, end);
       } else {
         if (!this.options.machines?.retireMoved)
           throw new Error(`${this.computerName(move.from)} cannot remove it`);
-        saved = await this.options.machines.retireMoved(move.from, taskId, move.at);
+        end = await this.options.machines.retireMoved(move.from, taskId, move.at);
+        if (end.stands) this.noteNotInPlace(taskId, end, { name: this.computerName(move.from) });
       }
       if (this.sameMove(taskId, move))
         this.options.tasks.placement.setComputerMove(
           taskId,
           null,
-          saved
-            ? this.removedWithSave(move.from, saved)
-            : {
-                ...(move.from === CLOUD
-                  ? saidLine(said("crewmateMoveSandboxDeleted"))
-                  : {
-                      text: `the working copy it left on ${this.computerName(move.from)} was removed`,
-                    }),
-                actor: "host",
-              },
+          end?.stands
+            ? undefined
+            : end?.ref
+              ? this.removedWithSave(move.from, end.ref)
+              : {
+                  ...(move.from === CLOUD
+                    ? saidLine(said("crewmateMoveSandboxDeleted"))
+                    : {
+                        text: `the working copy it left on ${this.computerName(move.from)} was removed`,
+                      }),
+                  actor: "host",
+                },
         );
     } catch (caught) {
       const error = failureSaid(caught);

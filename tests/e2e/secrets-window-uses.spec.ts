@@ -372,9 +372,12 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
         )
         .toBe("completed");
       const end = rowOf(CALENDAR).getByRole("button", { name: SECRETS_WORDS.end, exact: true });
-      await expect(end).toBeVisible();
+      const reading = rowOf(CALENDAR).getByText(SECRETS_WORDS.readingUntil("").trim());
+      await expect(reading).toBeVisible();
       await pressKey(end, "Enter");
-      await expect(end).toHaveCount(0);
+      // The line leaves once the first mate's computer has ended the read. The button loses its
+      // name as soon as it is pressed.
+      await expect(reading).toHaveCount(0);
       expect((await homeView()).reads).toEqual([]);
       await expect(
         feedLine(pro.page, m.secretsWindowEnded({ computer: AIR, secret: CALENDAR })),

@@ -140,6 +140,9 @@ beforeEach(async () => {
     held: async () => listings,
     facts: async () => ({ adds: null, of: () => ({}) }),
     tasks,
+    changeOwn: async () => {
+      throw new Error("nothing here is brought in");
+    },
     now: () => now,
   });
 });

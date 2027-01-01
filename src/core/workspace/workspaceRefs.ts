@@ -73,6 +73,17 @@ export function sourceRefPatterns(taskId: string): string[] {
   return [`refs/infinitary/sources/${taskId}-*`, `refs/fm3000/sources/${taskId}-*`];
 }
 
+/**
+ * Marks a working copy as its task's (`ownCopy.ts`). Under `refs/worktree/`,
+ * so it belongs to that one checkout: it goes along when the copy is moved,
+ * and a new worktree at the same path has none.
+ */
+export const COPY_MARK_PREFIX = "refs/worktree/infinitary/copy-of/";
+
+export function copyMarkFor(taskId: string): string {
+  return `${COPY_MARK_PREFIX}${taskId}`;
+}
+
 /** The one commit a retired worktree's unlanded work was saved as. */
 export type KeptWork = {
   ref: string;

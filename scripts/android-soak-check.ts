@@ -260,12 +260,15 @@ function stageOf(view: PlayView["closed"], build: string): PlayStage {
   return states.includes(APPROVED) ? "approved" : states.includes(REJECTED) ? "rejected" : "pending";
 }
 
+/** The version Play shows for a build: its release's name, which our workflow writes as `0.3.0` and Play Console as `25 (0.3.0)`. */
 const versionOf = (play: PlayView, build: string) => {
   const names = [play.closed, play.production].flatMap(({ listed, releases }) => [
     ...listed.filter(({ activeArtifacts }) => activeArtifacts?.some(({ versionCode }) => String(versionCode) === build)).map(({ releaseName }) => releaseName),
     ...releases.filter(({ versionCodes }) => versionCodes?.includes(build)).map(({ name }) => name),
   ]);
-  const version = names.find((name) => /^\d+\.\d+\.\d+$/.test(name ?? ""));
+  const version = names
+    .map((name) => (name?.startsWith(`${build} (`) && name.endsWith(")") ? name.slice(build.length + 2, -1) : name))
+    .find((name) => /^\d+\.\d+\.\d+$/.test(name ?? ""));
   if (!version) throw new Error(`Play names no version for build ${build}.`);
   return version;
 };

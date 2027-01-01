@@ -315,7 +315,7 @@
     {
       "name": "listings",
       "path": "src/core/listings",
-      "about": "Shares a person's own panel or runbook with everyone: draws a panel's pictures from made-up answers, checks the item, keeps it for the click, publishes it, says which of the two copies changed since, offers a new version on the card of the work that changed it, and starts one from the shared copy as it is now",
+      "about": "Shares a person's own panel or runbook with everyone: draws a panel's pictures from made-up answers, checks the item, keeps it for the click, publishes it, says which of the two copies changed since, offers a new version on the card of the work that changed it, starts one from the shared copy as it is now, and brings the shared one's changes into the person's own on their yes",
       "group": "Panels and plugins"
     },
     {
@@ -555,6 +555,11 @@
       "from": "workspace",
       "to": "axi",
       "why": "names the first mate's tools in a project refusal"
+    },
+    {
+      "from": "workspace",
+      "to": "helper",
+      "why": "tells whether a cleanup's lock was left by a process that is gone"
     },
     {
       "from": "computers",
@@ -3398,13 +3403,18 @@
     },
     {
       "from": "listings",
+      "to": "runbooks",
+      "why": "lists the person's own runbooks, and reads one as it becomes before anything is brought in"
+    },
+    {
+      "from": "listings",
       "to": "personal",
-      "why": "lists the person's own panels and reads a copied panel's compiled files"
+      "why": "lists the person's own panels, reads a copied panel's compiled files, and writes and commits what the person brings into their own"
     },
     {
       "from": "listings",
       "to": "workspace",
-      "why": "keeps the shared files in a commit, pushes it with git, reads what changed in the person's own copy and merges it into the shared one"
+      "why": "keeps the shared files in a commit, pushes it with git, reads what changed in each copy and merges it into the other"
     },
     {
       "from": "listings",
@@ -4893,6 +4903,18 @@
           "from": "both changed",
           "to": "in step",
           "why": "a new version that keeps both goes live",
+          "by": "listings"
+        },
+        {
+          "from": "shared copy changed",
+          "to": "in step",
+          "why": "the person brings the shared copy's changes into their own",
+          "by": "listings"
+        },
+        {
+          "from": "both changed",
+          "to": "yours changed",
+          "why": "the person brings the shared copy's changes into their own and shares nothing",
           "by": "listings"
         }
       ]

@@ -63,6 +63,7 @@ A press is `sent`, then `accepted`, `refused` or `lost`:
   Only the two pressed last are kept once they have left (`WAITING_LIMIT`),
   since the app serves few scripted pages at once;
   an older one comes back as a fresh page, with the same words of the refusal.
+  When the question it answered is gone, no card comes back: what the press carried goes to the message box, with the words of the refusal under it (`refusedPress.ts`).
 - **Lost**, when the connection went and the press's own answer never came:
   at the drop,
   or once the link is back for a reply, a button or a Got it,
@@ -71,7 +72,7 @@ A press is `sent`, then `accepted`, `refused` or `lost`:
   One lost while such a list is being read gets the next, asked for as soon as that one is in.
   One that was not brings the card or the words back with "Could not confirm the change", and is never sent again.
 
-A list that shows the change, or a card that changed or left meanwhile, ends the press quietly.
+A list that shows the change, or a card that changed or left meanwhile, ends the press quietly; a button's or a Got it's refusal that comes after that is still said.
 Presses on one card's place settle in the order made, and so do the replies in one thread and the sightings of one card.
 Several presses made as one, such as putting every card aside, are drawn in one move (`pressTogether`).
 
@@ -131,14 +132,14 @@ or in a line above the message box when its card is not on the stage.
 Those words go as the card is pressed again or replied to.
 A button in a card's own body hears its refusal too,
 and after a lost answer it hears nothing until a list says whether the press was made.
-The card overlay leaves with its last card only once that card's press is settled,
-since nothing else would show the refusal.
+The card overlay leaves with its last card only once that card's press is settled and its answer dealt with (`pressUnderWay`),
+since nothing else would show the refusal, on the card or in the message box.
 A lost answer that no list settles is asked about again every 15 seconds while the first mate's computer is in reach, so no press waits for good.
 An older list still on its way when a newer reading overtook it can draw a card as it was for the moment until the lists behind it land.
 Closing the window drops the ledger: the next one draws the lists as they are.
 Why a press in Settings was not made is said once its place is gone too:
 on the project's or the automation's line when only its page was left,
-and otherwise in the window's one line for it, above the message box or at the foot of Settings (`pressNotice`).
+and otherwise in the window's one line for it, under the message box or at the foot of Settings (`pressNotice`).
 A press whose answer was lost, in a part of Settings since left, is said there as not confirmed when the first mate's computer cannot be read.
 
 ## Uses
@@ -158,6 +159,7 @@ A press whose answer was lost, in a part of Settings since left, is said there a
   over the real ledger,
   and what the window says of each once all has landed.
 - [`../src/renderer/src/app/predictedCards.test.ts`](../src/renderer/src/app/predictedCards.test.ts): where a refused or unconfirmed press leaves its card and words.
+- [`../src/renderer/src/app/refusedPress.test.ts`](../src/renderer/src/app/refusedPress.test.ts): what a press refused after its question left puts in the message box.
 - [`../src/renderer/src/cards/stageSlots.test.ts`](../src/renderer/src/cards/stageSlots.test.ts) and [`../tests/browser/card-refusal-same-body.test.tsx`](../tests/browser/card-refusal-same-body.test.tsx):
   a card pressed away comes back as the same page when refused.
 - [`../src/renderer/src/settings/settingSave.bounded.test.ts`](../src/renderer/src/settings/settingSave.bounded.test.ts):

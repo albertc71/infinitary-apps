@@ -718,6 +718,33 @@ export function createOwnBatches(owners: {
         },
         "agent",
       ),
+    // A batch the host merged at a version its record does not name is held, and the first mate
+    // hears it once for that version (#2971); each pass tells it and the once rule drops a repeat.
+    mergedUnknown: ({ repo, open, merged }) =>
+      owners.firstmate()?.notifyOp(
+        {
+          facts: {
+            kind: "batch-merged-unknown",
+            project: { id: repo.id, name: repo.name },
+            change:
+              open.number === undefined
+                ? // i18n-exempt: a wake's words served to the first mate, never shown to a person
+                  "its pull request"
+                : forgeFor(repo).label({
+                    number: open.number,
+                    branch: open.branch,
+                    headSha: merged ?? open.head,
+                    url: null,
+                  }),
+            ...(open.url ? { url: open.url } : {}),
+            ...(merged ? { merged } : {}),
+            head: open.head,
+            members: open.members.map((member) => tasks.get(member.taskId)?.key ?? member.taskId),
+          },
+          once: `batch-merged-unknown:${repo.id}:${merged ?? open.head}`,
+        },
+        "agent",
+      ),
     held: ({ repo, batch, sentBack }) => {
       const repair = repairIdOf(repo, batch);
       owners.firstmate()?.notifyOp(

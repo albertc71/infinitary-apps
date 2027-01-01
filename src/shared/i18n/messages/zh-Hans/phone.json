@@ -369,6 +369,7 @@
   "phoneRecordAttentionPausedGuidance": "还没有汇报原因。",
   "phoneRecordAttentionStartTime": "记录的开始时间并不代表工作已经恢复。",
   "phoneRecordAttentionWaitingOn": "正在等待 {keys}",
+  "phoneRecordBuildsOn": "基于",
   "phoneRecordCardAside": "已放到一边",
   "phoneRecordCardClosed": "已关闭",
   "phoneRecordCardDecision": "决定",

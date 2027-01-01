@@ -36,6 +36,7 @@ function shown() {
       conversation: { send: held, lastTurn: async () => null },
       cards: {
         act: held,
+        noteDone: held,
         reply: held,
         list: async () => [first],
         thread: async () => ({ cardId: "first", messages: [] }),
@@ -132,6 +133,25 @@ describe("words on their way", () => {
     expect(state().replyImages.first).toHaveLength(1);
     expect(at.told).toEqual([false, true]);
   });
+
+  it.each([
+    ["choice", () => state().actOnCard("first", "go", "chrome", undefined, async () => undefined)],
+    ["note's button", () => state().pressNote("first")],
+  ])(
+    "hold an update for a %s whose card leaves first, until its words are back (#2901)",
+    async (_, press) => {
+      state().setReplyDraft("first", "Use the second workspace");
+      const pressed = press();
+      await settle();
+      state().applyCards([]);
+      expect(holdsUnsentWords(state())).toBe(true);
+      at.answers[0]?.reject(new Error("This card closed before your answer arrived."));
+      await pressed;
+      await settle();
+      expect(state().inputText).toBe("Use the second workspace");
+      expect(at.told).toEqual([false, true]);
+    },
+  );
 
   it("hold no update for a press that carries nothing", async () => {
     const pressed = state().actOnCard("first", "go");

@@ -10,6 +10,7 @@ const EXPECTED: Record<keyof typeof HOME_TAKES_BY_NAME, string> = {
   sharesListings: "share-listings",
   linksCopies: "linked-copies",
   versionsKeepGitHub: "new-version-keeps-github",
+  bringsShared: "bring-shared-changes",
   adminSteps: "admin-steps",
   pictureSets: "message-picture-sets",
   anyFiles: "message-any-files",

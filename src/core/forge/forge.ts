@@ -224,6 +224,13 @@ export type ForgeChecks = {
   overall?: ForgeOverall;
   items: ForgeCheck[];
   /**
+   * The names of passes outside services alone gave, left out of `items`: the
+   * project runs its own pipeline and has run none at this version, so a
+   * reading with nothing else is one where no check ran, with the same ways
+   * out (docs/forge.md, "GitLab merge requests").
+   */
+  outsideOnly?: string[];
+  /**
    * The host added its own "checks have not started yet" marker, not a real
    * check: the list was empty, or a pull request's own workflow runs are
    * not on the version yet. A head-bound absence declaration may waive only

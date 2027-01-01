@@ -179,6 +179,8 @@
   "commandNoticeRepeat": "重启后仍停在同一步。请尝试在此窗口中启动大副。",
   "commandNoticeReport": "报告此问题",
   "commandNoticeRestart": "重启",
+  "commandNoticeStartFailedReason": "你的大副无法开始。在这里开始它，再试一次。它给出的原因：{reason}",
+  "commandNoticeStartFailedRetry": "你的大副无法开始，正在再试一次。这个窗口在等它。它给出的原因：{reason}",
   "commandNoticeStartHere": "在此启动",
   "commandNoticeStarting": "大副仍在启动",
   "commandNoticeStep": "第 {index} 步，共 {count} 步\u2003{step}",

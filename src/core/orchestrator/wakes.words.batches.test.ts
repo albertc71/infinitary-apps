@@ -246,6 +246,26 @@ const CASES: WordsCases<OwnBatchWakeKind> = {
         "[fm-op] a batch of the captain's approved changes whose checks passed has not merged in project \"meter\" (repo_id p-7a21): #31 (https://github.com/acme/meter/pull/31) at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, carrying MTR-12, MTR-14, passed its checks 45m ago and is still open: GitHub has not yet read it ready to merge, so no merge was sent. The Batches panel shows it as merging. Its ways out: 1. if the host's words name an outage on its side, wait, since the app sends the merge again at each look and the batch merges once the host takes it; 2. stop the batch with infinitary-app-axi change's project-batch-control stop, which closes this pull request, puts its changes back at the front of the line and pauses new batches, then start-now, which combines them on a new pull request; 3. the captain merges the pull request where the project lives, keeping each commit, and the app's next look records the batch merged. Judge which fits from the host's words and the pull request's page, and tell the captain on one card what keeps it open when the way out needs their choice. You hear this once for this version.",
     },
   ],
+  "batch-merged-unknown": [
+    {
+      // Outside issue #2971, from its task: for a merged version the app does not know, "hold the
+      // batch, say so to the person and the first mate, and offer a way out".
+      name: "a batch the host merged at a version the app never pushed",
+      wake: {
+        facts: {
+          kind: "batch-merged-unknown",
+          project: { id: "p-7a21", name: "meter" },
+          change: "#31",
+          url: "https://github.com/acme/meter/pull/31",
+          merged: "9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a5e",
+          head: "5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0",
+          members: ["MTR-12", "MTR-14"],
+        },
+      },
+      words:
+        "[fm-op] a batch of the captain's approved changes merged at a version the app does not know in project \"meter\" (repo_id p-7a21): #31 (https://github.com/acme/meter/pull/31) merged at 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a5e, while the app holds the batch at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, carrying MTR-12, MTR-14. Someone or something other than the app may have pushed to the batch's branch, so which changes went in is not known: the app holds the batch, sends nothing more to that pull request and records no change as merged. The way out: read on the pull request's page what went in, then infinitary-app-axi change's project-batch-answer try-again, which puts the batch's changes back in line with their approvals for a new pull request, where a change the main branch already holds is left out. Tell the captain on one card when what went in is not what they approved. You hear this once for this version.",
+    },
+  ],
   "batch-sent-back": [
     {
       // INF-3759 piece 1: a change sent back with no kept approval needs a new merge card. With no

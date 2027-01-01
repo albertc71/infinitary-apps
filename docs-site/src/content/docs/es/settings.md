@@ -201,6 +201,8 @@ Comunidad tiene cuatro pestañas y se abre en la última que usaste, hasta que c
   **Compartir**, **Compartir versión nueva** y **Retirar** ponen a trabajar a un tripulante, y nada se hace público ni se retira antes de que pulses el botón de su tarjeta.
   Cuando un tripulante termina un cambio en algo que compartiste, la tarjeta que te lo cuenta también tiene **Compartir versión nueva**; su **Entendido** funciona como siempre.
   Una versión nueva parte de la copia de GitHub tal como está ahora y agrega lo que cambió en la tuya, así que no deshace el cambio de nadie; su tarjeta dice con palabras qué cambió, qué conserva de GitHub y qué deja fuera.
+  **Incorporar** agrega a tu copia lo que cambió en GitHub, y **Unir ambas** lo hace cuando cambiaron las dos copias.
+  La tarjeta de un tripulante dice con palabras qué hacen esos cambios y si leen o cambian más que antes, y tu copia sigue como está hasta que elijas ahí incorporarlos, o incorporarlos y compartir el resultado como versión nueva.
 - **GitHub, Discord y X** reúne los lugares donde se encuentran quienes usan Infinitary.
 
 Cada botón de esa última pestaña abre una página en tu navegador.

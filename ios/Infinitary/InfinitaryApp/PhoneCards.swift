@@ -294,7 +294,7 @@ struct PhoneCards<Content: View>: View {
                 desk: desks.desk(card.id, session),
                 onSeen: { session.markSeen(card) },
                 onRead: { newRead.insert(Self.newKey(card)) },
-                onHide: { past = nil },
+                onHide: { past = nil; messageContext.hidPast(card.id) },
                 onSent: { sent += 1 },
                 placed: inDeck ? .init(shown: false, visible: false) : .init(shown: shown, visible: visible),
                 inDeck: inDeck,

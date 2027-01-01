@@ -776,7 +776,11 @@ export class IdleLadder {
     this.host.notifyOp(
       stillDownWake(
         { ...record, ...(crewmate ? { crewmate } : {}) },
-        { since: outage.since, failures: outage.failures },
+        {
+          since: outage.since,
+          failures: outage.failures,
+          folderMissing: failure?.typed?.folderMissing,
+        },
         now,
       ),
       "agent",
@@ -797,14 +801,15 @@ export class IdleLadder {
     spokenFor = false,
   ): void {
     this.host.inbox.holds.endOutage(task.id);
+    const folder = this.host.tasks.turns.lastFailure(task.id)?.typed?.folderMissing;
     if (since !== null)
-      this.host.tasks.note(task.id, answeringAgainSaid(failures), {
+      this.host.tasks.note(task.id, answeringAgainSaid(failures, folder !== undefined), {
         news: false,
         feed: true,
         data: { feedLine: true, feedOnce: providerOutageFold(since) },
       });
     if (failures < 2 || spokenFor) return;
-    this.host.notifyOp(recoveredWake(task, failures), "agent", task.id);
+    this.host.notifyOp(recoveredWake(task, failures, folder), "agent", task.id);
   }
 
   /**

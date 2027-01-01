@@ -14,7 +14,7 @@ The folder's own git settings keep the address as the person wrote it, so git th
 What a host said is free text, where a password can hold a quote or a slash, so `src/core/workspace/fetchFailure.ts` takes out everything up to the last `@` there.
 
 - **Where an address arrives.**
-  `RepoRegistry` reads a folder's origin through `folderOrigin`,
+  `RepoSetup` and `RepoRegistry` read a folder's origin through `folderOrigin`,
   and `saveNewRepo` and `configure`,
   the writers of a project's address,
   apply the rule again.

@@ -179,6 +179,8 @@
   "commandNoticeRepeat": "Der Neustart blieb beim selben Schritt hängen. Mit „Hier starten“ läuft dein erster Offizier in diesem Fenster.",
   "commandNoticeReport": "Problem melden",
   "commandNoticeRestart": "Neu starten",
+  "commandNoticeStartFailedReason": "Dein erster Offizier konnte nicht starten. Starte ihn hier, um es noch einmal zu versuchen. Der genannte Grund: {reason}",
+  "commandNoticeStartFailedRetry": "Dein erster Offizier konnte nicht starten und versucht es noch einmal. Dieses Fenster wartet auf ihn. Der genannte Grund: {reason}",
   "commandNoticeStartHere": "Hier starten",
   "commandNoticeStarting": "Dein erster Offizier startet noch",
   "commandNoticeStep": "Schritt {index} von {count}\u2003{step}",

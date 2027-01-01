@@ -101,6 +101,9 @@ export const PERSONAL_HOOKS = contractChange("personal-hooks");
 /** A computer that runs an organization's hooks as the home sends them, refusals included (`organization-hooks.md`). */
 export const ORGANIZATION_HOOKS = contractChange("organization-hooks");
 
+/** A computer that starts a person's hook with its `args` (`hook-args.md`). */
+export const HOOK_ARGS = contractChange("hook-args");
+
 /** A computer that runs a hook's native program where it is installed (`hook-programs-in-place.md`). */
 export const HOOK_PROGRAMS_IN_PLACE = contractChange("hook-programs-in-place");
 
@@ -117,10 +120,11 @@ export function hooksNow(spec: Pick<SessionSpec, "hooks">): HookRun[] | undefine
  * hook the policy wrote wrong instead of stopping its calls, so no message
  * is sent there until it updates. A person's hook that stops its calls
  * (`refuse`) waits for `organization-hooks.md` too, which brought that
- * field. One without `hook-programs-in-place.md` waits while a hook names a
- * native program, since it would look for a kept copy the home does not send
- * and stop every call. It holds only while such a hook is there, read again
- * each time.
+ * field. One without `hook-args.md` waits while a hook has `args`, since it
+ * would run a guard's command alone, and one without
+ * `hook-programs-in-place.md` while a hook names a native program, since it
+ * would look for a kept copy the home does not send and stop every call. It
+ * holds only while such a hook is there, read again each time.
  */
 export function hooksRefusal(
   spec: Pick<SessionSpec, "hooks">,
@@ -131,6 +135,8 @@ export function hooksRefusal(
   const organization = () =>
     (hooksNow(spec) ?? []).some((hook) => hook.organization) && !lists(ORGANIZATION_HOOKS);
   const personal = () => hooksNow(spec) !== undefined && !lists(PERSONAL_HOOKS);
+  const withArgs = () =>
+    (hooksNow(spec) ?? []).some((hook) => hook.args !== undefined) && !lists(HOOK_ARGS);
   const refusing = () =>
     (hooksNow(spec) ?? []).some((hook) => hook.refuse !== undefined) && !lists(ORGANIZATION_HOOKS);
   const program = () =>
@@ -151,6 +157,14 @@ export function hooksRefusal(
       deviceId,
       PERSONAL_HOOKS,
       personal,
+    );
+  if (withArgs())
+    return new ComputerBehindError(
+      // i18n-exempt: served to the first mate, which words it for the captain.
+      "This computer must be updated before a crewmate can work on it while a hook with args is on in Settings, General: this version would run the hook's command without them.",
+      deviceId,
+      HOOK_ARGS,
+      withArgs,
     );
   if (refusing())
     return new ComputerBehindError(
@@ -478,7 +492,7 @@ export function sameModel(
 export type OpenOutcome<S> =
   | { state: S; browserlessReplacement?: string }
   | { needsOpen: true }
-  | { notOpened: string; leftOut?: true };
+  | { notOpened: string; leftOut?: true; folderMissing?: string };
 
 /**
  * Reads an open's answer as exactly one outcome: its state; `needsOpen`, only
@@ -493,16 +507,21 @@ export function openOutcome<S>(
     needsOpen?: true | undefined;
     notOpened?: string | undefined;
     leftOut?: true | undefined;
+    folderMissing?: string | undefined;
   },
   asked: Pick<PlacedSpec, "reattach" | "notOpened">,
 ): OpenOutcome<S> {
-  const { state, needsOpen, notOpened, leftOut } = answer;
+  const { state, needsOpen, notOpened, leftOut, folderMissing } = answer;
   const given = [state !== undefined, needsOpen === true, notOpened !== undefined];
   if (given.filter(Boolean).length === 1) {
     if (state !== undefined) return { state };
     if (needsOpen && asked.reattach) return { needsOpen: true };
     if (notOpened !== undefined && asked.notOpened)
-      return { notOpened, ...(leftOut ? { leftOut } : {}) };
+      return {
+        notOpened,
+        ...(leftOut ? { leftOut } : {}),
+        ...(folderMissing ? { folderMissing } : {}),
+      };
   }
   // i18n-exempt: an internal failure the home catches; no person reads it.
   throw new Error("The computer's answer to an open said nothing sure about what opened there.");

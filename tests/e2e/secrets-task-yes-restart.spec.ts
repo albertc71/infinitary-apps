@@ -78,11 +78,17 @@ test("Allow for this task covers the task's next run after a restart, until End 
     });
     open = true;
   };
-  const endAccess = async () => {
+  const allowanceRow = async () => {
     await runFromSearch(launched.app, launched.page, "settings.secrets");
-    return settingsSection(launched.page, "secrets")
-      .locator(`[data-secret-row="${ENTRY.ref}"]`)
-      .getByRole("button", { name: m.settingsSecretsEndAllowance(), exact: true });
+    const row = settingsSection(launched.page, "secrets").locator(
+      `[data-secret-row="${ENTRY.ref}"]`,
+    );
+    return {
+      line: row.getByText(
+        m.settingsSecretsAllowedForTaskRow({ task: TASK.title, secrets: ENTRY.label }),
+      ),
+      end: row.getByRole("button", { name: m.settingsSecretsEndAllowance(), exact: true }),
+    };
   };
 
   try {
@@ -113,10 +119,12 @@ test("Allow for this task covers the task's next run after a restart, until End 
     const older = join(cwd, "older-task-uses.json");
     await test.step("End access in Settings ends it", async () => {
       copyFileSync(saved, older);
-      const end = await endAccess();
-      await expect(end).toBeVisible();
+      const { line, end } = await allowanceRow();
+      await expect(line).toBeVisible();
       await pressKey(end, "Enter");
-      await expect(end).toHaveCount(0);
+      // The line leaves once the ending is saved. The button loses its name as soon as it is
+      // pressed, so waiting on that lets the restart below copy a password store without it.
+      await expect(line).toHaveCount(0);
     });
 
     await test.step("it stays ended after a restart, with the older saved file put back", async () => {

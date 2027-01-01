@@ -39,8 +39,8 @@ function setUp() {
   });
   const play = standInPlay({
     internal: [release("19", "0.3.0")],
-    alpha: [release("18", "0.2.3")],
-    production: [release("18", "0.2.3")],
+    alpha: [release("18", "18 (0.2.3)")],
+    production: [release("18", "18 (0.2.3)")],
   });
   const world = {
     now: START,
@@ -158,7 +158,9 @@ function setUp() {
       play.answer({ method, path: `${PLAY}${path}`, query: new URLSearchParams(query) }, body);
     send("POST", "/edits");
     const edit = `/edits/${play.openEdit()}`;
-    const releases = [{ name: "0.3.0", versionCodes: ["19"], status }];
+    // Play answered both names for build 25: Play Console's on the testers' track, our workflow's on the public one.
+    const name = track === "alpha" ? "19 (0.3.0)" : "0.3.0";
+    const releases = [{ name, versionCodes: ["19"], status }];
     send("PUT", `${edit}/tracks/${track}`, JSON.stringify({ releases }));
     send("POST", `${edit}:commit`);
     if (status !== "completed") return;

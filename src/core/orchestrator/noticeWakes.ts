@@ -400,6 +400,24 @@ export type NoticeFacts =
     }
   | {
       /**
+       * A batch's pull request merged at a version its record does not name, so which changes
+       * went in is not known (#2971; docs/forge.md, "A batch merged at another version").
+       * Told once per merged version.
+       */
+      kind: "batch-merged-unknown";
+      project: { id: string; name: string };
+      /** The batch's pull request, as it is named where the project lives. */
+      change: string;
+      url?: string;
+      /** The version the host names as merged; absent when it names none. */
+      merged?: string;
+      /** The version the app holds the batch at. */
+      head: string;
+      /** The changes the app holds in it, by task key, in order. */
+      members: string[];
+    }
+  | {
+      /**
        * A computer the task moved off while it was out of reach is back
        * (docs/helper.md, "Moving a task off a computer that is out of
        * reach"): its conversation there is closed, its working copy stays
@@ -1020,6 +1038,16 @@ function renderBatchUnmerged(facts: Extract<WakeFacts, { kind: "batch-unmerged" 
   return `${BATCH_UNMERGED_OPENING} "${facts.project.name}" (repo_id ${facts.project.id}): ${facts.change}${facts.url ? ` (${facts.url})` : ""} at ${facts.head}, carrying ${facts.members.join(", ")}, passed its checks ${formatDurationShort(facts.waitedMs)} ago and is still open: ${unmergedCause(facts)}. The Batches panel shows it as merging. Its ways out: 1. if the host's words name an outage on its side, wait, since the app sends the merge again at each look and the batch merges once the host takes it; 2. stop the batch with ${seatTool("app_change")}'s project-batch-control stop, which closes this pull request, puts its changes back at the front of the line and pauses new batches, then start-now, which combines them on a new pull request; 3. the captain merges the pull request where the project lives, keeping each commit, and the app's next look records the batch merged. Judge which fits from the host's words and the pull request's page, and tell the captain on one card what keeps it open when the way out needs their choice. You hear this once for this version.`;
 }
 
+export const BATCH_MERGED_UNKNOWN_OPENING =
+  "[fm-op] a batch of the captain's approved changes merged at a version the app does not know in project";
+
+function renderBatchMergedUnknown(
+  facts: Extract<WakeFacts, { kind: "batch-merged-unknown" }>,
+): string {
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  return `${BATCH_MERGED_UNKNOWN_OPENING} "${facts.project.name}" (repo_id ${facts.project.id}): ${facts.change}${facts.url ? ` (${facts.url})` : ""} merged at ${facts.merged ?? "a version the host does not name"}, while the app holds the batch at ${facts.head}, carrying ${facts.members.join(", ")}. Someone or something other than the app may have pushed to the batch's branch, so which changes went in is not known: the app holds the batch, sends nothing more to that pull request and records no change as merged. The way out: read on the pull request's page what went in, then ${seatTool("app_change")}'s project-batch-answer try-again, which puts the batch's changes back in line with their approvals for a new pull request, where a change the main branch already holds is left out. Tell the captain on one card when what went in is not what they approved. You hear this once for this version.`;
+}
+
 /** The opening of a move the captain chose; the browser journeys read it. */
 export const SEAT_MOVED_OPENING = "Your seat moved on the captain's word";
 
@@ -1202,6 +1230,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
   "batch-no-checks": (facts) => renderBatchNoChecks(facts),
   "batch-start-failed": (facts) => renderBatchStartFailed(facts),
   "batch-unmerged": (facts) => renderBatchUnmerged(facts),
+  "batch-merged-unknown": (facts) => renderBatchMergedUnknown(facts),
   "away-copy-kept": (facts) => awayCopyKeptWords(facts),
   "closed-copy-stays": (facts) => closedCopyStaysWords(facts),
   "computer-move-ended": (facts) => moveEndedWords(facts),

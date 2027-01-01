@@ -1331,6 +1331,8 @@ jobs:
       # it three rounds and alone, as any edited journey.
       - uses: ./.github/actions/linux-desktop
         if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) && steps.paths.outputs.build == 'true' }}
+      - uses: ./.github/actions/window-recorder
+        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) && steps.paths.outputs.build == 'true' }}
       - name: Critical-path journey
         id: critical-path
         if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) && steps.paths.outputs.build == 'true' }}

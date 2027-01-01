@@ -239,8 +239,12 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "tests/helpers/phoneSecondHome.ts",
     "tests/helpers/phoneSecondHomeProcess.ts",
   ] },
-  // INF-5608's plan, piece 2: the cards-carried part's card on the test home.
-  { parts: ["cards-carried"], files: ["tests/helpers/phoneCarried.ts"] },
+  // INF-5608's plan, piece 2: the cards-carried part's card on the test home, and what its refused choice puts in the
+  // message box, which no other part reads.
+  { parts: ["cards-carried"], files: [
+    "tests/helpers/phoneCarried.ts",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneRefusedPress.swift",
+  ] },
   // INF-1183: the Mac's own sshd beside the test home, which joining by address signs in to.
   { parts: ["address"], files: ["tests/helpers/phoneSsh.ts"] },
   // The made-up computer the first screen offers, which only the sample part opens.

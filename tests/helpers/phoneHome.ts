@@ -65,7 +65,7 @@ import { startPhoneCall } from "./phoneCall";
 import { phoneCapture } from "./phoneCapture";
 import { keepHarbourCardFiles } from "./phoneCardFiles";
 import { phoneCardReadControls } from "./phoneCardReads";
-import { carriedHeard, raiseCarriedCard, showCarriedPast } from "./phoneCarried";
+import { carriedHeard, raiseCarriedCard, raiseLateCard, showCarriedPast } from "./phoneCarried";
 import { phoneCatchUpCommands } from "./phoneCatchUp";
 import { keepChoiceEngine, phoneChoiceBody, STALL_SCRIPT } from "./phoneChoiceCard";
 import {
@@ -1858,8 +1858,8 @@ export async function startPhoneHome(
               [card.id],
             );
           const said = await controlBody(request);
-          const { id } = (said ? JSON.parse(said) : {}) as { id?: string };
-          const raised = raiseCarriedCard(core, id);
+          const { id, late } = (said ? JSON.parse(said) : {}) as { id?: string; late?: boolean };
+          const raised = late ? raiseLateCard(core) : raiseCarriedCard(core, id);
           cardIDs.carried = raised.id;
           turnsBeforeRelease = firstmateTurnsEnded;
           result = raised;

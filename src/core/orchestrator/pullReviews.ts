@@ -106,16 +106,17 @@ export function owedProjectReview(
 }
 
 /**
- * Whether pull request `number` is the task's own: with another pull
- * request selected, its own change's number; otherwise the number its
- * delivery holds, or any before one is recorded (`changeContext.ts`).
+ * Whether pull request `number` is the task's own: with another pull request
+ * selected, its own change's number; otherwise the number its delivery holds,
+ * or any before one is recorded (`changeContext.ts`). A draft it opened also
+ * counts, since a renamed branch's request is not its task's own change.
  */
 function ownPull(tasks: TaskService, taskId: string, number: number): boolean {
   const delivery = tasks.get(taskId)?.delivery;
   const own = delivery?.checkTarget
     ? tasks.changeFor(taskId)?.handle?.number
     : (delivery?.prNumber ?? number);
-  return own === number;
+  return own === number || delivery?.reviewDraft?.number === number;
 }
 
 /**

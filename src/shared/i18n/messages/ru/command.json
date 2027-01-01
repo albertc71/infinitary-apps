@@ -179,6 +179,8 @@
   "commandNoticeRepeat": "После перезапуска всё остановилось на том же шаге. Попробуйте запустить старпома в этом окне.",
   "commandNoticeReport": "Сообщить о проблеме",
   "commandNoticeRestart": "Перезапустить",
+  "commandNoticeStartFailedReason": "Ваш старпом не смог запуститься. Запустите его здесь, чтобы попробовать снова. Указанная причина: {reason}",
+  "commandNoticeStartFailedRetry": "Ваш старпом не смог запуститься и пробует снова. Это окно ждёт его. Указанная причина: {reason}",
   "commandNoticeStartHere": "Запустить здесь",
   "commandNoticeStarting": "Старпом ещё запускается",
   "commandNoticeStep": "Шаг {index} из {count}\u2003{step}",

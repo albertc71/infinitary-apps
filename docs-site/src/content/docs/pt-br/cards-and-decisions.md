@@ -449,6 +449,7 @@ Quando um tripulante precisa de uma etapa assim antes de qualquer aprovação, c
 
 Um cartão que você respondeu fica guardado.
 Abra a tarefa dele e escolha a aba **Cartões** para lê-lo de novo, com o que você escolheu.
+Uma tarefa que se baseia em um plano que você respondeu abre o cartão desse plano em **Baseia-se em**, na aba **Info**, e ocultar o cartão traz você de volta à tarefa.
 Se o cartão trazia arquivos, eles voltam a aparecer abaixo dele com **Salvar** (ou **Abrir** depois de salvos) e **Salvar tudo** quando se recolhem, da versão mais recente do cartão; nada é copiado até você pressioná-los.
 Um PDF, uma gravação, uma imagem ou um som ali também tem **Ver**.
 [A conversa inteira](/pt-br/the-first-mate/#the-whole-conversation) também lista os cartões que você respondeu, na visualização **Cartões**.

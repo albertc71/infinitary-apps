@@ -247,6 +247,12 @@ struct MessageComposer: View {
                 text = text.isEmpty ? draft : "\(draft) \(text)"
                 focused = true
             }
+            .onChange(of: messageContext.returned?.id, initial: true) {
+                guard let back = messageContext.returned else { return }
+                messageContext.returned = nil
+                text = PhoneMessageContext.ahead(back.words, of: text)
+                photos = PhonePictureBudget.kept(back.photos + photos, sets: session.homeTakesPictureSets) { $0.data.count }
+            }
             // Use in my reply on a past card: the viewer's quoted note goes after what is typed, unsent.
             .onChange(of: messageContext.quote, initial: true) { _, quote in
                 guard let quote else { return }

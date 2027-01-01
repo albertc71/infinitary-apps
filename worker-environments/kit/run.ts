@@ -75,22 +75,28 @@ async function perform(check: Check): Promise<void> {
   };
   if (check.claimed && !check.claimed(bench.facts)) return tell({ outcome: "not-claimed" });
   const from = performance.now();
-  let timer: NodeJS.Timeout | undefined;
-  const late = new Promise<never>((_, reject) => {
-    timer = setTimeout(
-      () => reject(new Error(`no end after ${CHECK_SECONDS} s`)),
-      CHECK_SECONDS * 1000,
-    );
-  });
+  async function within<T>(phase: string | undefined, run: () => Promise<T>): Promise<T> {
+    let timer: NodeJS.Timeout | undefined;
+    const late = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        const why = `no end after ${CHECK_SECONDS} s`;
+        reject(new Error(phase === undefined ? why : `${phase}: ${why}`));
+      }, CHECK_SECONDS * 1000);
+    });
+    try {
+      return await Promise.race([run(), late]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   try {
-    const detail = await Promise.race([check.run(bench), late]);
+    const { run, runPhases } = check;
+    const detail = run ? await within(undefined, () => run(bench)) : await runPhases(bench, within);
     const milliseconds = Math.round(performance.now() - from);
     tell({ outcome: "passed", milliseconds, ...(detail && { detail }) });
   } catch (error) {
     const milliseconds = Math.round(performance.now() - from);
     tell({ outcome: "failed", milliseconds, detail: (error as Error).message });
-  } finally {
-    clearTimeout(timer);
   }
 }
 

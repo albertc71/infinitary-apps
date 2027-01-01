@@ -210,7 +210,13 @@ A decision whose body asks questions starts its choices' first line with the cou
 The count keeps its whole line beside the choices, which go on to the next line when it leaves them no room, as the iPhone's choice row places them.
 From one question a person can reach, the count is a stepper as on the iPhone (`docs/keyboard.md`, "Moving between a card's questions"): a tap on it goes to the next question with no answer, from two questions an arrow before it goes to the previous question and one after it to the next, each going round past either end, and the card's scroller brings the question to the middle of its view, or to its top when the question is taller, as it does for the body's own Enter or Shift+Enter.
 A preview's staged settings, which a person cannot step to, show only the words.
-A choice, a note's button, a reply and Put aside are shown at the tap, as on the iPhone: the card leaves the row before the computer answers, and a refusal brings it back with the computer's words in the change notice.
+A choice,
+a note's button,
+a reply and Put aside are shown at the tap,
+as on the iPhone:
+the card leaves the row before the computer answers,
+and a refusal brings it back with the computer's words in the change notice,
+or puts what the press carried in the message box when its question is gone (`docs/android/refusals-inside-an-answer.md`).
 One tapped while the computer is out of reach comes back with the session's changes-off words,
 which say nothing will be sent later,
 as on the iPhone (`PhoneSessionTapChanges.shown`),

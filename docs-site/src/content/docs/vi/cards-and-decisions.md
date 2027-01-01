@@ -449,6 +449,7 @@ Khi một thủy thủ cần một bước như vậy trước khi có gì đư�
 
 Một thẻ bạn đã trả lời được giữ lại.
 Mở tác vụ của nó và chọn thẻ mục **Thẻ** để đọc lại, kèm lựa chọn của bạn.
+Một tác vụ dựa trên kế hoạch bạn đã trả lời sẽ mở thẻ của kế hoạch đó từ **Dựa trên**, trong thẻ mục **Thông tin**, và khi bạn ẩn thẻ, bạn trở lại tác vụ.
 Nếu thẻ mang theo tệp, chúng lại xuất hiện bên dưới với **Lưu** (hoặc **Mở** khi đã lưu) và **Lưu tất cả** khi chúng được gấp lại, lấy từ phiên bản mới nhất của thẻ; không gì được sao chép cho đến khi bạn nhấn chúng.
 Một tệp PDF, bản ghi, ảnh hoặc âm thanh ở đó cũng có **Xem**.
 [Toàn bộ cuộc trò chuyện](/vi/the-first-mate/#the-whole-conversation) cũng liệt kê các thẻ bạn đã trả lời, trong chế độ xem **Thẻ** của nó.

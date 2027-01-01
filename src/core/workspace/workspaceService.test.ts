@@ -1178,7 +1178,7 @@ describe("retireTaskWorktree (always clean, work saved first)", () => {
     expect(await git(repo, ["show", `${ref}^2:first.txt`])).toBe("first");
   });
 
-  it("never reads an enclosing repository as the tree's own: a plain directory is refused, not removed", async () => {
+  it("never reads an enclosing repository as the tree's own: a plain directory is left, not removed", async () => {
     const { paths } = emptyService();
     // The worktrees area itself sits inside a repository.
     await git(paths.userData, ["init", "--initial-branch=main"]);
@@ -1195,7 +1195,7 @@ describe("retireTaskWorktree (always clean, work saved first)", () => {
       branch: "",
       repoDir: paths.userData,
     });
-    expect(retired).toMatchObject({ outcome: "kept" });
+    expect(retired).toMatchObject({ outcome: "removed", left: true });
     expect(readFileSync(join(dir, "notes.txt"), "utf8")).toBe("not a checkout\n");
   });
 

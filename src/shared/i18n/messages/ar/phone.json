@@ -399,6 +399,7 @@
   "phoneRecordAttentionPausedGuidance": "لم يُبلَّغ عن أي سبب بعد.",
   "phoneRecordAttentionStartTime": "وقت البدء المسجّل لا يضمن أن العمل قد استؤنف.",
   "phoneRecordAttentionWaitingOn": "بانتظار {keys}",
+  "phoneRecordBuildsOn": "تستند إلى",
   "phoneRecordCardAside": "موضوعة جانبًا",
   "phoneRecordCardClosed": "مغلقة",
   "phoneRecordCardDecision": "قرار",

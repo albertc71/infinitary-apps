@@ -356,7 +356,7 @@ A mount made after the check and before the delete is not seen.
 | --- | --- |
 | A closed task's working copy | Its unmerged work is saved while its checkout can be read, nothing in the copy changes, and its record, the feed and the first mate are told once that it stays and why (`docs/task-record.md`, "After the close answers"). Each start tries again, and for a copy on another computer each contact with it. A person's discard is refused the same way. |
 | A working copy no task's record explains | It stays, each start says so in the feed, and the next one tries again. |
-| A copy going back to the pool of warm copies | It is neither reset nor cleaned (`WorktreePool.finishReturn`), and it stays in the pool's folder, unused. Each start tries again. |
+| A copy going back to the pool of warm copies | It is neither registered anew, cleaned nor reset (`WorktreePool.finishReturn`), and it stays in the pool's folder, unused. Each start tries again. |
 | A provisioned temporary folder | It stays as "A task's temporary folder" says. |
 | Leftover files a week after the close | The parts that hold a mount stay and the others go. The record says why once, and each hourly pass tries again. |
 | A resting task's marked cache | It stays and the other caches go. The record says why once, or for a task on another computer that computer's log does, and each later look at the resting task tries again. |

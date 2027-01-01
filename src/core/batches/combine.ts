@@ -11,11 +11,12 @@ import {
 import { OUTSIDE_PULL_REQUEST_TRAILER } from "../releaseNotes/catalog";
 import { heldIn, nearestAncestor } from "../workspace/ancestry";
 import { resolveCommitName } from "../workspace/commitName";
-import { generatedPaths, git, gitFailure, REMOTE_TIMEOUT_MS } from "../workspace/git";
+import { generatedPaths, git, REMOTE_TIMEOUT_MS } from "../workspace/git";
 import { matchRewritten } from "../workspace/landedRange";
 import type { BatchBranchVersion } from "./branchVersions";
 import { commitSubject } from "./commitWords";
 import { droppedWork } from "./droppedWork";
+import { failedRead } from "./failedRead";
 import { clashAhead } from "./halved";
 import { LEFT_OUT_WORDS } from "./leftOutWords";
 import { type OwnWork, ownWork } from "./ownEarlier";
@@ -24,6 +25,7 @@ import {
   fetchedCommit,
   holdingBase,
   mergedTree,
+  noteRef,
   readRemote,
   type Settled,
   type StackReplay,
@@ -180,6 +182,15 @@ export type CombineInput = {
    * so each waits in line.
    */
   enough?: (fitting: number) => boolean;
+  /** Told before each change, and after the last, how far the combine came (`resumed`). */
+  reached?: (now: CombineSoFar) => void;
+};
+
+/** A combine's place between two of its changes. */
+export type CombineSoFar = Pick<Combined, "base" | "members" | "leftOut"> & {
+  waiting: BatchChange[];
+  /** Every ref read where the project lives, by its full name, with the commit it was at. */
+  refs: ReadonlyMap<string, string | null>;
 };
 
 export type Combined = {
@@ -250,8 +261,12 @@ export type Combined = {
 export async function combine(input: CombineInput): Promise<Combined> {
   const origin = input.remote ?? "origin";
   const { repoDir, timeoutMs } = input;
-  const commitAt = (ref: string, into: string) =>
-    fetchedCommit({ repoDir, remote: origin, ref, into, timeoutMs });
+  const refs = new Map<string, string | null>();
+  const commitAt = async (ref: string, into: string) => {
+    const commit = await fetchedCommit({ repoDir, remote: origin, ref, into, timeoutMs });
+    noteRef(refs, ref, commit);
+    return commit;
+  };
   if (input.onto === undefined)
     await readRemote(
       repoDir,
@@ -263,6 +278,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
     "--verify",
     `${input.onto ?? BASE_REF}^{commit}`,
   ]);
+  if (input.onto === undefined) noteRef(refs, `refs/heads/${input.defaultBranch}`, base);
   const changeRef = `${input.scratch ?? BATCH_REFS}change`;
   let head = input.probe?.head ?? input.tip?.at(-1)?.commit ?? base;
   const members: BatchMember[] = [...(input.probe?.members ?? input.tip ?? [])];
@@ -271,8 +287,17 @@ export async function combine(input: CombineInput): Promise<Combined> {
   const waiting: BatchChange[] = [];
   const defaultTip = input.defaultTip ?? (input.onto === undefined ? base : undefined);
   const regenerates = input.regenerates;
+  const reached = () =>
+    input.reached?.({
+      base,
+      members: [...members],
+      leftOut: [...leftOut],
+      waiting: [...waiting],
+      refs: new Map(refs),
+    });
   for (let change of input.changes) {
     if (input.enough?.(members.length)) break;
+    reached();
     if (
       change.onBatch &&
       defaultTip &&
@@ -704,6 +729,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
       ...keptOf(settled, work),
     });
   }
+  reached();
   const last = members.at(-1);
   if (last && input.excludeHeads?.includes(head)) {
     // Identical work in the same Git second yields the same head. Change only the tip's
@@ -719,7 +745,8 @@ export async function combine(input: CombineInput): Promise<Combined> {
           ? await outsideMerge(input.repoDir, tree, parent, last, input.at, committedAt)
           : await commit(input.repoDir, tree, parent, last, input.at, last.credit, committedAt);
     } while (excluded.has(head));
-    last.commit = head;
+    // A copy, since a member may be one `reached` or `tip` still holds.
+    members[members.length - 1] = { ...last, commit: head };
   }
   // Kept until the next combine, so the written commits outlive a cleanup before their push.
   if (!input.probe) await git(input.repoDir, ["update-ref", input.keep ?? HEAD_REF, head]);
@@ -1345,7 +1372,7 @@ export async function changeCredit(
     const gitDir = await git(repoDir, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
     return await creditIn(gitDir, base, head, builtOn, earlier);
   } catch (caught) {
-    console.warn(`[batches] reading who wrote a change: ${gitFailure(caught)}`);
+    console.warn(`[batches] reading who wrote a change: ${failedRead(caught)}`);
     return undefined;
   }
 }
@@ -1491,7 +1518,7 @@ export async function missingCredit(input: {
       if (lost.length) missing.set(member.taskId, lost);
     }
   } catch (caught) {
-    console.warn(`[batches] reading the merged commits' credit: ${gitFailure(caught)}`);
+    console.warn(`[batches] reading the merged commits' credit: ${failedRead(caught)}`);
   }
   return missing;
 }
@@ -1761,7 +1788,7 @@ export async function landedCommits(input: {
     );
     for (const [taskId, sha] of found) landed.set(taskId, sha);
   } catch (caught) {
-    console.warn(`[batches] reading the merged commits: ${gitFailure(caught)}`);
+    console.warn(`[batches] reading the merged commits: ${failedRead(caught)}`);
   }
   return landed;
 }

@@ -240,6 +240,12 @@ export const turnFailedSchema = z.object({
    */
   summaryRefused: z.literal(true).optional(),
   /**
+   * The folder the session runs in, when it was not there as the turn failed
+   * (`missing-folder.md`): the task's words go again once it is back. Set by
+   * the computer that ran the turn; absent on an older side.
+   */
+  folderMissing: z.string().optional(),
+  /**
    * The model refused the conversation (the API's `stop_reason`
    * `refusal`), with the provider's category when it named one. Absent
    * from a backend that reports prose only, and on an older side.
@@ -289,6 +295,8 @@ export const turnFailedSchema = z.object({
   crewmate: z.string().optional(),
   title: z.string().optional(),
 });
+
+export type TurnFailed = z.infer<typeof turnFailedSchema>;
 
 export const fmEventSchema = z.discriminatedUnion("type", [
   z.object({

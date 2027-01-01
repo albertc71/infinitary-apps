@@ -873,6 +873,17 @@ class MessageDraft(val text: TextFieldState, val replacing: MutableState<String?
         puts.intValue++
     }
 
+    /**
+     * What a refused press carried goes in front of what is typed here once its question is gone, unsent and without the
+     * keyboard's focus, which nobody asked for.
+     */
+    fun takeBack(words: String, pictures: List<PhonePhoto>, sets: Boolean) {
+        if (words.isEmpty() && pictures.isEmpty()) return
+        text.setTextAndPlaceCursorAtEnd(listOf(words, text.text.toString()).filter { it.isNotEmpty() }.joinToString("\n\n"))
+        val kept = PhonePictureBudget.kept(pictures + photos, sets) { it.data.size }
+        photos.clear(); photos.addAll(kept)
+    }
+
     /** A quote goes after what is typed, a blank line between them, as the Mac's message box takes Use in my reply. */
     fun quote(words: String) {
         text.setTextAndPlaceCursorAtEnd(PhoneCardLinks.putInReply(text.text.toString(), words))

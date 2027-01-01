@@ -186,6 +186,8 @@ export const thisMacSchema = z.discriminatedUnion("role", [
     linksCopies: z.literal(true).optional(),
     /** A new version made there starts from GitHub's copy, so it may be asked for while both copies changed. */
     versionsKeepGitHub: z.literal(true).optional(),
+    /** The first mate there brings what changed on GitHub into the person's own (`inf:settings:share`, ask `bring`). */
+    bringsShared: z.literal(true).optional(),
     /** The home checks the steps this computer can run over its own SSH. */
     adminSteps: z.literal(true).optional(),
     /**

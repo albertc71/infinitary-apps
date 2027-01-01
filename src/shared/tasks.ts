@@ -1115,7 +1115,25 @@ const taskDetailObject = taskViewSchema.extend({
    * and whether it holds - done or reported - derived at read, never
    * stored. Null when no basis was named.
    */
-  basis: z.object({ ref: z.string(), verified: z.boolean() }).nullable(),
+  basis: z
+    .object({
+      ref: z.string(),
+      verified: z.boolean(),
+      /**
+       * The task the reference names now, for the record's Builds on row
+       * (`recordBuildsOn`), and its newest answered card, when it has one.
+       * Absent when the reference no longer resolves, and from an older home.
+       */
+      task: z
+        .object({
+          id: z.string(),
+          key: z.string(),
+          title: z.string(),
+          cardId: z.string().optional(),
+        })
+        .optional(),
+    })
+    .nullable(),
   /** Firstmate's declared reason for building without a plan, if any. */
   skippedPlanBecause: z.string().nullable(),
   /** The rendered brief the crewmate ran from. */

@@ -21,6 +21,11 @@ A task held on another computer (`docs/helper.md`) receives its everywhere and p
 The owners beside it borrow that one store and never open their own: who may read and write and how much one call carries (`access.ts`), the full-text words (`search.ts`), an entry as both read sides show it (`entries.ts`), kept evidence (`sources.ts`), each write's checks (`writes.ts`), the standing directions (`StandingDirections` in `directions.ts`) and the captain's window (`KnowledgeWindow` in `windowReads.ts`).
 The store has its own schema history and inspects a private snapshot before any writable connection touches it (`readDatabaseSnapshot`, `src/core/storage/db.ts`).
 An unreadable or newer collection stays unchanged; new agent work pauses because its standing directions cannot be read.
+A collection that could not be checked,
+because the snapshot could not be made,
+stays unchanged too,
+says the folder or file and the system's reason,
+and is tried again at its next use with no restart (`KnowledgeUnavailableError`'s `unchecked`).
 Startup carries the remaining active directions before agents start, as described below; otherwise the collection stays lazy.
 The main database's compatibility boundary refuses earlier builds that could still write notes.
 Rows keep entries, revisions, sources, assessments, relations, uses and answered requests; edges and full-text search are projections rebuilt when an entry changes.

@@ -387,6 +387,7 @@
   "phoneRecordAttentionPausedGuidance": "Причина пока не сообщена.",
   "phoneRecordAttentionStartTime": "Записанное время запуска не означает, что работа возобновилась.",
   "phoneRecordAttentionWaitingOn": "Ждёт: {keys}",
+  "phoneRecordBuildsOn": "Опирается на",
   "phoneRecordCardAside": "В стороне",
   "phoneRecordCardClosed": "Закрыта",
   "phoneRecordCardDecision": "Решение",

@@ -179,6 +179,8 @@
   "commandNoticeRepeat": "再起動しても同じ段階で止まりました。このウインドウで一等航海士を起動してみてください。",
   "commandNoticeReport": "この問題を報告",
   "commandNoticeRestart": "再起動",
+  "commandNoticeStartFailedReason": "一等航海士を開始できませんでした。ここで開始して、もう一度お試しください。伝えられた理由: {reason}",
+  "commandNoticeStartFailedRetry": "一等航海士を開始できず、もう一度試しています。このウインドウは開始を待っています。伝えられた理由: {reason}",
   "commandNoticeStartHere": "ここで起動",
   "commandNoticeStarting": "一等航海士はまだ起動中です",
   "commandNoticeStep": "ステップ {index}/{count}\u2003{step}",

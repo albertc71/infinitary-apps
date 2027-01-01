@@ -10,7 +10,13 @@ import { changesOff, changesOffWords, isView } from "../devices/viewWords";
 import type { OpenedItem } from "./CommunityItem";
 import { CommunityNotice, LINE } from "./CommunityLists";
 import { CopyStory, copyLine } from "./CopyStory";
-import { type MinePress, minePage, minePresses, mineStandsLine } from "./communityWords";
+import {
+  bringPress,
+  type MinePress,
+  minePage,
+  minePresses,
+  mineStandsLine,
+} from "./communityWords";
 import { addsWords } from "./listedAddsWords";
 import { ShareSaid, useShare } from "./ShareItem";
 import { ROW_GAP, SECTION_GAP, SectionLabel, SettingRow } from "./settingRows";
@@ -21,7 +27,7 @@ import { useFocusThroughSave } from "./useFocusThroughSave";
 /**
  * Community's Mine (docs/listing-share.md, "Mine"): every runbook and panel
  * the person made, with how each stands in the public list, and Share, Share
- * new version and Take back. A shared one also says which copy changed since
+ * new version, Bring it in and Take back. A shared one also says which copy changed since
  * (CopyStory.tsx), and a listing no item matches asks which it is
  * (UnmatchedRow.tsx). Each press starts the item's share task, whose card asks
  * before anything is public or taken back.
@@ -57,6 +63,7 @@ export function CommunityMine({
   const sharing = useShare();
   const thisMac = useShellStore((s) => s.thisMac);
   const keepsGitHub = !isView(thisMac) || thisMac.versionsKeepGitHub === true;
+  const brings = !isView(thisMac) || thisMac.bringsShared === true;
   const off = isView(thisMac) && changesOff(thisMac) ? changesOffWords(thisMac) : undefined;
   const keepFocus = useFocusThroughSave(sharing.busy);
   const box = useRef<HTMLDivElement>(null);
@@ -120,11 +127,15 @@ export function CommunityMine({
   };
   const row = (item: LinkedItem) => {
     const said = sharing.line(item);
-    const presses = minePresses(item);
+    const bring = brings ? bringPress(item) : undefined;
     const page = minePage(item);
     // Nothing of theirs is new, or a first mate from before versions kept GitHub's changes would undo one.
     const behind =
       item.copy?.stands === "theirs" || (item.copy?.theirs !== undefined && !keepsGitHub);
+    const presses = [
+      ...(bring ? [bring] : []),
+      ...minePresses(item).filter(({ ask }) => ask !== "share" || !(bring || behind)),
+    ];
     return (
       <SettingRow
         key={itemKey(item)}
@@ -157,7 +168,7 @@ export function CommunityMine({
         control={
           presses.length > 0 ? (
             <div style={{ display: "flex", alignItems: "center", gap: ROW_GAP }}>
-              {presses.map((one) => !(behind && one.ask === "share") && button(item, one))}
+              {presses.map((one) => button(item, one))}
               {item.copy?.chosen && item.listing !== undefined && (
                 <Unlink
                   name={item.name}

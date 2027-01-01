@@ -45,6 +45,28 @@ export async function missingWindowsProgram(
   return program;
 }
 
+/**
+ * The program a hook with `args` starts, found on the search path alone as
+ * `searchPathOnly` has a line's: undefined when it is not there. No shell
+ * starts it, so Windows would look in the working copy first unless the
+ * app's own environment says otherwise, and would add only these two
+ * endings. A name with a folder is the file it says.
+ */
+export async function programOnSearchPath(
+  name: string,
+  look: Pick<ProgramLook, "env" | "isFile">,
+): Promise<string | undefined> {
+  if (/[\\/:]/.test(name)) return name;
+  const isFile = look.isFile ?? fileThere;
+  const endings = [...(win32.extname(name) === "" ? [] : [""]), ".com", ".exe"];
+  for (const entry of fullEntries(look.env.PATH))
+    for (const ending of endings) {
+      const path = win32.join(entryFolder(entry), `${name}${ending}`);
+      if (await isFile(path)) return path;
+    }
+  return undefined;
+}
+
 async function fileThere(path: string): Promise<boolean> {
   try {
     return (await stat(path)).isFile();

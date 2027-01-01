@@ -60,7 +60,9 @@ import {
   keepCarried,
   keptPictures,
   type NotePress,
+  pressedBeforeItReopened,
   pressedSettings,
+  repeatsChoice,
   withoutCarried,
 } from "./cardSubmissionValue";
 import { CardWriteAsks } from "./cardWriteAsks";
@@ -99,7 +101,9 @@ export class CardChoiceUnavailableError extends Error {
       | "merge-behind"
       | "merge-redrawn"
       | "nothing-ticked"
-      | "click-only" = "not-ready",
+      | "click-only"
+      | "closed"
+      | "opened-again" = "not-ready",
     behind?: MergeBehind,
   ) {
     super(
@@ -118,7 +122,11 @@ export class CardChoiceUnavailableError extends Error {
                   ? "This choice is not offered on this card. Choose one of its available options."
                   : reason === "task-closed"
                     ? "This choice is not available. Its task is no longer open."
-                    : "This choice is not ready. Wait for the card to return.",
+                    : reason === "closed"
+                      ? m.cardPressedClosed()
+                      : reason === "opened-again"
+                        ? m.cardPressedSinceNew()
+                        : "This choice is not ready. Wait for the card to return.",
     );
   }
 }
@@ -353,7 +361,13 @@ export class CardActions {
     // The version the captain chose from: the stage's, while a revision
     // waits on its author's close-out.
     const card = this.core.cards.shown(cardId);
-    if (!card) return {};
+    if (!card) {
+      const saved = this.core.cards.closingChoice(cardId);
+      if (saved && repeatsChoice(saved, { actionId, source: hand, value, submission })) return {};
+      throw new CardChoiceUnavailableError("closed");
+    }
+    if (pressedBeforeItReopened(card, submission))
+      throw new CardChoiceUnavailableError("opened-again");
     // A reviewer's question is the builder's to answer once its review closed.
     const asked = reviewedTaskOf(card, this.core.options.tasks) ?? card.taskId;
     const associated = asked

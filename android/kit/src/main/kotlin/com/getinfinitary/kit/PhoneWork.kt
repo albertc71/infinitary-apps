@@ -250,6 +250,8 @@ data class PhoneTask(
     val filing: Filing? = null,
     val asks: List<Ask>? = null,
     val skippedPlanBecause: String? = null,
+    /** The task it builds on (`taskDetailSchema.basis`), while the computer finds it; drawn by `PhoneRecord.buildsOn`. */
+    val basis: Basis? = null,
     val browser: Browser? = null,
     val deliverable: String? = null,
     /**
@@ -556,6 +558,11 @@ data class PhoneTask(
 
     data class Intent(val userWords: String)
 
+    data class Basis(val task: Named?) {
+        /** `cardId` is that task's newest card the captain answered; null when it has none. */
+        data class Named(val id: String, val key: String, val title: String, val cardId: String?)
+    }
+
     data class Plan(val items: List<Item>, val at: Double?) {
         data class Item(val label: String, val state: String, val short: String?, val since: Double?)
 
@@ -808,6 +815,12 @@ data class PhoneTask(
                 filing = f.objOr("filing") { val g = PhoneFields.of(it); Filing(g.string("why"), g.string("originKey"), g.stringOr("verdict")) },
                 asks = f.listOr("asks") { val a = PhoneFields.of(it); Ask(a.string("id"), a.double("at"), a.string("text")) },
                 skippedPlanBecause = f.stringOr("skippedPlanBecause"),
+                basis = f.objOr("basis") { given ->
+                    Basis(PhoneFields.of(given).objOr("task") {
+                        val b = PhoneFields.of(it)
+                        Basis.Named(b.string("id"), b.string("key"), b.string("title"), b.stringOr("cardId"))
+                    })
+                },
                 browser = f.objOr("browser") { val b = PhoneFields.of(it); Browser(b.string("state"), b.stringOr("control")) },
                 deliverable = f.stringOr("deliverable"),
                 parts = f.listOr("parts") { read(it, home) },

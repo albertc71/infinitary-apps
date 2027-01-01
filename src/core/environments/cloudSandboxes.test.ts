@@ -21,6 +21,8 @@ import { TaskEnvironments } from "./taskEnvironments";
  */
 
 const KEY = "e2b_invented-key-for-tests";
+/** Mid-month in every time zone: hours reserved near a month's end count partly in the next one. */
+const NOW = new Date("2026-06-10T09:00:00Z");
 
 const on = vi.hoisted(() => ({ platform: "darwin" as NodeJS.Platform }));
 vi.mock("../platform", async (importOriginal) => ({
@@ -78,6 +80,7 @@ const none = {
 };
 
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: NOW });
   stand = await keyedService("e2b", KEY);
   secrets = integrationKeys();
   db = openInMemoryDatabase();
@@ -184,7 +187,6 @@ describe("an account at a cloud provider", () => {
   // The approved row's Running now, and Remove, which "names the tasks and asks": a task whose
   // machine stopped still has its work there, and a closed one has none.
   it("names the open tasks that work there, the running ones first", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
     await cloud.add(e2b);
     spend("e2b", 0.5, "stopped-00000000");
     spend("e2b", 0.5, "closed-00000000");
@@ -300,7 +302,6 @@ describe("a task that no cloud provider can take", () => {
 
   // The same plan's Details row: "boat.dev, $0.04 so far", which is time run and never time set aside.
   it("says what a task's machines have cost and at whose account, and nothing for a task that had none", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
     await cloud.add(e2b);
     expect(cloud.spent("task")).toBeUndefined();
     spend("e2b", 5, "task-00000000");

@@ -133,6 +133,8 @@ export type Standing =
       hold?: BatchHold["reason"];
       /** True when a checks-kind hold was recorded because a change could not be carried. */
       notCarried?: true;
+      /** True when the host merged its batch at a version the app does not know (`BatchHold.mergedUnknown`). */
+      mergedUnknown?: true;
       number?: number;
       url?: string | null;
       /**
@@ -292,6 +294,7 @@ export function standing(
             ...(hold.reason === "checks" && hold.checks.length === 0 && hold.detail
               ? { notCarried: true as const }
               : {}),
+            ...(hold.mergedUnknown ? { mergedUnknown: true as const } : {}),
             ...request,
           }
         : { state: "waiting", place: "batch", ...request };
@@ -458,7 +461,11 @@ export function batchStatus(place: Standing): BatchStatus {
         : place.place === "held"
           ? {
               kind: "paused",
-              words: BATCH_STATUS_WORDS.held(place.hold ?? "checks", place.notCarried),
+              words: BATCH_STATUS_WORDS.held(
+                place.hold ?? "checks",
+                place.notCarried,
+                place.mergedUnknown,
+              ),
               ...link(place.url),
             }
           : { kind: "in-batch", words: BATCH_STATUS_WORDS.batch, ...link(place.url) };

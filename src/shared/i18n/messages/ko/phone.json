@@ -369,6 +369,7 @@
   "phoneRecordAttentionPausedGuidance": "아직 보고된 이유가 없어요.",
   "phoneRecordAttentionStartTime": "기록된 시작 시각이 작업 재개를 보장하지는 않아요.",
   "phoneRecordAttentionWaitingOn": "{keys} 기다리는 중",
+  "phoneRecordBuildsOn": "토대가 된 작업",
   "phoneRecordCardAside": "치워 둠",
   "phoneRecordCardClosed": "닫힘",
   "phoneRecordCardDecision": "결정",

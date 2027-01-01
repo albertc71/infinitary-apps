@@ -68,6 +68,15 @@ export const pressedAway = (presses: readonly Press[]): string[] => [
   ),
 ];
 
+/**
+ * Whether a press may still bring back the card it took off the stage, or, with that card gone
+ * from the home's list, give back what the press carried (`CardSlice.awaitedPresses`).
+ */
+export const pressUnderWay = (s: {
+  presses: readonly Press[];
+  awaitedPresses: readonly unknown[];
+}): boolean => pressedAway(s.presses).length > 0 || s.awaitedPresses.length > 0;
+
 /** Where the captain's message that answered a held reply stands among the thread's. */
 export function answeredBy(
   press: Press,

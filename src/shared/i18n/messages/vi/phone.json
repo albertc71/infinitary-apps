@@ -369,6 +369,7 @@
   "phoneRecordAttentionPausedGuidance": "Chưa có lý do nào được báo cáo.",
   "phoneRecordAttentionStartTime": "Thời gian bắt đầu được ghi nhận không đảm bảo rằng công việc đã tiếp tục.",
   "phoneRecordAttentionWaitingOn": "Đang chờ {keys}",
+  "phoneRecordBuildsOn": "Dựa trên",
   "phoneRecordCardAside": "Đã gác lại",
   "phoneRecordCardClosed": "Đã đóng",
   "phoneRecordCardDecision": "Quyết định",

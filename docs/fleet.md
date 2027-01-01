@@ -55,7 +55,11 @@ and nothing says it is unsigned.
 ## A folder inside a git checkout
 
 A task's working copy is always a whole repository, so a folder below the top of a git checkout is never a project of its own.
-Adding one, in Settings or through the first mate's `adopt`, answers the project already added at the checkout's top, and the setup card's check names that project as already on the list (`RepoRegistry.insideCheckout`, `src/core/workspace/repoRegistry.ts`).
+Adding one,
+in Settings or through the first mate's `adopt`,
+answers the project already added at the checkout's top,
+and the setup card's check names that project as already on the list (`RepoSetup.insideCheckout`,
+`src/core/workspace/repoSetup.ts`).
 With none added there, both refuse it with the words a changed project folder gets, asking for the git project's main folder instead.
 
 ## A folder that is not there
@@ -83,7 +87,11 @@ A copy offers no fresh clone, and the folder's runbooks and panels are not read 
 Settings' Add project shows Folder on <computer> for each computer that runs work, once the first mate's computer lists the `folder-bundle` contract change: a path typed there is checked on that computer, and its reason shows when it cannot be used.
 A window on that computer itself shows its own folder picker in that pill's place, since the folder it picks is that computer's.
 
-`RepoRegistry.setup` (`bringOver`, `src/core/workspace/repoRegistry.ts`, through `FolderArrivals`, `src/core/workspace/folderArrivals.ts`) asks that computer through the computer port (`ComputerFoldersSide`, `src/core/computers/folders.ts`):
+`RepoRegistry.setup` (`RepoSetup.bringOver`,
+`src/core/workspace/repoSetup.ts`,
+through `FolderArrivals`,
+`src/core/workspace/folderArrivals.ts`) asks that computer through the computer port (`ComputerFoldersSide`,
+`src/core/computers/folders.ts`):
 
 1. `look` reads the folder with git's read-only commands:
    its name,
@@ -111,7 +119,7 @@ A step that fails removes the new folder.
 
 A project may hold several repositories, and each task works in one of them (`docs/architecture.md`, rev-11).
 A repository joins a project when it is added, or later by a move ("Moving a repository to another project" below): setup's `project` names the project by its task key, and the repository's tasks take that key.
-`project` and `key` are never both given, and Scratch, the personal workspace and an unknown key are refused in words before anything is cloned, created or linked (`RepoRegistry.joining`).
+`project` and `key` are never both given, and Scratch, the personal workspace and an unknown key are refused in words before anything is cloned, created or linked (`RepoSetup.joining`).
 The first mate passes `project` to `project-setup`; the setup card then asks "Add {repository} to {project}?", shows a Project fact instead of Task key, and its button reads Add repository.
 Settings' Add a repository button adds to a project at once:
 it ends the heading's line of a project of one and follows the last tab of a project of several,
@@ -148,7 +156,7 @@ Combining two projects is moving the repositories of one into the other, never r
 ## Adding a removed project back
 
 Removing a project removes its row and its fleet-root link and deletes no folder, so a project cloned into the projects folder leaves its folder there (`RepoRegistry.unregister`).
-Adding it back links that folder where it is instead of cloning a second copy beside it named with -2 (`RepoRegistry.leftFolder`, `src/core/workspace/repoRegistry.ts`).
+Adding it back links that folder where it is instead of cloning a second copy beside it named with -2 (`RepoSetup.leftFolder`, `src/core/workspace/repoSetup.ts`).
 A clone looks under the name it would take and each numbered name after it, up to the first free one, in the projects folder and in the fleet root, where projects went before another folder was chosen.
 It takes a real folder that no project holds, that is the top of its own git repository, and whose remote is the same project: the same address, or the same owner and name on the same host however the address is spelled, ignoring case where the host does (`sameProject`).
 A folder in a chosen projects folder is taken only while its name is free in the fleet root, where it is linked again.

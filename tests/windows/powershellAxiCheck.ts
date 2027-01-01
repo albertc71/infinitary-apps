@@ -472,6 +472,8 @@ export async function verifyPowerShellTaskCommands(options: {
       check: async () => ({ text: "ok" }),
       version: async () => ({ text: "started" }),
       draft: async () => ({ text: "drafted" }),
+      bring: async () => ({ text: "started" }),
+      bringDraft: async () => ({ text: "drafted" }),
       withdraw: async () => ({ text: "drafted" }),
       status: async () => ({ text: "none" }),
       finish: async () => ({ text: "none" }),

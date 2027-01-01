@@ -1003,7 +1003,9 @@ A 401 signs the row out at once: nothing is sent until a new token for the same 
 A 403 answers Discord's code and words and names the permissions the action needs there; a direct message's says instead that the person shares no server with the bot or turned off direct messages from that server's members, which no permission changes.
 Discord's messages do not name their server, so a message's link takes it from the link the call gave, or from its channel, read once per channel (`GET /channels/<channel>`); a message whose server Discord did not say has no link.
 The row's `about` says a link's shape, `https://discord.com/channels/<server>/<channel>/<message>` with `@me` for direct messages, that a thread's link is its own channel, and that posts show under the bot's name.
-Removing the row forgets the token in Secrets, and Settings says the token works until the person resets it or deletes the application in the Developer Portal.
+Removing the row, or giving it a new token, forgets the earlier token in Secrets,
+and the next start that finds Secrets open does when it could not be done then (`docs/saved-data/sign-in-ending.md`).
+Settings says the token works until the person resets it or deletes the application in the Developer Portal.
 The first mate's `integration-add` with kind `discord` puts up a card whose click opens the setup (`settingsItem` `discord`); it never takes a token.
 A development or end-to-end run may set `INFINITARY_DISCORD_URL`, which the binding reaches in Discord's place, its `/api/v10/` and `/attachments/`; a packaged app ignores it.
 The phone gets nothing new: both phone apps read a row's kind as a string and list only Google's rows of their own, so a Discord row is not shown there.
@@ -1205,6 +1207,10 @@ The access renews when it has less than one request's time left, and once more w
 When a service answers 429, that service waits before its next request, and the others go on, since Google counts each service's daily requests apart (`waits.ts`): as long as Retry-After says; with none, until the next midnight Pacific time when the body names a daily limit (Gmail's `dailyLimitExceeded`, or a Google Cloud quota error whose limit is per day), since Google resets daily limits then; otherwise one minute, doubling on each refusal in a row up to an hour, until the service answers again.
 A request during the wait fails with the wait's words before it leaves, so a rule's look fails with them and tries again at its next look; the sign-in's health stays as it was.
 Removing the row asks Google to revoke the sign-in, as far as Google can be reached, and forgets it here and in Secrets either way; with no access key in memory, one renewal makes one to revoke with.
+A renewal still running is waited for, so no key it brings stays behind.
+What Secrets could not forget, because it was locked or the app closed first, is ended by the next start that finds Secrets open:
+Google is asked again, unless a sign-in of that account with that client stands by then, and the keys go (`EndingKeys`, `docs/saved-data/sign-in-ending.md`).
+The same holds for a key a new sign-in or client replaces, and for one of a sign-in never kept.
 It also starts Delete Google content (`IntegrationsServiceOptions.deleteOutside`),
 since Google's [Workspace API user data and developer policy](https://developers.google.com/workspace/workspace-api-user-data-developer-policy) asks an app to honor a person's request to delete their data,
 and Infinitary takes a removal as one;
@@ -1802,6 +1808,7 @@ and `ownApp.test.ts` closes the app while a sign-in is being revoked, by Sign in
 `mcpIntegration.signInEnding.bounded.test.ts` closes the app at every step a sign-in ends or is tried through,
 before a start that finds Secrets open or locked,
 and holds a renewal as its server is removed.
+`googleEnding.bounded.test.ts` and `discordEnding.bounded.test.ts` do the same for a removed or replaced Google sign-in, Google client and Discord token.
 `src/core/secrets/programBroker.test.ts` starts nothing once the program changed after its use was prepared, still starts after its data file changed, and hides the key in a failed start's words.
 `tests/e2e/integrations-mcp.spec.ts` adds the stand-in by keyboard, reads through an Always allow card, refuses one change with Not now, runs another with Only this time, and changes the read’s state by keyboard; it also opens Edit command from the menu at the end of the row, verifies focus on Runs, and checks that Escape closes the editor and returns focus to the menu button.
 It then adds the stand-in that asks for a sign-in by keyboard, signs in through the stand-in's page, and sees the row open on its tools.

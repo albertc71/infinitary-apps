@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { isCustomApiProvider } from "@shared/customApi";
 import { COMPUTER, HOME } from "@shared/deviceNames";
 import { isProgressTool } from "@shared/events";
-import { said } from "@shared/i18n/said";
+import { englishOf, said } from "@shared/i18n/said";
 import { NO_POLICY } from "@shared/managedPolicy";
 import { offeringKey, parseOfferingKey } from "@shared/modelSlots";
 import type { InterruptEventData } from "@shared/provenance";
@@ -39,6 +39,7 @@ import {
   keepsClient,
 } from "../session/conversationRules";
 import { conversationTurn } from "../session/conversationTurns";
+import { missingFolder } from "../session/missingFolder";
 import { OpenReads } from "../session/openReads";
 import {
   LOCAL_MACHINE_ID,
@@ -149,6 +150,8 @@ export class CrewSessions {
   private readonly carries = new WeakMap<ModelSession, () => void>();
   /** Tasks let go for Use on (`releaseLeftOut`): the wait is said once, if their reopen finds none. */
   readonly leftOutUnsaid = new Set<string>();
+  /** Tasks whose reopen waits for their missing folder, as their timeline says once until one opens. */
+  private readonly folderMissingSaid = new Set<string>();
 
   private readonly handover: CrewHandover;
   private readonly stops: CrewStops;
@@ -895,6 +898,13 @@ export class CrewSessions {
     return resuming;
   }
 
+  private sayFolderMissingOnce(taskId: string, folder: string | undefined): void {
+    if (!folder || this.folderMissingSaid.has(taskId)) return;
+    this.folderMissingSaid.add(taskId);
+    const fact = said("feedProblemFolderMissing", { folder });
+    this.core.options.tasks.note(taskId, englishOf(fact), { news: true, data: { said: fact } });
+  }
+
   private async openResumed(
     taskId: string,
     actor: StayActor,
@@ -1197,7 +1207,10 @@ export class CrewSessions {
       // computer answered that it left nothing new there - passes that model
       // and account over, and routes among the rest with no delivery spent.
       const nothing = machine === LOCAL_MACHINE_ID || caught instanceof NothingOpenedThere;
-      if (rerouted && !superseded() && nothing) {
+      // No other model opens in a folder that is away, so none is passed over for it.
+      const folderMissing =
+        caught instanceof NothingOpenedThere ? caught.folderMissing : missingFolder(cwd);
+      if (rerouted && !superseded() && nothing && !folderMissing) {
         rerouted.passOver();
         return this.openResumed(taskId, actor, move, restart, known);
       }
@@ -1208,6 +1221,7 @@ export class CrewSessions {
         // After a Use on let-go, a computer's Use on refusal is the wait, said once in this home's words.
         if (caught instanceof NothingOpenedThere && caught.leftOut)
           sayLeftOutOnce(this.core, record);
+        this.sayFolderMissingOnce(record.id, folderMissing);
         throw new OpenedNothingError(message, { cause: caught });
       }
       // Any other may have opened there - its computer went before it
@@ -1277,6 +1291,7 @@ export class CrewSessions {
     }
     task.session = session;
     this.leftOutUnsaid.delete(record.id);
+    this.folderMissingSaid.delete(record.id);
     this.core.moves.forgetUseOnWait(record.id);
     // A reopened conversation, not a renewed one, has had turns, and still
     // owes the fold the record says no input told it.

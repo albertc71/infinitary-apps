@@ -3,6 +3,13 @@ import { outside, physical, record } from "./limits-ledger.ts";
 
 /** The part of LIMITS for `src/core`. */
 export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // Chromium keeps the single-instance lock's socket in the temporary folder
+  // on Linux (docs/saved-data/temporary-folder.md).
+  "src/core/storage/temporaryFolder.ts": {
+    LINUX_TEMP_MAX_BYTES: physical(
+      "Linux names a socket in at most 107 bytes and Chromium aborts the app past it, so a longer temporary folder gives way to one inside the data folder, then /tmp",
+    ),
+  },
   // A task browser's guard opens each connection to a local server with one
   // line of a secret, a port and an address, under 100 bytes in all
   // (docs/task-browser.md, "Where a page may go").

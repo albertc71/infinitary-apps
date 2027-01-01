@@ -1863,6 +1863,13 @@ where only `removeTreeSync` (`src/core/removeWhole.ts`) removes it.
 What still refuses is logged and waits for the next start,
 so it never stops the first mate from starting,
 Stop keeping a copy or the quit.
+However many changes it lets go of at once,
+such as after full copies failed for days and one succeeded,
+it cuts them from its list in one step and removes their files one after another off the main thread (`ChangeFiles`,
+`src/core/standby/changeFiles.ts`),
+so the app keeps answering.
+When the last copy is turned off, and at the start after a stop, the folder of kept changes is first renamed out of the way as `going-*` and then removed the same way,
+while the staged copies beside it, which are few, go at once.
 
 ### A full copy
 
@@ -3263,6 +3270,16 @@ A link that expires with nothing paired stops the listener.
 - `tests/e2e/home-move-devices.spec.ts`: your other devices check the computer the first mate moves to: the Ready list names a window that reached it, warns in `--warn` of a computer that runs work whose dials there have no answer, naming the address and why, names one not connected as not checked, and Move now still goes ("The Ready list").
 - `tests/e2e/standby-copy.spec.ts`: the captain names two computers to keep a copy by keys; both read in sync, Ready to take over lists the copy first, one stops while the first mate saves and reads its copy's time, starts again and catches up, the three records compare equal after a quiet moment, neither computer holds a first mate's record outside its copy, a home killed in the middle of saving leaves copies that pass SQLite's integrity check, and once the home starts again both follow it and Stop keeping a copy deletes one computer's copy while the other keeps its own (above, "Keeping a copy on another computer").
 - `src/core/standby/standby.test.ts`: the stream and two keepers over real SQLite and files: a full copy then each change of databases, a file that grows, a new and a removed file; a file that grows again and again after its full copy sending each copy only what it added, and nothing once it is touched with its bytes the same; a copy that was away catching up through logs folded back and begun again with no second full copy; one further behind than a full copy taking a full copy again; and an apply cut short finished at the keeper's start, and a copy unnamed deleted there; starting to keep a copy and a home starting with one named each listing the record and looking it over, and a full copy's size read before one was measured, with the main thread measuring none of the record's files, a look asked for while the record is still being listed sending nothing that did not change, and the next look starting a minute after the last one ended, never while one runs; a database SQLite refuses to hold whole in memory reaching the copy in one full copy, one copied over many turns while the home saves reaching it as of the change its full copy names, and a blob over 2 GiB kept once its last piece arrives; a copy turned off at each order of its full copy, with another computer named or the link cut meanwhile, asked nothing more, its drop asked only once nothing else was on its way, and nothing left there, nor a copy time kept; a computer forgotten meanwhile asked no drop; and a computer whose copy was dropped refusing pieces, packs and full parts until the next hello.
+- `src/core/standby/letGo.bounded.test.ts`:
+  the stream over a real database and files:
+  100,000 file changes and 2,000 database changes that waited while full copies failed go over many turns of the main thread once one succeeds,
+  and kept changes go so when the failing copy is turned off or the stream begins anew;
+  what a stop left on its way out is removed at the next start;
+  and a bounded check that a kept change is there for every copy that still needs it,
+  for every order of saves,
+  two copies going and coming back,
+  each turned off and on,
+  and a stream begun anew.
 - `src/core/standby/keeper.bounded.test.ts`:
   a bounded check on real files that a full copy after one given up holds exactly what was listed last and keeps no blob it does not name,
   for every pair of six small records,

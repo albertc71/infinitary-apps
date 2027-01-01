@@ -249,6 +249,45 @@ export function withKeptFiles(
   return [text, block].filter(Boolean).join("\n\n");
 }
 
+export type TextHandover = { name: string; savedPath: string; deliveredPath: string };
+
+/** A generated spill name survives a move to a different computer's overflow directory. */
+export function rebindTextPointers(text: string, handovers: readonly TextHandover[]): string {
+  if (!handovers.length) return text;
+  const byPath = new Map(handovers.map((file) => [file.savedPath, file.deliveredPath]));
+  const byName = new Map<string, string | null>();
+  for (const file of handovers) {
+    for (const name of [file.name, file.savedPath.split(/[/\\]/).at(-1) ?? ""]) {
+      const previous = byName.get(name);
+      byName.set(
+        name,
+        previous === undefined || previous === file.deliveredPath ? file.deliveredPath : null,
+      );
+    }
+  }
+  const oldSpill = new RegExp(
+    String.raw`^(?:/|[a-zA-Z]:[/\\]|\\\\)(?:[^\r\n]*[/\\])?overflow[/\\](${PASTED_TEXT_TAG}-[0-9a-f]{8}\.txt)$`,
+  );
+  const reconnect = (line: string, label: string, path: string, suffix = "") => {
+    const spill = oldSpill.exec(path)?.[1];
+    const delivered = byPath.get(path) ?? (spill ? byName.get(spill) : undefined);
+    return delivered ? `${label}${delivered}${suffix}` : line;
+  };
+  // Only the labeled legacy form has annotations; parentheses in a bare path can be filename characters.
+  return text
+    .replace(
+      /^(\[truncated \d+ (?:more|earlier) characters; full text: )([^\r\n]+)(\])$/gm,
+      reconnect,
+    )
+    .replace(/^(full text: )([^\r\n]+)$/gm, (line, label: string, path: string) =>
+      reconnect(line, label, path),
+    )
+    .replace(
+      /^(\[attached file: [^\]\r\n]+\](?:[^\r\n]*? |\r?\n)full text: )([^\r\n]+?)( \([^()/\\\r\n]*\))?$/gm,
+      reconnect,
+    );
+}
+
 export function withPastedFiles(
   text: string,
   files: readonly { text: string; name?: string }[] = [],

@@ -45,6 +45,11 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) => path === "src/core/orchestrator/settleService.ts",
     readers: ["src/core/orchestrator/settleOwners.discard.test.ts"],
   },
+  // The filed work's rows, split out of settleCardFacts.ts: their own test asks the crew for them.
+  {
+    owns: (path) => path === "src/core/orchestrator/settleFollowups.ts",
+    readers: ["src/core/orchestrator/settleFollowups.test.ts"],
+  },
   {
     owns: (path) => path === "tests/helpers/vitestGlobalSetup.ts",
     readers: ["tests/electron-builder-tools.test.ts", "tests/ensure-electron-installed.test.ts"],

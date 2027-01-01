@@ -247,6 +247,40 @@ What reads them is `CrewWatch.reconcileIdle` and the crew line's `stalled` fact 
 `device_id` on the execution record (migration 63, moved by migration 97, written only by `TaskService.placement.setDevice`) names the paired computer that runs work holding the task's conversation, and null is this Mac (`docs/helper.md`, "The home's side").
 Such a row has no working copy here, so the boot keeps it active once its conversation was recorded (`sessionFile`) rather than by its `worktreeDir`, never marks its turn interrupted, and reads it as resumable whatever its activity: a turn it was running went on there.
 
+## A folder that is away
+
+A task's folder can be missing while the task is open: a person or another program moved it, or the disk it is on is not there.
+That closes nothing.
+The app never looks before a turn; it reads whether the folder is there once a turn or a reopen failed (`missingFolder`, `src/core/session/missingFolder.ts`).
+When it is not, the words wait unspent and go again by the honest retry (`docs/inbox.md`), the first time after 90 s and at most every 15 min, so the task goes on by itself once the folder is back.
+The timeline names the folder and where it belongs (`feedProblemFolderMissing`): on each turn that fails for it, and once for a conversation that cannot be opened again until one opens.
+A failure its backend typed,
+such as a refusal or a cut-off,
+keeps its own reason,
+and a backend that says only in prose what failed keeps its words,
+since they can be a sign-in's or a provider's;
+its task stays open either way.
+One turn still closes its task: a review whose copy the app could not move to the builder's newer version ends with that refusal, folder or not.
+A computer that runs work reads its own disk and sends the folder with the failure (`src/shared/contract-changes/missing-folder.md`).
+
+What git holds of the copy stays too, or the folder would be no repository once it is back.
+`git worktree prune` forgets every copy whose folder is not at its place, and the app runs it when another task of the project starts or closes, and in git's cleanup after a fetch.
+Each of these locks the open tasks' away copies first,
+as `git worktree lock` does,
+and unlocks them as it ends (`holdingAwayCopies`,
+`src/core/workspace/awayCopies.ts`),
+inside the project's queue of worktree commands.
+So no lock stands while a copy is moved,
+parked or removed,
+which git refuses for a locked one;
+a lock left by a stop inside a prune goes before the next prune,
+move or removal,
+and one a person made stays theirs.
+A copy the app itself takes away or makes anew is let go first, whatever its task's row says (`letGoOf`).
+One still standing after that failed, such as a removal a mounted disk refused, is held again (`guardIfStanding`).
+The home asks its task record which copies are an open task's, and a computer that runs work asks the notes it keeps of its tasks' branches; one that cannot be read is held.
+A prune a person or a crewmate runs by hand is git's own and holds nothing.
+
 ## A folder a merge left behind
 
 After a merge the host brings the project's folder up to date only by fast-forwarding a clean folder on the branch work goes into (`WorkspaceService.refreshManagedCheckout`); any other state is refused with a typed cause (`FolderRefreshCause`, `src/shared/folderRefresh.ts`, which owns its words), such as edits of its own, another branch, no branch, a failed fetch or commits of its own on that branch (INF-549).
@@ -910,7 +944,13 @@ a working copy kept,
 a quiet crewmate,
 a failed install,
 what happened to the task's browser.
-Bookkeeping folds: where the working copy came from, dependencies installed, a working copy removed with its work saved, a closed task's leftover files removed, lint findings at a commit, a refused merge card.
+Bookkeeping folds:
+where the working copy came from,
+dependencies installed,
+a working copy cleared with its work saved,
+a closed task's leftover files removed,
+lint findings at a commit,
+a refused merge card.
 A note written before writers declared is news unless the host wrote it.
 
 A reply the captain typed under a card is recorded as the whole message its crewmate was sent.
@@ -1079,6 +1119,45 @@ saving its work and removing the copy can take minutes on a busy computer.
 A copy on another computer goes the same way (`docs/helper.md`, "Its working copies").
 There a failed save and a copy in use are told: any other removal that fails is tried again the next time that computer is back.
 
+### Only the task's own copy goes
+
+A person can move or remove a task's copy and put a folder of their own at its path, so the path alone never says whose a folder is.
+Every cleanup asks one rule, `folderAtCopy` (`src/core/workspace/ownCopy.ts`), before it saves from, moves or deletes the folder at a task's place:
+a close, a discard, a purge, the start's retries, the removal after a move between computers, the start's pass over folders no record explains, and a joined computer's keep, retire and discard.
+
+- **The mark.**
+  Each copy is marked as its task's when it is made or taken back (`markCopy`): a private ref, `refs/worktree/infinitary/copy-of/<task>`, in the copy's own git data.
+  It follows the copy through a rename and `git worktree move`, no other checkout of the repository lists it, and a copy the pool gives the next task loses the mark of the last.
+- **A folder with no mark** is judged by the note the app keeps of the task's copy, which names the copy's own `.git` (`docs/saved-data/own-copy-note.md`).
+  The folder is the task's when its `.git` is the noted one, and never when it is another, even on the task's own branch.
+  So a copy whose mark went with its project's folder still goes at a discard or a purge.
+- **A copy with neither mark nor note** was made before copies had them.
+  A copy that a computer's own service handed over has a mark and no note.
+  It is the task's while it has the task's own branch checked out in the task's repository; on any other branch, or detached, it is left.
+  In the place of either copy, a person's worktree on the task's own branch still counts as the task's.
+- **A folder that is not the task's** stays exactly as it was.
+  The task closes as with its copy missing: what its branch holds is saved, and the branch goes unless a working copy still has it checked out, as one the person moved does.
+  The record and the feed say "working copy not in its place - the folder there is not marked as this task's,
+  so it was left as it is",
+  and the record then names what the branch held as "saved from the task's branch".
+  Neither says that the folder's edits were saved or offers a discard.
+- **A folder with no `.git`, or one git cannot read,** is not the task's either, unless the note tells it as the task's; a copy that a mounted disk may hide is refused instead.
+  A close then says that the copy was not in its place and offers no discard, since a discard would leave that folder too.
+- **Commits a task's own clone made off its branch** are saved with the branch when another folder stands in the clone's place.
+  Its container stays, since it can hold the only copy of the task's latest work (`AnotherInClonesPlace`).
+  It goes with the task's cleanup once the clone is back in its place.
+  A discard keeps it at the home and lets it go on a computer that runs work.
+  On either computer it also goes at the first start that finds nothing in the clone's place.
+  Until then a computer that runs work keeps the task's data, which names the container, when the home asks to remove it.
+- **A move** to another computer or repository writes that line in place of the one that says the copy was removed.
+  When the task's copy had stayed through an earlier try, the note's data also names the ref that holds its work (`helper/working-copy-in-use.md`).
+- **A folder no record explains** stays with one feed line at each start that says why: it is not marked as a task's own copy, or its project's folder is not where it was.
+  "Its work could not be saved first" is said only of a copy whose save failed.
+- **A purge** names each folder it left in its answer.
+
+A task that works in its project's own folder has no copy, so nothing here removes that folder.
+`ownCopy.bounded.test.ts` checks the rule for every folder it names, at the home and on a computer that runs work.
+
 ## A question a close takes down
 
 A task's cards leave with it, so a close can take down a question nobody answered, such as a card still holding an action the captain asked for.
@@ -1195,7 +1274,33 @@ The window draws its overview from the shared task facts (`TaskFactRows`, `TaskF
    A queued parent, which starts by itself when nothing holds it, and a program say their queue line, `Waiting for its parts since <date>` (`queueWaitOf`, `src/core/tasks/queueWait.ts`).
    A plan the captain saved says that it waits in its status alone, "Saved until you reopen the plan"; what the plan itself waits on still shows here.
 2. On a task closed as done, the Delivered row: each delivery fact the close read, with how it is known (`RecordDelivered`).
-3. The task's place among other tasks as rows of keys: Part of, Waits on, Holds up and Parts, and the outside issue it answers as a link under Issue (`RecordRelations`; `docs/agents-reach.md`, "A reader's offer rows").
+3. The task's place among other tasks:
+   Part of,
+   Builds on,
+   Waits on,
+   Holds up and Parts,
+   and the outside issue it answers as a link under Issue (`RecordRelations`;
+   `docs/agents-reach.md`,
+   "A reader's offer rows").
+   Builds on gives the title of the task this one is grounded in,
+   its `basis`,
+   so an approved plan can be read again from the work built on it,
+   and a plan an earlier version saved as a separate build can be read before Start.
+   Pressing it,
+   or Enter on it,
+   opens the newest card the captain answered there as a past card,
+   by a choice,
+   words that settled it or Done on a saved answer,
+   never one they only read (`CardService.answeredCardOf`),
+   or that task's record when it has none,
+   and Hide or Esc returns to this record (`openBuildsOn`,
+   `src/renderer/src/plugins/point/openTask.ts`).
+   The past card opens only in the window whose row was pressed.
+   The record's own read carries that task and its card (`TaskDetail.basis.task`),
+   found again at each read;
+   the row leaves out a basis that is also the parent or that no longer resolves (`recordBuildsOn`,
+   `src/shared/recordBuildsOn.ts`,
+   which the phone kits replay).
    Parts is a fold, open at first, its summary the count of closed parts and a bar of them by status; open, it lists every part in filing order, each with its status mark, title, key and status word, and pressing a part opens its record (`RecordParts`, `TaskDetail.parts`, INF-6805).
    Past eight parts with some closed, the closed rows fold behind one line counting them.
    A part row has no Start or Show the card: the captain opens the part and acts there.
@@ -1275,9 +1380,11 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   WI-12) whose runnable ways ride the settle wake as a fenced JSON block the first mate carries as effect buttons (`proceed_with_open` lets a settle bypass the children-open gate,
   keeping children planned);
   every closed status stamps `closed_at` in `patch`,
-  a done/dropped close ALWAYS retires the worktree and branch (captain,
+  a done/dropped close ALWAYS retires the task's own worktree and branch (captain,
   2026-09-22:
-  "cleaned up period. no exceptions") - whatever never landed (uncommitted edits,
+  "cleaned up period. no exceptions";
+  a folder in its place that is not the task's stays,
+  "Only the task's own copy goes") - whatever never landed (uncommitted edits,
   tracked and untracked but not ignored,
   plus branch commits) is first saved as ONE commit on the hidden ref `refs/infinitary/kept/<task-id>` (`WorkspaceService.retireTaskWorktree`;
   outside refs/heads,
@@ -1297,7 +1404,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   and a working copy there whose task this Mac no longer records goes by the same rule,
   its work saved here first (`docs/helper.md`,
   "Leftovers");
-  boot hygiene applies the same rule to closed rows still holding a tree and to directories under `userData/worktrees` no record explains;
+  boot hygiene applies the same rule to closed rows still holding a tree and to directories under `userData/worktrees` no record explains that are a task's own copy;
   the first mate's own discard of unlanded work is refused without `confirm` (its ways:
   discard anyway,
   or land/merge instead only on work that has a merge,

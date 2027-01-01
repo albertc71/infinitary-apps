@@ -243,6 +243,14 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public let filing: Filing?
     public let asks: [Ask]?
     public let skippedPlanBecause: String?
+    /// The task it builds on (`taskDetailSchema.basis`), named only while the computer finds it; the record draws it by
+    /// `PhoneRecord.buildsOn`.
+    public let basis: Basis?
+    public struct Basis: Decodable, Sendable {
+        public let task: Named?
+        /// `cardId` is that task's newest card the captain answered; absent when it has none.
+        public struct Named: Decodable, Sendable { public let id: String; public let key: String; public let title: String; public let cardId: String? }
+    }
     public let browser: Browser?
     public let deliverable: String?
     /// Its parts, each as its Tasks row reads it, in the order they were filed (`taskDetailSchema.parts`); absent on a

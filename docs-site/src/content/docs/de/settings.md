@@ -201,6 +201,8 @@ Community hat vier Tabs und öffnet sich auf dem zuletzt genutzten, bis du das F
   **Teilen**, **Neue Version teilen** und **Zurücknehmen** setzen jeweils ein Crewmitglied an, und nichts wird öffentlich oder zurückgenommen, bevor du die Schaltfläche auf dessen Karte drückst.
   Wenn ein Crewmitglied eine Änderung an etwas abschließt, das du geteilt hast, hat die Karte, die dir davon berichtet, auch **Neue Version teilen**; ihr **Verstanden** funktioniert wie bisher.
   Eine neue Version geht von der Kopie auf GitHub aus, wie sie jetzt ist, und ergänzt, was sich in deiner geändert hat, sodass sie dort niemandes Änderung rückgängig macht; ihre Karte sagt in Worten, was sich geändert hat, was sie von GitHub behält und was sie weglässt.
+  **Übernehmen** ergänzt deine eigene Kopie um das, was sich auf GitHub geändert hat, und **Zusammenführen** tut das, wenn sich beide Kopien geändert haben.
+  Die Karte eines Crewmitglieds sagt in Worten, was diese Änderungen tun und ob sie mehr lesen oder ändern als vorher, und deine Kopie bleibt, wie sie ist, bis du dort wählst, sie zu übernehmen oder sie zu übernehmen und das Ergebnis als neue Version zu teilen.
 - **GitHub, Discord und X** enthält die Orte, an denen sich Menschen treffen, die Infinitary nutzen.
 
 Jede Schaltfläche auf diesem letzten Tab öffnet eine Seite in deinem Browser.

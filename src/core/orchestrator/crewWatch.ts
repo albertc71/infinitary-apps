@@ -25,6 +25,7 @@ import {
 import type { TaskRecord } from "../storage/taskRecords";
 import { carryOnWords } from "../tasks/recordActivity";
 import { TaskService } from "../tasks/taskService";
+import { whyUnread } from "../workspace/ownCopy";
 import type { WorktreeRetirement } from "../workspace/workspaceService";
 import { recordLocalTip, recordUnpushed } from "./checkedOutHead";
 import { CheckWatcher } from "./checkWatch";
@@ -302,9 +303,10 @@ export class CrewWatch {
    * between creating a tree and recording it - retires like a closed
    * task's: work saved on the kept ref named for the directory, then
    * removed. A tree a live or dispatching row might own is never touched,
-   * and neither is one whose work cannot be saved or that a program is using.
-   * Answers the names of both; one its mounts keep has no record to say so
-   * on, so it is said here.
+   * and neither is one whose work cannot be saved or that a program is using,
+   * nor a folder that is not the copy of the task it is named for, which the
+   * feed names. Answers the names of the first two; one its mounts keep has
+   * no record to say so on, so it is said here.
    */
   private async retireOrphanWorktrees(): Promise<{ kept: string[]; inUse: string[] }> {
     const explained = (name: string): boolean => {
@@ -325,6 +327,11 @@ export class CrewWatch {
     const inUse: string[] = [];
     const staysMounted = (refusal: FolderHoldsMount): void =>
       this.core.options.broadcastEvent({ type: "firstmate_note", ...saidLine(refusal.said) });
+    const stands = (why: "recordFolderNotTaskCopy" | "recordFolderProjectMoved", folder: string) =>
+      this.core.options.broadcastEvent({
+        type: "firstmate_note",
+        ...saidLine(said(why, { folder })),
+      });
     for (const name of this.core.options.workspace.listWorktreeDirs()) {
       if (explained(name)) continue;
       const workspace = await this.core.options.workspace.workspaceAt(name);
@@ -339,7 +346,10 @@ export class CrewWatch {
           continue;
         }
         console.warn(`[workspace] kept ${name}: not a working copy of its own`);
-        kept.push(name);
+        const folder = resolvePath(this.core.options.paths.worktreesDir, name);
+        const why = await whyUnread(folder);
+        if (why === "unread") kept.push(name);
+        else stands(why, folder);
         continue;
       }
       const retired = await this.core.options.workspace.retireTaskWorktree(workspace).catch(
@@ -351,7 +361,8 @@ export class CrewWatch {
       if (retired.outcome === "kept" && retired.mounts)
         staysMounted(new FolderHoldsMount(retired.mounts, workspace.cwd));
       else if (retired.outcome === "kept") (retired.inUse ? inUse : kept).push(name);
-      else if (retired.kept) {
+      else if (retired.left) stands("recordFolderNotTaskCopy", workspace.cwd);
+      if (retired.outcome === "removed" && retired.kept) {
         console.info(`[workspace] removed ${name}; its work is saved at ${retired.kept.ref}`);
       }
     }

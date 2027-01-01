@@ -233,6 +233,7 @@ jobs:
         env:
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
       - uses: ./.github/actions/linux-desktop
+      - uses: ./.github/actions/window-recorder
       - uses: ./.github/actions/demo-encoder
       # The journey's time is the crewmate's, not the image's download.
       - name: Download the container's image

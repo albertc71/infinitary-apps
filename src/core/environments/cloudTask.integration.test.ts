@@ -122,7 +122,8 @@ afterEach(async () => {
  * The stand-in's container runtime, whose machines are folders here
  * (`apartExec`). The driver's words come through the stream and not on the
  * command line, so they are turned as they are read. A machine has a loopback
- * of its own, so the app's `port` is `inside` there.
+ * of its own, so the app's `port` is `inside` there, in an address or as a
+ * whole word alone: a commit's name can hold the same digits.
  */
 function machinesHere(port: string, inside: string): string {
   const outside = join(root, "tasks");
@@ -130,7 +131,12 @@ function machinesHere(port: string, inside: string): string {
   apartExec(exec, outside);
   const runtime = join(root, "runtime");
   // The bracket keeps apartExec from turning this name too.
-  const read = `base64 -d | sed 's#${outside.slice(0, -1)}[s]#${outside}#g; s#:${port}/#:${inside}/#g; s#'${port}'#'${inside}'#g')`;
+  const turned = [
+    `s#${outside.slice(0, -1)}[s]#${outside}#g`,
+    `s#:${port}/#:${inside}/#g`,
+    `s#${quoted(port)}#${quoted(inside)}#g`,
+  ].join("; ");
+  const read = `base64 -d | sed ${quoted(turned)})`;
   const lines = [
     "#!/bin/sh",
     '[ "$1" = exec ] || exit 0',

@@ -38,7 +38,12 @@ import {
   type FileCheck,
   retireCopy,
 } from "../computers/copies";
-import { type ClosedCopy, retireClosedCopy, type StayingCopy } from "../computers/copyClose";
+import {
+  type ClosedCopy,
+  notInPlace,
+  retireClosedCopy,
+  type StayingCopy,
+} from "../computers/copyClose";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { ComputerBehindError, contractChange, listsChange } from "../connection/contractChanges";
 import { runtimeRefusal } from "../environments/runtimeFacts";
@@ -53,6 +58,7 @@ import { changingCopy, copyReading, knownCopyReading } from "../workspace/copyRe
 import { ForgeAuthRequiredError, OrganizationBlocksError } from "../workspace/forgeAuth";
 import { git } from "../workspace/git";
 import { arrivingBranchTaken, type LandingCheck } from "../workspace/landingRehearsal";
+import type { MovedCopyEnd } from "../workspace/ownCopy";
 import type { ApprovedVersion } from "../workspace/stackedBase";
 import {
   defaultTaskBranch,
@@ -213,6 +219,8 @@ export class PlacedCopies {
   private readonly saidLeftover = new Set<string>();
   /** Working copies the feed said a program there is using, by computer and task: said once. */
   private readonly saidInUse = new Set<string>();
+  /** Folders there the feed said are not their task's copy, by computer and task: said once. */
+  private readonly saidNotInPlace = new Set<string>();
   /** Closed tasks whose kept copy a contact listed: listed once while this Mac runs, as its own are at boot. */
   private readonly listedKept = new Set<string>();
 
@@ -909,26 +917,29 @@ export class PlacedCopies {
       },
       retire: async (taskId, kept) => {
         let mounts: UnremovedMounts | undefined;
+        let left: true | undefined;
         try {
-          mounts = await this.retireThere(deviceId, {
+          ({ mounts, left } = await this.retireThere(deviceId, {
             orderId: `retire:${taskId}`,
             task: taskId,
             kept,
             sayMounts: true,
-          });
+          }));
         } catch (caught) {
           // A link that went proves nothing about the copy: the next contact tries again.
           if (caught instanceof DeviceOutOfReachError || caught instanceof CopyInUse) throw caught;
           throw new CopyKeptThere(messageOf(caught));
         }
         if (mounts) throw new CopyKeptThere(englishOf(mountsSaid(mounts)), mounts);
+        return left && "folder-left";
       },
       checkFiles: (taskId, files) => this.checkFiles(deviceId, taskId, files),
       discard: async (taskId) => {
         this.refuseDiscard(deviceId);
-        await this.ask(deviceId, "inf:working-copy:retire", [
+        const answer = await this.ask(deviceId, "inf:working-copy:retire", [
           { orderId: `discard:${taskId}`, task: taskId, kept: null, discard: true },
         ]);
+        return "left" in answer && answer.left ? "folder-left" : undefined;
       },
     };
   }
@@ -1266,7 +1277,7 @@ export class PlacedCopies {
   }
 
   /** Removes what a move left on the computer it left (`PlacedMoves.retireMoved`). */
-  retireMoved(deviceId: string, taskId: string, stay: number): Promise<string | undefined> {
+  retireMoved(deviceId: string, taskId: string, stay: number): Promise<MovedCopyEnd> {
     return this.moves.retireMoved(deviceId, taskId, stay);
   }
 
@@ -1498,6 +1509,16 @@ export class PlacedCopies {
     if (retired.outcome === "kept") throw new Error(retired.reason);
     if (retired.outcome === "removed" && retired.kept)
       this.options.log(`${taskId}'s leftover work there is saved here at ${keptRefFor(taskId)}`);
+    // The feed says it, since a leftover copy may have no task record here to note it on.
+    const place = `${deviceId}:${taskId}`;
+    if (retired.left && !this.saidNotInPlace.has(place)) {
+      this.saidNotInPlace.add(place);
+      this.options.broadcastEvent({
+        type: "firstmate_note",
+        ...saidLine(notInPlace({ name: this.options.deviceName(deviceId) })),
+        taskId,
+      });
+    }
     const placement = this.options.tasks.get(taskId)?.placement;
     if (placement)
       this.options.tasks.placement.releasePlacement(taskId, placement.snapshot.orderId, "ended");
@@ -1575,18 +1596,19 @@ export class PlacedCopies {
   /**
    * Has the working copy deleted there; throws `CopyInUse` while a program
    * there is using it, and answers its mounts when they keep it and
-   * `sayMounts` asked.
+   * `sayMounts` asked, and `left` when the folder there was not the task's
+   * copy.
    */
   private async retireThere(
     deviceId: string,
     order: { orderId: string; task: string; kept: string | null; sayMounts?: true },
-  ): Promise<UnremovedMounts | undefined> {
+  ): Promise<{ mounts?: UnremovedMounts; left?: true }> {
     const asks = listsChange(this.options.devices.version(deviceId)?.changes, WORKING_COPY_IN_USE);
     const answer = await this.ask(deviceId, "inf:working-copy:retire", [
       { ...order, ...(asks ? { tellInUse: true as const } : {}) },
     ]);
     if ("refused" in answer) throw new CopyInUse(answer.reason);
-    return answer.mounts;
+    return answer;
   }
 
   /** Says once while this Mac runs that programs there are using these copies, which stay whole. */

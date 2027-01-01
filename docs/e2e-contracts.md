@@ -114,6 +114,11 @@ This guard catches accidental observer writes directly, rather than waiting for 
 ## Named save points in forge and personal fixtures
 
 The GitHub stand-in (`tests/e2e/githubStub.ts`) is a coherent external system, checked through the app's own forge by `tests/githubStub.test.ts`.
+Its sign-ins (`githubStubSignIn.ts`),
+runs,
+checks and commit statuses (`githubStubRuns.ts`),
+issues and comments (`githubStubIssues.ts`) and the project's git repository (`githubStubRepo.ts`) live beside it,
+and a spec imports them all from `githubStub.ts`.
 A change carries the title and body it was opened with (`open_change`) or served with (`servePull` names both); the stand-in never makes one up.
 Its head is the task branch's own commit, read live through `headOf`, so a later push moves it.
 A merge is GitHub's squash at the head the app asks for, recorded with its title and message (`merges()`), and refused with 409 when the head moved on since (`onMergeRequest` lands such a push), or with 405 for a head `conflicts` names as in conflict with newer work.

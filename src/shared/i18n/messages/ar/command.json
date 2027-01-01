@@ -179,6 +179,8 @@
   "commandNoticeRepeat": "توقفت إعادة التشغيل عند الخطوة نفسها. جرّب تشغيل نائب القبطان هنا في هذه النافذة.",
   "commandNoticeReport": "الإبلاغ عن هذه المشكلة",
   "commandNoticeRestart": "إعادة التشغيل",
+  "commandNoticeStartFailedReason": "تعذّر بدء نائب القبطان. ابدأه هنا لتحاول مرة أخرى. السبب الذي ذكره: {reason}",
+  "commandNoticeStartFailedRetry": "تعذّر بدء نائب القبطان وهو يحاول مرة أخرى. هذه النافذة تنتظره. السبب الذي ذكره: {reason}",
   "commandNoticeStartHere": "تشغيل هنا",
   "commandNoticeStarting": "لا يزال نائب القبطان يبدأ العمل",
   "commandNoticeStep": "الخطوة {index} من {count}\u2003{step}",
