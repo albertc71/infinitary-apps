@@ -9,6 +9,7 @@ import {
 } from "@shared/secretRecovery";
 import {
   decisionWords,
+  entrySaved,
   SECRET_COPY_WORDS,
   SECRET_ROW_ITEM,
   SECRETS_AREAS,
@@ -1411,15 +1412,7 @@ function SecureEntry({
     setError(null);
     try {
       const next = await window.infinitary.secrets.entry(input);
-      const saved = next.entries.find((row) => row.ref === next.saved?.ref);
-      if (
-        saved?.version === input.expectedVersion + 1 &&
-        next.saved?.version === saved.version &&
-        (!input.ref || saved.ref === input.ref) &&
-        // Setting Always allowed after the write says how that went instead of Saved.
-        (next.message === SECRETS_WORDS.saved || input.alwaysAllowed)
-      )
-        onSaved(next);
+      if (entrySaved(input, next)) onSaved(next);
       else setError(next.message ?? SECRETS_WORDS.unavailable);
     } catch {
       setError(SECRETS_WORDS.unavailable);

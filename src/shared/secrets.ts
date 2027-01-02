@@ -773,6 +773,18 @@ export type SecretDecisionInput = z.infer<typeof secretDecisionInputSchema>;
 export type SecretDecision = z.infer<typeof secretDecisionSchema>;
 
 /**
+ * Whether the home's answer to a save says it wrote this entry. The status line
+ * (`message`) cannot say: a connection that took the new value changes its
+ * words, and a card answered meanwhile clears them.
+ */
+export function entrySaved(
+  input: SecretEntryInput,
+  { saved }: Pick<SecretsView, "saved">,
+): boolean {
+  return saved?.version === input.expectedVersion + 1 && (!input.ref || saved.ref === input.ref);
+}
+
+/**
  * How long a value Copy value put on the clipboard stays there before
  * Infinitary clears it: the captain's choice of 90 seconds on the plan.
  */
