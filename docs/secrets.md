@@ -469,7 +469,10 @@ A hidden entry's row (the view's `kept`, "App sign-ins") instead says Infinitary
 A server's key (the view's `kept` with `forProgram`, "Programs that keep running") says Infinitary keeps it for a server added in Integrations and gives it to the server each time it starts, without asking, and offers Copy value and Manage in Integrations with no saved decisions; the controller refuses Replace and Forget on it too.
 Secure entry asks for a name, the masked value and an optional place, never a reference: the controller makes one from the name when saving.
 Both places that take a value, secure entry and an ask's fields, draw it in `SecretField` (`src/renderer/src/design/core/SecretField.tsx`): a password input that holds the value itself, so a pasted key or certificate keeps its line breaks, which a plain password input drops, while the value stays as hidden from accessibility as any password field.
-The form takes a save as good by the controller's `saved` receipt alone (`entrySaved` in `src/shared/secrets.ts`), never by the status line's words or the listed rows, which other Secrets actions change before the answer arrives; replacements keep their existing reference and exact-record checks.
+The form takes a save as good by the controller's `saved` receipt alone (`entrySaved` in `src/shared/secrets.ts`),
+never by the status line's words or the listed rows,
+which other Secrets actions change before the answer arrives;
+replacements keep their existing reference and exact-record checks.
 The Access, history & recovery footer opens a page with Saved decisions and Approving devices under Access, and Use history and Backup and restore under History and recovery.
 Back returns to the footer or Recovery options without clearing the search.
 The main page ends with Signed-in sites in every storage state (`docs/task-browser.md`, "Signed-in sites"): they keep their own storage, outside the protected owner, and the section says so (the consumer register's Remembered websites row).
