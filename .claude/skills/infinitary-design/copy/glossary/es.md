@@ -16,6 +16,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | a panel by <name> | un panel de <nombre> | |
 | A phone (the item under Devices) | Un teléfono |  |
 | a stronger model | un modelo más potente | "Pasó a un modelo más potente". |
+| Abandon (a plan card's button) | Abandonar | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | Acerca de | Under This phone; holds the app's version and the privacy policy. |
 | account | cuenta | |
 | add | agregar | Chosen over "añadir" for consistency with "computadora". |
@@ -34,6 +35,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Appearance | Apariencia | |
 | approval mode (`allowedApprovalModes`) | modo de aprobación | One of the Crew actions modes an organization's policy allows. |
 | approval screen (a provider's, before its model is turned on) | pantalla de aprobación | |
+| Approve and build / Save and defer (a plan card's buttons) | Aprobar y construir / Guardar y posponer | |
 | Approves secret uses (switch) | Aprueba usos de secretos | The computer's Settings → Devices should show the same words. |
 | Ask first | Preguntar antes | a Crew actions mode |
 | Asks you (the other choice of that setting) | «Te pregunta» | |
@@ -53,7 +55,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | builder (the crewmate whose change a review reads) | quien construyó el cambio | The crewmate whose change a review reads; "el proveedor de quien construyó el cambio". |
 | built in place, builds in place | construido en el lugar, construye en el lugar | Delivery with no working copy and no pull request. |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | marca de caché | |
-| Calendar, Drive, Docs, Sheets (Google's products) | Calendar, Drive, Documentos, Hojas de cálculo | Google's own Spanish names; Gmail stays Gmail. |
+| Calendar, Drive, Docs, Sheets (Google's products) | Calendar, Drive, Documentos, Hojas de cálculo | Google's own Spanish names; Gmail and Google Chat stay as they are. |
 | call (a voice call with the first mate) | llamada | Feminine; the same word as an integration's call, told apart by context ("llamada de prueba", "colgar"). |
 | call (one request an integration action sends) | llamada | "{place} detuvo la llamada". |
 | camera (a computer's own, which a card may ask for) | cámara | Feminine. |
@@ -133,6 +135,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Graphics chip | chip gráfico | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | directiva de grupo | Windows' own Spanish word. |
 | guest (an anonymous viewer of a shared card) | invitado | "Invitado 3"; masculine default. |
+| guidance (a direction you have not confirmed) | orientación | "como orientación"; approves nothing. |
 | guidance (words held for a crewmate) | orientación |  |
 | hand-over folder | carpeta de entrega |  |
 | harness (the program the crew runs in, which enforces its rules) | entorno de ejecución | "Infinitary es su propio entorno de ejecución". |

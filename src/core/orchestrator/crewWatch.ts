@@ -3,6 +3,7 @@ import { formatDurationShort } from "@shared/durationWords";
 import type { FmEvent } from "@shared/events";
 import { reportSummary } from "@shared/feed";
 import { englishOf, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
+import { failureSaid } from "@shared/i18n/saidError";
 import { cutText } from "@shared/textCut";
 import { interruptedJobNote } from "../bootRecovery";
 import { OrderTooLongError } from "../connection/orderFrame";
@@ -25,6 +26,7 @@ import {
 import type { TaskRecord } from "../storage/taskRecords";
 import { carryOnWords } from "../tasks/recordActivity";
 import { TaskService } from "../tasks/taskService";
+import { atOnce } from "../turnParts";
 import { whyUnread } from "../workspace/ownCopy";
 import type { WorktreeRetirement } from "../workspace/workspaceService";
 import { recordLocalTip, recordUnpushed } from "./checkedOutHead";
@@ -35,6 +37,7 @@ import { IDLE_CLIENT_LOOK_MS } from "./crewSessions";
 import { JOB_BOUND_MS } from "./idleLadder";
 import { retireLeftoverBranches } from "./leftoverBranches";
 import { MainCheckWatcher } from "./mainCheckWake";
+import { folderGone } from "./missingFolder";
 import { NamedTaskWakes } from "./namedTaskWakes";
 import { refusedKind } from "./promptContext";
 import { sendQuietLooks } from "./quietLook";
@@ -531,8 +534,12 @@ export class CrewWatch {
       this.core.options.tasks.onChange(({ taskIds, republish }) => {
         if (!republish && taskIds.length > 0) this.lookAtNamedTasks(taskIds);
       }),
+      // First, so every pass after it reads what this one saved.
+      ticker.register("unsaved-writes", WATCHDOG_TICK_MS, () => this.core.unsaved.pass()),
       ticker.register("quiet-turns", WATCHDOG_TICK_MS, (now) => this.checkQuietTasks(now)),
-      ticker.register("idle-ladder", WATCHDOG_TICK_MS, (now) => this.reconcileIdle(now)),
+      ticker.registerParts("idle-ladder", WATCHDOG_TICK_MS, (now) =>
+        this.core.ladder.reconcileIdle(() => now),
+      ),
       ticker.register("firstmate-quiet", WATCHDOG_TICK_MS, (now) =>
         this.core.hooks().checkQuiet?.(now),
       ),
@@ -668,6 +675,8 @@ export class CrewWatch {
 
   async sweepTaskLane(taskId: string, now: number): Promise<void> {
     if (this.core.options.inbox.isServiceRecipient(taskId)) return;
+    // Its next turn begins once what the last one or its close left is written.
+    if (this.core.unsaved.waits(taskId)) return;
     // A steer's copies a quit cut off cross again before its lane is read, once its computer is back.
     this.core.steer.resumeOwed(taskId);
     const spent = this.core.options.inbox.spent(taskId, INBOX_ATTEMPT_MAX);
@@ -776,6 +785,13 @@ export class CrewWatch {
       this.orphanTaskGuidance(taskId, record, saidPart("recordNoteCrewWhySubscriptionGone"));
       return;
     }
+    // Its folder is gone from this computer: no try can open its conversation,
+    // so the guidance is kept on its timeline, not retried.
+    if (folderGone(record, this.core.options.tasks)) {
+      this.core.restarts.recordRestartOutcome(taskId, "stopped", saidPart("restartWhyFolderGone"));
+      this.orphanTaskGuidance(taskId, record, saidPart("restartWhyFolderGone"));
+      return;
+    }
     // A task a previous process left idle or interrupted: resume and
     // deliver - this is what makes a quit-with-recorded-guidance heal at
     // the next boot instead of losing the message. A held lane waits for
@@ -817,12 +833,10 @@ export class CrewWatch {
         this.core.restarts.recordRestartOutcome(taskId, "waiting", caught.message);
         return;
       }
-      this.core.restarts.recordRestartOutcome(
-        taskId,
-        "stopped",
-        caught instanceof Error ? caught.message : String(caught),
+      this.core.unsaved.attempt(taskId, "open-failure", () =>
+        this.core.restarts.recordRestartOutcome(taskId, "stopped", failureSaid(caught)),
       );
-      this.core.options.inbox.release(ids);
+      this.core.unsaved.attempt(taskId, "lane-rows", () => this.core.options.inbox.release(ids));
     }
   }
 
@@ -966,6 +980,9 @@ export class CrewWatch {
   checkQuietTasks(now: number): void {
     for (const task of this.core.tasks.values()) {
       if (!task.turn.busy) continue;
+      // A finished turn or a close that waits to be saved is not quiet: the pass ends it.
+      const { unsaved } = this.core;
+      if (unsaved.waits(task.id, "end") || unsaved.waits(task.id, "close")) continue;
       // A turn on a computer out of reach goes on there, unseen here: not stuck.
       if (this.core.facts.outOfReach(task.id)) continue;
       // Quiet this long, the live session is asked whether the turn still
@@ -1295,12 +1312,13 @@ export class CrewWatch {
 
   /** The idle reconciler over every live idle record (docs/report-sort.md; idleLadder.ts). */
   reconcileIdle(now: number): void {
-    this.core.ladder.reconcileIdle(now);
+    atOnce(this.core.ladder.reconcileIdle(() => now));
   }
 
   /** The start's sweep: the same pass, a page of tasks per turn of the main thread. */
-  reconcileIdleInTurns(now: () => number, nextTurn: () => Promise<void>): Promise<void> {
-    return this.core.ladder.reconcileIdleInTurns(now, nextTurn);
+  async reconcileIdleInTurns(now: () => number, nextTurn: () => Promise<void>): Promise<void> {
+    const parts = this.core.ladder.reconcileIdle(now);
+    while (!parts.next().done) await nextTurn();
   }
 
   /**
@@ -1415,6 +1433,11 @@ export class CrewWatch {
    */
   afterTurnReadOwed(record: TaskRecord): boolean {
     return this.checkWatch?.afterTurnReadOwed(record) === true;
+  }
+
+  /** Whether the check watch reads the task's pushed change (`CheckWatcher.readsPushed`). */
+  readsPushed(record: TaskRecord): boolean {
+    return this.checkWatch?.readsPushed(record) === true;
   }
 
   /**

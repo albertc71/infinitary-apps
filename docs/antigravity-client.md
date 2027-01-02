@@ -189,7 +189,13 @@ no copy or move carries it (`docs/devices.md`,
 Removing the account sends the program nothing and leaves its sign-in as it is.
 Pausing and resuming the account makes it active again (`pinOneActiveOnPause`), since there is no other to choose.
 Switching the program to another Google account waits until no Antigravity work runs: a running program refreshes its sign-in about hourly and can write the earlier account back (agy #1692), and the docs site says to stop that work first.
-On a Mac the system keyring is the login keychain, which several programs sharing one sign-in can race on (agy #1959, #2380); that risk is known and not handled here.
+On a Mac the system keyring is the login keychain, which several programs sharing one sign-in can race on (agy #1959, #2380), and any run can renew the sign-in's one-hour token.
+The app keeps one pair of its own runs apart,
+the pair it starts with nobody there:
+the schedule's allowance read and the offer check never run at the same time,
+whichever starts first (`AntigravityHome.apartFromOfferChecks`,
+#1789).
+The other runs can still meet, and that race is not handled here.
 
 A saved setup from a version with several accounts or folder sign-ins moves once, at start, before any allowance read or offer check (`settleAntigravityAccounts`, `src/core/antigravity/oneAccount.ts`, begun in `AntigravityHome.connect`).
 It keeps one account: the active one, else one already on the program's sign-in, else the oldest enabled one, else the oldest (`antigravityKeeper`).
@@ -250,7 +256,19 @@ A session it opened that offers a model the app runs hands those models to `Anti
 Any other answer (the protocol's sign-in error, the time limit, an exit, a malformed answer, or only Orchestrator models offered) keeps the offers and the tier in hand and logs once until its reason changes.
 The check never runs `agy acp --login`, `agy -p /usage` or `agy models`, opens no browser, reads no saved sign-in and records no cut-off: sessions and the person's press stay the only judges of the sign-in.
 It leaves a paused account and one with a `signed_out` cut-off alone, does nothing on a computer without the program or while the program's own sign-in runs, and checks one account at a time; a trigger while a pass runs joins that pass.
-The row's Check for new models (`AntigravityHome.checkAccount`, `docs/model-lists.md`, "Checking one account now") runs the same check for that one account now, whatever its age, after any pass already running, and answers how it ended for the row: checked, signed out (the protocol's sign-in error, or a `signed_out` cut-off), too slow, the program missing, busy while the sign-in runs, or failed.
+The row's Check for new models (`AntigravityHome.checkAccount`,
+`docs/model-lists.md`,
+"Checking one account now") runs the same check for that one account now,
+whatever its age,
+after any pass already running and any scheduled allowance read in progress,
+and answers how it ended for the row:
+checked,
+signed out (the protocol's sign-in error,
+or a `signed_out` cut-off),
+too slow,
+the program missing,
+busy while the sign-in runs,
+or failed.
 
 The program asks Google which models a sign-in may use, so the offer changes on Google's side whatever the program's version.
 The shipped list names the model choice of the program's recorded `session/new` answer, `tests/fixtures/antigravity/session-new.json`, and `antigravityHome.integration.test.ts` holds the list to that answer and runs a new account's first turn on it.
@@ -271,12 +289,38 @@ The board's effective level for a level's Auto (`effectiveReasoning`, `modelSlot
 ## The allowance
 
 The program's print-mode usage report, `agy -p /usage --output-format json --print-timeout 20s`, answers without starting a turn, spending any of the plan or leaving a conversation behind (`antigravityUsage.ts`).
-It runs every five minutes for the active account alone while any turn runs on the program, and once when a turn starts more than five minutes after the last reading (`AntigravityAllowance.onTurn`, fed by the session's `onTurn`).
+While any turn runs on the program it runs every five minutes for the active account alone,
+and once when a turn starts more than five minutes after the last reading (`AntigravityAllowance.onTurn`,
+fed by the session's `onTurn`).
 Other enabled signed-in Antigravity accounts are read only on the person's press—opening Settings → Intelligence (`inf:quota:opened`), pressing Refresh / Recheck allowance, or finishing a sign-in—and once when the active account runs out (`no_headroom`) so the switch card can name one with room, sequentially one `agy` process at a time.
-It never runs while no turn runs and nobody pressed, or for an account with a `signed_out` cut-off.
+With no turn running and nobody pressing,
+the active account is read on the schedule the sensor reads Claude and Codex on:
+at start,
+every five minutes,
+when a window gains focus after a minute and when the computer wakes (`QuotaService.scheduledListeners`,
+`AntigravityAllowance.onSchedule`),
+and at most once in five minutes,
+so Gemini's allowance is known again after it stops being picked.
+On a Mac that read first asks `agy --version` and goes on only when the answer names 1.6.1 or later (`AGY_OLDEST_UNATTENDED_MAC`):
+before it,
+one `agy usage` run renewing the sign-in could save the token twice at once and lose it (agy #2380),
+and a read every five minutes meets every hourly renewal with nobody there.
+Only a bare version counts, so a prerelease of 1.6.1 does not.
+With an older program, or one whose version cannot be read, the schedule reads nothing and every other read runs as before; a turn that joins a scheduled read keeps it.
+An account paused, switched away from or marked signed out while the version is asked is not read.
+Linux and Windows ask no version.
+A scheduled reading is laid over the last snapshot and its catalog without asking the other providers again,
+which the schedule has just done (`QuotaService.lay`,
+and the same on a computer that runs work).
+It waits while an offer check runs, and an offer check waits while it runs.
+A computer that runs work reads the same way on its own start and five-minute timer.
+It never runs for an account with a `signed_out` cut-off.
 It never reads the program's saved sign-in.
 A read starts nothing of the person's: the program starts every tool server its home's `~/.gemini/config/mcp_config.json` names, leaves them running after it exits, and in print mode opens Google's sign-in in the browser when its sign-in is missing or no longer works (#716, reproduced on `agy` 1.5.25).
-So each read runs in a home of the app's own, first runs the program's `agy usage --json`, which exits non-zero at once with no browser when the program has no usable sign-in, and runs the report only after that check exits 0.
+So each read runs in a home of the app's own,
+runs the program's `agy usage --json` ahead of the report (after the version question on a scheduled Mac read),
+which exits non-zero at once with no browser when the program has no usable sign-in,
+and runs the report only after that check exits 0.
 Both runs have the program's automatic update off (`AGY_CLI_DISABLE_AUTO_UPDATE=true`) and its account line hidden (`AGY_CLI_HIDE_ACCOUNT_INFO=true`), and set `HOME` (and `USERPROFILE` on Windows, since `agy` is a Go program), because neither `agy -p` nor `agy usage` takes `--gemini-dir`.
 A folder account's home is `<account>/home`, with `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`.
 A legacy terminal account's home is `usage-home` inside the account's folder, made afresh for each read and removed after it; its sign-in stays the Terminal's, in the login keychain, which macOS finds under the home folder, so on macOS that home's `Library/Keychains` links to the person's own (`prepareAntigravityReadHome`), and the link goes before the home is removed.
@@ -289,8 +333,27 @@ On Windows each run leads a job object of its own (`WindowsJobs.lead`, `src/core
 A stopped run that leads no job, or whose job Windows would not end, is ended with `taskkill /T` only while its program has not exited.
 A sign-in check that takes longer than fifteen seconds, or a report that takes longer than thirty, is stopped, and two seconds later it is killed and the read ends, even while a program it started still holds its output open.
 The program turns its update off only for `true`, never `1`, and a print-mode run with the update left on starts its updater, which replaces the person's installed program (its `acp` runs never start it); the account switch takes `true` too.
-Its JSON names each model group (`command.data.groups`) with its limits (`buckets`), each a `window` ("weekly"), a `remaining_fraction` and a `reset_time`.
-Each group's weekly limit becomes a window of its own in the pushed quota store, scoped to the model families the group names from its name and its list of models (`model:gemini:7d`, `model:claude+gpt:7d`; `groupWindowId` in `usageReport.ts`, `docs/quota.md`), so the row shows one meter per group, "weekly (Gemini)" and "weekly (Claude, GPT)", each with its age like any pushed reading, and routing ranks a model by its own group's room.
+Its JSON names each model group (`command.data.groups`) with its limits (`buckets`), each a `window` ("weekly", and "5h" on paid Google AI plans), a `remaining_fraction` and a `reset_time`.
+Each group's weekly and five-hour limits become windows of their own in the pushed quota store,
+scoped to the model families the group names from its name and its list of models (`model:gemini:7d`,
+`model:gemini:5h`,
+`model:claude+gpt:7d`;
+`groupWindowId` in `usageReport.ts`,
+`docs/quota.md`),
+so the row shows a meter for each,
+such as "weekly (Gemini)",
+"session (Gemini)" and "weekly (Claude,
+GPT)",
+each with its age like any pushed reading,
+and routing ranks a model by its own group's room.
+A five-hour reading stops counting at its reset,
+even before a new report arrives:
+routing,
+the first mate's allowance line and the command's allowance rows leave it out (`currentWindows` in `src/shared/quotaSignals.ts`),
+and its meter stays,
+dimmed and with the reading's age in place of the reset (`cycleEnded`).
+A reading too old to be current stops counting sooner,
+as any stale reading does.
 A reading replaces the account's windows whole, so a window an older build kept (`seven_day`) leaves the row.
 A limit with any other window name is left off the meters, and with no reading the row says nothing was read rather than drawing a meter.
 A report whose groups or limits are not lists reads as nothing, so the last reading stays.
@@ -302,13 +365,24 @@ A spent plan stops work as "A reached limit" says.
 The program never sends the protocol's `refusal` stop for a plan limit: agy 1.5's ACP server ends a prompt only with `end_turn` or `cancelled`, or answers it with a JSON-RPC `-32603` error carrying its message.
 A five-hour or weekly limit reached mid-turn ends the turn in one of two forms: a failed step's message as one message chunk, a newline, a warning sign, a space and the message (`PROGRAM_ERROR_STEP`), and then `end_turn`; or that `-32603` error.
 Either form makes the session ask the program's usage report for the turn's account at once (`AntigravityAllowance.spentUntil`), and the turn waits for that read.
-Only the report decides, never the turn's words: when a limit of the turn's model's own group, of any window, the five-hour one the meter does not show included, has nothing left and a reset still ahead, the turn fails with the spent words and a `no_headroom` cut-off naming the model, its group (`limit`) and the latest such reset (`spentHold` in `usageReport.ts`).
+Only the report decides,
+never the turn's words:
+when a limit of the turn's model's own group,
+of any window,
+one the meters leave off included,
+has nothing left and a reset still ahead,
+the turn fails with the spent words and a `no_headroom` cut-off naming the model,
+its group (`limit`) and the latest such reset (`spentHold` in `usageReport.ts`).
 A spent limit of another group never holds the turn's model.
 The host holds that model and every other offered model of its group until the reset (`docs/quota.md`, "A hold on one model"), so their crewmates wait paused while the account's other group keeps serving, and nothing is saved as a task's result.
 A model no group names is held on the whole account against every group's limits, as any spent allowance.
 A reading that shows room, or that cannot be taken, leaves the turn as the program ended it: a finished turn with the message as its closing words, or an ordinary failure.
 A model's own words, even ones shaped like the program's message, start no read.
-A later reading ends a group's holds before their reset once every limit of that group, the unshown five-hour one included, has room again (`AntigravityHome.endRoomyHolds`), and ends an account-wide hold once every limit has room (`AccountVault.noteReading`).
+A later reading ends a group's holds before their reset once every limit of that group it names,
+one the meters leave off included,
+has room again (`AntigravityHome.endRoomyHolds`),
+and ends an account-wide hold once every limit it names has room (`AccountVault.noteReading`).
+A report that leaves a limit out says nothing of it, so the limits it does name decide.
 The protocol's `refusal` stop, if a program ever sends it, is still read as a spent plan and held against the latest reading's limiting window.
 
 ## On a computer that runs work

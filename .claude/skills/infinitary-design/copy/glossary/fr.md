@@ -15,6 +15,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | a panel by <name> | un panneau de <nom> | |
 | A phone (the item under Devices) | « Un téléphone » |  |
 | a stronger model | un modèle plus puissant | "Passée à un modèle plus puissant". |
+| Abandon (a plan card's button) | Abandonner | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | À propos | Under This phone; holds the app's version and the privacy policy. |
 | account | compte | |
 | administrative template (Windows) | modèle d’administration | Windows’s own French name; the Group Policy editor shows « Modèles d’administration ». |
@@ -34,6 +35,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Appearance | Apparence | |
 | approval mode (`allowedApprovalModes`) | mode d’approbation | One of the Crew actions modes an organization's policy allows. |
 | approval screen (a provider's, before its model is turned on) | écran d’approbation | |
+| Approve and build / Save and defer (a plan card's buttons) | Approuver et réaliser / Enregistrer et différer | |
 | Approves secret uses (switch) | Approuve l’utilisation des secrets | The computer's Settings → Devices should show the same words. |
 | Ask before merging | Demander avant de fusionner | |
 | Ask first | Demander d’abord | a Crew actions mode |
@@ -55,7 +57,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | builder (the crewmate whose change a review reads) | constructeur | The crewmate whose change a review reads; "le fournisseur du constructeur". |
 | built in place | construit sur place | |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | repère de cache | |
-| Calendar, Drive, Docs, Sheets (Google's products) | Agenda, Drive, Docs, Sheets | Google's own French names; Gmail stays Gmail. |
+| Calendar, Drive, Docs, Sheets (Google's products) | Agenda, Drive, Docs, Sheets | Google's own French names; Gmail and Google Chat stay as they are. |
 | call (a voice call with the first mate) | appel | Masculine; "raccrocher" to end it; the same word as an integration's call, told apart by context. |
 | call (one request an integration action sends) | appel | Masculine; "{place} a arrêté l’appel". |
 | camera (a computer's own, which a card may ask for) | caméra | Feminine; macOS and Windows French say "caméra" for the computer's too. |
@@ -137,6 +139,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Graphics chip | puce graphique | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | stratégie de groupe | Windows’s own French name. |
 | guest (an anonymous viewer of a shared card) | invité | "Invité 3"; masculine default. |
+| guidance (a direction you have not confirmed) | à titre indicatif | The adjective is "indicatif"; approves nothing. |
 | guidance (words held for a crewmate) | instructions |  |
 | harness (the program the crew runs in, which enforces its rules) | environnement d’exécution | "Infinitary est son propre environnement d’exécution". |
 | header (a request's) | en-tête | Masculine: "un en-tête". |

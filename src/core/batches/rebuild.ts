@@ -14,7 +14,6 @@ import {
   batchVersionIn,
   clashesWithBatch,
   combine,
-  fetchDefault,
   LEFT_OUT_WORDS,
   readBatchBranches,
   readRebuildBatch,
@@ -33,6 +32,7 @@ import {
   toldPractice,
   toldRebuild,
 } from "./line";
+import { fetchDefault } from "./stackReplay";
 import { turnGitRead } from "./turns";
 import { BATCH_WORDS } from "./words";
 
@@ -278,6 +278,9 @@ export class BatchRebuilds {
           own: {
             taskId: change.taskId,
             members: change.onBatch.members,
+            landed: recordedVersions(record).some(
+              ({ head, landed }) => landed && head === change.onBatch?.head,
+            ),
             stands: (head) => practiceStands(record, [{ taskId: change.taskId, head }], []),
           },
           ...(record.regenerated !== undefined ? { regenerates: true } : {}),

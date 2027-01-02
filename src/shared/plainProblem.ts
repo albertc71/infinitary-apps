@@ -271,6 +271,10 @@ const GIT_RULES: readonly WordedRule[] = [
     line: saidPart("settleProblemDetachedHead"),
   },
   {
+    test: (error) => /^The branch \S+ is not in .+\.$/m.test(error),
+    line: saidPart("settleProblemBranchGone"),
+  },
+  {
     test: (error) => /hit a conflict; resolve it manually/.test(error),
     line: saidPart("settleProblemLocalConflict"),
   },

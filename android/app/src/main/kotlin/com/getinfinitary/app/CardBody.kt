@@ -26,8 +26,10 @@ import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import com.getinfinitary.kit.PhoneAllowMenu
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneCardAssets
+import com.getinfinitary.kit.PhoneCardDirection
 import com.getinfinitary.kit.PhoneCardPage
 import com.getinfinitary.kit.PhoneCardPlace
 import com.getinfinitary.kit.PhoneCardReads
@@ -35,6 +37,7 @@ import com.getinfinitary.kit.PhoneCardWatchdog
 import com.getinfinitary.kit.PhoneDraftSync
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneMessages
+import com.getinfinitary.kit.PhonePanelRequest
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.PhoneVoiceSection
 import com.getinfinitary.kit.bool
@@ -60,6 +63,17 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayInputStream
 import kotlin.math.abs
+
+/**
+ * Answers a page's ask with what a read brought, written as text off the UI thread: writing a whole board on it held the
+ * app each time a panel read one (`docs/android/ui-thread.md`). A page that no longer stands hears nothing.
+ */
+internal suspend fun postRead(reply: JavaScriptReplyProxy, id: Double, value: JsonElement, stands: () -> Boolean) {
+    val text = withContext(Dispatchers.Default) {
+        PhoneJson.write(JsonObject(mapOf("id" to JsonPrimitive(id), "ok" to JsonPrimitive(true), "value" to value)))
+    }
+    if (stands()) reply.postMessage(text)
+}
 
 /**
  * One card's body: the generated card runtime (`CardHost.generated.js`) in a sandboxed Android System WebView, the
@@ -132,6 +146,8 @@ class CardBody(
         fun stopped() {}
         /** The status line the page split off the body, which the card draws beside its choices; null when it took none. */
         fun facts(html: String?) {}
+        /** A standing direction whose link the captain pressed, with its words and where the link sits. */
+        fun direction(pressed: PhoneCardDirection) {}
         /** The page is ready to hear how the card's notes stand. */
         fun ready() {}
         /** A part, or words selected in it, the captain picked to note, and where it sits in the body, in dp. */
@@ -173,6 +189,8 @@ class CardBody(
     /** The reads and views the body's script may subscribe to now, and the session's pushes it hears while it grants any. */
     private var granted = grants(card)
     private var hearing: Any? = null
+    /** The page follows the standing directions the body names, which it asks for without a grant of the card's. */
+    private var followsDirections = false
     /** What the body last told its card page, told again to the page it returns to after it parked. */
     private var drawnHeight: Int? = null
     private var lastReading: JsonElement? = null
@@ -346,7 +364,7 @@ class CardBody(
         val effects = card.actions.filter { it["effect"] != null && it["effect"] !is JsonNull }.mapNotNull { it["id"].text }.toSet()
         val actions = card.actions.mapNotNull { it["id"].text }.filter { it !in effects }
         val fields = mutableMapOf<String, JsonElement>(
-            "body" to JsonPrimitive(card.body),
+            "body" to JsonPrimitive(PhoneAllowMenu.body(card, session.drafts.takesAllow.value)),
             "theme" to JsonPrimitive(if (dark) "dark" else "light"),
             "colorTheme" to colorTheme,
             "textScale" to JsonPrimitive(PhoneTextSize.scale(resources.configuration.fontScale)),
@@ -366,6 +384,7 @@ class CardBody(
             val facts = mutableMapOf<String, JsonElement>("actions" to JsonArray(card.actions))
             for (key in listOf("reviewTaskId", "risk")) card.value[key]?.takeUnless { it is JsonNull }?.let { facts[key] = it }
             fields["card"] = JsonObject(facts)
+            fields["directions"] = JsonPrimitive(true)
             fields["marks"] = card.value["changes"]["marks"]?.takeUnless { it is JsonNull } ?: JsonArray(emptyList())
         } else if (covering != null) fields["expanded"] = covering.json
         if (shared && covering == null && !strip) fields["votes"] = JsonPrimitive(true)
@@ -418,19 +437,20 @@ class CardBody(
 
     private fun grants(of: PhoneCard) = if (strip) JsonObject(emptyMap()) else PhoneCardReads.granted(of, cover = covering != null)
 
-    /** While the body may read live, the session hands the page each push and reload its reads read again on. */
+    /** While the page reads live, the session hands it each push and reload its reads read again on. */
     private fun hearReads() {
         val current = hearing
-        if (granted.isNotEmpty() && current == null) {
+        val reading = granted.isNotEmpty() || followsDirections
+        if (reading && current == null) {
             hearing = session.hearReads(
                 push = { push ->
-                    if (mounted && !closed) {
+                    if (mounted && !closed && (granted.isNotEmpty() || push.channel in PhoneCardDirection.pushes)) {
                         evaluateJavascript("window.phoneCard?.push(${PhoneJson.write(JsonPrimitive(push.channel))}, ${PhoneJson.write(push.payload)})", null)
                     }
                 },
                 resync = { if (mounted && !closed) evaluateJavascript("window.phoneCard?.resync()", null) },
             )
-        } else if (granted.isEmpty() && current != null) {
+        } else if (!reading && current != null) {
             session.stopHearingReads(current)
             hearing = null
         }
@@ -585,6 +605,7 @@ class CardBody(
             if (error == null) fields["value"] = value ?: JsonPrimitive(true) else fields["error"] = JsonPrimitive(error)
             reply.postMessage(PhoneJson.write(JsonObject(fields)))
         }
+        suspend fun answerRead(value: JsonElement) = postRead(reply, id, value) { !closed }
         val type = payload["type"].text
         if (type != null && (type == "press" || type.startsWith("capture-"))) {
             val capture = capture ?: return answer(JsonPrimitive(false))
@@ -630,7 +651,12 @@ class CardBody(
                     }
                 }
             }
-            "mac-only" -> { events.notice(PhoneMessages.`phoneCardsDoThisOn`(`computer` = session.mac.value.name)); answer(null) }
+            "direction" -> {
+                // The page holds the words the computer answered for this body, and sends one on the captain's own press.
+                val pressed = PhoneCardDirection.of(payload)
+                if (covering != null || strip || pressed == null) return answer(null, PhoneMessages.`phoneCardWebCannotDo`())
+                events.direction(pressed); answer(null)
+            }
             "ready" -> { ready = true; watch.bodyReady(); moment("ready"); answer(null); events.ready() }
             "claims" -> {
                 // Rectangles and a slider mark alone, which the body's own scripts could post too; that gives a body
@@ -658,7 +684,7 @@ class CardBody(
                 // The page checked the body names the file; `assets` checks it is a minted data file's name once more.
                 val name = payload["name"].text ?: return answer(null, PhoneMessages.`phoneCardWebNoDataFile`())
                 reads.launch {
-                    try { answer(JsonPrimitive(assets.data(name))) } catch (error: Exception) {
+                    try { answerRead(JsonPrimitive(assets.data(name))) } catch (error: Exception) {
                         if (error is CancellationException) throw error
                         answer(null, error.message ?: PhoneMessages.`phoneCardWebDataUnreadable`())
                     }
@@ -669,7 +695,7 @@ class CardBody(
                 val name = payload["name"].text ?: return answer(null, PhoneMessages.`phoneCardWebNoDataFile`())
                 val offset = payload["offset"].numeric ?: return answer(null, PhoneMessages.`phoneCardWebNoDataFile`())
                 reads.launch {
-                    try { answer(assets.library(name, offset.toInt())) } catch (error: Exception) {
+                    try { answerRead(assets.library(name, offset.toInt())) } catch (error: Exception) {
                         if (error is CancellationException) throw error
                         answer(null, error.message ?: PhoneMessages.`phoneCardWebDataUnreadable`())
                     }
@@ -680,9 +706,14 @@ class CardBody(
             "ask" -> {
                 // One of the live reads the open card declared, asked as a panel's page asks it, on a read's channel alone:
                 // never a change, a panel's store, files or background work. The page holds the grant per read and view.
-                val channel = PhoneCardReads.allows(payload["channel"].text, granted) ?: return answer(null, PhoneMessages.`phoneCardWebCannotDo`())
+                // The page's own read of the directions its body names needs none, and the body's script cannot ask for it.
+                val named = payload["channel"].text
+                val channel = PhoneCardReads.allows(named, granted)
+                    ?: PhoneCardDirection.ask.takeIf { covering == null && !strip && PhonePanelRequest.of(named.orEmpty()) == it }
+                    ?: return answer(null, PhoneMessages.`phoneCardWebCannotDo`())
+                if (channel == PhoneCardDirection.ask && !followsDirections) { followsDirections = true; hearReads() }
                 reads.launch {
-                    try { answer(session.panelAsk(channel, payload["args"].list)) } catch (error: Exception) {
+                    try { answerRead(PhoneJson.obj("value" to session.panelAsk(channel, payload["args"].list))) } catch (error: Exception) {
                         if (error is CancellationException) throw error
                         answer(null, error.message ?: PhoneMessages.`phoneCardWebCannotDo`())
                     }

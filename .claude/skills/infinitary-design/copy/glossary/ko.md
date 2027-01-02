@@ -14,6 +14,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | a panel by <name> | <name>의 패널 | |
 | A phone (the item under Devices) | 휴대폰 항목 |  |
 | a stronger model | 더 강력한 모델 | |
+| Abandon (a plan card's button) | 버리기 | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | 정보 | Under This phone; holds the app's version and the privacy policy. |
 | account | 계정 | |
 | action (an integration action) | 동작 | Kept apart from 작업 (task) |
@@ -31,6 +32,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Always use | 항상 사용 | The model setting that skips levels |
 | any device (who the web address's switch lets in to the page) | 모든 기기 | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | 모양 | As macOS's Korean System Settings names it |
+| Approve and build / Save and defer (a plan card's buttons) | 승인하고 만들기 / 저장하고 미루기 | |
 | Approves secret uses (switch) | 비밀 정보 사용 승인 | The computer's Settings → Devices should show the same words. |
 | Ask first | 먼저 묻기 | a Crew actions mode |
 | Asks you (the other choice of that setting) | “매번 물어봄” | |
@@ -52,7 +54,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | builder (the crewmate whose change a review reads) | 빌더 | The crewmate whose change a review reads; 빌더의 제공자. |
 | built in place | 그 자리에서 만듦 | |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | 캐시 표시 | |
-| Calendar, Drive, Docs, Sheets (Google's products) | 캘린더, 드라이브, 문서, 스프레드시트 | Google's own Korean names; Gmail stays Gmail. |
+| Calendar, Drive, Docs, Sheets (Google's products) | 캘린더, 드라이브, 문서, 스프레드시트 | Google's own Korean names; Gmail and Google Chat stay as they are. |
 | call (a voice call with the first mate) | 통화 | Kept apart from 호출, one request an integration sends. |
 | call (one request an integration action sends) | 호출 | "호출을 중지". |
 | camera (a computer's own, which a card may ask for) | 카메라 | |
@@ -131,6 +133,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Graphics chip | 그래픽 칩 | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | 그룹 정책 | Windows's own Korean name. |
 | guest (an anonymous viewer of a shared card) | 게스트 | "게스트 3". |
+| guidance (a direction you have not confirmed) | 참고용 | Approves nothing. |
 | guidance (words held for a crewmate) | 안내 |  |
 | hand-over folder | 전달 폴더 |  |
 | harness (what the first mate and crew run in) | 하네스 | The administrator guide's word, as Claude Code and Codex docs say it in Korean. |

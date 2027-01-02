@@ -57,8 +57,8 @@ export { GOOGLE_SIGN_IN_PROBE_WAIT_MS, type GoogleOwnClient } from "./googleAcco
 /**
  * Google as an integration (docs/integrations.md, "Google"): one row for
  * each Google account the person connects, each signing in once, in the
- * person's own browser, for every permission Gmail, Calendar and Drive need
- * (Drive's also reaches Docs and Sheets) (the captain's q8 on INF-775), as
+ * person's own browser, for every permission Gmail, Calendar, Drive and Chat
+ * need (Drive's also reaches Docs and Sheets) (the captain's q8 on INF-775), as
  * that account's own Google client, kept from the file Google gives for it
  * (INF-5549's plan, pieces 2 and 3). Each account repeats the client setup,
  * since a client in Google's Personal mode serves only the account that

@@ -5,10 +5,10 @@ internal object PhoneHello {
     /** The contract changes this phone understands, which the computer reads in its hello. */
     val CHANGES = listOf(
         PhoneContract.frameParts, PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.endedCardDrafts, PhoneContract.broughtOverPicks,
-        PhoneContract.reviewModelMenu,
+        PhoneContract.reviewModelMenu, PhoneContract.allowMenu, PhoneContract.buildMenu,
         PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown, PhoneContract.removalNotice,
         PhoneContract.planStepsInBody, PhoneContract.sentPictures, PhoneContract.sentFiles, PhoneContract.cardLabelFacts, PhoneContract.pastCardFiles,
-        PhoneContract.secretsAsk, PhoneContract.secretsBring,
+        PhoneContract.secretsAsk, PhoneContract.keyringFromPhone, PhoneContract.secretsBring,
         // A picked voice from a later provider, which a computer calls no pick for a phone that does not list it.
         PhoneContract.liveVoiceSources,
         // The call's voice moves this phone's cards, lights a button it waits on the captain's yes for and names a
@@ -32,7 +32,7 @@ internal object PhoneHello {
         PhoneContract.cardAnnotations,
         // A panel that reads the computer's settings is sent to a phone that says it reads them.
         PhoneContract.settingsCurrent,
-        PhoneGoogleWords.signInReturn, PhoneGoogleWords.accounts,
+        PhoneGoogleWords.signInReturn, PhoneGoogleWords.accounts, PhoneGoogleWords.chat,
         // The look's crew grouping, which a computer leaves out of the look for a phone that does not list it, and
         // No grouping in it, which a computer sends a phone that does not list it as by computer.
         PhoneContract.crewGrouping,
